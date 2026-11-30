@@ -472,6 +472,7 @@ lemma topAux_cut {d : E × Bool} {l r : BarTree E} (h : d.2 = true) :
 lemma hangAux_cut {d : E × Bool} {l r : BarTree E} (h : d.2 = true) (a : ℕ) :
     hangAux (node d l r) a = if (node d l r).minLabel = a then node d l r else leaf a := by
   simp [hangAux, h]
+  rfl
 
 lemma minLabel_substBar {x : BarTree E} {p : List Bool} {s : Bool} {σ : LTree E}
     (hs : x.IsShuffle) (hnd : x.labels.Nodup) (h : IsUncut x p s)
@@ -1237,7 +1238,7 @@ theorem single_mem_sup {n s : ℕ} {y : BarTree E} (hy : Adm n s y) :
     Finsupp.single y (1 : K) ∈ Finsupp.supported K K (Nrm L n s) ⊔ J K R := by
   by_cases hN : NormalBar L y
   · exact Submodule.mem_sup_left (Finsupp.single_mem_supported K _ ⟨hy, hN⟩)
-  · exact (sup_le_sup_right (Finsupp.supported_mono fun z hz => hz.1) _)
+  · exact (sup_le_sup_right (Finsupp.supported_mono (Set.sep_subset _ _)) _)
       (reduce K G n s _ y le_rfl hy hN)
 
 include G in
@@ -1301,7 +1302,7 @@ lemma ΦL_dTree_sub {n s : ℕ} {y : BarTree E} (hy : y ∈ Nrm L n (s + 1)) :
       (fun k => k ∉ Nkeys L (y.mapDec Prod.fst)), sgn K y k • Finsupp.single (mergeK y k) 1 := by
     rw [dTree, d₀Tree, Finset.sum_filter_add_sum_filter_not]
   have hd₀ : ΦL K G (d₀Tree K L y) = d₀Tree K L y :=
-    ΦL_normal K G (Finsupp.supported_mono (fun z hz => hz.1) (d₀Tree_mem K G hy))
+    ΦL_normal K G (Finsupp.supported_mono (Set.sep_subset _ _) (d₀Tree_mem K G hy))
   rw [hsplit, map_add, hd₀, add_sub_cancel_left, map_sum]
   refine Submodule.sum_mem _ fun k hk => ?_
   obtain ⟨hkc, hkN⟩ := Finset.mem_filter.1 hk
@@ -1314,7 +1315,7 @@ lemma ΦL_dTree_sub {n s : ℕ} {y : BarTree E} (hy : y ∈ Nrm L n (s + 1)) :
   have hn : ¬ NormalBar L (mergeK y k) := fun h =>
     ((normalBar_mergeK_iff L hy.1.1.nodup hy.2 hkc).1 h) hkL
   obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.1 (reduce K G n s _ _ le_rfl hadm hn)
-  rw [← hab, map_add, ΦL_normal K G (Finsupp.supported_mono (fun z hz => hz.1) ha),
+  rw [← hab, map_add, ΦL_normal K G (Finsupp.supported_mono (Set.sep_subset _ _) ha),
     ΦL_J K G hb, add_zero]
   rw [lev_mergeK] at ha
   exact ha

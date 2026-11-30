@@ -265,7 +265,6 @@ lemma wk_of_weight_one (xs : ℕ → STree E) {g : STree E} (hg : g.weight = 1) 
     have h0 : ∀ l, (d l).weight = 0 := fun l => by
       have := Finset.single_le_sum (f := fun j => (d j).weight) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ l)
-      simp only at this
       omega
     have hb : (Finset.univ.biUnion fun l => wk xs (d l)) = ∅ :=
       Finset.eq_empty_of_forall_notMem fun y hy => by
@@ -295,7 +294,6 @@ theorem nwk_eq_singleton (xs : ℕ → STree E) {L : STree E} (hL : L.weight = 2
     have hi1 : (c i).weight = 1 := by
       have := Finset.single_le_sum (f := fun j => (c j).weight) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ i)
-      simp only at this
       omega
     have hj : ∀ j, j ≠ i → (c j).weight = 0 := fun j hj => by
       rw [hi1, Nat.sub_self] at hrest

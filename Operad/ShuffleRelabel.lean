@@ -208,8 +208,8 @@ lemma relabelBar_symm (π : E ≃ F) (v : BarTree E →₀ K) :
   rw [relabelBar, relabelBar, Finsupp.lmapDomain_apply, Finsupp.lmapDomain_apply,
     ← Finsupp.mapDomain_comp]
   convert Finsupp.mapDomain_id
-  funext x
-  rw [Function.comp_apply, mapDec_mapDec]
+  rename_i x _
+  rw [Function.comp_apply, mapDec_mapDec, id_eq]
   convert mapDec_id x
   funext d
   exact Prod.ext (π.symm_apply_apply d.1) rfl

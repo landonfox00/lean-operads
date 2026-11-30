@@ -334,7 +334,7 @@ lemma mem_J_iff {n s : ℕ} {v : BarTree E →₀ K} (hv : v ∈ C K n s) :
 omit [Fintype E] [DecidableEq E] in
 lemma C_of_nrm {n s : ℕ} {v : BarTree E →₀ K} (hv : v ∈ Finsupp.supported K K (Nrm L n s)) :
     v ∈ C K n s :=
-  Finsupp.supported_mono (fun _ hy => hy.1) hv
+  Finsupp.supported_mono (fun _ (hy : _ ∈ Nrm L n s) => hy.1) hv
 
 include hG in
 /-- **The normalization is a projection onto the normal bar trees with kernel `J R`**: a chain is
