@@ -32,7 +32,7 @@ variable {R : Type u} [CommRing R]
 
 /-- The coefficient of `e_{σ 0} ⊗ ⋯ ⊗ e_{σ (m - 1)}` in a family of `m` vectors of `Rⁿ`. -/
 noncomputable def coefML (n : ℕ) {m : ℕ} (σ : Fin m ≃ Fin n) :
-    MultilinearMap R (fun _ : Fin m => Fin n → R) R :=
+    MultilinearMap (RingHom.id R) (fun _ : Fin m => Fin n → R) R :=
   (MultilinearMap.mkPiAlgebra R (Fin m) R).compLinearMap fun i => LinearMap.proj (σ i)
 
 lemma coefML_apply (n : ℕ) {m : ℕ} (σ : Fin m ≃ Fin n) (v : Fin m → Fin n → R) :
@@ -43,7 +43,7 @@ variable (R P) in
 /-- **Reading the multilinear part**, on generators: `p ⊗ v` to the sum over the bijections `σ`
 of the coefficient of `v` along `σ` times the relabelling of `p`. -/
 noncomputable def readFam (n m : ℕ) :
-    P (Fin m) →ₗ[R] MultilinearMap R (fun _ : Fin m => Fin n → R) (P (Fin n)) where
+    P (Fin m) →ₗ[R] MultilinearMap (RingHom.id R) (fun _ : Fin m => Fin n → R) (P (Fin n)) where
   toFun p := ∑ σ : Fin m ≃ Fin n, (coefML n σ).smulRight (SymSpecies.map (R := R) σ p)
   map_add' p p' := by
     ext v
