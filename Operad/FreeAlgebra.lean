@@ -175,7 +175,7 @@ variable {R : Type u} [CommRing R]
 
 /-- **Multilinear maps on the Schur functor agree when they agree on generators.** -/
 theorem ml_ext {W : Type x} [AddCommGroup W] [Module R W]
-    {f g : MultilinearMap R (fun _ : A => Schur R P V) W}
+    {f g : MultilinearMap (RingHom.id R) (fun _ : A => Schur R P V) W}
     (h : ∀ (n : A → ℕ) (q : ∀ a, P (Fin (n a))) (w : ∀ a, Fin (n a) → V),
       f (fun a => mk R (n a) (q a) (w a)) = g (fun a => mk R (n a) (q a) (w a))) : f = g := by
   refine ML.quot_ext (schurRel R P V) fun x => ?_
@@ -261,21 +261,21 @@ lemma actGen_rel (p : P A) (n : A → ℕ) (t : ∀ a, SchurGen P V (n a)) (i : 
     rw [show SymSpecies.map (R := R) σ q = SymOperad.map (R := R) σ q from rfl, ← hτ, mkA_map']
     congr 1
     funext ⟨a, b⟩
-    simp only [comp_apply, sigmaCongr_mk, Equiv.refl_apply]
+    show update (fun a => (t a).2) i w a (τ a b) = update (fun a => (t a).2) i (w ∘ σ) a b
     by_cases ha : a = i
     · subst ha
       simp only [τ, update_self, comp_apply]
-      rfl
     · simp only [τ, update_of_ne ha]
       rfl
 
 /-- The action on the free module of generators. -/
 noncomputable def actPre (p : P A) :
-    MultilinearMap R (fun _ : A => SchurPre R P V) (Schur R P V) :=
+    MultilinearMap (RingHom.id R) (fun _ : A => SchurPre R P V) (Schur R P V) :=
   ML.dsLift fun n t => actGen p n t
 
 /-- **The action of an operation on the Schur functor.** -/
-noncomputable def act (p : P A) : MultilinearMap R (fun _ : A => Schur R P V) (Schur R P V) :=
+noncomputable def act (p : P A) :
+    MultilinearMap (RingHom.id R) (fun _ : A => Schur R P V) (Schur R P V) :=
   ML.liftQ (schurRel R P V) (actPre p) fun x i hx =>
     ML.dsLift_eq_zero _ (schurRelSet R P V) (fun n t i => actGen_rel p n t i) x i hx
 
@@ -303,14 +303,14 @@ lemma act_mkA {B : A → Type} [∀ a, Fintype (B a)] [∀ a, DecidableEq (B a)]
   rw [Equiv.symm_apply_apply]
 
 lemma act_add (p p' : P A) : act (p + p') = (act p + act p' :
-    MultilinearMap R (fun _ : A => Schur R P V) (Schur R P V)) :=
+    MultilinearMap (RingHom.id R) (fun _ : A => Schur R P V) (Schur R P V)) :=
   ml_ext fun n q w => by
-    rw [MultilinearMap.add_apply, act_mk, act_mk, act_mk, SymOperad.total_add, mkA_add]
+    rw [_root_.add_apply, act_mk, act_mk, act_mk, SymOperad.total_add, mkA_add]
 
 lemma act_smul (c : R) (p : P A) : act (c • p) = (c • act p :
-    MultilinearMap R (fun _ : A => Schur R P V) (Schur R P V)) :=
+    MultilinearMap (RingHom.id R) (fun _ : A => Schur R P V) (Schur R P V)) :=
   ml_ext fun n q w => by
-    rw [MultilinearMap.smul_apply, act_mk, act_mk, SymOperad.total_smul, mkA_smul]
+    rw [_root_.smul_apply, act_mk, act_mk, SymOperad.total_smul, mkA_smul]
 
 /-- **Equivariance of the action.** -/
 lemma act_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (p : P A)
@@ -354,9 +354,9 @@ lemma act_comp {B : Type} [Fintype B] [DecidableEq B] (i : A) (x : P A) (y : P B
       funext a
       by_cases ha : a = i
       · subst ha
-        rw [feed_self, SymOperad.pad, dif_pos rfl, act_map]
+        rw [feed_self, SymOperad.pad, dite_eq_left rfl, act_map]
         rfl
-      · rw [feed_of_ne ha, SymOperad.pad, dif_neg ha, act_map, act_one]
+      · rw [feed_of_ne ha, SymOperad.pad, dite_eq_right ha, act_map, act_one]
         rfl
   exact congrArg (fun F => F s) this
 
@@ -410,7 +410,7 @@ variable {W : Type x} [AddCommGroup W] [Module R W]
 
 /-- The family of maps defining the morphism of algebras extending a linear map. -/
 noncomputable def liftFam (β : SymAlgebra R P W) (φ : V →ₗ[R] W) (n : ℕ) :
-    P (Fin n) →ₗ[R] MultilinearMap R (fun _ : Fin n => V) W where
+    P (Fin n) →ₗ[R] MultilinearMap (RingHom.id R) (fun _ : Fin n => V) W where
   toFun q := (β.app (Fin n) q).compLinearMap fun _ => φ
   map_add' q q' := by
     ext v
