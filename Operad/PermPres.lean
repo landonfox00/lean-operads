@@ -184,7 +184,6 @@ def adjN (X : S C) (N : Type) [Fintype N] [DecidableEq N] : S (C ⊕ N) :=
   Trunc.lift (fun e : N ≃ Fin (Fintype.card N) =>
       map (Equiv.sumCongr (Equiv.refl C) e.symm) (P.adj X (Fintype.card N)))
     (fun e f => by
-      dsimp only
       conv_rhs => rw [← P.adj_perm X _ (e.symm.trans f)]
       rw [map_map]
       exact map_congr (fun x => by rcases x with c | j <;> simp) _)

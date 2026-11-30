@@ -404,6 +404,8 @@ lemma rank_ofRank {n : ℕ} (e : A ≃ Fin n) (a : A) : (ofRank e).rank a = e a 
         unfold rank
         congr 1
         ext b
+        classical
+        rw [Finset.mem_filter]
         simp [ofRank]
     _ = e a := by rw [Finset.card_map, Fin.card_Iio]
 
@@ -483,7 +485,9 @@ lemma linToPerm_apply {A : Type} [Fintype A] [DecidableEq A] (x : A →₀ R) :
   | single a r =>
     show Finsupp.lift _ R _ _ (Finsupp.single a r) = _
     funext b
-    simp [Finsupp.lift_apply, toPerm, Und.of, Pi.single_apply, Finsupp.single_apply, eq_comm]
+    simp [Finsupp.lift_apply, toPerm, Und.of, Finsupp.single_apply, eq_comm]
+    show _ = r * (Pi.single a 1 : A → R) b
+    simp [Pi.single_apply, eq_comm]
 
 /-- **The linearization of the pointed sets is the permutative operad**: the basis vector of an
 input goes to the indicator function of that input. -/
