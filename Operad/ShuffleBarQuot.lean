@@ -218,7 +218,7 @@ lemma exists_decomp {n : ℕ} (z : FreeGrL K (BarGen I) (Fin n)) :
         split_ifs with h
         · exact h ▸ hy
         · exact zero_mem _
-      · rw [Finset.sum_ite_eq' (Finset.range n) j, if_pos (Finset.mem_range.2 hj)]
+      · rw [Finset.sum_ite_eq' (Finset.range n) j, ite_eq_left (Finset.mem_range.2 hj)]
     · refine ⟨0, fun _ => zero_mem _, ?_⟩
       rw [vx_eq_zero I hI1 (by omega) hy]
       simp
@@ -380,11 +380,11 @@ variable {R P}
 
 lemma atLeast_sub_of_le {m : ℕ} {h0 : ∀ y : P (Fin 0), y = 0} {A : Type} [Fintype A]
     [DecidableEq A] (h : m ≤ Fintype.card A) : (atLeast R P m h0).sub A = ⊤ :=
-  if_pos h
+  ite_eq_left h
 
 lemma atLeast_sub_of_lt {m : ℕ} {h0 : ∀ y : P (Fin 0), y = 0} {A : Type} [Fintype A]
     [DecidableEq A] (h : Fintype.card A < m) : (atLeast R P m h0).sub A = ⊥ :=
-  if_neg (by omega)
+  ite_eq_right (by omega)
 
 end GrOperadIdeal
 

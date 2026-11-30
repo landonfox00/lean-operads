@@ -274,7 +274,7 @@ theorem exists_δ_eq {n s : ℕ} {v : BarTree E →₀ K} (hvC : v ∈ C K n (s 
       simp only [LinearMap.sub_apply, LinearMap.flip_apply, pairL_single, one_mul,
         Submodule.mem_bot, hu, Finsupp.finsetSum_apply, Finsupp.smul_apply,
         Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
-      rw [Finset.sum_ite_eq' T z, if_pos hzT, sub_self]) hc
+      rw [Finset.sum_ite_eq' T z, ite_eq_left hzT, sub_self]) hc
     simpa [sub_eq_zero] using this
   refine ⟨u, ⟨huA, fun j hj => ?_⟩, ?_⟩
   · rw [hpair j hj.2, hφJ j hj]

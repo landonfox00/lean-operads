@@ -123,7 +123,7 @@ noncomputable def idealBasis (k : ℕ) : Module.Basis (VMono T k) K ((Ibar K E c
 lemma idealBasis_apply {k : ℕ} (t : VMono T k) :
     (idealBasis c hc k t : FreeGrL K E (Fin k)) =
       tBasis c hc (Fin k) ⟨t.1.1, t.1.2.1, by simpa using t.1.2.2⟩ := by
-  rw [idealBasis, dif_pos t.2, Module.Basis.reindex_apply, Module.Basis.map_apply,
+  rw [idealBasis, dite_eq_left t.2, Module.Basis.reindex_apply, Module.Basis.map_apply,
     LinearEquiv.coe_ofTop_symm_apply]
   rfl
 
@@ -228,11 +228,11 @@ lemma toBar_node {k : ℕ} (m : VMono T k) (ch : Fin k → STree (VMono T)) :
 
 lemma kids_fin {k : ℕ} (ch : Fin k → STree (VMono T)) (j : Fin k) :
     kids ch j = cutRoot (toBar (ch j)) := by
-  rw [kids, dif_pos j.2]
+  rw [kids, dite_eq_left j.2]
 
 lemma kids_of_lt {k : ℕ} (ch : Fin k → STree (VMono T)) {a : ℕ} (h : a < k) :
     kids ch a = cutRoot (toBar (ch ⟨a, h⟩)) := by
-  rw [kids, dif_pos h]
+  rw [kids, dite_eq_left h]
 
 lemma VMono.labels {k : ℕ} (m : VMono T k) : m.1.1.labels = Multiset.range k := m.1.2.2
 
@@ -720,7 +720,7 @@ theorem exists_toBar : ∀ (N : ℕ) (y : STree (BE T)), y.weight ≤ N → y.Is
     let r : ℕ → ℕ := fun a => if h : a ∈ S then ((hr0 a h).choose : ℕ) else 0
     have hFr : ∀ a (h : a ∈ S), ∃ hlt : r a < k, S.orderEmbOfFin hk ⟨r a, hlt⟩ = a :=
       fun a h => by
-        have h1 : r a = ((hr0 a h).choose : ℕ) := dif_pos h
+        have h1 : r a = ((hr0 a h).choose : ℕ) := dite_eq_left h
         refine ⟨by rw [h1]; exact (hr0 a h).choose.2, ?_⟩
         have h2 : (⟨r a, by rw [h1]; exact (hr0 a h).choose.2⟩ : Fin k) = (hr0 a h).choose :=
           Fin.ext h1

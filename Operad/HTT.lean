@@ -151,14 +151,14 @@ lemma bin_acast_left (μ : End R V 2) {a a' b : ℕ} (A : End R V a) (B : End R 
   by_cases h : a = a'
   · subst h
     simp
-  · rw [acast, dif_neg h, bin_zero_left, acast, dif_neg (by omega)]
+  · rw [acast, dite_eq_right h, bin_zero_left, acast, dite_eq_right (by omega)]
 
 lemma bin_acast_right (μ : End R V 2) {a b b' : ℕ} (A : End R V a) (B : End R V b) :
     bin μ A (acast B : End R V b') = acast (bin μ A B) := by
   by_cases h : b = b'
   · subst h
     simp
-  · rw [acast, dif_neg h, bin_zero_right, acast, dif_neg (by omega)]
+  · rw [acast, dite_eq_right h, bin_zero_right, acast, dite_eq_right (by omega)]
 
 /-! ## The Leibniz rule, associativity, and insertions into a binary composite -/
 
@@ -521,7 +521,7 @@ lemma isHomog_acast {q a b : ℕ} {x : End R V a} (h : IsHomog ε q x) :
   by_cases hab : a = b
   · subst hab
     simpa using h
-  · rw [acast, dif_neg hab]
+  · rw [acast, dite_eq_right hab]
     intro v
     simp
 

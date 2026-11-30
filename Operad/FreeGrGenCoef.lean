@@ -37,7 +37,7 @@ lemma coefT_of_weight_ne {t : Tree (GrGen R V)} (ht : t.weight ≠ 1) (n : ℕ) 
     coefT R V t n = 0 := by
   cases t with
   | leaf => rfl
-  | node g fo => exact dif_neg fun h => ht h.2
+  | node g fo => exact dite_eq_right fun h => ht h.2
 
 lemma coefT_congr (t : Tree (GrGen R V)) {n n' : ℕ} (h : n = n') :
     coefT R V t n' = SymSpecies.map (R := R) (finCongr h) (coefT R V t n) := by
@@ -51,7 +51,7 @@ lemma coefT_corolla {k : ℕ} (g : GrGen R V k) :
     rw [Tree.weight_node, weightF_leaves]
   show (if h : k = k ∧ (Tree.node g (TreeOfArity.leaves k)).weight = 1 then
       SymSpecies.map (R := R) (finCongr h.1) g.1.1 else 0) = g.1.1
-  rw [dif_pos ⟨rfl, hw⟩, show finCongr (rfl : k = k) = Equiv.refl _ from Equiv.ext fun _ => rfl,
+  rw [dite_eq_left ⟨rfl, hw⟩, show finCongr (rfl : k = k) = Equiv.refl _ from Equiv.ext fun _ => rfl,
     SymSpecies.map_refl]
 
 variable (R V) in
@@ -144,8 +144,8 @@ lemma coefReg_par {A : Type} [Fintype A] [DecidableEq A] (b : Bool)
       conv_lhs => rw [← g.2]
       rw [GrSpecies.par_par]
       by_cases hb : g.1.2 = b
-      · rw [if_pos hb.symm, if_pos hb, g.2]
-      · rw [if_neg (Ne.symm hb), if_neg hb]
+      · rw [ite_eq_left hb.symm, ite_eq_left hb, g.2]
+      · rw [ite_eq_right (Ne.symm hb), ite_eq_right hb]
     rw [ht, hc, ← GrSpecies.map_par, ← GrSpecies.map_par, hgv]
     split_ifs
     · rfl
@@ -163,9 +163,9 @@ lemma genCoefF_par {A : Type} [Fintype A] [DecidableEq A] (b : Bool)
     = GrSpecies.par (R := R) b (genCoefF R V A (𝔟 s))
   rw [par_bas_eq, genCoefF_bas, coefReg_par]
   rcases eq_or_ne (Tree.tpar (grGenPar R V) (treeOf s)) b with hb | hb
-  · rw [if_pos (show ((treeSgn (grGenPar R V)).app A s).tot = b from hb), if_pos hb,
+  · rw [ite_eq_left (show ((treeSgn (grGenPar R V)).app A s).tot = b from hb), ite_eq_left hb,
       genCoefF_bas]
-  · rw [if_neg (show ¬((treeSgn (grGenPar R V)).app A s).tot = b from hb), if_neg hb, map_zero]
+  · rw [ite_eq_right (show ¬((treeSgn (grGenPar R V)).app A s).tot = b from hb), ite_eq_right hb, map_zero]
 
 /-- **A tree with two vertices has no generator coefficient.** -/
 lemma genCoefF_comp_bas {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -194,8 +194,8 @@ lemma eq_zero_of_unitCoeff {A : Type} [Fintype A] [DecidableEq A] {M : Type*} [A
   · have hcoef : unitCoeff (grGenPar R V) R A x = x p := by
       conv_lhs => rw [hxs]
       rw [map_finsuppSum, Finsupp.sum, Finset.sum_eq_single p (fun p' _ hne => by
-          rw [map_smul, unitCoeff_bas, if_neg (fun h => hne (eq_of_isLeaf h hl)), smul_zero])
-          (fun h => absurd hp h), map_smul, unitCoeff_bas, if_pos hl, smul_eq_mul, mul_one]
+          rw [map_smul, unitCoeff_bas, ite_eq_right (fun h => hne (eq_of_isLeaf h hl)), smul_zero])
+          (fun h => absurd hp h), map_smul, unitCoeff_bas, ite_eq_left hl, smul_eq_mul, mul_one]
     exact absurd (hcoef.symm.trans hx) (Finsupp.mem_support_iff.1 hp)
   · show L (x p • 𝔟 p) = 0
     rw [map_smul, hL p (by simpa using hl), smul_zero]

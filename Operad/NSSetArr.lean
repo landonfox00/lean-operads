@@ -59,13 +59,13 @@ private lemma mk_congr (a b b' : ℕ) (hb : b' = b) {n : ℕ} (h : a + 1 + b = a
 lemma mk_comp (a b : ℕ) {n : ℕ} (x : S (a + 1 + b)) (y : S n) :
     comp (⟨_, x⟩ : Arr S) a ⟨n, y⟩ = ⟨a + n + b, NSSetOperad.comp a b x y⟩ := by
   unfold comp
-  rw [dif_pos (by simp only; omega)]
+  rw [dite_eq_left (by simp only; omega)]
   exact mk_congr a b _ (by simp only; omega) _ x y (fun b'' => NSSetOperad.comp a b'')
 
 lemma comp_fst {X : Arr S} {a : ℕ} (h : a < X.1) (Y : Arr S) :
     (comp X a Y).1 = X.1 + Y.1 - 1 := by
   unfold comp
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   simp only
   omega
 
@@ -315,7 +315,7 @@ lemma map_mk (φ : NSSetOperadHom S T) {n : ℕ} (x : S n) :
     rw [mk_comp, map_mk, map_mk, map_mk, mk_comp, φ.app_comp]
   · have h' : ¬ a < (map φ X).1 := h
     unfold comp
-    rw [dif_neg h, dif_neg h']
+    rw [dite_eq_right h, dite_eq_right h']
 
 @[simp] lemma map_bin (φ : NSSetOperadHom S T) (g : S 2) (X Y : Arr S) :
     map φ (bin g X Y) = bin (φ.app 2 g) (map φ X) (map φ Y) := by

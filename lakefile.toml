@@ -1,5 +1,6 @@
 name = "Operad"
 defaultTargets = ["Operad"]
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true
@@ -9,7 +10,7 @@ relaxedAutoImplicit = false
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.30.0"
+rev = "528ca31598184ba635a5304e2fcf628f3f89a68e"
 
 [[lean_lib]]
 name = "Operad"

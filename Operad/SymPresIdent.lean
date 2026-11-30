@@ -121,7 +121,7 @@ lemma sum_vecOf {K : Type u} [Field K] {G : Type} [Fintype G] [DecidableEq G] {W
     ∑ σ : LTree.Mono G 3, LTree.vecOf K 3 t σ • F σ.1 = F t := by
   rw [Finset.sum_eq_single ⟨t, ht⟩ (fun σ _ hσ => ?_) (by simp)]
   · simp [LTree.vecOf]
-  · rw [show LTree.vecOf K 3 t σ = 0 from if_neg fun h => hσ (Subtype.ext h), zero_smul]
+  · rw [show LTree.vecOf K 3 t σ = 0 from ite_eq_right fun h => hσ (Subtype.ext h), zero_smul]
 
 
 /-! ## Algebras over a presented graded operad -/

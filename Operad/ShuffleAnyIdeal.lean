@@ -54,8 +54,8 @@ lemma replace_cons_eq_update {k : ℕ} (M : VMono T k) (ch : Fin k → STree (VM
   funext j
   by_cases hj : j = ⟨a, ha⟩
   · subst hj
-    rw [update_self, if_pos rfl]
-  · rw [update_of_ne hj, if_neg fun h'' => hj (Fin.ext h'')]
+    rw [update_self, ite_eq_left rfl]
+  · rw [update_of_ne hj, ite_eq_right fun h'' => hj (Fin.ext h'')]
 
 lemma VMono.pos {k : ℕ} (M : VMono T k) : 0 < k := by
   have := M.2

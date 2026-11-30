@@ -58,11 +58,11 @@ lemma coeffVec_X_smul_succ (N : ℕ) (f : α → K[X]) :
   funext a
   simp only [coeffVec, Pi.smul_apply, smul_eq_mul]
   by_cases h : W a ≤ N
-  · rw [if_pos (by omega), if_pos h, show N + 1 - W a = (N - W a) + 1 by omega, coeff_X_mul]
+  · rw [ite_eq_left (by omega), ite_eq_left h, show N + 1 - W a = (N - W a) + 1 by omega, coeff_X_mul]
   · by_cases h' : W a = N + 1
-    · rw [if_pos (by omega), if_neg h, show N + 1 - W a = 0 by omega, mul_coeff_zero, coeff_X_zero,
+    · rw [ite_eq_left (by omega), ite_eq_right h, show N + 1 - W a = 0 by omega, mul_coeff_zero, coeff_X_zero,
         zero_mul]
-    · rw [if_neg (by omega), if_neg h]
+    · rw [ite_eq_right (by omega), ite_eq_right h]
 
 omit [Fintype α] in
 lemma coeffVec_X_smul_zero (f : α → K[X]) : coeffVec W 0 ((X : K[X]) • f) = 0 := by
@@ -131,18 +131,18 @@ lemma coeffVec_homog {N M : ℕ} {v : α → K} (hv : IsBelowF K W N v) :
   have hva : ¬ W a ≤ N → v a = 0 := fun h => hv a (by omega)
   by_cases hMN : M = N
   · subst hMN
-    simp only [coeffVec, homog, coeff_monomial, if_true]
+    simp only [coeffVec, homog, coeff_monomial, ite_true]
     by_cases h : W a ≤ M
     · simp [h]
     · simp [h, hva h]
-  · simp only [coeffVec, homog, coeff_monomial, if_neg hMN, Pi.zero_apply]
+  · simp only [coeffVec, homog, coeff_monomial, ite_eq_right hMN, Pi.zero_apply]
     by_cases h1 : W a ≤ M
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       by_cases h2 : N - W a = M - W a
-      · rw [if_pos h2]
+      · rw [ite_eq_left h2]
         exact hva (by omega)
-      · rw [if_neg h2]
-    · rw [if_neg h1]
+      · rw [ite_eq_right h2]
+    · rw [ite_eq_right h1]
 
 omit [Fintype α] in
 /-- **The homogenizations lie in the Rees module.** -/
@@ -164,11 +164,11 @@ lemma eq_sum_homog (f : α → K[X]) {T : ℕ} (hT : ∀ a, (f a).natDegree + W 
   · simp
   · intro N _ hN
     by_cases h1 : N - W a = k
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       by_cases h2 : W a ≤ N
       · omega
       · rw [if_neg h2]
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
   · intro hk
     rw [Finset.mem_range, not_lt] at hk
     have : (f a).natDegree < k := by have := hT a; omega
@@ -235,8 +235,8 @@ theorem evalAt_rees_zero (V : Submodule K (α → K)) : fiber (W := W) V 0 = grF
     funext a
     rw [evalAt_homog, projF_apply]
     by_cases ha : W a = N
-    · rw [if_pos ha, show N - W a = 0 by omega, pow_zero, one_mul]
-    · rw [if_neg ha]
+    · rw [ite_eq_left ha, show N - W a = 0 by omega, pow_zero, one_mul]
+    · rw [ite_eq_right ha]
       by_cases hlt : W a < N
       · rw [zero_pow (by omega), zero_mul]
       · rw [hv a (by omega), mul_zero]
@@ -346,10 +346,10 @@ theorem exists_eq_smul_of_evalAt_eq_zero {V : Submodule K (α → K)} {f : α �
         funext a
         simp only [coeffVec, coeff_divX]
         by_cases h : W a ≤ N
-        · rw [if_pos h, if_pos (by omega), show N + 1 - W a = N - W a + 1 by omega]
+        · rw [ite_eq_left h, ite_eq_left (by omega), show N + 1 - W a = N - W a + 1 by omega]
         · by_cases h' : W a = N + 1
-          · rw [if_neg h, if_pos (by omega), show N + 1 - W a = 0 by omega, h0a]
-          · rw [if_neg h, if_neg (by omega)]
+          · rw [ite_eq_right h, ite_eq_left (by omega), show N + 1 - W a = 0 by omega, h0a]
+          · rw [ite_eq_right h, ite_eq_right (by omega)]
       rw [this]
       exact hf (N + 1)
     · funext a

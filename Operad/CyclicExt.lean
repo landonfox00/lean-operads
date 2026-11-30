@@ -400,7 +400,7 @@ omit [Fintype X'] [DecidableEq X'] [Fintype Y'] [DecidableEq Y'] [Fintype Z] [De
 lemma ecomp_eq_compX (a : X) (b : Y) {r : X} (hr : r ≠ a) (x : C X) (y : C Y) :
     ecomp R a b x y = compX R a b r hr x y := by
   have h : ∃ r, r ≠ a := ⟨r, hr⟩
-  rw [ecomp, dif_pos h]
+  rw [ecomp, dite_eq_left h]
   exact compX_root a b _ hr x y
 
 omit [Fintype X'] [DecidableEq X'] [Fintype Y'] [DecidableEq Y'] [Fintype Z] [DecidableEq Z] in
@@ -410,7 +410,7 @@ lemma ecomp_eq_compY (a : X) (b : Y) {s : Y} (hs : s ≠ b) (x : C X) (y : C Y) 
   · obtain ⟨r, hr⟩ := h
     rw [ecomp_eq_compX a b hr, compX_eq_compY a b hr hs]
   · have h' : ∃ s, s ≠ b := ⟨s, hs⟩
-    rw [ecomp, dif_neg h, dif_pos h']
+    rw [ecomp, dite_eq_right h, dite_eq_left h']
     show SymSpecies.map (R := R) (V := C) (Equiv.sumComm _ _) (compX R b a _ _ y x) = _
     rw [compX_root b a h'.choose_spec hs y x]
 

@@ -405,7 +405,7 @@ theorem star_std (hg : ∀ (B : Type) [Fintype B] [DecidableEq B], ConvOp.IsParC
     rw [Fintype.card_fin] at hcO
     have hcond : p.1.rank none ≤ N - S'.card ∧ N - S'.card < N := by omega
     show SgnLin.repW f g (splitEquiv S') p q = plTN f g N (N - S'.card, p.1.rank none)
-    rw [plTN, dif_pos hcond]
+    rw [plTN, dite_eq_left hcond]
     refine repW_eq_of_fact f g ((hfact hf).trans ?_) ?_ ?_ ?_
     · exact (Subtype.ext (map_posEquivF _ _)).symm
     · rw [Fintype.card_fin]

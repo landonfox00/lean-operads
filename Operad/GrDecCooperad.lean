@@ -170,16 +170,16 @@ lemma parT_apply (b : Bool) (x : S A →₀ R) (a : S A) :
   | single s r =>
     rw [parT_single]
     by_cases h : (δ.app A s).tot = b
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       by_cases hs : s = a
       · subst hs
-        rw [if_pos h]
+        rw [ite_eq_left h]
       · rw [Finsupp.single_eq_of_ne (Ne.symm hs)]
         split_ifs <;> simp
-    · rw [if_neg h, Finsupp.zero_apply]
+    · rw [ite_eq_right h, Finsupp.zero_apply]
       by_cases hs : s = a
       · subst hs
-        rw [if_neg h]
+        rw [ite_eq_right h]
       · split_ifs <;> simp [Finsupp.single_eq_of_ne (Ne.symm hs)]
 
 /-- **Decomposition preserves parities.** -/
@@ -327,7 +327,7 @@ lemma decompT_single (i : A) (t : S (Without A i ⊕ B)) (r : R) :
   rw [decompT_apply, map_sum, Finsupp.finsetSum_apply]
   simp only [map_smul, Finsupp.smul_apply, tens_tmul_apply, Finsupp.single_apply, smul_eq_mul]
   by_cases h : SetOperad.comp i p q = t
-  · rw [if_pos h.symm, Finset.sum_eq_single (p, q)]
+  · rw [ite_eq_left h.symm, Finset.sum_eq_single (p, q)]
     · simp
     · rintro ⟨p', q'⟩ _ hne
       by_cases h1 : p' = p
@@ -337,7 +337,7 @@ lemma decompT_single (i : A) (t : S (Without A i ⊕ B)) (r : R) :
       · simp [h1]
     · intro hn
       exact absurd ((mem_fact_iff i t (p, q)).2 h) hn
-  · rw [if_neg (Ne.symm h), mul_zero]
+  · rw [ite_eq_right (Ne.symm h), mul_zero]
     refine (Finset.sum_eq_zero fun pq hpq => ?_).symm
     have hpq' : SetOperad.comp i pq.1 pq.2 = t := (mem_fact_iff i t pq).1 hpq
     by_cases h1 : pq.1 = p

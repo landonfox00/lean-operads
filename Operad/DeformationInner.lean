@@ -270,10 +270,10 @@ noncomputable def ofUnitF (θ : P Unit) : Fam P := fun A _ _ =>
   if h : Fintype.card A = 1 then map (R := R) (equivOfCardOne A h) θ else 0
 
 lemma ofUnitF_pos (θ : P Unit) {A : Type} [Fintype A] [DecidableEq A]
-    (h : Fintype.card A = 1) : ofUnitF R θ A = map (R := R) (equivOfCardOne A h) θ := dif_pos h
+    (h : Fintype.card A = 1) : ofUnitF R θ A = map (R := R) (equivOfCardOne A h) θ := dite_eq_left h
 
 lemma ofUnitF_neg (θ : P Unit) {A : Type} [Fintype A] [DecidableEq A]
-    (h : Fintype.card A ≠ 1) : ofUnitF R θ A = 0 := dif_neg h
+    (h : Fintype.card A ≠ 1) : ofUnitF R θ A = 0 := dite_eq_right h
 
 variable (R) in
 /-- **The invariant family of an operation with one input**, concentrated in arity one. -/
@@ -371,7 +371,7 @@ lemma isParC_unitC {p : Bool} {θ : P Unit} (hθ : GrOperad.par (R := R) p θ = 
   simp only [LinearMap.comp_apply, LinearMap.zero_apply] at h
   cases c
   · rw [counit_par_false, Bool.false_xor, hθ]
-  · rw [h, zero_smul, ← hθ, GrOperad.par_par, Bool.true_xor, if_neg (by cases p <;> decide),
+  · rw [h, zero_smul, ← hθ, GrOperad.par_par, Bool.true_xor, ite_eq_right (by cases p <;> decide),
       smul_zero]
 
 lemma par_unitC {p : Bool} {θ : P Unit} (hθ : GrOperad.par (R := R) p θ = θ) :

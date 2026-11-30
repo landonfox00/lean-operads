@@ -51,14 +51,14 @@ lemma SymAlgebra.act_fill (α : SymAlgebra R P V) (p : P A) (q : ∀ a, P (B a))
     congr 1
     funext c
     by_cases hc : c ∈ l
-    · rw [dif_pos hc, dif_pos (List.mem_cons_of_mem a hc)]
+    · rw [dite_eq_left hc, dite_eq_left (List.mem_cons_of_mem a hc)]
       congr 1
-    · rw [dif_neg hc]
+    · rw [dite_eq_right hc]
       by_cases hca : c = a
       · subst hca
-        rw [dif_pos List.mem_cons_self, feed_self]
+        rw [dite_eq_left List.mem_cons_self, feed_self]
         rfl
-      · rw [dif_neg (by simp [hca, hc]), feed_of_ne (show (Sum.inl ⟨c, hc⟩ : Stage B l)
+      · rw [dite_eq_right (by simp [hca, hc]), feed_of_ne (show (Sum.inl ⟨c, hc⟩ : Stage B l)
           ≠ Sum.inl ⟨a, ha⟩ from fun h => hca (congrArg Subtype.val (Sum.inl_injective h)))]
         rfl
 
@@ -73,7 +73,7 @@ theorem SymAlgebra.act_total (α : SymAlgebra R P V) (p : P A) (q : ∀ a, P (B 
     SymAlgebra.act_fill]
   congr 1
   funext a
-  rw [dif_pos (hc a)]
+  rw [dite_eq_left (hc a)]
   rfl
 
 end ActTotal

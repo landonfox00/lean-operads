@@ -102,29 +102,29 @@ lemma toList_comp (i : A) (ℓ : LinOrd A) (ℓ' : LinOrd B) :
       · subst ha
         subst ha'
         exact absurd h (ℓ.irrefl _)
-      · rw [dif_pos ha] at hx
-        rw [dif_neg ha', List.mem_singleton] at hy
+      · rw [dite_eq_left ha] at hx
+        rw [dite_eq_right ha', List.mem_singleton] at hy
         obtain ⟨b, -, rfl⟩ := List.mem_map.1 hx
         subst hy
         subst ha
         exact h
-      · rw [dif_neg ha, List.mem_singleton] at hx
-        rw [dif_pos ha'] at hy
+      · rw [dite_eq_right ha, List.mem_singleton] at hx
+        rw [dite_eq_left ha'] at hy
         obtain ⟨b, -, rfl⟩ := List.mem_map.1 hy
         subst hx
         subst ha'
         exact h
-      · rw [dif_neg ha, List.mem_singleton] at hx
-        rw [dif_neg ha', List.mem_singleton] at hy
+      · rw [dite_eq_right ha, List.mem_singleton] at hx
+        rw [dite_eq_right ha', List.mem_singleton] at hy
         subst hx
         subst hy
         exact h
   · rcases u with a | b
     · refine List.mem_flatMap.2 ⟨a.1, ℓ.mem_toList _, ?_⟩
-      rw [dif_neg a.2]
+      rw [dite_eq_right a.2]
       exact List.mem_singleton_self _
     · refine List.mem_flatMap.2 ⟨i, ℓ.mem_toList _, ?_⟩
-      rw [dif_pos rfl]
+      rw [dite_eq_left rfl]
       exact List.mem_map_of_mem (ℓ'.mem_toList b)
 
 /-! ## Ordered products -/
@@ -149,9 +149,9 @@ lemma oprod_comp (i : A) (ℓ : LinOrd A) (ℓ' : LinOrd B) (s : Without A i ⊕
   rw [Function.comp_apply]
   by_cases ha : a = i
   · subst ha
-    rw [dif_pos rfl, feed_self, List.map_map]
+    rw [dite_eq_left rfl, feed_self, List.map_map]
     rfl
-  · rw [dif_neg ha, feed_of_ne ha, List.map_singleton, List.prod_singleton]
+  · rw [dite_eq_right ha, feed_of_ne ha, List.map_singleton, List.prod_singleton]
 
 lemma oprod_one (s : Unit → M) : oprod LinOrd.one s = s () := by
   rw [oprod, toList_one, List.map_singleton, List.prod_singleton]
@@ -176,14 +176,14 @@ lemma eq_map_split (ℓ : LinOrd A) {a₀ : A} (h : ∀ b, b ≠ a₀ → ℓ.lt
       if hc : c = a₀ then Sum.inl ⟨0, by decide⟩ else Sum.inr ⟨c, hc⟩ := fun _ => rfl
   rw [map_lt, hsymm, hsymm, comp_lt]
   by_cases hb : b = a₀ <;> by_cases hb' : b' = a₀
-  · rw [dif_pos hb, dif_pos hb', hb, hb']
+  · rw [dite_eq_left hb, dite_eq_left hb', hb, hb']
     exact ⟨fun h' => absurd h' (ℓ.irrefl _), fun h' => absurd h' (lt_irrefl _)⟩
-  · rw [dif_pos hb, dif_neg hb', hb]
+  · rw [dite_eq_left hb, dite_eq_right hb', hb]
     exact ⟨fun _ => (by decide : (0 : Fin 2) < 1), fun _ => h b' hb'⟩
-  · rw [dif_neg hb, dif_pos hb', hb']
+  · rw [dite_eq_right hb, dite_eq_left hb', hb']
     exact ⟨fun h' => absurd (ℓ.trans _ _ _ h' (h b hb)) (ℓ.irrefl _),
       fun h' => absurd h' (by decide : ¬ ((1 : Fin 2) < 0))⟩
-  · rw [dif_neg hb, dif_neg hb']
+  · rw [dite_eq_right hb, dite_eq_right hb']
     rfl
 
 lemma toList_split (ℓ : LinOrd A) {a₀ : A} (h : ∀ b, b ≠ a₀ → ℓ.lt a₀ b) :
@@ -191,7 +191,7 @@ lemma toList_split (ℓ : LinOrd A) {a₀ : A} (h : ∀ b, b ≠ a₀ → ℓ.lt
   conv_lhs => rw [ℓ.eq_map_split h]
   rw [toList_map, toList_comp, toList_std,
     show List.finRange 2 = [0, 1] by decide, insList, List.flatMap_cons, List.flatMap_cons,
-    List.flatMap_nil, dif_neg (by decide), dif_pos rfl, List.append_nil, List.map_append,
+    List.flatMap_nil, dite_eq_right (by decide), dite_eq_left rfl, List.append_nil, List.map_append,
     List.map_map]
   rfl
 

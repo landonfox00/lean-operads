@@ -598,7 +598,7 @@ theorem exists_graft {a : ℕ} : ∀ (t : LTree E), t.IsShuffle → t.labels.Nod
         · intro b hb
           simp only [labels_node, List.mem_append] at hb
           exact hb.elim (hsa b) (hra b)
-        · rw [graft_node_succ, if_pos hp, hg]
+        · rw [graft_node_succ, ite_eq_left hp, hg]
     · have har : a ∈ r.labels := ha.resolve_left hal
       cases r with
       | leaf c =>
@@ -622,7 +622,7 @@ theorem exists_graft {a : ℕ} : ∀ (t : LTree E), t.IsShuffle → t.labels.Nod
         · intro b hb
           simp only [labels_node, List.mem_append] at hb
           exact hb.elim (hla b) (hsa b)
-        · rw [graft_node_succ, if_neg (by omega), show l.size + p - l.size = p by omega, hg]
+        · rw [graft_node_succ, ite_eq_right (by omega), show l.size + p - l.size = p by omega, hg]
 
 lemma size_of_perm {t : LTree E} {n : ℕ} (h : t.labels.Perm (List.range (n + 1))) :
     t.size = 2 * n + 1 := by

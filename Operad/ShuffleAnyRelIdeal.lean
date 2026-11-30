@@ -113,7 +113,7 @@ lemma par_labBasis {Y : Finset ℕ} (b : Bool) (x : FreeGrL K E (Lab Y)) :
     (labBasis c hc Y).ext h0
   have htrue : GrOperad.par (R := K) (P := FreeGrL K E) (A := Lab Y) true = 0 :=
     (labBasis c hc Y).ext fun t => by
-      rw [← h0 t, GrOperad.par_par, if_neg (by decide), LinearMap.zero_apply]
+      rw [← h0 t, GrOperad.par_par, ite_eq_right (by decide), LinearMap.zero_apply]
   cases b
   · exact LinearMap.congr_fun hfalse x
   · exact LinearMap.congr_fun htrue x
@@ -326,7 +326,7 @@ def valFn {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y) (a : ℕ) : ℕ :=
 omit [IsEmpty (T 0)] in
 lemma valFn_fin {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y) (j : Fin n) :
     valFn e₀ j = (e₀ j).1 := by
-  rw [valFn, dif_pos j.2]
+  rw [valFn, dite_eq_left j.2]
 
 omit [IsEmpty (T 0)] in
 lemma strictMonoOn_valFn {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y)
@@ -335,7 +335,7 @@ lemma strictMonoOn_valFn {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y)
   intro a ha b hb hab
   have ha' := Finset.mem_range.1 (Finset.mem_coe.1 ha)
   have hb' := Finset.mem_range.1 (Finset.mem_coe.1 hb)
-  rw [valFn, dif_pos ha', valFn, dif_pos hb']
+  rw [valFn, dite_eq_left ha', valFn, dite_eq_left hb']
   exact hmono (show (⟨a, ha'⟩ : Fin n) < ⟨b, hb'⟩ from hab)
 
 omit [IsEmpty (T 0)] in
@@ -345,7 +345,7 @@ lemma image_valFn {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y) :
   rw [Finset.mem_image]
   constructor
   · rintro ⟨a, ha, rfl⟩
-    rw [valFn, dif_pos (Finset.mem_range.1 ha)]
+    rw [valFn, dite_eq_left (Finset.mem_range.1 ha)]
     exact (e₀ _).2
   · intro hy
     refine ⟨(e₀.symm ⟨y, hy⟩ : ℕ), Finset.mem_range.2 (e₀.symm ⟨y, hy⟩).2, ?_⟩
@@ -433,7 +433,7 @@ lemma relabelM_idLab (k : ℕ) (hmono : StrictMono fun j => (idLab k j).1) :
       (image_valFn (idLab k)) = id :=
   funext fun m => Subtype.ext (relabel_id fun a ha => by
     have ha' := Finset.mem_range.1 (m.mem_labels.1 ha)
-    rw [valFn, dif_pos ha']
+    rw [valFn, dite_eq_left ha']
     rfl)
 
 /-- The coordinates on the leaves `0, …, k - 1` are the coordinates in `tBasisN`. -/

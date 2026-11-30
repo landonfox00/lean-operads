@@ -251,19 +251,19 @@ lemma factor_ownGen {A : Type} [Fintype A] [DecidableEq A] (L : LinOrd A) (m : V
           = extY (R := R) f yy₀ a₀ a := fun yy₀ hyy₀ a => by
       by_cases h : a₀ = a
       · subst h
-        rw [update_self, extY, dif_pos rfl, ← GrOperad.map_par, GrOperad.par_one]
-      · rw [update_of_ne (Ne.symm h), extY, dif_neg h, ← GrOperad.map_par, hyy₀]
+        rw [update_self, extY, dite_eq_left rfl, ← GrOperad.map_par, GrOperad.par_one]
+      · rw [update_of_ne (Ne.symm h), extY, dite_eq_right h, ← GrOperad.map_par, hyy₀]
     have h1 := ih (Ext f a₀) (extOwner f a₀) (extY (R := R) f yy a₀) (extY (R := R) f yy' a₀)
       (update c a₀ false) (hpar yy hyy) (hpar yy' hyy')
       (fun a ha => by
         by_cases h : a₀ = a
-        · rw [extY, extY, dif_pos h, dif_pos h]
-        · rw [extY, extY, dif_neg h, dif_neg h,
+        · rw [extY, extY, dite_eq_left h, dite_eq_left h]
+        · rw [extY, extY, dite_eq_right h, dite_eq_right h,
             he a (by simp [Finset.mem_insert, Ne.symm h, ha])])
       (fun a => by
         by_cases h : a₀ = a
-        · rw [extY, extY, dif_pos h, dif_pos h]
-        · rw [extY, extY, dif_neg h, dif_neg h, π.app_map, π.app_map, hπ])
+        · rw [extY, extY, dite_eq_left h, dite_eq_left h]
+        · rw [extY, extY, dite_eq_right h, dite_eq_right h, π.app_map, π.app_map, hπ])
     have e1 := map_act_ext L m f yy c hyy a₀
     have e2 := map_act_ext L m f yy' c hyy' a₀
     have h2 : (∏ a, σ R ((c a₀ && ltB L a₀ a) && c a)) • T S (mk R (ownGen L m f yy))

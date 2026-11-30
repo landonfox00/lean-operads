@@ -150,15 +150,15 @@ lemma modelSum_comm (c : ℕ → R) {n : ℕ} (i j k : Fin n) (v : Fin n → R �
   congr 1
   refine Prod.ext ?_ ?_ <;> simp [hL] <;> ring
 
-lemma modelInn_two (c : ℕ → R) (a : R × R) (α : R) : modelInn c 2 a α = a := if_pos rfl
+lemma modelInn_two (c : ℕ → R) (a : R × R) (α : R) : modelInn c 2 a α = a := ite_eq_left rfl
 
 lemma modelInn_of_ne (c : ℕ → R) {m : ℕ} (hm : m ≠ 2) (a : R × R) (α : R) :
-    modelInn c m a α = (c m * α) • (1 : R × R) := if_neg hm
+    modelInn c m a α = (c m * α) • (1 : R × R) := ite_eq_right hm
 
-lemma modelOut_two (c : ℕ → R) (z b : R × R) (β : R) : modelOut c 2 z b β = z * b := if_pos rfl
+lemma modelOut_two (c : ℕ → R) (z b : R × R) (β : R) : modelOut c 2 z b β = z * b := ite_eq_left rfl
 
 lemma modelOut_of_ne (c : ℕ → R) {m : ℕ} (hm : m ≠ 2) (z b : R × R) (β : R) :
-    modelOut c m z b β = (c m * (hL R z * β)) • (1 : R × R) := if_neg hm
+    modelOut c m z b β = (c m * (hL R z * β)) • (1 : R × R) := ite_eq_right hm
 
 /-- **The WDVV sum of the model in arity at least four**: only `S = {i, j}` and the complement of
 `{k}` contribute, the other composites having two operations of arity at least three, the inner
@@ -175,7 +175,7 @@ lemma sum_wVal_model (c : ℕ → R) {n : ℕ} (hn : 4 ≤ n) {i j k : Fin n} (h
   have hS₂c : (({k} : Finset (Fin n))ᶜ)ᶜ.card = 1 := by
     rw [compl_compl, Finset.card_singleton]
   rw [Finset.sum_eq_add ({i, j} : Finset (Fin n)) ({k}ᶜ)]
-  · rw [wVal_model, wVal_model, if_pos ⟨by omega, by omega⟩, if_pos ⟨by omega, by omega⟩, hS₁,
+  · rw [wVal_model, wVal_model, ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩, hS₁,
       hS₁c, hS₂, hS₂c, modelInn_two, modelOut_of_ne c (by omega), modelInn_of_ne c (by omega),
       modelOut_two, show n - 2 + 1 = n - 1 by omega, Finset.prod_pair hij,
       prod_compl_pair hik hjk, prod_compl_singleton hij hik hjk, compl_compl,
@@ -216,7 +216,7 @@ lemma sum_wVal_model_three (c : ℕ → R) {i j k : Fin 3} (hij : i ≠ j) (hik 
     revert i j k
     decide
   rw [HyperCom.filter_pair _ _ _ hij hik hjk, Finset.sum_singleton, wVal_model, hc,
-    Finset.card_pair hij, Finset.card_singleton, if_pos ⟨le_rfl, le_rfl⟩, modelInn_two,
+    Finset.card_pair hij, Finset.card_singleton, ite_eq_left ⟨le_rfl, le_rfl⟩, modelInn_two,
     modelOut_two, Finset.prod_pair hij, Finset.prod_singleton]
 
 /-- **A hypercommutative algebra on `R × R`**: the product in arity two, and

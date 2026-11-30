@@ -141,27 +141,27 @@ theorem d₀_hTree_add {x : BarTree E} (hnd : x.labels.Nodup) (hx : rootFlag x =
   by_cases hc : k₀ ∈ cutKeys x
   · -- the least mergeable edge is cut: only the merge along it survives the homotopy
     have hh : hTree K L x = 0 := by
-      simp only [hTree, ← hT, dif_pos hne, ← hk₀def, if_pos hc]
+      simp only [hTree, ← hT, dite_eq_left hne, ← hk₀def, ite_eq_left hc]
     rw [hh, map_zero, zero_add, d₀Tree, map_sum]
     rw [Finset.sum_eq_single k₀]
-    · rw [map_smul, hL_single, one_smul, hTree, full_mergeK, ← hT, dif_pos hne, ← hk₀def,
-        cutKeys_mergeK x hnd hc, if_neg (Finset.notMem_erase k₀ _), cutK_mergeK hnd hx hc,
+    · rw [map_smul, hL_single, one_smul, hTree, full_mergeK, ← hT, dite_eq_left hne, ← hk₀def,
+        cutKeys_mergeK x hnd hc, ite_eq_right (Finset.notMem_erase k₀ _), cutK_mergeK hnd hx hc,
         smul_smul, sgn_mul_self, one_smul]
     · intro k hk hkk
       have hk' := (Finset.mem_filter.1 hk).1
-      rw [map_smul, hL_single, one_smul, hTree, full_mergeK, ← hT, dif_pos hne, ← hk₀def,
-        cutKeys_mergeK x hnd hk', if_pos (Finset.mem_erase.2 ⟨Ne.symm hkk, hc⟩), smul_zero]
+      rw [map_smul, hL_single, one_smul, hTree, full_mergeK, ← hT, dite_eq_left hne, ← hk₀def,
+        cutKeys_mergeK x hnd hk', ite_eq_left (Finset.mem_erase.2 ⟨Ne.symm hkk, hc⟩), smul_zero]
     · intro h
       exact absurd (Finset.mem_filter.2 ⟨hc, hk₀N⟩) h
   · -- the least mergeable edge is uncut: cut it
     set y := cutK x k₀ with hy
     have hcy : cutKeys y = insert k₀ (cutKeys x) := cutKeys_cutK hnd hk₀E
     have hh : hTree K L x = sgn K y k₀ • Finsupp.single y 1 := by
-      simp only [hTree, ← hT, dif_pos hne, ← hk₀def, if_neg hc, hy]
+      simp only [hTree, ← hT, dite_eq_left hne, ← hk₀def, ite_eq_right hc, hy]
     have hfy : y.mapDec Prod.fst = T := full_cutK k₀ x
     have hfilter : (cutKeys y).filter (· ∈ Nkeys L (y.mapDec Prod.fst)) =
         insert k₀ ((cutKeys x).filter (· ∈ Nkeys L T)) := by
-      rw [hfy, hcy, Finset.filter_insert, if_pos hk₀N]
+      rw [hfy, hcy, Finset.filter_insert, ite_eq_left hk₀N]
     have hnot : k₀ ∉ (cutKeys x).filter (· ∈ Nkeys L T) := fun h => hc (Finset.mem_filter.1 h).1
     rw [hh, map_smul, d₀_single, one_smul, d₀Tree, hfilter, Finset.sum_insert hnot,
       mergeK_cutK hx hc, d₀Tree, map_sum, smul_add, smul_smul, sgn_mul_self, one_smul,
@@ -178,18 +178,18 @@ theorem d₀_hTree_add {x : BarTree E} (hnd : x.labels.Nodup) (hx : rootFlag x =
     have hk₀z : k₀ ∉ cutKeys z := by rw [hcz]; exact fun h => hc (Finset.mem_of_mem_erase h)
     have hfz : z.mapDec Prod.fst = T := by rw [hz]; exact full_mergeK k x
     have hhz : hTree K L z = sgn K (cutK z k₀) k₀ • Finsupp.single (cutK z k₀) 1 := by
-      simp only [hTree, hfz, dif_pos hne, ← hk₀def, if_neg hk₀z]
+      simp only [hTree, hfz, dite_eq_left hne, ← hk₀def, ite_eq_right hk₀z]
     have hnz : z.labels.Nodup := by rw [hz, labels_mergeK]; exact hnd
     have hk₀Ez : k₀ ∈ (z.mapDec Prod.fst).edgeKeys := by rw [hz, full_mergeK]; exact hk₀E
     have hs1 : sgn K (cutK z k₀) k₀ = sgn K y k₀ := by
-      rw [sgn_cutK K hnz hk₀Ez hk₀z, sgn_cutK K hnd hk₀E hc, if_neg (lt_irrefl _), one_mul,
+      rw [sgn_cutK K hnz hk₀Ez hk₀z, sgn_cutK K hnd hk₀E hc, ite_eq_right (lt_irrefl _), one_mul,
         one_mul]
       unfold sgn
       have hnk : k ∉ (cutKeys x).filter (· < k₀) := fun h =>
         absurd (Finset.mem_filter.1 h).2 (not_lt.2 hlt.le)
       rw [hcz, Finset.filter_erase, Finset.erase_eq_of_notMem hnk]
     have hs2 : sgn K y k = -sgn K x k := by
-      rw [hy, sgn_cutK K hnd hk₀E hc, if_pos hlt, neg_one_mul]
+      rw [hy, sgn_cutK K hnd hk₀E hc, ite_eq_left hlt, neg_one_mul]
     rw [map_smul, hL_single, one_smul, hhz, hs1, hs2, mergeK_cutK_comm hkk, ← hz, smul_smul,
       smul_smul, ← add_smul]
     rw [mul_neg, mul_comm (sgn K x k), neg_add_cancel, zero_smul]
@@ -332,7 +332,7 @@ theorem plug_topAux : ∀ y : BarTree E, y.labels.Nodup → (unflag (topAux y)).
     · have hd' : d.2 = false := by simpa using hd
       have hl := plug_topAux l (List.nodup_append.1 hnd).1
       have hr := plug_topAux r (List.nodup_append.1 hnd).2.1
-      simp only [topAux, hd', Bool.false_eq_true, if_false, mapDec_node, plug]
+      simp only [topAux, hd', Bool.false_eq_true, ite_false, mapDec_node, plug]
       have el : (unflag (topAux l)).plug (hangAux (node d l r)) = l := by
         refine (plug_congr fun a ha => ?_).trans hl
         rw [labels_mapDec] at ha
@@ -356,7 +356,7 @@ theorem plug_top (y : BarTree E) (hnd : y.labels.Nodup) :
   | leaf => rfl
   | node d l r =>
     have := plug_topAux (node (d.1, false) l r) hnd
-    simp only [topAux, Bool.false_eq_true, if_false, mapDec_node, plug, hangAux] at this
+    simp only [topAux, Bool.false_eq_true, ite_false, mapDec_node, plug, hangAux] at this
     simp only [top, liftW, plug, rootFlag]
     simp only [node.injEq] at this
     have e : hang (node d l r) =
@@ -378,14 +378,14 @@ lemma pick_append (ins : ℕ → BarTree E) (a : ℕ) : ∀ ks ks' : List ℕ,
     simp only [List.cons_append, pick, List.flatMap_cons, List.mem_append]
     by_cases h : a ∈ (topAux (ins k)).labels
     · simp [h]
-    · simp only [h, if_false, false_or]
+    · simp only [h, ite_false, false_or]
       exact pick_append ins a ks ks'
 
 lemma topAux_plug_unflag (ins : ℕ → BarTree E) :
     ∀ m : LTree E, topAux ((unflag m).plug ins) = m.plug fun k => topAux (ins k)
   | leaf _ => rfl
   | node e l r => by
-    simp only [mapDec_node, plug, topAux, Bool.false_eq_true, if_false]
+    simp only [mapDec_node, plug, topAux, Bool.false_eq_true, ite_false]
     rw [topAux_plug_unflag ins l, topAux_plug_unflag ins r]
 
 lemma labels_topAux_plug_unflag (ins : ℕ → BarTree E) (m : LTree E) :
@@ -400,7 +400,7 @@ lemma hangAux_plug_unflag (ins : ℕ → BarTree E) (a : ℕ) :
     · rfl
     · exact hangAux_of_not_mem _ a h
   | node e l r => by
-    simp only [mapDec_node, plug, hangAux, Bool.false_eq_true, if_false, labels_node,
+    simp only [mapDec_node, plug, hangAux, Bool.false_eq_true, ite_false, labels_node,
       pick_append, labels_topAux_plug_unflag]
     rw [hangAux_plug_unflag ins a l, hangAux_plug_unflag ins a r]
 
@@ -443,14 +443,14 @@ lemma winIns_top : ∀ (y : BarTree E) (s : Bool), y.IsEdgeRoot s →
     (top y).IsEdgeRoot s ∧ (top y).winIns s = fun k => topAux (y.winIns s k)
   | node d (node f a b) e, false, _, hf => by
     simp only [subtreeAt, rootFlag] at hf
-    simp only [top, topAux, hf, Bool.false_eq_true, if_false]
+    simp only [top, topAux, hf, Bool.false_eq_true, ite_false]
     refine ⟨trivial, ?_⟩
     funext k
     simp only [winIns, winInputs, minLabel_topAux, ins3]
     split_ifs <;> rfl
   | node d e (node f a b), true, _, hf => by
     simp only [subtreeAt, rootFlag] at hf
-    simp only [top, topAux, hf, Bool.false_eq_true, if_false]
+    simp only [top, topAux, hf, Bool.false_eq_true, ite_false]
     have e1 : (node d.1 (topAux e) (node f.1 (topAux a) (topAux b))).winInputs true =
         (topAux e, topAux a, topAux b) := by cases topAux e <;> rfl
     have e2 : (node d e (node f a b)).winInputs true = (e, a, b) := by cases e <;> rfl
@@ -560,7 +560,7 @@ theorem top_hang_substBar : ∀ (p : List Bool) (y : BarTree E) (s : Bool), y.Is
               exact ⟨topAux_cut ht, hangAux_cut ht⟩
         obtain ⟨htl, hhl⟩ := hcut l hc
         have hyl : hang (node d l r) l.minLabel = l := by
-          rw [hang_eq, if_pos (by simp [htl]), hhl, if_pos rfl]
+          rw [hang_eq, ite_eq_left (by simp [htl]), hhl, ite_eq_left rfl]
         refine Or.inr ⟨l.minLabel, p, by rw [hyl]; exact hl, by rw [hyl]; exact hsize,
           by rw [hyl]; exact hls, by rw [hyl]; exact hlnd, by simp [top, htl],
           fun σ => ⟨?_, ?_⟩⟩
@@ -593,7 +593,7 @@ theorem top_hang_substBar : ∀ (p : List Bool) (y : BarTree E) (s : Bool), y.Is
               hangAux_eq_hang ((hroot σ).trans hc'), (hσ σ).2, topAux_eq_top hc',
               hangAux_eq_hang hc']
         · have hya : hang (node d l r) a = hang l a := by
-            rw [hang_eq, if_pos (by rw [topAux_eq_top hc']; exact ha), hangAux_eq_hang hc']
+            rw [hang_eq, ite_eq_left (by rw [topAux_eq_top hc']; exact ha), hangAux_eq_hang hc']
           refine Or.inr ⟨a, q, by rw [hya]; exact hq, by rw [hya]; exact hsz.trans hsize,
             by rw [hya]; exact hhs, by rw [hya]; exact hhnd, ?_, fun σ => ⟨?_, ?_⟩⟩
           · simp only [top, labels_node, List.mem_append]
@@ -634,7 +634,7 @@ theorem top_hang_substBar : ∀ (p : List Bool) (y : BarTree E) (s : Bool), y.Is
         have hnl : r.minLabel ∉ (topAux l).labels := fun h' =>
           hdisj _ h' (by simp [htr])
         have hyr : hang (node d l r) r.minLabel = r := by
-          rw [hang_eq, if_neg hnl, hhr, if_pos rfl]
+          rw [hang_eq, ite_eq_right hnl, hhr, ite_eq_left rfl]
         refine Or.inr ⟨r.minLabel, p, by rw [hyr]; exact hr, by rw [hyr]; exact hsize,
           by rw [hyr]; exact hrs, by rw [hyr]; exact hrnd, by simp [top, htr],
           fun σ => ⟨?_, ?_⟩⟩
@@ -666,7 +666,7 @@ theorem top_hang_substBar : ∀ (p : List Bool) (y : BarTree E) (s : Bool), y.Is
         · have hna : a ∉ (topAux l).labels := fun h' =>
             hdisj a h' (by rw [topAux_eq_top hc']; exact ha)
           have hya : hang (node d l r) a = hang r a := by
-            rw [hang_eq, if_neg hna, hangAux_eq_hang hc']
+            rw [hang_eq, ite_eq_right hna, hangAux_eq_hang hc']
           refine Or.inr ⟨a, q, by rw [hya]; exact hq, by rw [hya]; exact hsz.trans hsize,
             by rw [hya]; exact hhs, by rw [hya]; exact hhnd, ?_, fun σ => ⟨?_, ?_⟩⟩
           · simp only [top, labels_node, List.mem_append]
@@ -815,7 +815,7 @@ lemma key_not_mem_cutKeys_left {d d' : E × Bool} {a b r : BarTree E}
     · exact key_not_mem_left d (node d' a b) r
         (Finset.mem_singleton.1 h ▸ by simp [nodeKeys])
     · simp at h
-  · rw [cutKeys, if_neg (by simp [hd]), Finset.empty_union, Finset.mem_union] at h
+  · rw [cutKeys, ite_eq_right (by simp [hd]), Finset.empty_union, Finset.mem_union] at h
     rcases h with h | h
     · exact key_not_mem_left d' a b (cutKeys_subset a h)
     · exact key_not_mem_right d' a b (cutKeys_subset b h)
@@ -832,7 +832,7 @@ lemma key_not_mem_cutKeys_right {d d' : E × Bool} {a b l : BarTree E}
         (Finset.mem_singleton.1 h ▸ by simp [nodeKeys])
     · simp at h
   · exact Finset.disjoint_left.1 (disjoint_nodeKeys hnd) (cutKeys_subset l h) (by simp [nodeKeys])
-  · rw [cutKeys, if_neg (by simp [hd]), Finset.empty_union, Finset.mem_union] at h
+  · rw [cutKeys, ite_eq_right (by simp [hd]), Finset.empty_union, Finset.mem_union] at h
     rcases h with h | h
     · exact key_not_mem_left d' a b (cutKeys_subset a h)
     · exact key_not_mem_right d' a b (cutKeys_subset b h)

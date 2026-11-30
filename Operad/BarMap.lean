@@ -153,7 +153,7 @@ theorem relabel_contr
   · rcases hc : t.cutV k with ⟨y, z, p⟩
     rw [contr_eq μ hk hc, contr_eq μ' (by rwa [weight_relabel]) (cutV_relabel f hk hc),
       relabel_mgraft f hμ]
-  · rw [contr, if_neg hk, contr, if_neg (by rwa [weight_relabel])]
+  · rw [contr, ite_eq_right hk, contr, ite_eq_right (by rwa [weight_relabel])]
 
 section Parity
 
@@ -363,7 +363,7 @@ lemma genMap_barMerge {k l : ℕ} (x : BarT I k) (j : ℕ) (y : BarT I l) (m : �
       rw [map_smul, φ.app_map, φ.app_comp]
       rfl
     · unfold barMerge
-      rw [dif_neg h, dif_neg h]
+      rw [dite_eq_right h, dif_neg h]
       exact map_zero _
   · show (barMerge I k l x j y m).1.2
       = (barMerge I' k l (FreeGrL.genMap (mapGen φ hφ) k x) j

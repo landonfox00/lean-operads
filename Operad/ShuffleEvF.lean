@@ -91,7 +91,7 @@ lemma mapV_node {k : ℕ} (β : B k) (c : Fin k → STree B) :
     rw [mapV_node]
     by_cases hk : 0 < k
     · rw [first_node _ _ hk, first_node _ _ hk, first_mapV]
-    · simp only [first, dif_neg hk]
+    · simp only [first, dite_eq_right hk]
 
 lemma isShuffle_mapV : ∀ t : STree B, (t.mapV g).IsShuffle ↔ t.IsShuffle
   | leaf _ => Iff.rfl

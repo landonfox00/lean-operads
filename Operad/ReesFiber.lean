@@ -305,13 +305,13 @@ theorem symb_zero_eq_zero_iff {A : Type} [Fintype A] [DecidableEq A] (x : Φ.F 0
   constructor
   · rintro ⟨h0, -⟩
     refine Subtype.ext ?_
-    rw [reesSingle, PolyOp.coeff_single, if_pos rfl] at h0
+    rw [reesSingle, PolyOp.coeff_single, ite_eq_left rfl] at h0
     exact h0
   · rintro rfl
     refine ⟨?_, fun p => ?_⟩
-    · rw [reesSingle, PolyOp.coeff_single, if_pos rfl]
+    · rw [reesSingle, PolyOp.coeff_single, ite_eq_left rfl]
       rfl
-    · rw [reesSingle, PolyOp.coeff_single, if_neg (Nat.succ_ne_zero p).symm]
+    · rw [reesSingle, PolyOp.coeff_single, ite_eq_right (Nat.succ_ne_zero p).symm]
       exact (Φ.F p A).zero_mem
 
 /-- **The kernel of the symbol of degree `p + 1`** is the filtration degree `p`: the component
@@ -322,10 +322,10 @@ theorem symb_succ_eq_zero_iff {p : ℕ} {A : Type} [Fintype A] [DecidableEq A]
   constructor
   · rintro ⟨-, h1⟩
     have := h1 p
-    rwa [reesSingle, PolyOp.coeff_single, if_pos rfl] at this
+    rwa [reesSingle, PolyOp.coeff_single, ite_eq_left rfl] at this
   · intro hx
     refine ⟨?_, fun q => ?_⟩
-    · rw [reesSingle, PolyOp.coeff_single, if_neg (Nat.succ_ne_zero p)]
+    · rw [reesSingle, PolyOp.coeff_single, ite_eq_right (Nat.succ_ne_zero p)]
     · rw [reesSingle, PolyOp.coeff_single]
       split_ifs with h
       · rw [← Nat.succ_injective h]
@@ -363,11 +363,11 @@ theorem symb_eq_zero_of_sum {A : Type} [Fintype A] [DecidableEq A] (s : Finset �
   rcases p with _ | p
   · refine (Φ.symb_zero_eq_zero_iff _).2 (Subtype.ext ?_)
     have h0 : (if 0 ∈ s then (x 0).1 else 0) = 0 := (hc 0).symm.trans hm.1
-    rwa [if_pos hp] at h0
+    rwa [ite_eq_left hp] at h0
   · refine (Φ.symb_succ_eq_zero_iff _).2 ?_
     have h1 : (if p + 1 ∈ s then (x (p + 1)).1 else 0) ∈ Φ.F p A :=
       Eq.mp (congrArg (· ∈ Φ.F p A) (hc (p + 1))) (hm.2 p)
-    rwa [if_pos hp] at h1
+    rwa [ite_eq_left hp] at h1
 
 end SymOperadFiltration
 

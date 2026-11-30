@@ -106,7 +106,7 @@ theorem isLeading_fiberKer_iff [Nontrivial K] (f : X → Option Y) (x : X) :
       exact absurd (Finset.mem_filter.2 ⟨Finset.mem_univ x, hy⟩) hxs
   · rintro (h | ⟨x', hx', h⟩)
     · refine ⟨Pi.single x 1, fun y => ?_, by simp, fun z hz => ?_⟩
-      · rw [Finset.sum_pi_single', if_neg]
+      · rw [Finset.sum_pi_single', ite_eq_right]
         rw [Finset.mem_filter, h]
         simp
       · simp [hz.ne']

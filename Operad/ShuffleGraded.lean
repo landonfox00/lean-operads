@@ -53,9 +53,9 @@ lemma wproj_wproj (M N : ℕ) (v : α →₀ K) :
   ext x
   by_cases hMN : M = N
   · subst hMN
-    simp only [wproj_apply, if_true]
+    simp only [wproj_apply, ite_true]
     split_ifs <;> rfl
-  · rw [if_neg hMN, wproj_apply, wproj_apply]
+  · rw [ite_eq_right hMN, wproj_apply, wproj_apply]
     split_ifs with h1 h2
     · exact absurd (h2.symm.trans h1) hMN
     · rfl
@@ -112,14 +112,14 @@ lemma grLe_le_ker (V : Submodule K (α →₀ K)) (m : ℕ) :
     grLe K W V m ≤ LinearMap.ker (wproj K W (m + 1)) := by
   refine Finset.sup_le fun N hN => Submodule.map_le_iff_le_comap.2 fun _ _ => ?_
   rw [Submodule.mem_comap, LinearMap.mem_ker, wproj_wproj,
-    if_neg (by rw [Finset.mem_range] at hN; omega)]
+    ite_eq_right (by rw [Finset.mem_range] at hN; omega)]
 
 lemma disjoint_grLe (V : Submodule K (α →₀ K)) (m : ℕ) :
     grLe K W V m ⊓ (filt K W V (m + 1)).map (wproj K W (m + 1)) = ⊥ := by
   refine (Submodule.eq_bot_iff _).2 fun x hx => ?_
   obtain ⟨hx1, v, -, rfl⟩ := hx
   have := grLe_le_ker V m hx1
-  rwa [LinearMap.mem_ker, wproj_wproj, if_pos rfl] at this
+  rwa [LinearMap.mem_ker, wproj_wproj, ite_eq_left rfl] at this
 
 
 section Finrank
@@ -140,7 +140,7 @@ lemma wproj_eq_self_of_filt_zero {v : α →₀ K} (hv : v ∈ filt K W V 0) : w
   split_ifs with hx
   · rfl
   · have h := congrArg (fun f => f x) ((mem_filt.1 hv).2 (W x) (Nat.pos_of_ne_zero hx))
-    simp only [wproj_apply, if_true, Finsupp.coe_zero, Pi.zero_apply] at h
+    simp only [wproj_apply, ite_true, Finsupp.coe_zero, Pi.zero_apply] at h
     exact h.symm
 
 /-- **The pieces of weight at most `m` of the associated graded have the dimension of the

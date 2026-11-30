@@ -61,14 +61,14 @@ lemma rank_comp_inr (i : A) (x : LinOrd A) (y : LinOrd B) (b : B) :
     (fun a => if x.lt a i then 1 else 0)]
   refine Finset.sum_filter_of_ne fun a _ ha => ?_
   rintro rfl
-  exact ha (if_neg (x.irrefl a))
+  exact ha (ite_eq_right (x.irrefl a))
 
 lemma rank_comp_inl_of_lt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i)
     (h : x.lt a.1 i) : (comp i x y).rank (Sum.inl a) = x.rank a.1 := by
   classical
   rw [rank_eq_sum, rank_eq_sum, Fintype.sum_sum_type]
   have h2 : (∑ b : B, if (comp i x y).lt (Sum.inr b) (Sum.inl a) then 1 else 0) = 0 := by
-    refine Finset.sum_eq_zero fun b _ => if_neg ?_
+    refine Finset.sum_eq_zero fun b _ => ite_eq_right ?_
     exact fun h' => x.irrefl _ (x.trans _ _ _ h h')
   rw [h2, add_zero]
   show (∑ a' : Without A i, if x.lt a'.1 a.1 then 1 else 0) = _
@@ -76,7 +76,7 @@ lemma rank_comp_inl_of_lt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i
     (fun a' => if x.lt a' a.1 then 1 else 0)]
   refine Finset.sum_filter_of_ne fun a' _ ha' => ?_
   rintro rfl
-  exact ha' (if_neg fun h' => x.irrefl _ (x.trans _ _ _ h h'))
+  exact ha' (ite_eq_right fun h' => x.irrefl _ (x.trans _ _ _ h h'))
 
 lemma rank_comp_inl_of_gt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i)
     (h : x.lt i a.1) :
@@ -86,7 +86,7 @@ lemma rank_comp_inl_of_gt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i
   have h2 : (∑ b : B, if (comp i x y).lt (Sum.inr b) (Sum.inl a) then 1 else 0)
       = Fintype.card B := by
     refine (Finset.sum_congr rfl fun b _ =>
-      if_pos (show (comp i x y).lt (Sum.inr b) (Sum.inl a) from h)).trans ?_
+      ite_eq_left (show (comp i x y).lt (Sum.inr b) (Sum.inl a) from h)).trans ?_
     simp
   rw [h2]
   have h1 : (∑ a' : Without A i, if (comp i x y).lt (Sum.inl a') (Sum.inl a) then 1 else 0) + 1
@@ -94,7 +94,7 @@ lemma rank_comp_inl_of_gt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i
     show (∑ a' : Without A i, if x.lt a'.1 a.1 then 1 else 0) + 1 = _
     rw [← Finset.sum_subtype (Finset.univ.filter (· ≠ i)) (by simp)
       (fun a' => if x.lt a' a.1 then 1 else 0), Finset.filter_ne',
-      ← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ i), if_pos h]
+      ← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ i), ite_eq_left h]
   omega
 
 end Sym.LinOrd
@@ -107,7 +107,7 @@ lemma rank_std (n : ℕ) (k : Fin n) : (std n).rank k = k :=
 lemma rank_one (u : Unit) : LinOrd.one.rank u = 0 := by
   classical
   rw [rank_eq_sum]
-  exact Finset.sum_eq_zero fun _ _ => if_neg id
+  exact Finset.sum_eq_zero fun _ _ => ite_eq_right id
 
 lemma toRank_apply {A : Type} [Fintype A] (x : LinOrd A) (a : A) :
     (x.toRank a : ℕ) = x.rank a := rfl

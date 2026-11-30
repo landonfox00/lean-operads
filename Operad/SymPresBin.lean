@@ -461,13 +461,13 @@ theorem shEv_sortL : ∀ (t : LTree G) (Y : Finset ℕ) (h : (LTree.toBinSTree t
     refine step1.trans ?_
     rw [LTree.sgnL_node]
     by_cases hlt : l.minLabel < r.minLabel
-    · rw [if_pos hlt, mul_one]
+    · rw [ite_eq_left hlt, mul_one]
       congr 1
-      exact shEv_congr c (by rw [LTree.sortL_node, if_pos hlt]; rfl) Y h1 h'
-    · rw [if_neg hlt]
+      exact shEv_congr c (by rw [LTree.sortL_node, ite_eq_left hlt]; rfl) Y h1 h'
+    · rw [ite_eq_right hlt]
       have ht : LTree.toBinSTree (LTree.sortL τ (.node g l r))
           = STree.node (BinGen.op (τ g)) fun j => d' ((Equiv.swap (0 : Fin 2) 1).symm j) := by
-        rw [LTree.sortL_node, if_neg hlt]
+        rw [LTree.sortL_node, ite_eq_right hlt]
         show STree.node _ _ = STree.node _ _
         congr 1
         funext j
@@ -502,7 +502,7 @@ def permFun {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : ℕ) : ℕ :=
   if h : x < n then σ ⟨x, h⟩ else x
 
 lemma permFun_lt {n : ℕ} (σ : Equiv.Perm (Fin n)) {x : ℕ} (h : x < n) : permFun σ x = σ ⟨x, h⟩ :=
-  dif_pos h
+  dite_eq_left h
 
 lemma perm_range_map_permFun {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     ((List.range n).map (permFun σ)).Perm (List.range n) := by
@@ -622,9 +622,9 @@ lemma coord3L_tBasis (t : {t // t ∈ LTree.monomials (E := G) (Fintype.card (Fi
     coord3L c hc (tBasis c hc (Fin 3) t) = vecOf K 3 t.1 := funext fun σ => by
   rw [coord3L_apply, coord3, Module.Basis.repr_self, vecOf, Finsupp.single_apply]
   by_cases h : σ.1 = t.1
-  · rw [if_pos h, if_pos]
+  · rw [ite_eq_left h, ite_eq_left]
     exact Subtype.ext h.symm
-  · rw [if_neg h, if_neg]
+  · rw [ite_eq_right h, ite_eq_right]
     intro h'
     exact h (congrArg Subtype.val h').symm
 

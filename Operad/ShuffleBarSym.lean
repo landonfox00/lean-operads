@@ -133,11 +133,11 @@ variable {R P}
 
 lemma atLeastTwo_sub_of_le {h0 : ∀ y : P (Fin 0), y = 0} {A : Type} [Fintype A] [DecidableEq A]
     (h : 2 ≤ Fintype.card A) : (atLeastTwo R P h0).sub A = ⊤ :=
-  if_pos h
+  ite_eq_left h
 
 lemma atLeastTwo_sub_of_lt {h0 : ∀ y : P (Fin 0), y = 0} {A : Type} [Fintype A] [DecidableEq A]
     (h : Fintype.card A < 2) : (atLeastTwo R P h0).sub A = ⊥ :=
-  if_neg (by omega)
+  ite_eq_right (by omega)
 
 /-- **The ideal has no operations with at most one input**, the hypothesis `hI1` of
 `Koszul.isKoszul_iff`. -/
@@ -558,7 +558,7 @@ noncomputable def idealBasis (k : ℕ) : Module.Basis (VMono G k) K ((Ibar K E c
 lemma idealBasis_apply {k : ℕ} (t : VMono G k) :
     (idealBasis c hc k t : FreeGrL K E (Fin k)) =
       tBasis c hc (Fin k) ⟨t.1, by simpa using t.2.1⟩ := by
-  rw [idealBasis, dif_pos t.2.2, Module.Basis.reindex_apply, Module.Basis.map_apply,
+  rw [idealBasis, dite_eq_left t.2.2, Module.Basis.reindex_apply, Module.Basis.map_apply,
     LinearEquiv.coe_ofTop_symm_apply]
   rfl
 
@@ -671,11 +671,11 @@ lemma toBar_node {k : ℕ} (m : VMono G k) (ch : Fin k → STree (VMono G)) :
 
 lemma kids_fin {k : ℕ} (ch : Fin k → STree (VMono G)) (j : Fin k) :
     kids ch j = cutRoot (toBar (ch j)) := by
-  rw [kids, dif_pos j.2]
+  rw [kids, dite_eq_left j.2]
 
 lemma kids_of_lt {k : ℕ} (ch : Fin k → STree (VMono G)) {a : ℕ} (h : a < k) :
     kids ch a = cutRoot (toBar (ch ⟨a, h⟩)) := by
-  rw [kids, dif_pos h]
+  rw [kids, dite_eq_left h]
 
 lemma VMono.perm {k : ℕ} (m : VMono G k) : m.1.labels.Perm (List.range k) :=
   ((LTree.mem_monomials k m.1).1 m.2.1).2
@@ -773,7 +773,7 @@ lemma cutKeys_toBar_node {k : ℕ} (m : VMono G k) (ch : Fin k → STree (VMono 
     ShuffleBar.cutKeys (toBar (STree.node m ch)) =
       (Finset.range k).biUnion fun a => ShuffleBar.cutKeys (kids ch a) := by
   obtain ⟨e, l, r, h⟩ := m.exists_node
-  rw [toBar_node, h, cutKeys_plug_liftW, if_neg Bool.false_ne_true, Finset.empty_union, ← h,
+  rw [toBar_node, h, cutKeys_plug_liftW, ite_eq_right Bool.false_ne_true, Finset.empty_union, ← h,
     toFinset_labels]
 
 lemma disjoint_cutKeys_kids {k : ℕ} {m : VMono G k} {ch : Fin k → STree (VMono G)}
@@ -844,8 +844,8 @@ lemma pick_eq {ins : ℕ → BarTree G} {a j : ℕ} :
     rw [pick]
     by_cases hij : i = j
     · subst hij
-      rw [if_pos ha]
-    · rw [if_neg (hother i (by simp) hij)]
+      rw [ite_eq_left ha]
+    · rw [ite_eq_right (hother i (by simp) hij)]
       exact pick_eq (List.mem_of_ne_of_mem (Ne.symm hij) hj) ha
         fun i' hi' => hother i' (List.mem_cons_of_mem _ hi')
 
@@ -975,17 +975,17 @@ lemma hangAux_spec : ∀ (y : BarTree G) (a : ℕ), a ∈ (topAux y).labels →
     exact ⟨rfl, rfl, fun h => h⟩
   | LTree.node d l r, a, ha => by
     by_cases hd : d.2 = true
-    · simp only [topAux, hd, if_true, LTree.labels_leaf, List.mem_singleton] at ha
+    · simp only [topAux, hd, ite_true, LTree.labels_leaf, List.mem_singleton] at ha
       subst ha
-      simp only [hangAux, hd, if_true]
+      simp only [hangAux, hd, ite_true]
       refine ⟨rfl, ?_, fun h => h⟩
       obtain ⟨e, b⟩ := d
       simp only at hd
       subst hd
       rfl
-    · simp only [topAux, hd, Bool.false_eq_true, if_false, LTree.labels_node,
+    · simp only [topAux, hd, Bool.false_eq_true, ite_false, LTree.labels_node,
         List.mem_append] at ha
-      simp only [hangAux, hd, Bool.false_eq_true, if_false]
+      simp only [hangAux, hd, Bool.false_eq_true, ite_false]
       split_ifs with hl
       · obtain ⟨h1, h2, h3⟩ := hangAux_spec l a hl
         exact ⟨h1, h2, fun h => h3 h.2.1⟩
@@ -1035,21 +1035,21 @@ theorem exists_toBar : ∀ (N : ℕ) (y : BarTree G), y.size ≤ N → Valid y �
     have hrank_lt : ∀ a, rank a < k ∨ a ∉ S := fun a => by
       by_cases h : a ∈ S
       · left
-        simp only [rank, dif_pos h]
+        simp only [rank, dite_eq_left h]
         exact (iso.symm ⟨a, h⟩).2
       · exact Or.inr h
     have hrank_g : ∀ j, rank (g j) = j := fun j => by
-      simp only [rank, dif_pos (hgS j)]
+      simp only [rank, dite_eq_left (hgS j)]
       rw [show (⟨g j, hgS j⟩ : S) = iso j from rfl, OrderIso.symm_apply_apply]
-    have hg_rank : ∀ a (h : a ∈ S), g ⟨rank a, by simp only [rank, dif_pos h]; exact
+    have hg_rank : ∀ a (h : a ∈ S), g ⟨rank a, by simp only [rank, dite_eq_left h]; exact
         (iso.symm ⟨a, h⟩).2⟩ = a := fun a h => by
-      simp only [g, rank, dif_pos h]
+      simp only [g, rank, dite_eq_left h]
       rw [Fin.eta, OrderIso.apply_symm_apply]
     have hgmono : StrictMono g := fun i j hij => iso.strictMono hij
     have hrank_on : StrictOn rank T := fun a ha b hb hab => by
       have ha' : a ∈ S := List.mem_toFinset.2 ha
       have hb' : b ∈ S := List.mem_toFinset.2 hb
-      simp only [rank, dif_pos ha', dif_pos hb']
+      simp only [rank, dite_eq_left ha', dite_eq_left hb']
       exact iso.symm.strictMono (show (⟨a, ha'⟩ : S) < ⟨b, hb'⟩ from hab)
     -- the top vertex, relabelled by ranks
     set m : LTree G := T.plug fun a => LTree.leaf (rank a) with hm_def

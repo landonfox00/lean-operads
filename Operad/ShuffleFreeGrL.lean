@@ -211,7 +211,7 @@ theorem par_shEv : ∀ (t : STree B) (Y : Finset ℕ) (h : t.labels = Y.val),
     rfl
   | .node β c, Y, h => by
     rw [vpar_node, shEv_node, par_graft, par_mk, parFun_hom _ _ (hb _ β)
-      (c := fun j => vpar p (c j)) (fun j => ?_), if_pos rfl]
+      (c := fun j => vpar p (c j)) (fun j => ?_), ite_eq_left rfl]
     show GrOperad.par (R := R) _ (GrOperad.map (R := R) _ _) = _
     rw [← GrOperad.map_par, par_shEv (c j)]
 
@@ -335,8 +335,8 @@ lemma compOwn_outer {A' : Type} [Fintype A'] [DecidableEq A'] (σ : A' ≃ A) (L
   have hiff : (∀ s, ν (f s) = own h s) ↔ ∀ s, (σ.trans ν) ((σ.symm ∘ f) s) = own h s := by
     simp
   by_cases hν : ∀ s, ν (f s) = own h s
-  · rw [dif_pos hν]
-    erw [dif_pos (hiff.1 hν)]
+  · rw [dite_eq_left hν]
+    erw [dite_eq_left (hiff.1 hν)]
     have h1 : GrEnd.rsg R (LinOrd.map σ.symm L) (LinOrd.map (σ.trans ν).symm (LinOrd.std k))
         (fun a' => vpar p (c ((σ.trans ν) a')))
         = GrEnd.rsg R L (LinOrd.map ν.symm (LinOrd.std k)) (fun a => vpar p (c (ν a))) := by
@@ -355,8 +355,8 @@ lemma compOwn_outer {A' : Type} [Fintype A'] [DecidableEq A'] (σ : A' ≃ A) (L
     refine Eq.trans ?_ (congrArg₂ (· * ·) h1.symm (congrArg₂ (· * ·)
       (congrArg ((b k).coord β) h2.symm) h3.symm))
     rfl
-  · rw [dif_neg hν]
-    erw [dif_neg (fun h' => hν (hiff.2 h'))]
+  · rw [dite_eq_right hν]
+    erw [dite_eq_right (fun h' => hν (hiff.2 h'))]
 
 lemma compOwn_reorder (L L' : LinOrd A) (m : W A) (f : Lab Y → A)
     (y : ∀ a, FreeGrL R W (Fib f a)) (cc : A → Bool)
@@ -375,7 +375,7 @@ lemma compOwn_reorder (L L' : LinOrd A) (m : W A) (f : Lab Y → A)
       have h0 : childCoord p h ψ (ν a) (GrOperad.map (R := R) (fibNu h f ν hν a) (y a)) = 0 := by
         simp only [childCoord, LinearMap.coe_comp, Function.comp_apply]
         rw [← hy a]
-        simp only [GrOperad.map_par, GrOperad.par_par, if_neg (Ne.symm ha), map_zero]
+        simp only [GrOperad.map_par, GrOperad.par_par, ite_eq_right (Ne.symm ha), map_zero]
       rw [Finset.prod_eq_zero (Finset.mem_univ a) h0, mul_zero, mul_zero, mul_zero, smul_zero]
   · rw [smul_zero]
 
@@ -575,11 +575,11 @@ theorem shCoord_shEv [DecidableEq (STree B)] :
     rw [shCoord_leaf, shEv_leaf, unitCoeffL_unitL_of h.symm]
     have haa : a = a' := Multiset.singleton_inj.1 (h.trans h'.symm)
     subst haa
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   | .leaf a, Y, h, _, .node β' c', h', _ => by
-    rw [shCoord_leaf, shEv_node, unitCoeffL_graft, if_neg (by simp)]
+    rw [shCoord_leaf, shEv_node, unitCoeffL_graft, ite_eq_right (by simp)]
   | .node β c, Y, h, _, .leaf a', h', _ => by
-    rw [shCoord_node, shEv_leaf, LinearMap.comp_apply, root_unitL, map_zero, if_neg (by simp)]
+    rw [shCoord_node, shEv_leaf, LinearMap.comp_apply, root_unitL, map_zero, ite_eq_right (by simp)]
   | @STree.node _ k β c, Y, h, ht, @STree.node _ k' β' c', h', ht' => by
     rw [shCoord_node, shEv_node, LinearMap.comp_apply, root_graft, lift_mk, compFun_ownGen]
     unfold compOwn
@@ -592,7 +592,7 @@ theorem shCoord_shEv [DecidableEq (STree B)] :
       have hown : ∀ s, (Equiv.refl (Fin k')) (own h' s) = own h s := by
         rw [← hrefl ν₀ hν₀]
         exact hν₀
-      rw [Finset.sum_eq_single (Equiv.refl _) (fun ν _ hne => dif_neg fun hν =>
+      rw [Finset.sum_eq_single (Equiv.refl _) (fun ν _ hne => dite_eq_right fun hν =>
         hne (hrefl ν hν)) (fun h0 => absurd (Finset.mem_univ _) h0)]
       set y' : ∀ j, FreeGrL R W (Fib (own h') j) := fun j => GrOperad.map (R := R)
         (childEquiv h' j) (shEv b (c' j) (cLab c' j) (labels_child h' j)) with hy'
@@ -613,18 +613,18 @@ theorem shCoord_shEv [DecidableEq (STree B)] :
           (GrOperad.par (R := R) (vpar p (c j)) (shEv b (c' j) (cLab c j) hsh)) = _
         rw [← par_shEv b hb (c' j) (cLab c j) hsh, GrOperad.par_par]
         by_cases hv : vpar p (c j) = vpar p (c' j)
-        · rw [if_pos hv, par_shEv b hb]
+        · rw [ite_eq_left hv, par_shEv b hb]
           exact shCoord_shEv (c j) (cLab c j) (labels_child h j) (ht.child j) (c' j) hsh
             (ht'.child j)
-        · rw [if_neg hv, map_zero, if_neg (fun he => hv (by rw [he]))]
-      rw [dif_pos hown]
+        · rw [ite_eq_right hv, map_zero, ite_eq_right (fun he => hv (by rw [he]))]
+      rw [dite_eq_left hown]
       refine Eq.trans (congrArg₂ (· * ·) e1 (congrArg₂ (· * ·) e2
         (Finset.prod_congr rfl fun j _ => e3 j))) ?_
       beta_reduce
       by_cases hn : STree.node β c = STree.node β' c'
       · cases hn
         simp
-      · rw [if_neg hn]
+      · rw [ite_eq_right hn]
         by_cases hβ : β' = β
         · subst hβ
           have hc : ∃ j, c j ≠ c' j := by
@@ -632,9 +632,9 @@ theorem shCoord_shEv [DecidableEq (STree B)] :
             push Not at hc
             exact hn (by rw [show c = c' from funext hc])
           obtain ⟨j, hj⟩ := hc
-          rw [Finset.prod_eq_zero (Finset.mem_univ j) (if_neg hj), mul_zero, mul_zero]
+          rw [Finset.prod_eq_zero (Finset.mem_univ j) (ite_eq_right hj), mul_zero, mul_zero]
         · rw [Finsupp.single_eq_of_ne (Ne.symm hβ), zero_mul, mul_zero]
-    · rw [Finset.sum_eq_zero fun ν _ => dif_neg fun hν => hm ⟨ν, hν⟩, if_neg]
+    · rw [Finset.sum_eq_zero fun ν _ => dite_eq_right fun hν => hm ⟨ν, hν⟩, ite_eq_right]
       intro heq
       cases heq
       exact hm ⟨Equiv.refl _, fun s => rfl⟩
@@ -1030,20 +1030,20 @@ theorem shSpan_eq_top (Y : Finset ℕ) : shSpan b Y = ⊤ := by
       refine ⟨fun a a' h => ?_, fun ⟨z, hz⟩ => ?_⟩
       · by_cases ha : a = i <;> by_cases ha' : a' = i
         · rw [ha, ha']
-        · simp only [f₁, dif_pos ha, dif_neg ha'] at h
+        · simp only [f₁, dite_eq_left ha, dite_eq_right ha'] at h
           exact absurd (congrArg Subtype.val h).symm (hmv _)
-        · simp only [f₁, dif_neg ha, dif_pos ha'] at h
+        · simp only [f₁, dite_eq_right ha, dite_eq_left ha'] at h
           exact absurd (congrArg Subtype.val h) (hmv _)
-        · simp only [f₁, dif_neg ha, dif_neg ha'] at h
+        · simp only [f₁, dite_eq_right ha, dite_eq_right ha'] at h
           have h' := congrArg Subtype.val h
           exact congrArg Subtype.val (hv₁ h')
       · rcases Finset.mem_insert.1 hz with rfl | hz'
         · exact ⟨i, by simp [f₁]⟩
         · obtain ⟨a, _, rfl⟩ := Finset.mem_image.1 hz'
-          exact ⟨a.1, by simp [f₁, dif_neg a.2]⟩
+          exact ⟨a.1, by simp [f₁, dite_eq_right a.2]⟩
     let e₁ := Equiv.ofBijective f₁ hf₁
     have he₁i : e₁ i = ⟨m, hm⟩ := by simp [e₁, f₁]
-    have he₁a : ∀ a : Without A i, (e₁ a.1).1 = v₁ a := fun a => by simp [e₁, f₁, dif_neg a.2]
+    have he₁a : ∀ a : Without A i, (e₁ a.1).1 = v₁ a := fun a => by simp [e₁, f₁, dite_eq_right a.2]
     have hd : Disjoint (Y₁.erase m) Y₂ := Finset.disjoint_left.2 fun z hz hz₂ => by
       have hz₁ := Finset.mem_of_mem_erase hz
       rcases Finset.mem_insert.1 hz₁ with rfl | hz'
@@ -1171,8 +1171,8 @@ theorem linearIndependent_shEv (Y : Finset ℕ) :
   simp only [map_smul, smul_eq_mul] at h0
   rw [Finset.sum_eq_single t (fun t' _ ht' => by
     rw [shCoord_shEv b hb t.1 Y t.2.2 t.2.1 t'.1 t'.2.2 t'.2.1,
-      if_neg (fun h => ht' (Subtype.ext h).symm), mul_zero]) (fun h => absurd ht h),
-    shCoord_shEv b hb t.1 Y t.2.2 t.2.1 t.1 t.2.2 t.2.1, if_pos rfl, mul_one] at h0
+      ite_eq_right (fun h => ht' (Subtype.ext h).symm), mul_zero]) (fun h => absurd ht h),
+    shCoord_shEv b hb t.1 Y t.2.2 t.2.1 t.1 t.2.2 t.2.1, ite_eq_left rfl, mul_one] at h0
   exact h0
 
 variable [IsEmpty (B 0)]

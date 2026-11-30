@@ -490,7 +490,7 @@ lemma mergeK_of_not_mem {k : ℕ ×ₗ ℕ} : ∀ x : BarTree E, k ∉ cutKeys x
     have hroot : ¬(d.2 ∧ key (node d l r) = k) := by
       rintro ⟨h1, rfl⟩
       exact hk.1 (by simp [h1])
-    simp only [mergeK, hroot, if_false, mergeK_of_not_mem l hk.2.1, mergeK_of_not_mem r hk.2.2]
+    simp only [mergeK, hroot, ite_false, mergeK_of_not_mem l hk.2.1, mergeK_of_not_mem r hk.2.2]
 
 /-- Merging along the cut edge of key `k` removes `k` from the cut edges. -/
 theorem cutKeys_mergeK {k : ℕ ×ₗ ℕ} : ∀ x : BarTree E, x.labels.Nodup → k ∈ cutKeys x →
@@ -505,10 +505,10 @@ theorem cutKeys_mergeK {k : ℕ ×ₗ ℕ} : ∀ x : BarTree E, x.labels.Nodup �
     have hndr : r.labels.Nodup := (List.nodup_append.1 hnd).2.1
     by_cases hroot : d.2 ∧ key (node d l r) = k
     · obtain ⟨h1, rfl⟩ := hroot
-      simp only [mergeK, h1, and_self, if_true, cutKeys, Bool.false_eq_true, if_false,
+      simp only [mergeK, h1, and_self, ite_true, cutKeys, Bool.false_eq_true, ite_false,
         Finset.empty_union, Finset.singleton_union]
       rw [Finset.erase_insert (by simp [hkl, hkr])]
-    · simp only [mergeK, hroot, if_false, cutKeys]
+    · simp only [mergeK, hroot, ite_false, cutKeys]
       rw [key_node_mergeK]
       simp only [cutKeys, Finset.mem_union] at hk
       have hk0 : k ∉ (if d.2 then ({key (node d l r)} : Finset (ℕ ×ₗ ℕ)) else ∅) := by
@@ -532,37 +532,37 @@ theorem mergeK_comm {k k' : ℕ ×ₗ ℕ} (hkk : k ≠ k') :
   | node d l r => by
     by_cases h : d.2 ∧ key (node d l r) = k
     · have h' : ¬(d.2 ∧ key (node d l r) = k') := fun h' => hkk (h.2.symm.trans h'.2)
-      have e1 : mergeK (node d l r) k = node (d.1, false) l r := by rw [mergeK, if_pos h]
+      have e1 : mergeK (node d l r) k = node (d.1, false) l r := by rw [mergeK, ite_eq_left h]
       have e2 : mergeK (node d l r) k' = node d (mergeK l k') (mergeK r k') := by
-        rw [mergeK, if_neg h']
+        rw [mergeK, ite_eq_right h']
       have e3 : mergeK (node (d.1, false) l r) k' =
           node (d.1, false) (mergeK l k') (mergeK r k') := by
-        rw [mergeK, if_neg (by simp)]
+        rw [mergeK, ite_eq_right (by simp)]
       have e4 : mergeK (node d (mergeK l k') (mergeK r k')) k =
           node (d.1, false) (mergeK l k') (mergeK r k') := by
-        rw [mergeK, if_pos (by rw [key_node_mergeK]; exact h)]
+        rw [mergeK, ite_eq_left (by rw [key_node_mergeK]; exact h)]
       rw [e1, e2, e3, e4]
     · by_cases h' : d.2 ∧ key (node d l r) = k'
-      · have e1 : mergeK (node d l r) k' = node (d.1, false) l r := by rw [mergeK, if_pos h']
+      · have e1 : mergeK (node d l r) k' = node (d.1, false) l r := by rw [mergeK, ite_eq_left h']
         have e2 : mergeK (node d l r) k = node d (mergeK l k) (mergeK r k) := by
-          rw [mergeK, if_neg h]
+          rw [mergeK, ite_eq_right h]
         have e3 : mergeK (node (d.1, false) l r) k =
             node (d.1, false) (mergeK l k) (mergeK r k) := by
-          rw [mergeK, if_neg (by simp)]
+          rw [mergeK, ite_eq_right (by simp)]
         have e4 : mergeK (node d (mergeK l k) (mergeK r k)) k' =
             node (d.1, false) (mergeK l k) (mergeK r k) := by
-          rw [mergeK, if_pos (by rw [key_node_mergeK]; exact h')]
+          rw [mergeK, ite_eq_left (by rw [key_node_mergeK]; exact h')]
         rw [e1, e2, e3, e4]
       · have e1 : mergeK (node d l r) k = node d (mergeK l k) (mergeK r k) := by
-          rw [mergeK, if_neg h]
+          rw [mergeK, ite_eq_right h]
         have e2 : mergeK (node d l r) k' = node d (mergeK l k') (mergeK r k') := by
-          rw [mergeK, if_neg h']
+          rw [mergeK, ite_eq_right h']
         have e3 : mergeK (node d (mergeK l k) (mergeK r k)) k' =
             node d (mergeK (mergeK l k) k') (mergeK (mergeK r k) k') := by
-          rw [mergeK, if_neg (by rw [key_node_mergeK]; exact h')]
+          rw [mergeK, ite_eq_right (by rw [key_node_mergeK]; exact h')]
         have e4 : mergeK (node d (mergeK l k') (mergeK r k')) k =
             node d (mergeK (mergeK l k') k) (mergeK (mergeK r k') k) := by
-          rw [mergeK, if_neg (by rw [key_node_mergeK]; exact h)]
+          rw [mergeK, ite_eq_right (by rw [key_node_mergeK]; exact h)]
         rw [e1, e2, e3, e4, mergeK_comm hkk l, mergeK_comm hkk r]
 
 /-! ## The differential -/
@@ -714,7 +714,7 @@ lemma cutKeys_plug_unflag (ins : ℕ → BarTree E) : ∀ m : LTree E,
     cutKeys ((unflag m).plug ins) = m.labels.toFinset.biUnion fun a => cutKeys (ins a)
   | leaf a => by simp [plug]
   | node e l r => by
-    simp only [mapDec_node, plug, cutKeys, Bool.false_eq_true, if_false, Finset.empty_union,
+    simp only [mapDec_node, plug, cutKeys, Bool.false_eq_true, ite_false, Finset.empty_union,
       labels_node, List.toFinset_append]
     rw [cutKeys_plug_unflag ins l, cutKeys_plug_unflag ins r, Finset.union_biUnion]
 
@@ -729,7 +729,7 @@ lemma mergeK_plug_unflag (ins : ℕ → BarTree E) (k : ℕ ×ₗ ℕ) : ∀ m :
     mergeK ((unflag m).plug ins) k = (unflag m).plug fun a => mergeK (ins a) k
   | leaf _ => rfl
   | node e l r => by
-    simp only [mapDec_node, plug, mergeK, Bool.false_eq_true, false_and, if_false]
+    simp only [mapDec_node, plug, mergeK, Bool.false_eq_true, false_and, ite_false]
     rw [mergeK_plug_unflag ins k l, mergeK_plug_unflag ins k r]
 
 lemma mergeK_plug_liftW (ins : ℕ → BarTree E) (c : Bool) (e : E) (l r : LTree E) (k : ℕ ×ₗ ℕ)
@@ -763,7 +763,7 @@ lemma subtreeAt_mergeK (k : ℕ ×ₗ ℕ) :
         mergeK_of_not_mem t (not_mem_cutKeys_of_arity (by
           rw [← h.2]
           simpa [key] using ht))
-      rw [mergeK, if_pos h]
+      rw [mergeK, ite_eq_left h]
       cases b
       · simp only [subtreeAt]
         rw [hk]
@@ -777,7 +777,7 @@ lemma subtreeAt_mergeK (k : ℕ ×ₗ ℕ) :
         have := arity_pos l
         simp only [arity]
         omega
-    · rw [mergeK, if_neg h]
+    · rw [mergeK, ite_eq_right h]
       cases b
       · exact subtreeAt_mergeK k l p
       · exact subtreeAt_mergeK k r p
@@ -801,9 +801,9 @@ lemma mergeK_replaceAt (k : ℕ ×ₗ ℕ) : ∀ (x : BarTree E) (p : List Bool)
           have := arity_pos r
           simp only [key, subtreeAt, arity, ofLex_toLex]
           omega))
-        rw [replaceAt, mergeK, if_pos (by rw [hkey]; exact h), mergeK, if_pos h, hUk]
+        rw [replaceAt, mergeK, ite_eq_left (by rw [hkey]; exact h), mergeK, ite_eq_left h, hUk]
         rfl
-      · rw [replaceAt, mergeK, if_neg (by rw [hkey]; exact h), mergeK, if_neg h,
+      · rw [replaceAt, mergeK, ite_eq_right (by rw [hkey]; exact h), mergeK, ite_eq_right h,
           mergeK_replaceAt k l p U hv hU]
         rfl
     · have hkey : key (node d l (r.replaceAt p U)) = key (node d l r) :=
@@ -815,9 +815,9 @@ lemma mergeK_replaceAt (k : ℕ ×ₗ ℕ) : ∀ (x : BarTree E) (p : List Bool)
           have := arity_pos l
           simp only [key, subtreeAt, arity, ofLex_toLex]
           omega))
-        rw [replaceAt, mergeK, if_pos (by rw [hkey]; exact h), mergeK, if_pos h, hUk]
+        rw [replaceAt, mergeK, ite_eq_left (by rw [hkey]; exact h), mergeK, ite_eq_left h, hUk]
         rfl
-      · rw [replaceAt, mergeK, if_neg (by rw [hkey]; exact h), mergeK, if_neg h,
+      · rw [replaceAt, mergeK, ite_eq_right (by rw [hkey]; exact h), mergeK, ite_eq_right h,
           mergeK_replaceAt k r p U hv hU]
         rfl
 
@@ -864,14 +864,14 @@ lemma winIns_mergeK (k : ℕ ×ₗ ℕ) : ∀ (d : E × Bool) (l r : BarTree E) 
   | d, node f a b, c, false, _, hf => by
     simp only [subtreeAt, rootFlag] at hf
     have : mergeK (node f a b) k = node f (mergeK a k) (mergeK b k) := by
-      rw [mergeK, if_neg (by simp [hf])]
+      rw [mergeK, ite_eq_right (by simp [hf])]
     funext i
     simp only [winIns, this, winInputs, minLabel_mergeK]
     split_ifs <;> simp only [ins3] <;> split_ifs <;> rfl
   | d, c, node f a b, true, _, hf => by
     simp only [subtreeAt, rootFlag] at hf
     have : mergeK (node f a b) k = node f (mergeK a k) (mergeK b k) := by
-      rw [mergeK, if_neg (by simp [hf])]
+      rw [mergeK, ite_eq_right (by simp [hf])]
     funext i
     have e1 : (node d (mergeK c k) (node f (mergeK a k) (mergeK b k))).winInputs true =
         (mergeK c k, mergeK a k, mergeK b k) := by cases mergeK c k <;> rfl
@@ -941,12 +941,12 @@ theorem mergeK_substBar (hs : x.IsShuffle) (hnd : x.labels.Nodup) (h : IsUncut x
   rw [hu]
   simp only [rootFlag]
   by_cases hroot : d.2 ∧ key (node d L R) = k
-  · have e1 : mergeK (node d L R) k = node (d.1, false) L R := by rw [mergeK, if_pos hroot]
+  · have e1 : mergeK (node d L R) k = node (d.1, false) L R := by rw [mergeK, ite_eq_left hroot]
     have he : (node d L R).IsEdgeRoot s := by rw [← hu]; exact h.1
     rw [e1, ← winIns_root d (d.1, false) L R s he,
       mergeK_plug_liftW_root _ _ _ _ _ _ ⟨hroot.1, hkey.trans hroot.2⟩]
   · have e1 : mergeK (node d L R) k = node d (mergeK L k) (mergeK R k) := by
-      rw [mergeK, if_neg hroot]
+      rw [mergeK, ite_eq_right hroot]
     have he : (node d L R).IsEdgeRoot s := by rw [← hu]; exact h.1
     have hf : rootFlag ((node d L R).subtreeAt [s]) = false := by
       have := h.2
@@ -1129,7 +1129,7 @@ lemma cutKeys_subset_edgeKeys {x : BarTree E} (hx : rootFlag x = false) :
   | node d l r =>
     simp only [rootFlag] at hx
     rw [cutKeys, mapDec_node, edgeKeys_node, nodeKeys_mapDec, nodeKeys_mapDec,
-      if_neg (by simp [hx]), Finset.empty_union]
+      ite_eq_right (by simp [hx]), Finset.empty_union]
     exact Finset.union_subset_union (cutKeys_subset l) (cutKeys_subset r)
 
 /-- Cut the edge above the vertex of key `k`, in a subtree. -/
@@ -1177,7 +1177,7 @@ lemma cutAux_of_not_mem {k : ℕ ×ₗ ℕ} : ∀ x : BarTree E, k ∉ x.nodeKey
   | leaf _, _ => rfl
   | node d l r, hk => by
     simp only [nodeKeys, Finset.mem_insert, Finset.mem_union, not_or] at hk
-    simp only [cutAux, if_neg (Ne.symm hk.1), cutAux_of_not_mem l hk.2.1,
+    simp only [cutAux, ite_eq_right (Ne.symm hk.1), cutAux_of_not_mem l hk.2.1,
       cutAux_of_not_mem r hk.2.2]
 
 lemma minLabel_cutAux (k : ℕ ×ₗ ℕ) (x : BarTree E) : (cutAux x k).minLabel = x.minLabel := by
@@ -1198,12 +1198,12 @@ lemma cutKeys_cutAux {k : ℕ ×ₗ ℕ} : ∀ x : BarTree E, x.labels.Nodup →
     by_cases hroot : key (node d l r) = k
     · subst hroot
       have hkey : key (node (d.1, true) l r) = key (node d l r) := rfl
-      rw [cutAux, if_pos rfl, cutKeys, cutKeys, hkey, if_pos rfl]
+      rw [cutAux, ite_eq_left rfl, cutKeys, cutKeys, hkey, ite_eq_left rfl]
       ext k'
       simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_insert]
       split_ifs <;> simp
     · simp only [nodeKeys, Finset.mem_insert, Finset.mem_union] at hk
-      rw [cutAux, if_neg hroot, cutKeys, cutKeys, key_node_cutAux]
+      rw [cutAux, ite_eq_right hroot, cutKeys, cutKeys, key_node_cutAux]
       rcases hk with hk | hk | hk
       · exact absurd hk.symm hroot
       · have hk' : k ∉ r.nodeKeys := fun h => Finset.disjoint_left.1 hdisj hk h
@@ -1247,12 +1247,12 @@ lemma mergeK_cutAux {k : ℕ ×ₗ ℕ} : ∀ y : BarTree E, k ∉ cutKeys y →
     · have hd : d.2 = false := by
         by_contra hd
         exact hk (by rw [cutKeys]; simp [hd, hroot])
-      rw [cutAux, if_pos hroot, mergeK, if_pos ⟨rfl, hroot⟩]
+      rw [cutAux, ite_eq_left hroot, mergeK, ite_eq_left ⟨rfl, hroot⟩]
       obtain ⟨e, c⟩ := d
       simp only at hd
       subst hd
       rfl
-    · rw [cutAux, if_neg hroot, mergeK, if_neg (by rw [key_node_cutAux]; exact fun h => hroot h.2),
+    · rw [cutAux, ite_eq_right hroot, mergeK, ite_eq_right (by rw [key_node_cutAux]; exact fun h => hroot h.2),
         mergeK_cutAux l hkl, mergeK_cutAux r hkr]
 
 lemma cutAux_mergeK {k : ℕ ×ₗ ℕ} : ∀ y : BarTree E, y.labels.Nodup → k ∈ cutKeys y →
@@ -1261,8 +1261,8 @@ lemma cutAux_mergeK {k : ℕ ×ₗ ℕ} : ∀ y : BarTree E, y.labels.Nodup → 
   | node d l r, hnd, hk => by
     have hdisj := disjoint_nodeKeys hnd
     by_cases hroot : d.2 ∧ key (node d l r) = k
-    · rw [mergeK, if_pos hroot, cutAux,
-        if_pos (show key (node (d.1, false) l r) = k from hroot.2)]
+    · rw [mergeK, ite_eq_left hroot, cutAux,
+        ite_eq_left (show key (node (d.1, false) l r) = k from hroot.2)]
       obtain ⟨e, c⟩ := d
       obtain ⟨h1, -⟩ := hroot
       simp only at h1
@@ -1281,7 +1281,7 @@ lemma cutAux_mergeK {k : ℕ ×ₗ ℕ} : ∀ y : BarTree E, y.labels.Nodup → 
         rcases hlr with h | h
         · exact key_not_mem_left d l r (cutKeys_subset l h)
         · exact key_not_mem_right d l r (cutKeys_subset r h)
-      rw [mergeK, if_neg hroot, cutAux, if_neg (by rw [key_node_mergeK]; exact hne)]
+      rw [mergeK, ite_eq_right hroot, cutAux, ite_eq_right (by rw [key_node_mergeK]; exact hne)]
       rcases hlr with h | h
       · have hr : k ∉ r.nodeKeys := fun h' => Finset.disjoint_left.1 hdisj (cutKeys_subset l h) h'
         rw [cutAux_mergeK l (List.nodup_append.1 hnd).1 h,
@@ -1299,7 +1299,7 @@ lemma mergeK_cutK {x : BarTree E} (hx : rootFlag x = false) {k : ℕ ×ₗ ℕ} 
     simp only [rootFlag] at hx
     have hkl : k ∉ cutKeys l := fun h => hk (by rw [cutKeys]; simp [h])
     have hkr : k ∉ cutKeys r := fun h => hk (by rw [cutKeys]; simp [h])
-    rw [cutK, mergeK, if_neg (by simp [hx]), mergeK_cutAux l hkl, mergeK_cutAux r hkr]
+    rw [cutK, mergeK, ite_eq_right (by simp [hx]), mergeK_cutAux l hkl, mergeK_cutAux r hkr]
 
 /-- **Cutting undoes merging.** -/
 lemma cutK_mergeK {x : BarTree E} (hnd : x.labels.Nodup) (hx : rootFlag x = false)
@@ -1309,8 +1309,8 @@ lemma cutK_mergeK {x : BarTree E} (hnd : x.labels.Nodup) (hx : rootFlag x = fals
   | node d l r =>
     simp only [rootFlag] at hx
     have hdisj := disjoint_nodeKeys hnd
-    rw [cutKeys, if_neg (by simp [hx]), Finset.empty_union, Finset.mem_union] at hk
-    rw [mergeK, if_neg (by simp [hx]), cutK]
+    rw [cutKeys, ite_eq_right (by simp [hx]), Finset.empty_union, Finset.mem_union] at hk
+    rw [mergeK, ite_eq_right (by simp [hx]), cutK]
     rcases hk with h | h
     · have hr : k ∉ r.nodeKeys := fun h' => Finset.disjoint_left.1 hdisj (cutKeys_subset l h) h'
       rw [cutAux_mergeK l (List.nodup_append.1 hnd).1 h,
@@ -1325,13 +1325,13 @@ lemma mergeK_cutAux_comm {k k₀ : ℕ ×ₗ ℕ} (hkk : k ≠ k₀) :
   | node d l r => by
     by_cases h0 : key (node d l r) = k₀
     · have h1 : ¬(d.2 ∧ key (node d l r) = k) := fun h => hkk (h.2.symm.trans h0)
-      rw [cutAux, if_pos h0, mergeK, if_neg (fun h => hkk (h.2.symm.trans h0)), mergeK,
-        if_neg h1, cutAux, if_pos (by rw [key_node_mergeK]; exact h0)]
+      rw [cutAux, ite_eq_left h0, mergeK, ite_eq_right (fun h => hkk (h.2.symm.trans h0)), mergeK,
+        ite_eq_right h1, cutAux, ite_eq_left (by rw [key_node_mergeK]; exact h0)]
     · by_cases h1 : d.2 ∧ key (node d l r) = k
-      · rw [cutAux, if_neg h0, mergeK, if_pos (by rw [key_node_cutAux]; exact h1), mergeK,
-          if_pos h1, cutAux, if_neg (show ¬key (node (d.1, false) l r) = k₀ from h0)]
-      · rw [cutAux, if_neg h0, mergeK, if_neg (by rw [key_node_cutAux]; exact h1), mergeK,
-          if_neg h1, cutAux, if_neg (by rw [key_node_mergeK]; exact h0),
+      · rw [cutAux, ite_eq_right h0, mergeK, ite_eq_left (by rw [key_node_cutAux]; exact h1), mergeK,
+          ite_eq_left h1, cutAux, ite_eq_right (show ¬key (node (d.1, false) l r) = k₀ from h0)]
+      · rw [cutAux, ite_eq_right h0, mergeK, ite_eq_right (by rw [key_node_cutAux]; exact h1), mergeK,
+          ite_eq_right h1, cutAux, ite_eq_right (by rw [key_node_mergeK]; exact h0),
           mergeK_cutAux_comm hkk l, mergeK_cutAux_comm hkk r]
 
 /-- **Merging and cutting different edges commute.** -/
@@ -1341,8 +1341,8 @@ lemma mergeK_cutK_comm {k k₀ : ℕ ×ₗ ℕ} (hkk : k ≠ k₀) (x : BarTree 
   | leaf => rfl
   | node d l r =>
     by_cases h1 : d.2 ∧ key (node d l r) = k
-    · rw [cutK, mergeK, if_pos (by rw [key_node_cutAux]; exact h1), mergeK, if_pos h1, cutK]
-    · rw [cutK, mergeK, if_neg (by rw [key_node_cutAux]; exact h1), mergeK, if_neg h1, cutK,
+    · rw [cutK, mergeK, ite_eq_left (by rw [key_node_cutAux]; exact h1), mergeK, ite_eq_left h1, cutK]
+    · rw [cutK, mergeK, ite_eq_right (by rw [key_node_cutAux]; exact h1), mergeK, ite_eq_right h1, cutK,
         mergeK_cutAux_comm hkk l, mergeK_cutAux_comm hkk r]
 
 lemma normalBar_cutK {L : Set (LTree E)} {x : BarTree E} (hnd : x.labels.Nodup) {k : ℕ ×ₗ ℕ}

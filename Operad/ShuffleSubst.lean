@@ -204,12 +204,12 @@ lemma path_of_mem_subtreeAt {i : ℕ} : ∀ (t : LTree E) (p : List Bool), t.lab
   | node _ _ _, [], _, _ => rfl
   | node e l r, false :: p, hnd, hi => by
     have hl : i ∈ l.labels := labels_subtreeAt_subset l p hi
-    simp only [path, subtreeAt, decAt, hl, if_true, List.cons_append]
+    simp only [path, subtreeAt, decAt, hl, ite_true, List.cons_append]
     rw [path_of_mem_subtreeAt l p (List.nodup_append.1 hnd).1 hi]
   | node e l r, true :: p, hnd, hi => by
     have hr : i ∈ r.labels := labels_subtreeAt_subset r p hi
     have hl : i ∉ l.labels := fun hl => (List.nodup_append.1 hnd).2.2 i hl i hr rfl
-    simp only [path, subtreeAt, decAt, hl, if_false, List.cons_append]
+    simp only [path, subtreeAt, decAt, hl, ite_false, List.cons_append]
     rw [path_of_mem_subtreeAt r p (List.nodup_append.1 hnd).2.1 hi]
 
 /-- The path to a leaf of the replacing tree. -/
@@ -223,12 +223,12 @@ lemma path_replaceAt_of_mem {i : ℕ} : ∀ (t : LTree E) (p : List Bool) (u : L
   | node e l r, false :: p, u, hnd, hv, hu, hi => by
     have hl : i ∈ (l.replaceAt p u).labels :=
       (labels_replaceAt_perm l p u hv hu).symm.subset (labels_subtreeAt_subset l p (hu.subset hi))
-    simp only [replaceAt, path, decAt, hl, if_true, List.cons_append]
+    simp only [replaceAt, path, decAt, hl, ite_true, List.cons_append]
     rw [path_replaceAt_of_mem l p u (List.nodup_append.1 hnd).1 hv hu hi]
   | node e l r, true :: p, u, hnd, hv, hu, hi => by
     have hr : i ∈ r.labels := labels_subtreeAt_subset r p (hu.subset hi)
     have hl : i ∉ l.labels := fun hl => (List.nodup_append.1 hnd).2.2 i hl i hr rfl
-    simp only [replaceAt, path, decAt, hl, if_false, List.cons_append]
+    simp only [replaceAt, path, decAt, hl, ite_false, List.cons_append]
     rw [path_replaceAt_of_mem r p u (List.nodup_append.1 hnd).2.1 hv hu hi]
 
 /-- The path to a leaf away from the replaced subtree is unchanged. -/
@@ -243,17 +243,17 @@ lemma path_replaceAt_of_not_mem {i : ℕ} : ∀ (t : LTree E) (p : List Bool) (u
     have hp := labels_replaceAt_perm l p u hv hu
     simp only [replaceAt, path]
     by_cases hl : i ∈ l.labels
-    · simp only [hp.mem_iff, hl, if_true]
+    · simp only [hp.mem_iff, hl, ite_true]
       rw [path_replaceAt_of_not_mem l p u (List.nodup_append.1 hnd).1 hv hu hl hi']
-    · simp only [hp.mem_iff, hl, if_false]
+    · simp only [hp.mem_iff, hl, ite_false]
   | node e l r, true :: p, u, hnd, hv, hu, hi, hi' => by
     simp only [replaceAt, path]
     by_cases hl : i ∈ l.labels
-    · simp only [hl, if_true]
+    · simp only [hl, ite_true]
     · have hr : i ∈ r.labels := by
         simp only [labels_node, List.mem_append, hl, false_or] at hi
         exact hi
-      simp only [hl, if_false]
+      simp only [hl, ite_false]
       rw [path_replaceAt_of_not_mem r p u (List.nodup_append.1 hnd).2.1 hv hu hr hi']
 
 lemma labels_plug (ins : ℕ → LTree E) :
@@ -285,12 +285,12 @@ lemma path_plug (ins : ℕ → LTree E) {N : ℕ}
       · exact fun hk => ⟨k, hk, hi⟩
     simp only [plug, path, hiff]
     by_cases hkl : k ∈ l.labels
-    · simp only [hkl, if_true, List.cons_append]
+    · simp only [hkl, ite_true, List.cons_append]
       rw [path_plug ins hdisj hk hi l hNl (List.nodup_append.1 hnd).1 hkl]
     · have hkr : k ∈ r.labels := by
         simp only [labels_node, List.mem_append, hkl, false_or] at hkm
         exact hkm
-      simp only [hkl, if_false, List.cons_append]
+      simp only [hkl, ite_false, List.cons_append]
       rw [path_plug ins hdisj hk hi r hNr (List.nodup_append.1 hnd).2.1 hkr]
 
 /-! ## Edges and windows -/
@@ -431,7 +431,7 @@ theorem winSpec {u : LTree E} {s : Bool} (he : u.IsEdgeRoot s) (hs : u.IsShuffle
         simp only [rank3]
         split_ifs <;> omega
       refine ⟨fun k => ?_, ?_, ?_, ?_, ?_⟩
-      · simp only [winIns, winInputs, hbc', if_true, ins3]
+      · simp only [winIns, winInputs, hbc', ite_true, ins3]
         split_ifs
         exacts [ha, hb, hc]
       · simpa [winIns, winInputs, hbc', ins3] using hab
@@ -446,12 +446,12 @@ theorem winSpec {u : LTree E} {s : Bool} (he : u.IsEdgeRoot s) (hs : u.IsShuffle
         simp only [rank3]
         split_ifs <;> omega
       refine ⟨fun k => ?_, ?_, ?_, ?_, ?_⟩
-      · simp only [winIns, winInputs, hbc', if_false, ins3]
+      · simp only [winIns, winInputs, hbc', ite_false, ins3]
         split_ifs
         exacts [ha, hc, hb]
       · simpa [winIns, winInputs, hbc', ins3] using hac
       · simpa [winIns, winInputs, hbc', ins3] using hcb
-      · simp only [winIns, winInputs, hbc', if_false, ins3, labels_node, if_true,
+      · simp only [winIns, winInputs, hbc', ite_false, ins3, labels_node, ite_true,
           one_ne_zero, OfNat.ofNat_ne_zero, OfNat.ofNat_ne_one, List.append_assoc]
         exact List.Perm.append_left _ List.perm_append_comm
       · simp [windowRoot, window, winIns, winInputs, hbc', ins3, plug, e0, e1, e2]

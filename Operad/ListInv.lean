@@ -106,11 +106,11 @@ lemma sgn_swap {β γ : ℕ} (hβγ : β ≠ γ) {l₂ l₃ : List ℕ} (hγ : �
     List.Perm.countP_eq _ List.perm_middle
   rw [h1, h2, List.countP_cons, List.countP_cons]
   rcases lt_or_gt_of_ne hβγ with h | h
-  · simp only [h, not_lt_of_gt h, decide_true, decide_false, if_true, Bool.false_eq_true,
-      if_false, add_zero, pow_add, pow_one]
+  · simp only [h, not_lt_of_gt h, decide_true, decide_false, ite_true, Bool.false_eq_true,
+      ite_false, add_zero, pow_add, pow_one]
     ring
-  · simp only [h, not_lt_of_gt h, decide_true, decide_false, if_true, Bool.false_eq_true,
-      if_false, add_zero, pow_add, pow_one]
+  · simp only [h, not_lt_of_gt h, decide_true, decide_false, ite_true, Bool.false_eq_true,
+      ite_false, add_zero, pow_add, pow_one]
     ring
 
 end ListInv

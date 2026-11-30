@@ -39,7 +39,7 @@ def acast {a b : ℕ} (x : End R V a) : End R V b :=
   if h : a = b then reindex R (End R V) h x else 0
 
 lemma acast_of_eq {a b : ℕ} (h : a = b) (x : End R V a) :
-    (acast x : End R V b) = reindex R (End R V) h x := dif_pos h
+    (acast x : End R V b) = reindex R (End R V) h x := dite_eq_left h
 
 @[simp] lemma acast_self {a : ℕ} (x : End R V a) : (acast x : End R V a) = x := by
   rw [acast_of_eq rfl, reindex_rfl]

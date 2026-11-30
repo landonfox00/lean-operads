@@ -289,9 +289,9 @@ lemma unitSpan_le_comap_par (b : Bool) :
   show GrSpecies.par (R := R) b (SymSpecies.map (R := R) e _) ∈ unitSpan R C A
   rw [← GrSpecies.map_par, ← Coaug.par_one (R := R) (C := C), GrSpecies.par_par]
   cases b
-  · rw [if_pos rfl, Coaug.par_one]
+  · rw [ite_eq_left rfl, Coaug.par_one]
     exact map_one_mem _
-  · rw [if_neg (by decide), map_zero]
+  · rw [ite_eq_right (by decide), map_zero]
     exact Submodule.zero_mem _
 
 variable (R C) in

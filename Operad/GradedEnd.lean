@@ -48,10 +48,10 @@ variable {R : Type u} [CommRing R] {V : Type v} [AddCommGroup V] [Module R V] [S
 local notation "𝔭" => SuperMod.pr (R := R) (V := V)
 
 lemma pr_self (b : Bool) (x : V) : 𝔭 b (𝔭 b x) = 𝔭 b x := by
-  rw [SuperMod.pr_pr, if_pos rfl]
+  rw [SuperMod.pr_pr, ite_eq_left rfl]
 
 lemma pr_ne {b b' : Bool} (h : b ≠ b') (x : V) : 𝔭 b (𝔭 b' x) = 0 := by
-  rw [SuperMod.pr_pr, if_neg h]
+  rw [SuperMod.pr_pr, ite_eq_right h]
 
 lemma sum_pr (x : V) : ∑ b, 𝔭 b x = x := by
   rw [Fintype.sum_bool, add_comm, SuperMod.pr_add]
@@ -403,7 +403,7 @@ lemma bsg_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (L : LinO
 omit [SuperMod R V] in
 lemma bsg_one (q : Bool) (c : Unit → Bool) : bsg R LinOrd.one () q c = 1 := by
   unfold bsg
-  exact Finset.prod_eq_one fun a _ => if_neg id
+  exact Finset.prod_eq_one fun a _ => ite_eq_right id
 
 omit [SuperMod R V] [DecidableEq B] in
 /-- The sign before an inserted input, in a composite order. -/
@@ -413,7 +413,7 @@ lemma bsg_comp_inr (i : A) (j : B) (L : LinOrd A) (M : LinOrd B) (q r : Bool)
       = bsg R L i r (slot i q e) * bsg R M j r fun b => e (Sum.inr b) := by
   classical
   unfold bsg
-  rw [Fintype.prod_sum_type, Fintype.prod_eq_mul_prod_subtype_ne _ i, if_neg (L.irrefl i),
+  rw [Fintype.prod_sum_type, Fintype.prod_eq_mul_prod_subtype_ne _ i, ite_eq_right (L.irrefl i),
     one_mul]
   congr 1
   refine Finset.prod_congr rfl fun a _ => ?_
@@ -442,12 +442,12 @@ lemma bsg_comp_inl {i k : A} (hik : i ≠ k) (L : LinOrd A) (M : LinOrd B) (q r 
       rfl
   rw [h1, h2, slot, feed_self]
   by_cases h : L.lt i k
-  · simp only [if_pos h]
+  · simp only [ite_eq_left h]
     rw [σ_and_xor]
     linear_combination (-((∏ a : Without A i, if L.lt a.1 k then σ R (r && feed i e (xor q
       (tot fun b => e (Sum.inr b))) a.1) else 1) * σ R (r && tot fun b => e (Sum.inr b))))
       * σ_mul_self' (R := R) (r && q)
-  · simp only [if_neg h, mul_one, one_mul]
+  · simp only [ite_eq_right h, mul_one, one_mul]
 
 omit [SuperMod R V] in
 lemma prod_ite_σ_tot' {X : Type} [Fintype X] (P : Prop) [Decidable P] (x : Bool)
@@ -471,7 +471,7 @@ omit [SuperMod R V] [DecidableEq A] in
 lemma rsg_self (L : LinOrd A) (c : A → Bool) : rsg R L L c = 1 := by
   unfold rsg
   exact Finset.prod_eq_one fun a _ => Finset.prod_eq_one fun b _ =>
-    if_neg fun h => lt_asymm L h.1 h.2
+    ite_eq_right fun h => lt_asymm L h.1 h.2
 
 omit [SuperMod R V] in
 open Classical in
@@ -483,10 +483,10 @@ lemma prod_orient (L : LinOrd A) (F : A → A → R) (hF : ∀ a, F a a = 1) :
     intro a b
     by_cases hab : a = b
     · subst hab
-      rw [if_neg (L.irrefl a), hF, one_mul]
+      rw [ite_eq_right (L.irrefl a), hF, one_mul]
     · rcases L.total a b hab with h | h
-      · rw [if_pos h, if_neg (lt_asymm L h), mul_one]
-      · rw [if_neg (lt_asymm L h), if_pos h, one_mul]
+      · rw [ite_eq_left h, ite_eq_right (lt_asymm L h), mul_one]
+      · rw [ite_eq_right (lt_asymm L h), ite_eq_left h, one_mul]
   calc ∏ a, ∏ b, F a b
       = ∏ a, ∏ b, (if L.lt a b then F a b else 1) * (if L.lt b a then F a b else 1) :=
         Finset.prod_congr rfl fun a _ => Finset.prod_congr rfl fun b _ => h1 a b
@@ -506,11 +506,11 @@ lemma rsg_trans (L L' L'' : LinOrd A) (c : A → Bool) :
   classical
   unfold rsg
   rw [prod_orient L (fun a b => if L.lt a b ∧ L'.lt b a then σ R (c a && c b) else 1)
-      (fun a => if_neg fun h => L.irrefl a h.1),
+      (fun a => ite_eq_right fun h => L.irrefl a h.1),
     prod_orient L (fun a b => if L'.lt a b ∧ L''.lt b a then σ R (c a && c b) else 1)
-      (fun a => if_neg fun h => L'.irrefl a h.1),
+      (fun a => ite_eq_right fun h => L'.irrefl a h.1),
     prod_orient L (fun a b => if L.lt a b ∧ L''.lt b a then σ R (c a && c b) else 1)
-      (fun a => if_neg fun h => L.irrefl a h.1)]
+      (fun a => ite_eq_right fun h => L.irrefl a h.1)]
   simp only [← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun a _ => Finset.prod_congr rfl fun b _ => ?_
   by_cases hab : L.lt a b
@@ -518,9 +518,9 @@ lemma rsg_trans (L L' L'' : LinOrd A) (c : A → Bool) :
     have hs : σ R (c b && c a) = σ R (c a && c b) := by rw [Bool.and_comm]
     rcases L'.total a b hne with h1 | h1 <;> rcases L''.total a b hne with h2 | h2 <;>
       simp only [hab, h1, h2, lt_asymm _ hab, lt_asymm _ h1, lt_asymm _ h2, and_true, and_false,
-        if_true, if_false, mul_one, one_mul, hs]
+        ite_true, ite_false, mul_one, one_mul, hs]
     exact σ_mul_self' _
-  · simp only [hab, if_false, mul_one]
+  · simp only [hab, ite_false, mul_one]
 
 omit [SuperMod R V] [DecidableEq A] in
 /-- **Relabelling the orders relabels the parities.** -/
@@ -542,7 +542,7 @@ lemma rsg_comp_right (i : A) (L : LinOrd A) (M₀ M : LinOrd B) (e : Without A i
   classical
   unfold rsg
   simp only [Fintype.prod_sum_type, LinOrd.comp_lt, LinOrd.compLt_inl_inl,
-    LinOrd.compLt_inl_inr, LinOrd.compLt_inr_inl, LinOrd.compLt_inr_inr, lt_and_lt, if_false,
+    LinOrd.compLt_inl_inr, LinOrd.compLt_inr_inl, LinOrd.compLt_inr_inr, lt_and_lt, ite_false,
     Finset.prod_const_one, one_mul]
   congr
 
@@ -562,7 +562,7 @@ lemma rsg_comp_left (i : A) (L₀ L : LinOrd A) (M : LinOrd B) (q : Bool)
       = ∏ a : Without A i, if L'.lt a.1 i then σ R (q && e (Sum.inl a)) else 1 := by
     intro L'
     unfold bsg
-    rw [Fintype.prod_eq_mul_prod_subtype_ne _ i, if_neg (L'.irrefl i), one_mul]
+    rw [Fintype.prod_eq_mul_prod_subtype_ne _ i, ite_eq_right (L'.irrefl i), one_mul]
     exact Finset.prod_congr rfl fun a _ => by rw [hca]
   -- the common part: pairs of outer inputs other than `i`
   set X : Without A i → R := fun a => ∏ a' : Without A i,
@@ -572,7 +572,7 @@ lemma rsg_comp_left (i : A) (L₀ L : LinOrd A) (M : LinOrd B) (q : Bool)
         * ((if L₀.lt a.1 i ∧ L.lt i a.1 then σ R (e (Sum.inl a) && xor q t) else 1) * X a) := by
     unfold rsg
     rw [Fintype.prod_eq_mul_prod_subtype_ne _ i, Fintype.prod_eq_mul_prod_subtype_ne _ i,
-      if_neg (fun h => L₀.irrefl i h.1), one_mul, Finset.prod_mul_distrib]
+      ite_eq_right (fun h => L₀.irrefl i h.1), one_mul, Finset.prod_mul_distrib]
     congr 1
     · exact Finset.prod_congr rfl fun a _ => by rw [hci, hca]
     · refine Finset.prod_congr rfl fun a _ => ?_
@@ -594,7 +594,7 @@ lemma rsg_comp_left (i : A) (L₀ L : LinOrd A) (M : LinOrd B) (q : Bool)
     have h3 : ∀ b : B, (∏ b' : B, if (LinOrd.comp i L₀ M).lt (Sum.inr b) (Sum.inr b') ∧
         (LinOrd.comp i L M).lt (Sum.inr b') (Sum.inr b) then σ R (e (Sum.inr b) && e (Sum.inr b'))
           else 1) = 1 :=
-      fun b => Finset.prod_eq_one fun b' _ => if_neg fun h => lt_asymm M h.1 h.2
+      fun b => Finset.prod_eq_one fun b' _ => ite_eq_right fun h => lt_asymm M h.1 h.2
     have h4 : ∀ a : Without A i, (∏ a' : Without A i, if (LinOrd.comp i L₀ M).lt (Sum.inl a)
         (Sum.inl a') ∧ (LinOrd.comp i L M).lt (Sum.inl a') (Sum.inl a) then
           σ R (e (Sum.inl a) && e (Sum.inl a')) else 1) = X a := fun a => rfl
@@ -612,7 +612,7 @@ lemma rsg_comp_left (i : A) (L₀ L : LinOrd A) (M : LinOrd B) (q : Bool)
   have ha : a.1 ≠ i := a.2
   have hs : ∀ x y : Bool, σ R (x && y) = σ R (y && x) := fun x y => by rw [Bool.and_comm]
   rcases L₀.total a.1 i ha with h0 | h0 <;> rcases L.total a.1 i ha with h1 | h1 <;>
-    simp only [h0, h1, lt_asymm _ h0, lt_asymm _ h1, and_true, and_false, if_true, if_false,
+    simp only [h0, h1, lt_asymm _ h0, lt_asymm _ h1, and_true, and_false, ite_true, ite_false,
       mul_one, one_mul, σ_and_xor, σ_xor_and] <;>
     first
     | ring1

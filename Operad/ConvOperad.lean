@@ -144,7 +144,7 @@ lemma parC_eq_self_iff {p : Bool} {f : ConvOp R C P A} : parC p f = f ↔ IsParC
     have h' : ∀ c, toLin f (GrSpecies.par (R := R) c x)
         = GrOperad.par (R := R) (xor c p) (toLin f x) := fun c => h c x
     rw [parC_apply]
-    simp only [h', GrOperad.par_par, if_true, Fintype.sum_bool]
+    simp only [h', GrOperad.par_par, ite_true, Fintype.sum_bool]
     cases p
     · rw [Bool.true_xor, Bool.false_xor, Bool.not_false, add_comm]
       exact GrOperad.par_add _
@@ -184,10 +184,10 @@ lemma parC_parC (b b' : Bool) (f : ConvOp R C P A) :
   ext x
   by_cases h : b = b'
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     simp only [parC_apply, map_sum, GrSpecies.par_par, GrOperad.par_par]
     cases b <;> simp
-  · rw [if_neg h, toLin_zero, LinearMap.zero_apply]
+  · rw [ite_eq_right h, toLin_zero, LinearMap.zero_apply]
     simp only [parC_apply, map_sum, GrSpecies.par_par, GrOperad.par_par]
     cases b <;> cases b' <;> simp_all
 
@@ -309,7 +309,7 @@ lemma isParC_oneC : IsParC false (oneC R C P) := by
   simp only [LinearMap.comp_apply, LinearMap.zero_apply] at h
   cases c
   · rw [counit_par_false, GrOperad.par_one]
-  · rw [h, zero_smul, ← GrOperad.par_one (R := R) (P := P), GrOperad.par_par, if_neg (by decide),
+  · rw [h, zero_smul, ← GrOperad.par_one (R := R) (P := P), GrOperad.par_par, ite_eq_right (by decide),
       smul_zero]
 
 lemma parC_oneC : parC false (oneC R C P) = oneC R C P :=

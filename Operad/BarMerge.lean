@@ -167,17 +167,17 @@ lemma mcomp_bas_of {i : A} {x : Reg (TreeOfArity T) A} {y : Reg (TreeOfArity T) 
     (hx : (treeOf x).isLeaf = false) (hy : (treeOf y).isLeaf = false) :
     mcomp μ gp R i (SgnLin.bas (treeSgn gp) R x) (SgnLin.bas (treeSgn gp) R y)
       = σ R (mcompSgn gp i x y) • SgnLin.bas (treeSgn gp) R (mcompR μ i x y) := by
-  rw [mcomp_bas, if_pos ⟨hx, hy⟩]
+  rw [mcomp_bas, ite_eq_left ⟨hx, hy⟩]
 
 lemma mcomp_bas_of_left {i : A} {x : Reg (TreeOfArity T) A} (y : Reg (TreeOfArity T) B)
     (hx : (treeOf x).isLeaf = true) :
     mcomp μ gp R i (SgnLin.bas (treeSgn gp) R x) (SgnLin.bas (treeSgn gp) R y) = 0 := by
-  rw [mcomp_bas, if_neg (fun h => by rw [h.1] at hx; exact Bool.false_ne_true hx)]
+  rw [mcomp_bas, ite_eq_right (fun h => by rw [h.1] at hx; exact Bool.false_ne_true hx)]
 
 lemma mcomp_bas_of_right {i : A} (x : Reg (TreeOfArity T) A) {y : Reg (TreeOfArity T) B}
     (hy : (treeOf y).isLeaf = true) :
     mcomp μ gp R i (SgnLin.bas (treeSgn gp) R x) (SgnLin.bas (treeSgn gp) R y) = 0 := by
-  rw [mcomp_bas, if_neg (fun h => by rw [h.2] at hy; exact Bool.false_ne_true hy)]
+  rw [mcomp_bas, ite_eq_right (fun h => by rw [h.2] at hy; exact Bool.false_ne_true hy)]
 
 /-- An operation with two distinct inputs is not the unit. -/
 lemma isLeaf_of_ne {i k : A} (hik : i ≠ k) (x : Reg (TreeOfArity T) A) :
@@ -475,11 +475,11 @@ theorem mcomp_comp_par (hμ : MergeFn.Odd gp μ) {i k : A} (hik : i ≠ k) (x : 
         simp only [map_smul, LinearMap.smul_apply, par_bas_eq]
         by_cases h1 : Tree.tpar gp (treeOf t) = q
         · by_cases h2 : Tree.tpar gp (treeOf u) = r
-          · rw [if_pos h1, if_pos h2, mcomp_comp_par_bas μ hμ hik s t u, h1, h2]
+          · rw [ite_eq_left h1, ite_eq_left h2, mcomp_comp_par_bas μ hμ hik s t u, h1, h2]
             module
-          · rw [if_neg h2]
+          · rw [ite_eq_right h2]
             simp
-        · rw [if_neg h1]
+        · rw [ite_eq_right h1]
           simp
 
 /-- **Merging into the inner factor of a composite**: `(x ∘ᵢ y) ⊛ⱼ z = (-1)^{|x|} x ∘ᵢ (y ⊛ⱼ z)`,
@@ -560,7 +560,7 @@ theorem par_mcomp (hμ : MergeFn.Odd gp μ) (c a b : Bool) (i : A) (x : FreeGr R
       simp only [map_smul, LinearMap.smul_apply, par_bas_eq]
       by_cases h1 : Tree.tpar gp (treeOf s) = a
       · by_cases h2 : Tree.tpar gp (treeOf t) = b
-        · rw [if_pos h1, if_pos h2]
+        · rw [ite_eq_left h1, ite_eq_left h2]
           by_cases hs : (treeOf s).isLeaf = false
           · by_cases ht : (treeOf t).isLeaf = false
             · rw [mcomp_bas_of μ hs ht]
@@ -571,9 +571,9 @@ theorem par_mcomp (hμ : MergeFn.Odd gp μ) (c a b : Bool) (i : A) (x : FreeGr R
               simp
           · rw [mcomp_bas_of_left μ _ (by simpa using hs)]
             simp
-        · rw [if_neg h2]
+        · rw [ite_eq_right h2]
           simp
-      · rw [if_neg h1]
+      · rw [ite_eq_right h1]
         simp
 
 end Laws
@@ -642,7 +642,7 @@ lemma corolla_mgraft {k l : ℕ} (g : T k) (h : T l) {i : ℕ} (hi : i < k) :
     (Tree.node g (TreeOfArity.leaves k)).mgraft μ i (Tree.node h (TreeOfArity.leaves l))
       = Tree.node (μ k l g i h (Forest.spliceLen k i l))
           (TreeOfArity.leaves (Forest.spliceLen k i l)) := by
-  rw [Tree.mgraft_node, if_pos (isDirect_leaves i hi)]
+  rw [Tree.mgraft_node, ite_eq_left (isDirect_leaves i hi)]
   show Tree.mergeRoot μ g _ _ h _ = _
   rw [Tree.mergeRoot, childIdx_leaves i hi, splice_leaves]
 
@@ -651,7 +651,7 @@ lemma mSgn_corolla (gp : ∀ k, T k → Bool) {k l : ℕ} (g : T k) (h : T l) {i
     Tree.mSgn gp (Tree.node g (TreeOfArity.leaves k)) i (Tree.node h (TreeOfArity.leaves l))
       = false := by
   simp only [Tree.mSgn, Tree.mgSgn, Tree.apar, Tree.lpar_node, Tree.mpar_node,
-    if_pos (isDirect_leaves (T := T) i hi), aparF_leaves, Tree.tparF_leaves, Bool.and_false,
+    ite_eq_left (isDirect_leaves (T := T) i hi), aparF_leaves, Tree.tparF_leaves, Bool.and_false,
     Bool.xor_false]
 
 end FreeGr

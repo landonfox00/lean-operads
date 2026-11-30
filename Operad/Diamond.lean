@@ -150,12 +150,12 @@ lemma nf_apply (v : M →₀ R) : S.nf v = v.sum fun m c => c • S.nfMono m :=
 
 lemma nfMono_of_nonempty {m : M} (h : (S.red m).Nonempty) : S.nfMono m = S.nf h.some := by
   classical
-  rw [nfMono, WellFounded.fix_eq, dif_pos h, nf_apply]
-  exact sum_congr fun m' hm' => by rw [dif_pos (S.red_lt h.some_mem m' hm')]; rfl
+  rw [nfMono, WellFounded.fix_eq, dite_eq_left h, nf_apply]
+  exact sum_congr fun m' hm' => by rw [dite_eq_left (S.red_lt h.some_mem m' hm')]; rfl
 
 lemma nfMono_of_irr {m : M} (h : m ∈ S.Irr) : S.nfMono m = single m 1 := by
   classical
-  rw [nfMono, WellFounded.fix_eq, dif_neg (S.mem_irr_iff.1 h)]
+  rw [nfMono, WellFounded.fix_eq, dite_eq_right (S.mem_irr_iff.1 h)]
 
 lemma nf_single_of_irr {m : M} (h : m ∈ S.Irr) : S.nf (single m 1) = single m 1 := by
   rw [nf_single, one_smul, S.nfMono_of_irr h]

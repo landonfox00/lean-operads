@@ -216,7 +216,7 @@ lemma barMerge_odd : MergeFn.Odd (grGenPar R (BarGen I)) (barMerge I) := by
 lemma barMerge_val {k l j m : ℕ} (x : BarT I k) (y : BarT I l) (h : j < k ∧ m + 1 = k + l) :
     (barMerge I k l x j y m).val = barVal I x ⟨j, h.1⟩ y m h.2 := by
   unfold barMerge
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   rfl
 
 lemma barMerge_par {k l j m : ℕ} (x : BarT I k) (y : BarT I l) :

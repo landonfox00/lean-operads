@@ -356,11 +356,11 @@ noncomputable def canonOut : A ≃ SOut S :=
         dsimp only at haa'
         by_cases h : a = i <;> by_cases h' : a' = i
         · rw [h, h']
-        · rw [dif_pos h, dif_neg h'] at haa'
+        · rw [dite_eq_left h, dite_eq_right h'] at haa'
           simp at haa'
-        · rw [dif_neg h, dif_pos h'] at haa'
+        · rw [dite_eq_right h, dite_eq_left h'] at haa'
           simp at haa'
-        · rw [dif_neg h, dif_neg h'] at haa'
+        · rw [dite_eq_right h, dite_eq_right h'] at haa'
           have := e.injective (congrArg Subtype.val (Option.some.inj haa'))
           exact congrArg Subtype.val (Sum.inl.inj this)
       · rintro (_ | ⟨x, hx⟩)
@@ -368,7 +368,7 @@ noncomputable def canonOut : A ≃ SOut S :=
         · rcases hz : e.symm x with (⟨a, ha⟩ | b)
           · refine ⟨a, ?_⟩
             dsimp only
-            rw [dif_neg ha]
+            rw [dite_eq_right ha]
             congr
             rw [← hz, Equiv.apply_symm_apply]
           · exact absurd ((hS x).2 ⟨b, by rw [← hz, Equiv.apply_symm_apply]⟩) hx)

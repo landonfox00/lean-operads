@@ -93,18 +93,18 @@ def permComp (a b : ℕ) {n : ℕ} (α : Perm R (a + 1 + b)) (β : Perm R n) : P
 lemma permComp_apply_lt (a b : ℕ) {n : ℕ} (α : Perm R (a + 1 + b)) (β : Perm R n)
     (j : Fin (a + n + b)) (h : (j : ℕ) < a) (hlt : (j : ℕ) < a + 1 + b) :
     permComp a b α β j = (∑ t, β t) * α ⟨(j : ℕ), hlt⟩ := by
-  rw [permComp, dif_pos h]
+  rw [permComp, dite_eq_left h]
 
 lemma permComp_apply_mid (a b : ℕ) {n : ℕ} (α : Perm R (a + 1 + b)) (β : Perm R n)
     (j : Fin (a + n + b)) (h1 : a ≤ (j : ℕ)) (h2 : (j : ℕ) < a + n)
     (ha : a < a + 1 + b) (hb : (j : ℕ) - a < n) :
     permComp a b α β j = α ⟨a, ha⟩ * β ⟨(j : ℕ) - a, hb⟩ := by
-  rw [permComp, dif_neg (by omega), dif_pos h2]
+  rw [permComp, dite_eq_right (by omega), dite_eq_left h2]
 
 lemma permComp_apply_ge (a b : ℕ) {n : ℕ} (α : Perm R (a + 1 + b)) (β : Perm R n)
     (j : Fin (a + n + b)) (h : a + n ≤ (j : ℕ)) (hlt : (j : ℕ) - n + 1 < a + 1 + b) :
     permComp a b α β j = (∑ t, β t) * α ⟨(j : ℕ) - n + 1, hlt⟩ := by
-  rw [permComp, dif_neg (by omega), dif_neg (by omega)]
+  rw [permComp, dite_eq_right (by omega), dite_eq_right (by omega)]
 
 /-! ## 3. Bilinearity
 

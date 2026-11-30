@@ -200,8 +200,8 @@ lemma outerProj_add (P Q : ℕ → Prop) [DecidablePred P] [DecidablePred Q]
   | hmk g =>
     rw [outerProj_mk, outerProj_mk]
     by_cases hP : P (Fintype.card g.A)
-    · rw [if_pos hP, if_neg ((h _).not.2 (not_not.2 hP)), add_zero]
-    · rw [if_neg hP, if_pos ((h _).2 hP), zero_add]
+    · rw [ite_eq_left hP, ite_eq_right ((h _).not.2 (not_not.2 hP)), add_zero]
+    · rw [ite_eq_right hP, ite_eq_left ((h _).2 hP), zero_add]
 
 lemma outerProj_mem_and (P Q : ℕ → Prop) [DecidablePred P] {x : GrComposite R M N S}
     (hx : x ∈ outerSpanP R M N S Q) :

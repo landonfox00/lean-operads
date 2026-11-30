@@ -192,7 +192,7 @@ theorem toLin_term_ini (α α' : GrOperad.Inv K (ConvOp K C Q))
     rw [GrSpecies.tw_hom true (H.par_self (SOut S₀) (SymSpecies.map (R := K) f (ν m'))),
       GrSpecies.tw_hom true (show GrSpecies.par (R := K) (Fintype.card (SOut S₀) + 1).bodd
         (SgnLin.bas NOrd.sgnD K (SetOperad.map f (sd m')) : OrdCo K (SOut S₀)) = _ from by
-          rw [OrdCo.par_bs, if_pos rfl]),
+          rw [OrdCo.par_bs, ite_eq_left rfl]),
       LinearMap.map_smul, LinearMap.map_smul, toLin_map, toLin_bs_map, famOf_ofFam]
     rfl
   have hY : ConvOp.toLin (α'.1 (SIn S₀)) (SymSpecies.map (R := K) g (ν l'))
@@ -204,7 +204,7 @@ theorem toLin_term_ini (α α' : GrOperad.Inv K (ConvOp K C Q))
         (n + 1 - l, 0)
       = SgnLin.repW (ofFam (K := K) (lam ν α)) (ofFam (K := K) (lam ν α')) (splitEquiv S₀)
         (SetOperad.map f (sd m')) (SetOperad.map g (sd l')) := by
-    rw [NOrd.plTN, dif_pos ⟨Nat.zero_le _, by show n + 1 - l < n + 1; omega⟩]
+    rw [NOrd.plTN, dite_eq_left ⟨Nat.zero_le _, by show n + 1 - l < n + 1; omega⟩]
     symm
     have hcO := NOrd.card_SOut S₀
     rw [Fintype.card_fin, hcard] at hcO
@@ -297,7 +297,7 @@ theorem isPar_iff (α : GrOperad.Inv K (ConvOp K C Q)) :
           apply hc
           rw [hb, ← h']
           cases c <;> rfl
-        rw [h0, LinearMap.map_zero, ← hyQ, GrOperad.par_par, if_neg hne]
+        rw [h0, LinearMap.map_zero, ← hyQ, GrOperad.par_par, ite_eq_right hne]
 
 /-- **An invariant family kills the coaugmentation** iff its operation of arity one vanishes. -/
 theorem killsUnit_iff (α : GrOperad.Inv K (ConvOp K C Q)) :

@@ -139,8 +139,8 @@ lemma exists_shuffle {A B D : Type} [Fintype A] [DecidableEq A] [Fintype B] [Dec
   let key : A → WithTop D := fun a =>
     if ha : a = i then m else ((h (Sum.inl ⟨a, ha⟩) : D) : WithTop D)
   have key_ne : ∀ (a : A) (ha : a ≠ i), key a = ((h (Sum.inl ⟨a, ha⟩) : D) : WithTop D) :=
-    fun a ha => dif_neg ha
-  have key_i : key i = m := dif_pos rfl
+    fun a ha => dite_eq_right ha
+  have key_i : key i = m := dite_eq_left rfl
   have hkey : Function.Injective key := by
     intro a a' haa
     by_cases ha : a = i <;> by_cases ha' : a' = i

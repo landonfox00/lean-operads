@@ -120,7 +120,7 @@ lemma leafD_corolla {A : Type} [Fintype A] [DecidableEq A] (c : C A) :
   refine Finset.sum_eq_zero fun j _ => mk_of_y_eq_zero _ (a := j) ?_
   show leafLin _ _ j j _ = 0
   unfold leafLin
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   exact D.app_one
 
 lemma leafD_act {S Y : Type} [Fintype S] [DecidableEq S] [Fintype Y] [DecidableEq Y] (i : S)

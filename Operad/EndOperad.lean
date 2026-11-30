@@ -25,15 +25,15 @@ def feed (i : A) (v : Without A i ⊕ B → V) (w : V) : A → V :=
   fun a => if h : a = i then w else v (Sum.inl ⟨a, h⟩)
 
 @[simp] lemma feed_self (i : A) (v : Without A i ⊕ B → V) (w : V) : feed i v w i = w :=
-  dif_pos rfl
+  dite_eq_left rfl
 
 lemma feed_of_ne {i a : A} (h : a ≠ i) (v : Without A i ⊕ B → V) (w : V) :
     feed i v w a = v (Sum.inl ⟨a, h⟩) :=
-  dif_neg h
+  dite_eq_right h
 
 @[simp] lemma feed_val (i : A) (v : Without A i ⊕ B → V) (w : V) (a : Without A i) :
     feed i v w a.1 = v (Sum.inl a) :=
-  dif_neg a.2
+  dite_eq_right a.2
 
 lemma feed_eq_update [Zero V] (i : A) (v : Without A i ⊕ B → V) (w : V) :
     feed i v w = Function.update (feed i v 0) i w := by

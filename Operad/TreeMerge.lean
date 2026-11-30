@@ -149,19 +149,19 @@ lemma mgraft_node {k : ℕ} (e : E k) (f : Forest E k) (p : ℕ) (u : Tree E) :
 
 lemma isDirect_cons_of_lt {k : ℕ} {t : Tree E} {f : Forest E k} {p : ℕ} (h : p < t.arity) :
     (Forest.cons t f).isDirect p = t.isLeaf := by
-  rw [Forest.isDirect, if_pos h]
+  rw [Forest.isDirect, ite_eq_left h]
 
 lemma isDirect_cons_of_ge {k : ℕ} {t : Tree E} {f : Forest E k} {p : ℕ} (h : t.arity ≤ p) :
     (Forest.cons t f).isDirect p = f.isDirect (p - t.arity) := by
-  rw [Forest.isDirect, if_neg (by omega)]
+  rw [Forest.isDirect, ite_eq_right (by omega)]
 
 lemma childIdx_cons_of_lt {k : ℕ} {t : Tree E} {f : Forest E k} {p : ℕ} (h : p < t.arity) :
     (Forest.cons t f).childIdx p = 0 := by
-  rw [Forest.childIdx, if_pos h]
+  rw [Forest.childIdx, ite_eq_left h]
 
 lemma childIdx_cons_of_ge {k : ℕ} {t : Tree E} {f : Forest E k} {p : ℕ} (h : t.arity ≤ p) :
     (Forest.cons t f).childIdx p = f.childIdx (p - t.arity) + 1 := by
-  rw [Forest.childIdx, if_neg (by omega)]
+  rw [Forest.childIdx, ite_eq_right (by omega)]
 
 /-! ## Splicing and grafting -/
 
@@ -264,7 +264,7 @@ lemma offset_childIdx_le : ∀ {k : ℕ} (f : Forest E k) (p : ℕ), p < f.arity
     by_cases hp : p < t.arity
     · simp [Forest.childIdx, hp, Forest.offset, Forest.get]
     · have ih := offset_childIdx_le f (p - t.arity) (by omega)
-      simp only [Forest.childIdx, hp, if_false, Forest.offset, Forest.get]
+      simp only [Forest.childIdx, hp, ite_false, Forest.offset, Forest.get]
       omega
 
 /-- A direct leaf is a leaf of the forest. -/
@@ -274,10 +274,10 @@ lemma isLeaf_get_of_isDirect : ∀ {k : ℕ} (f : Forest E k) (p : ℕ), p < f.a
   | _, .cons t f, p, hp, h => by
     simp only [arityF_cons] at hp
     by_cases hlt : p < t.arity
-    · simp only [Forest.isDirect, hlt, if_true] at h
+    · simp only [Forest.isDirect, hlt, ite_true] at h
       simp [Forest.childIdx, hlt, Forest.get, h]
-    · simp only [Forest.isDirect, hlt, if_false] at h
-      simp only [Forest.childIdx, hlt, if_false, Forest.get]
+    · simp only [Forest.isDirect, hlt, ite_false] at h
+      simp only [Forest.childIdx, hlt, ite_false, Forest.get]
       exact isLeaf_get_of_isDirect f (p - t.arity) (by omega) h
 
 lemma eq_leaf_of_isLeaf {t : Tree E} (h : t.isLeaf = true) : t = .leaf := by
@@ -359,11 +359,11 @@ theorem _root_.Operad.Forest.weightF_mgraftF : ∀ {k : ℕ} (f : Forest E k) (p
     simp only [arityF_cons] at h
     simp only [Forest.mgraftF]
     split_ifs with hp
-    · simp only [Forest.isDirect, hp, if_true] at hd
+    · simp only [Forest.isDirect, hp, ite_true] at hd
       simp only [weightF_cons]
       have := weight_mgraft t p u hp (by simpa using hd) hu
       omega
-    · simp only [Forest.isDirect, hp, if_false] at hd
+    · simp only [Forest.isDirect, hp, ite_false] at hd
       simp only [weightF_cons]
       have := Forest.weightF_mgraftF f (p - t.arity) u (by omega) hd hu
       omega
@@ -408,8 +408,8 @@ lemma isDirect_graftF_mid : ∀ {k : ℕ} (f : Forest E k) (q r : ℕ) (b : Tree
     simp only [arityF_cons] at h
     by_cases hq : q < t.arity
     · have : q + r < (t.graft q b).arity := by rw [arity_graft t q b hq]; omega
-      rw [graftF_cons_of_lt _ hq, Forest.isDirect, if_pos this, isLeaf_graft hb]
-    · rw [graftF_cons_of_ge _ (by omega), Forest.isDirect, if_neg (by omega),
+      rw [graftF_cons_of_lt _ hq, Forest.isDirect, ite_eq_left this, isLeaf_graft hb]
+    · rw [graftF_cons_of_ge _ (by omega), Forest.isDirect, ite_eq_right (by omega),
         show q + r - t.arity = (q - t.arity) + r by omega]
       exact isDirect_graftF_mid f (q - t.arity) r b (by omega) hr hb
 
@@ -423,7 +423,7 @@ theorem mgraft_graft_inner : ∀ (s : Tree E) (q : ℕ) (b : Tree E) (r : ℕ) (
     obtain rfl : q = 0 := by simpa using h
     simp
   | .node e f, q, b, r, u, h, hr, hb => by
-    rw [graft_node, mgraft_node, if_neg (by rw [isDirect_graftF_mid f q r b h hr hb]; simp),
+    rw [graft_node, mgraft_node, ite_eq_right (by rw [isDirect_graftF_mid f q r b h hr hb]; simp),
       graft_node, Forest.mgraftF_graftF_inner f q b r u h hr hb]
 
 /-- The forest half of `mgraft_graft_inner`. -/
@@ -435,9 +435,9 @@ theorem _root_.Operad.Forest.mgraftF_graftF_inner : ∀ {k : ℕ} (f : Forest E 
     simp only [arityF_cons] at h
     by_cases hq : q < t.arity
     · have : q + r < (t.graft q b).arity := by rw [arity_graft t q b hq]; omega
-      rw [graftF_cons_of_lt _ hq, Forest.mgraftF, if_pos this, graftF_cons_of_lt _ hq,
+      rw [graftF_cons_of_lt _ hq, Forest.mgraftF, ite_eq_left this, graftF_cons_of_lt _ hq,
         mgraft_graft_inner t q b r u hq hr hb]
-    · rw [graftF_cons_of_ge _ (by omega), Forest.mgraftF, if_neg (by omega),
+    · rw [graftF_cons_of_ge _ (by omega), Forest.mgraftF, ite_eq_right (by omega),
         graftF_cons_of_ge _ (by omega), show q + r - t.arity = (q - t.arity) + r by omega,
         Forest.mgraftF_graftF_inner f (q - t.arity) b r u (by omega) hr hb]
 
@@ -477,9 +477,9 @@ theorem _root_.Operad.Forest.mgraftF_graftF_outer : ∀ {k : ℕ} (f : Forest E 
     · have : p + q < (t.mgraft μ p u).arity := by
         have := arity_mgraft μ t p u hp
         omega
-      rw [Forest.mgraftF, if_pos hp, Forest.mgraftF, if_pos hp, graftF_cons_of_lt _ this,
+      rw [Forest.mgraftF, ite_eq_left hp, Forest.mgraftF, ite_eq_left hp, graftF_cons_of_lt _ this,
         mgraft_graft_outer t p u q b hp hq hu]
-    · rw [Forest.mgraftF, if_neg hp, Forest.mgraftF, if_neg hp, graftF_cons_of_ge _ (by omega),
+    · rw [Forest.mgraftF, ite_eq_right hp, Forest.mgraftF, ite_eq_right hp, graftF_cons_of_ge _ (by omega),
         show p + q - t.arity = (p - t.arity) + q by omega,
         Forest.mgraftF_graftF_outer f (p - t.arity) u q b (by omega) hq hu]
 
@@ -621,19 +621,19 @@ theorem _root_.Operad.Forest.graftF_mgraftF_after : ∀ {k : ℕ} (f : Forest E 
       have hq' : q - 1 + u.arity < (t.mgraft μ p u).arity := by
         have := arity_mgraft μ t p u (by omega)
         omega
-      rw [graftF_cons_of_lt _ hq, Forest.mgraftF, if_pos hp', Forest.mgraftF,
-        if_pos (show p < t.arity by omega), graftF_cons_of_lt _ hq',
+      rw [graftF_cons_of_lt _ hq, Forest.mgraftF, ite_eq_left hp', Forest.mgraftF,
+        ite_eq_left (show p < t.arity by omega), graftF_cons_of_lt _ hq',
         graft_mgraft_after t p u q b hpq hq]
     · by_cases hp : p < t.arity
       · have hq' : ¬ q - 1 + u.arity < (t.mgraft μ p u).arity := by
           have := arity_mgraft μ t p u hp
           omega
-        rw [graftF_cons_of_ge _ (by omega), Forest.mgraftF, if_pos hp, Forest.mgraftF,
-          if_pos hp, graftF_cons_of_ge _ (by omega)]
+        rw [graftF_cons_of_ge _ (by omega), Forest.mgraftF, ite_eq_left hp, Forest.mgraftF,
+          ite_eq_left hp, graftF_cons_of_ge _ (by omega)]
         have := arity_mgraft μ t p u hp
         rw [show q - 1 + u.arity - (t.mgraft μ p u).arity = q - t.arity by omega]
-      · rw [graftF_cons_of_ge _ (by omega), Forest.mgraftF, if_neg hp, Forest.mgraftF,
-          if_neg hp, graftF_cons_of_ge _ (by omega),
+      · rw [graftF_cons_of_ge _ (by omega), Forest.mgraftF, ite_eq_right hp, Forest.mgraftF,
+          ite_eq_right hp, graftF_cons_of_ge _ (by omega),
           Forest.graftF_mgraftF_after f (p - t.arity) u (q - t.arity) b (by omega) (by omega),
           show q - t.arity - 1 + u.arity = q - 1 + u.arity - t.arity by omega]
 
@@ -675,16 +675,16 @@ theorem _root_.Operad.Forest.graftF_mgraftF_before : ∀ {k : ℕ} (f : Forest E
         have hq' : q < (t.mgraft μ p u).arity := by
           have := arity_mgraft μ t p u hp
           omega
-        rw [graftF_cons_of_lt _ hq, Forest.mgraftF, if_pos hp', Forest.mgraftF, if_pos hp,
+        rw [graftF_cons_of_lt _ hq, Forest.mgraftF, ite_eq_left hp', Forest.mgraftF, ite_eq_left hp,
           graftF_cons_of_lt _ hq', graft_mgraft_before t q b p u hqp hp]
       · have hp' : ¬ p - 1 + b.arity < (t.graft q b).arity := by
           rw [arity_graft t q b hq]; omega
-        rw [graftF_cons_of_lt _ hq, Forest.mgraftF, if_neg hp', Forest.mgraftF, if_neg hp,
+        rw [graftF_cons_of_lt _ hq, Forest.mgraftF, ite_eq_right hp', Forest.mgraftF, ite_eq_right hp,
           graftF_cons_of_lt _ hq, arity_graft t q b hq,
           show p - 1 + b.arity - (t.arity - 1 + b.arity) = p - t.arity by omega]
     · have hp : ¬ p < t.arity := by omega
-      rw [graftF_cons_of_ge _ (by omega), Forest.mgraftF, if_neg (by omega), Forest.mgraftF,
-        if_neg hp, graftF_cons_of_ge _ (by omega),
+      rw [graftF_cons_of_ge _ (by omega), Forest.mgraftF, ite_eq_right (by omega), Forest.mgraftF,
+        ite_eq_right hp, graftF_cons_of_ge _ (by omega),
         show p - 1 + b.arity - t.arity = p - t.arity - 1 + b.arity by omega,
         Forest.graftF_mgraftF_before f (q - t.arity) b (p - t.arity) u (by omega) (by omega)]
 
@@ -732,11 +732,11 @@ end
 
 lemma vbF_cons_of_lt {k : ℕ} {t : Tree E} {f : Forest E k} {p : ℕ} (h : p < t.arity) :
     (Forest.cons t f).vbF p = t.vb p := by
-  rw [Forest.vbF, if_pos h]
+  rw [Forest.vbF, ite_eq_left h]
 
 lemma vbF_cons_of_ge {k : ℕ} {t : Tree E} {f : Forest E k} {p : ℕ} (h : t.arity ≤ p) :
     (Forest.cons t f).vbF p = t.weight + f.vbF (p - t.arity) := by
-  rw [Forest.vbF, if_neg (by omega)]
+  rw [Forest.vbF, ite_eq_right (by omega)]
 
 @[simp] lemma cutV_zero (t : Tree E) : t.cutV 0 = (.leaf, t, 0) := by
   cases t <;> rfl
@@ -747,12 +747,12 @@ lemma vbF_cons_of_ge {k : ℕ} {t : Tree E} {f : Forest E k} {p : ℕ} (h : t.ar
 
 lemma cutVF_cons_of_lt {k : ℕ} {t : Tree E} {f : Forest E k} {v : ℕ} (h : v < t.weight) :
     (Forest.cons t f).cutVF v = (.cons (t.cutV v).1 f, (t.cutV v).2.1, (t.cutV v).2.2) := by
-  rw [Forest.cutVF, if_pos h]
+  rw [Forest.cutVF, ite_eq_left h]
 
 lemma cutVF_cons_of_ge {k : ℕ} {t : Tree E} {f : Forest E k} {v : ℕ} (h : t.weight ≤ v) :
     (Forest.cutVF (.cons t f) v) = (.cons t (f.cutVF (v - t.weight)).1,
       (f.cutVF (v - t.weight)).2.1, t.arity + (f.cutVF (v - t.weight)).2.2) := by
-  rw [Forest.cutVF, if_neg (by omega)]
+  rw [Forest.cutVF, ite_eq_right (by omega)]
 
 mutual
 
@@ -1174,19 +1174,19 @@ lemma mpar_node {k : ℕ} (e : E k) (f : Forest E k) (p : ℕ) :
 
 lemma lparF_cons_of_lt {k : ℕ} (t : Tree E) (f : Forest E k) {p : ℕ} (h : p < t.arity) :
     Forest.lparF gp (.cons t f) p = lpar gp t p := by
-  rw [Forest.lparF, if_pos h]
+  rw [Forest.lparF, ite_eq_left h]
 
 lemma lparF_cons_of_ge {k : ℕ} (t : Tree E) (f : Forest E k) {p : ℕ} (h : t.arity ≤ p) :
     Forest.lparF gp (.cons t f) p = xor (tpar gp t) (Forest.lparF gp f (p - t.arity)) := by
-  rw [Forest.lparF, if_neg (by omega)]
+  rw [Forest.lparF, ite_eq_right (by omega)]
 
 lemma mparF_cons_of_lt {k : ℕ} (t : Tree E) (f : Forest E k) {p : ℕ} (h : p < t.arity) :
     Forest.mparF gp (.cons t f) p = mpar gp t p := by
-  rw [Forest.mparF, if_pos h]
+  rw [Forest.mparF, ite_eq_left h]
 
 lemma mparF_cons_of_ge {k : ℕ} (t : Tree E) (f : Forest E k) {p : ℕ} (h : t.arity ≤ p) :
     Forest.mparF gp (.cons t f) p = Forest.mparF gp f (p - t.arity) := by
-  rw [Forest.mparF, if_neg (by omega)]
+  rw [Forest.mparF, ite_eq_right (by omega)]
 
 /-! ### Merge-grafting: parities -/
 
@@ -1330,7 +1330,7 @@ theorem apar_mgraft_before (hμ : MergeFn.Odd gp μ) : ∀ (s : Tree E) (q p : �
   | .node e f, q, p, u, hqp, h, hu => by
     rw [mgraft_node]
     by_cases hd : f.isDirect p = true
-    · rw [if_pos hd]
+    · rw [ite_eq_left hd]
       cases u with
       | leaf => simp at hu
       | node e' g =>
@@ -1343,7 +1343,7 @@ theorem apar_mgraft_before (hμ : MergeFn.Odd gp μ) : ∀ (s : Tree E) (q p : �
         simp only [mergeRoot, apar_node, qbp, hd, tpar_node, rpar_node, hs, ↓reduceIte,
           Bool.false_eq_true]
         cases Forest.aparF gp f q <;> cases gp _ e' <;> cases Forest.tparF gp g <;> rfl
-    · rw [if_neg hd]
+    · rw [ite_eq_right hd]
       have hd' : f.isDirect p = false := by simpa using hd
       simp only [apar_node, qbp, hd', Bool.false_eq_true, ↓reduceIte]
       exact Forest.aparF_mgraftF_before hμ f q p u hqp (by simpa using h) hd hu
@@ -1360,7 +1360,7 @@ theorem _root_.Operad.Forest.aparF_mgraftF_before (hμ : MergeFn.Odd gp μ) : �
     simp only [arityF_cons] at h
     simp only [Forest.mgraftF]
     by_cases hp : p < t.arity
-    · rw [if_pos hp]
+    · rw [ite_eq_left hp]
       have ha := arity_mgraft μ t p u hp
       rw [aparF_cons_of_lt gp t f (show q < t.arity by omega),
         aparF_cons_of_lt gp (t.mgraft μ p u) f (by omega),
@@ -1368,7 +1368,7 @@ theorem _root_.Operad.Forest.aparF_mgraftF_before (hμ : MergeFn.Odd gp μ) : �
       simp only [Forest.qbpF, hp, ↓reduceIte]
       cases apar gp t q <;> cases tpar gp u <;> cases qbp t q p <;> cases rpar gp u <;>
         cases Forest.tparF gp f <;> rfl
-    · rw [if_neg hp]
+    · rw [ite_eq_right hp]
       rw [isDirect_cons_of_ge (by omega)] at hd
       by_cases hq : q < t.arity
       · rw [aparF_cons_of_lt gp t f hq, aparF_cons_of_lt gp t _ hq,
@@ -1958,7 +1958,7 @@ def contr (t : Tree E) (k : ℕ) : Tree E :=
 
 lemma contr_eq {t y z : Tree E} {k p : ℕ} (hk : k < t.weight) (hc : t.cutV k = (y, z, p)) :
     t.contr μ k = y.mgraft μ p z := by
-  rw [contr, if_pos hk, hc]
+  rw [contr, ite_eq_left hk, hc]
 
 /-- **Contracting an edge keeps the leaves.** -/
 lemma arity_contr (t : Tree E) (k : ℕ) : (t.contr μ k).arity = t.arity := by
@@ -1968,7 +1968,7 @@ lemma arity_contr (t : Tree E) (k : ℕ) : (t.contr μ k).arity = t.arity := by
     rw [contr_eq μ hk hc, ← h1, arity_graft y p z h2]
     have := arity_mgraft μ y p z h2
     omega
-  · rw [contr, if_neg hk]
+  · rw [contr, ite_eq_right hk]
 
 /-- **Contracting an edge removes a vertex.** -/
 lemma weight_contr {t : Tree E} {k : ℕ} (hk1 : 1 ≤ k) (hk : k < t.weight) :
@@ -2076,10 +2076,10 @@ theorem contr_graft_outer (hp : p < y.arity) (hz : z.isLeaf = false) (_hk1 : 1 �
     rw [weight_graft y p z hp]; split_ifs <;> omega
   rw [contr_eq μ hk hc]
   by_cases h : p < p'
-  · rw [if_pos ((lt_cutV_iff hk hc hp).1 h)] at hw ⊢
+  · rw [ite_eq_left ((lt_cutV_iff hk hc hp).1 h)] at hw ⊢
     rw [contr_eq μ hw (cutV_graft_before hk hc h)]
     exact graft_mgraft_before μ y₁ p z p' y₂ h hp'
-  · rw [if_neg (mt (lt_cutV_iff hk hc hp).2 h), Nat.add_zero] at hw ⊢
+  · rw [ite_eq_right (mt (lt_cutV_iff hk hc hp).2 h), Nat.add_zero] at hw ⊢
     by_cases h2 : p < p' + y₂.arity
     · rw [contr_eq μ hw (cutV_graft_inside hk hc hz (by omega) h2),
         mgraft_graft_outer μ y₁ p' y₂ (p - p') z hp' (by omega) hy₂,
@@ -2118,7 +2118,7 @@ theorem vb_contr {t : Tree E} {k q : ℕ} (hk1 : 1 ≤ k) (hk : k < t.weight) (h
   subst hy
   have ha := arity_graft y p z hp
   by_cases h1 : q < p
-  · rw [vb_mgraft_before μ y q p z h1 hp, vb_graft_before y p z q h1 hp, if_neg]
+  · rw [vb_mgraft_before μ y q p z h1 hp, vb_graft_before y p z q h1 hp, ite_eq_right]
     · rfl
     · have := vb_mono y q p h1.le hp; omega
   · by_cases h2 : q < p + z.arity
@@ -2126,13 +2126,13 @@ theorem vb_contr {t : Tree E} {k q : ℕ} (hk1 : 1 ≤ k) (hk : k < t.weight) (h
       have e2 := vb_graft_inner y p z (q - p) hp (by omega)
       rw [show p + (q - p) = q by omega] at e1 e2
       have := vb_pos hz (q - p)
-      rw [e2, if_pos (by omega)]; omega
+      rw [e2, ite_eq_left (by omega)]; omega
     · have e1 := vb_mgraft_after μ y p z (q + 1 - z.arity) (by omega) (by omega) hz
       have e2 := vb_graft_after y p z (q + 1 - z.arity) (by omega) (by omega)
       rw [show q + 1 - z.arity - 1 + z.arity = q by omega] at e1 e2
       have := vb_mono y p (q + 1 - z.arity) (by omega) (by omega)
       have := weight_pos hz
-      rw [e2, if_pos (by omega)]; omega
+      rw [e2, ite_eq_left (by omega)]; omega
 
 /-- **Lifting a cut along a contraction**: a cut of a contracted tree is a cut of the tree, with the
 contracted edge in one of its parts. -/
@@ -2149,8 +2149,8 @@ theorem contr_eq_graft {t a b : Tree E} {k r : ℕ} (hk1 : 1 ≤ k) (hk : k < t.
   obtain ⟨w, hw⟩ : ∃ w, w = if a.vb r < k then a.vb r else a.vb r + 1 := ⟨_, rfl⟩
   have hw' : (w = a.vb r ∧ a.vb r < k) ∨ (w = a.vb r + 1 ∧ k ≤ a.vb r) := by
     by_cases h' : a.vb r < k
-    · rw [if_pos h'] at hw; omega
-    · rw [if_neg h'] at hw; omega
+    · rw [ite_eq_left h'] at hw; omega
+    · rw [ite_eq_right h'] at hw; omega
   have hwlt : w < t.weight := by omega
   rcases hc : t.cutV w with ⟨A, B, R⟩
   obtain ⟨hA, hR, hvA, hB⟩ := cutV_spec hwlt hc
@@ -2183,8 +2183,8 @@ theorem contr_eq_graft {t a b : Tree E} {k r : ℕ} (hk1 : 1 ≤ k) (hk : k < t.
     obtain ⟨k₁, hk₁⟩ : ∃ k₁, k₁ = if k < w then k else k - B.weight := ⟨_, rfl⟩
     have hk₁' : (k < w ∧ k₁ = k) ∨ (w ≤ k ∧ k₁ = k - B.weight) := by
       by_cases h' : k < w
-      · rw [if_pos h'] at hk₁; omega
-      · rw [if_neg h'] at hk₁; omega
+      · rw [ite_eq_left h'] at hk₁; omega
+      · rw [ite_eq_right h'] at hk₁; omega
     have hk₁1 : 1 ≤ k₁ := by omega
     have hk₁w : k₁ < A.weight := by omega
     have hkk : k = k₁ + if A.vb R ≤ k₁ then B.weight else 0 := by
@@ -2233,13 +2233,13 @@ theorem contrSgn_graft_outer (hμ : MergeFn.Odd gp μ) (hp : p < y.arity) (hz : 
   rw [hy] at ha
   rw [contrSgn_eq gp hc, contr_eq μ hk hc]
   by_cases h : p < p'
-  · rw [if_pos ((lt_cutV_iff hk hc hp).1 h), contrSgn_eq gp (cutV_graft_before hk hc h)]
+  · rw [ite_eq_left ((lt_cutV_iff hk hc hp).1 h), contrSgn_eq gp (cutV_graft_before hk hc h)]
     simp only [mgSgn]
     rw [lpar_graft_before gp y₁ p z p' h hp', mpar_graft_before gp y₁ p z p' h hp',
       apar_mgraft_before μ gp hμ y₁ p p' y₂ h hp' hy₂, ← hy, apar_graft_before gp y₁ p' y₂ p h hp']
     cases tpar gp z <;> cases apar gp y₁ p <;> cases tpar gp y₂ <;> cases lpar gp y₁ p' <;>
       cases mpar gp y₁ p' <;> cases qbp y₁ p p' <;> cases rpar gp y₂ <;> rfl
-  · rw [if_neg (mt (lt_cutV_iff hk hc hp).2 h), Nat.add_zero]
+  · rw [ite_eq_right (mt (lt_cutV_iff hk hc hp).2 h), Nat.add_zero]
     by_cases h2 : p < p' + y₂.arity
     · rw [contrSgn_eq gp (cutV_graft_inside hk hc hz (by omega) h2), rpar_graft gp hy₂, ← hy,
         show p = p' + (p - p') by omega,
@@ -2329,11 +2329,11 @@ lemma contr_outer_ne_inner {a a' b b' : Tree E} {r k₁ k₂ : ℕ} (hr : r < a.
   rw [hc] at haw
   have hbpos := weight_pos hb
   by_cases hlt : k₁ < a.vb r
-  · rw [if_pos hlt] at h1
-    rw [if_neg (by omega)] at hi
+  · rw [ite_eq_left hlt] at h1
+    rw [ite_eq_right (by omega)] at hi
     omega
-  · rw [if_neg hlt] at h1
-    rw [if_pos (by omega)] at hi
+  · rw [ite_eq_right hlt] at h1
+    rw [ite_eq_left (by omega)] at hi
     have hr' : r < a'.arity := by rw [← hc, arity_contr]; exact hr
     obtain ⟨rfl, -, -⟩ := graft_inj hr hr' hb hb' h (by omega)
     omega

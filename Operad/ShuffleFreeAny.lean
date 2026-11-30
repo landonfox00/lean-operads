@@ -142,12 +142,12 @@ def posL (n : ℕ) : ℕ :=
 
 omit [Fintype A] in
 lemma posR_opos (b : B) : posR i e (opos b) = opos (e (Sum.inr b)) := by
-  rw [posR, dif_pos (opos_lt_card b), oelt_opos]
+  rw [posR, dite_eq_left (opos_lt_card b), oelt_opos]
 
 omit [Fintype B] [LinearOrder B] in
 lemma posL_opos (a : Without A i) : posL i e (opos a.1) = opos (e (Sum.inl a)) := by
-  rw [posL, dif_pos (opos_lt_card a.1)]
-  simp only [oelt_opos, dif_neg a.2]
+  rw [posL, dite_eq_left (opos_lt_card a.1)]
+  simp only [oelt_opos, dite_eq_right a.2]
 
 /-- **The family substituted in a graft**: the relabelled inner monomial at the position of `i`,
 and the relabelled other leaves. -/
@@ -156,11 +156,11 @@ def graftFam (t : STree E) (n : ℕ) : STree E :=
 
 variable {i e}
 
-lemma graftFam_opos (t : STree E) : graftFam i e t (opos i) = t.relabel (posR i e) := if_pos rfl
+lemma graftFam_opos (t : STree E) : graftFam i e t (opos i) = t.relabel (posR i e) := ite_eq_left rfl
 
 lemma graftFam_ne (t : STree E) (a : A) (ha : a ≠ i) :
     graftFam i e t (opos a) = leaf (opos (e (Sum.inl ⟨a, ha⟩))) := by
-  rw [graftFam, if_neg (fun h => ha (opos_injective h))]
+  rw [graftFam, ite_eq_right (fun h => ha (opos_injective h))]
   exact congrArg leaf (posL_opos i e ⟨a, ha⟩)
 
 variable (he : Operad.IsShuffle i e)
@@ -170,8 +170,8 @@ omit [Fintype A] in
 /-- The positions of the inputs of the inner operation increase. -/
 lemma strictMonoOn_posR : StrictMonoOn (posR i e) {m | m < Fintype.card B} := by
   intro m hm m' hm' hmm'
-  rw [posR, posR, dif_pos (show m < Fintype.card B from hm),
-    dif_pos (show m' < Fintype.card B from hm'), opos_lt_opos]
+  rw [posR, posR, dite_eq_left (show m < Fintype.card B from hm),
+    dite_eq_left (show m' < Fintype.card B from hm'), opos_lt_opos]
   refine he.mono_right ?_
   rw [← opos_lt_opos, opos_oelt, opos_oelt]
   exact hmm'
@@ -209,8 +209,8 @@ lemma strictMonoOn_graftFam {t : STree E} (ht : t.IsShuffle)
     intro a
     by_cases h : a = i
     · subst h
-      rw [graftFam_opos, dif_pos rfl, first_relabel _ ht, hft, posR, dif_pos hB]
-    · rw [graftFam_ne t a h, dif_neg h, first_leaf]
+      rw [graftFam_opos, dite_eq_left rfl, first_relabel _ ht, hft, posR, dite_eq_left hB]
+    · rw [graftFam_ne t a h, dite_eq_right h, first_leaf]
   intro n h₁ n' h₂ hnn'
   obtain ⟨a, rfl⟩ : ∃ a : A, opos a = n := ⟨oelt n h₁, opos_oelt n h₁⟩
   obtain ⟨a', rfl⟩ : ∃ a : A, opos a = n' := ⟨oelt n' h₂, opos_oelt n' h₂⟩
@@ -219,15 +219,15 @@ lemma strictMonoOn_graftFam {t : STree E} (ht : t.IsShuffle)
   rw [hfirst, hfirst]
   by_cases ha : a = i
   · subst ha
-    rw [dif_pos rfl, dif_neg (ne_of_gt haa'), opos_lt_opos]
+    rw [dite_eq_left rfl, dite_eq_right (ne_of_gt haa'), opos_lt_opos]
     have := (he.pointed ⟨a', ne_of_gt haa'⟩ b₀ hb₀).not
     rw [not_lt, not_lt] at this
     exact lt_of_le_of_ne (this.1 haa'.le) fun h => Sum.inr_ne_inl (e.injective h)
   · by_cases ha' : a' = i
     · subst ha'
-      rw [dif_neg ha, dif_pos rfl, opos_lt_opos]
+      rw [dite_eq_right ha, dite_eq_left rfl, opos_lt_opos]
       exact (he.pointed ⟨a, ha⟩ b₀ hb₀).1 haa'
-    · rw [dif_neg ha, dif_neg ha', opos_lt_opos]
+    · rw [dite_eq_right ha, dite_eq_right ha', opos_lt_opos]
       exact he.mono_left (show (⟨a, ha⟩ : Without A i) < ⟨a', ha'⟩ from haa')
 
 /-- **The graft of shuffle monomials along a shuffle is a shuffle tree.** -/
@@ -251,7 +251,7 @@ lemma mem_labels_graftFam {t : STree E} (htl : t.labels = (Finset.range (Fintype
     · rintro ⟨m, hm, rfl⟩
       have hm' := Finset.mem_range.1 hm
       refine ⟨Sum.inr (oelt m hm'), rfl, ?_⟩
-      rw [posR, dif_pos hm']
+      rw [posR, dite_eq_left hm']
     · rintro ⟨y | b, hy, rfl⟩
       · exact absurd hy y.2
       · exact ⟨opos b, Finset.mem_range.2 (opos_lt_card b), posR_opos a e b⟩
@@ -288,7 +288,7 @@ lemma labels_graft {s t : STree E} (hsl : s.labels = (Finset.range (Fintype.card
         refine Multiset.Nodup.map_on (fun m hm m' hm' h => ?_) (Finset.range _).nodup
         have hm₁ := Finset.mem_range.1 hm
         have hm₂ := Finset.mem_range.1 hm'
-        rw [posR, posR, dif_pos hm₁, dif_pos hm₂] at h
+        rw [posR, posR, dite_eq_left hm₁, dite_eq_left hm₂] at h
         have h2 := Sum.inr_injective (e.injective (opos_injective h))
         rw [oelt_eq_iff, opos_oelt] at h2
         exact h2
@@ -680,7 +680,7 @@ theorem isSCtx_graft_right (s : SMono E (Finset.range (Fintype.card A))) :
     rfl
   · rw [labels_leaf, Multiset.mem_singleton] at hc
     subst hc
-    rw [posR, dif_pos (Finset.mem_range.1 hb)]
+    rw [posR, dite_eq_left (Finset.mem_range.1 hb)]
     exact Finset.mem_range.2 (opos_lt_card _)
   · show s.1.subst (graftFam i e t.1) = (s.1.subst (graftFam i e (leaf 0))).replace
       (s.1.pos (opos i)) (t.1.subst fun b => leaf (posR i e b))
@@ -693,7 +693,7 @@ theorem isSCtx_graft_right (s : SMono E (Finset.range (Fintype.card A))) :
       rfl
     · rw [Function.update_of_ne hn]
       unfold graftFam
-      rw [if_neg hn, if_neg hn]
+      rw [ite_eq_right hn, ite_eq_right hn]
 
 end STree
 

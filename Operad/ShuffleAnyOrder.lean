@@ -146,7 +146,7 @@ theorem pathWord_append : ∀ {t u : STree E} {p : List ℕ}, t.get? p = some u 
   | leaf _, _, _ :: _, h, _ => by simp at h
   | @node _ k e c, u, i :: p, h, q => by
     obtain ⟨hi, h⟩ := get?_node_cons_eq_some.1 h
-    rw [List.cons_append, pathWord_node_cons, pathWord_node_cons, dif_pos hi, dif_pos hi,
+    rw [List.cons_append, pathWord_node_cons, pathWord_node_cons, dite_eq_left hi, dite_eq_left hi,
       pathWord_append h q, List.cons_append]
 
 /-- **The word along a replaced position** does not change. -/
@@ -156,8 +156,8 @@ theorem pathWord_replace : ∀ {t : STree E} {p : List ℕ}, (t.get? p).isSome �
   | leaf _, _ :: _, h, _ => by simp at h
   | @node _ k e c, i :: p, h, u => by
     obtain ⟨hi, h⟩ := get?_node_cons_isSome.1 h
-    rw [replace_node_cons, pathWord_node_cons, pathWord_node_cons, dif_pos hi, dif_pos hi]
-    simp only [if_true]
+    rw [replace_node_cons, pathWord_node_cons, pathWord_node_cons, dite_eq_left hi, dite_eq_left hi]
+    simp only [ite_true]
     rw [pathWord_replace h u]
 
 /-- **The word along a position incomparable with the replaced one** does not change. -/
@@ -187,7 +187,7 @@ theorem pathWord_subst : ∀ {t : STree E} {q : List ℕ}, (t.get? q).isSome →
   | leaf _, _ :: _, h, _ => by simp at h
   | @node _ k e c, i :: q, h, xs => by
     obtain ⟨hi, h⟩ := get?_node_cons_isSome.1 h
-    rw [subst_node, pathWord_node_cons, pathWord_node_cons, dif_pos hi, dif_pos hi,
+    rw [subst_node, pathWord_node_cons, pathWord_node_cons, dite_eq_left hi, dite_eq_left hi,
       pathWord_subst h xs]
 
 /-- **The proper prefixes of a position are vertices.** -/

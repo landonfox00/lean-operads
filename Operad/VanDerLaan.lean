@@ -252,7 +252,7 @@ lemma mrkR_comp (r : ∀ k, MT I k → MT I k) (i : A) (s : Reg (TreeOfArity (Ba
   have hv := Tree.one_le_vb hs' ((FreeReg.relabelR hK s).1.rank i)
   have h2 := relabelAtR_comp_outer r i (FreeReg.relabelR hK s) (FreeReg.relabelR hK t)
     (k := 0) (by omega)
-  rw [if_neg (by omega), Nat.add_zero] at h2
+  rw [ite_eq_right (by omega), Nat.add_zero] at h2
   unfold mrkR
   rw [h1, h2]
 
@@ -296,12 +296,12 @@ noncomputable def mR (r : ∀ k, MT I k → MT I k) (A : Type) [Fintype A] [Deci
 lemma mR_bas (r : ∀ k, MT I k → MT I k) {t : Reg (TreeOfArity (BarT I)) A}
     (ht : (treeOf t).isLeaf = false) : mR I r A (𝔟 t) = 𝔪 (mrkR r t) := by
   refine (Finsupp.linearCombination_single R _ _).trans ?_
-  rw [one_smul, if_neg (by rw [ht]; decide)]
+  rw [one_smul, ite_eq_right (by rw [ht]; decide)]
 
 lemma mR_bas_leaf (r : ∀ k, MT I k → MT I k) {t : Reg (TreeOfArity (BarT I)) A}
     (ht : (treeOf t).isLeaf = true) : mR I r A (𝔟 t) = 0 := by
   refine (Finsupp.linearCombination_single R _ _).trans ?_
-  rw [one_smul, if_pos ht]
+  rw [one_smul, ite_eq_left ht]
 
 lemma mpar_hK' : ∀ k (a : BarT I k), mpar k (hK k a) = grGenPar R (BarGen I) k a :=
   fun _ _ => rfl
@@ -671,7 +671,7 @@ lemma unitCoeff_tw_bas {t : Reg (TreeOfArity (BarT I)) A} (ht : (treeOf t).isLea
     unitCoeff (grGenPar R (BarGen I)) R A
       (GrSpecies.tw (R := R) (V := FreeGr R (grGenPar R (BarGen I))) true
         (SgnLin.bas (treeSgn (grGenPar R (BarGen I))) R t)) = 0 := by
-  rw [tw_bas, map_smul, unitCoeff_bas, if_neg (by rw [ht]; decide), smul_zero]
+  rw [tw_bas, map_smul, unitCoeff_bas, ite_eq_right (by rw [ht]; decide), smul_zero]
 
 /-- **Applying `∂` at the vertices is `-v ∘ d_int`.** -/
 theorem ev_vD_gD (x : FreeGr R (grGenPar R (BarGen I)) A) :
@@ -700,7 +700,7 @@ theorem ev_vD_gD (x : FreeGr R (grGenPar R (BarGen I)) A) :
     · intro A' B' _ _ _ _ r p q hp hq ihp _
       have hup : unitCoeff (grGenPar R (BarGen I)) R A'
           (SgnLin.bas (treeSgn (grGenPar R (BarGen I))) R p) = 0 := by
-        rw [unitCoeff_bas, if_neg (by rw [hp]; decide)]
+        rw [unitCoeff_bas, ite_eq_right (by rw [hp]; decide)]
       rw [mR_comp_bas gE r hp q, vD_comp (gD_par hI), vD_comp (dB_par' hI)]
       simp only [map_add]
       rw [mR_comp gE r (unitCoeff_vD _) _, mR_comp gE r (unitCoeff_tw_bas hp) _,
@@ -761,13 +761,13 @@ lemma unitCoeff_mcomp (i : A) (x : FreeGr R gpB A) (y : FreeGr R gpB B) :
     | bas c' t =>
       rw [map_smul, map_smul, map_smul, LinearMap.smul_apply, map_smul, mcomp_bas]
       split_ifs with h
-      · rw [map_smul, unitCoeff_bas, treeOf_mcompR, if_neg (by
+      · rw [map_smul, unitCoeff_bas, treeOf_mcompR, ite_eq_right (by
           rw [isLeaf_mgraft _ h.1]; decide), smul_zero, smul_zero, smul_zero]
       · simp
 
 lemma unitCoeff_bas_of {t : Reg (TreeOfArity (BarT I)) A} (ht : (treeOf t).isLeaf = false) :
     unitCoeff gpB R A (SgnLin.bas (treeSgn gpB) R t) = 0 := by
-  rw [unitCoeff_bas, if_neg (by rw [ht]; decide)]
+  rw [unitCoeff_bas, ite_eq_right (by rw [ht]; decide)]
 
 lemma mrkR_congr {r r' : ∀ k, MT I k → MT I k} (h : ∀ k a, r k (hK k a) = r' k (hK k a))
     (t : Reg (TreeOfArity (BarT I)) A) : mrkR r t = mrkR r' t :=
@@ -1080,7 +1080,7 @@ lemma unitCoeff_barD (x : FreeGr R gpB A) : unitCoeff gpB R A (𝔡 A x) = 0 := 
     rw [map_smul, map_smul, barD_bas, map_sum]
     refine (congrArg _ (Finset.sum_eq_zero fun k hk => ?_)).trans (smul_zero c)
     rw [Finset.mem_Ico] at hk
-    rw [map_smul, unitCoeff_bas, if_neg, smul_zero]
+    rw [map_smul, unitCoeff_bas, ite_eq_right, smul_zero]
     intro h
     have hw := Tree.weight_contr (barMerge I) hk.1 hk.2
     rw [← treeOf_contrR, Tree.eq_leaf_of_isLeaf h, Tree.weight_leaf] at hw

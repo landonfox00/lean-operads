@@ -89,7 +89,7 @@ lemma cutKeys_flagBy (C : Finset (ℕ ×ₗ ℕ)) :
     rw [flagBy, cutKeys, cutKeys_flagBy C l, cutKeys_flagBy C r, nodeKeys, key_flagBy_node]
     ext k
     by_cases hk : key (node e l r) ∈ C
-    · simp only [hk, decide_true, if_true, Finset.mem_union, Finset.mem_singleton,
+    · simp only [hk, decide_true, ite_true, Finset.mem_union, Finset.mem_singleton,
         Finset.mem_inter, Finset.mem_insert]
       constructor
       · rintro (rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩)
@@ -100,7 +100,7 @@ lemma cutKeys_flagBy (C : Finset (ℕ ×ₗ ℕ)) :
         · exact Or.inl rfl
         · exact Or.inr (Or.inl ⟨h1, h2⟩)
         · exact Or.inr (Or.inr ⟨h1, h2⟩)
-    · simp only [hk, decide_false, Bool.false_eq_true, if_false, Finset.empty_union,
+    · simp only [hk, decide_false, Bool.false_eq_true, ite_false, Finset.empty_union,
         Finset.mem_union, Finset.mem_inter, Finset.mem_insert]
       constructor
       · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
@@ -155,7 +155,7 @@ lemma flagBy_cutKeys : ∀ x : BarTree E, x.labels.Nodup → flagBy (cutKeys x) 
       cases hd : d.2
       · rw [decide_eq_false_iff_not]
         intro h
-        simp only [cutKeys, hd, Bool.false_eq_true, if_false, Finset.empty_union,
+        simp only [cutKeys, hd, Bool.false_eq_true, ite_false, Finset.empty_union,
           Finset.mem_union] at h
         rcases h with h | h
         · exact key_not_mem_left d l r (cutKeys_subset l h)
@@ -583,11 +583,11 @@ theorem sum_ncard_nrm (L : Set (LTree E)) {n : ℕ} (hn : 2 ≤ n) :
   have hcard := Finset.card_le_card hC
   split_ifs with hg
   · rw [Finset.sum_congr rfl fun x _ => if_congr (and_iff_left hg) rfl rfl,
-      Finset.sum_ite_eq (Finset.range n) (C.card + 1), if_pos (Finset.mem_range.2 (by omega)),
+      Finset.sum_ite_eq (Finset.range n) (C.card + 1), ite_eq_left (Finset.mem_range.2 (by omega)),
       Finset.card_sdiff_of_subset hC]
     congr 1
     omega
-  · exact Finset.sum_eq_zero fun x _ => if_neg fun h => hg h.2
+  · exact Finset.sum_eq_zero fun x _ => ite_eq_right fun h => hg h.2
 
 include hG in
 /-- **The dimension of the Koszul dual cooperad is the number of monomials all of whose windows

@@ -286,17 +286,17 @@ lemma sgn_flip (q : α → Bool) (r : α → α) {S : Finset α} {s : α} (hs : 
       by_cases hx : x = s
       · subst hx
         have hy : y ≠ x := Ne.symm hxy
-        rw [Function.update_self, Function.update_of_ne hy, if_pos hc, if_pos hc, if_pos rfl,
-          if_pos hc, if_neg hy, mul_one]
+        rw [Function.update_self, Function.update_of_ne hy, ite_eq_left hc, ite_eq_left hc, ite_eq_left rfl,
+          ite_eq_left hc, ite_eq_right hy, mul_one]
         cases q x <;> cases q y <;> simp [σ]
       · by_cases hy : y = s
         · subst hy
-          rw [Function.update_self, Function.update_of_ne hx, if_pos hc, if_pos hc, if_neg hx,
-            if_pos rfl, if_pos hc, one_mul]
+          rw [Function.update_self, Function.update_of_ne hx, ite_eq_left hc, ite_eq_left hc, ite_eq_right hx,
+            ite_eq_left rfl, ite_eq_left hc, one_mul]
           cases q x <;> cases q y <;> simp [σ]
-        · rw [Function.update_of_ne hx, Function.update_of_ne hy, if_neg hx, if_neg hy, if_pos hc,
+        · rw [Function.update_of_ne hx, Function.update_of_ne hy, ite_eq_right hx, ite_eq_right hy, ite_eq_left hc,
             mul_one, mul_one]
-    · simp only [if_neg hc, ite_self, mul_one]
+    · simp only [ite_eq_right hc, ite_self, mul_one]
   unfold sgn
   simp only [key, Finset.prod_mul_distrib]
   congr 1
@@ -307,22 +307,22 @@ lemma sgn_flip (q : α → Bool) (r : α → α) {S : Finset α} {s : α} (hs : 
       intro x
       by_cases hx : x = s
       · subst hx
-        simp only [if_true]
-      · simp only [if_neg hx, Finset.prod_const_one]
-    rw [Finset.prod_congr rfl fun x _ => e x, Finset.prod_ite_eq' S s, if_pos hs]
+        simp only [ite_true]
+      · simp only [ite_eq_right hx, Finset.prod_const_one]
+    rw [Finset.prod_congr rfl fun x _ => e x, Finset.prod_ite_eq' S s, ite_eq_left hs]
   rw [h1]
   have h2 : ∏ x ∈ S, ∏ y ∈ S, (if y = s then (if y < x ∧ r x < r y then σ R (q x) else 1) else 1)
       = ∏ x ∈ S, (if s < x ∧ r x < r s then σ R (q x) else 1) := by
     refine Finset.prod_congr rfl fun x _ => ?_
-    rw [Finset.prod_ite_eq' S s, if_pos hs]
+    rw [Finset.prod_ite_eq' S s, ite_eq_left hs]
   rw [h2, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun y _ => ?_
   by_cases h1 : y < s ∧ r s < r y
   · have h3 : ¬ (s < y ∧ r y < r s) := fun h => (lt_asymm h1.1 h.1)
-    rw [if_pos h1, if_neg h3, if_pos (Or.inl h1), mul_one]
+    rw [ite_eq_left h1, ite_eq_right h3, ite_eq_left (Or.inl h1), mul_one]
   · by_cases h3 : s < y ∧ r y < r s
-    · rw [if_neg h1, if_pos h3, if_pos (Or.inr h3), one_mul]
-    · rw [if_neg h1, if_neg h3, if_neg (by tauto), mul_one]
+    · rw [ite_eq_right h1, ite_eq_left h3, ite_eq_left (Or.inr h3), one_mul]
+    · rw [ite_eq_right h1, ite_eq_right h3, ite_eq_right (by tauto), mul_one]
 
 omit [Module R V] [AddCommGroup V] in
 lemma sum_fix_blk {M : Type*} [AddCommMonoid M] {S : Finset α} {r : α → α} (hr : IsRoot S r)
@@ -381,7 +381,7 @@ lemma isPar_tw {α : Type*} [LinearOrder α] {q : α → Bool} {w : α → V × 
   unfold tw
   by_cases hms : m = s
   · subst hms
-    rw [Function.update_self, if_neg (lt_irrefl m), if_pos rfl]
+    rw [Function.update_self, ite_eq_right (lt_irrefl m), ite_eq_left rfl]
     exact ((isPar_hat εV).1 (hw m)).2
   · rw [Function.update_of_ne hms]
     split_ifs
@@ -723,13 +723,13 @@ omit [Module R V] [AddCommGroup V] in
 lemma oneRoot_of_mem {m x : α} {T : Finset α} (hx : x ∈ T) : oneRoot m T x = m := by
   classical
   unfold oneRoot
-  rw [if_pos hx]
+  rw [ite_eq_left hx]
 
 omit [Module R V] [AddCommGroup V] in
 lemma oneRoot_of_notMem {m x : α} {T : Finset α} (hx : x ∉ T) : oneRoot m T x = x := by
   classical
   unfold oneRoot
-  rw [if_neg hx]
+  rw [ite_eq_right hx]
 
 omit [Module R V] [AddCommGroup V] in
 lemma isRoot_oneRoot {S T : Finset α} {m : α} (hT : T ∈ blocksAt S m) :
@@ -953,7 +953,7 @@ lemma sgn_oneRoot (p : α → Bool) {S T : Finset α} {m : α} (hT : T ∈ block
       (if y < x ∧ oneRoot m T x < oneRoot m T y then σ R (p x && p y) else 1) = 1 := by
     refine Finset.prod_eq_one fun x hx => Finset.prod_eq_one fun y hy => ?_
     obtain ⟨-, hxT⟩ := Finset.mem_sdiff.1 hx
-    rw [oneRoot_of_notMem hxT, if_neg]
+    rw [oneRoot_of_notMem hxT, ite_eq_right]
     rintro ⟨hyx, hxy⟩
     rcases Finset.mem_union.1 hy with hyT | hy'
     · rw [oneRoot_of_mem hyT] at hxy
@@ -966,7 +966,7 @@ lemma sgn_oneRoot (p : α → Bool) {S T : Finset α} {m : α} (hT : T ∈ block
   have e2 : ∏ y ∈ T, (if y < x ∧ oneRoot m T x < oneRoot m T y then σ R (p x && p y) else 1)
       = 1 := by
     refine Finset.prod_eq_one fun y hy => ?_
-    rw [oneRoot_of_mem hx, oneRoot_of_mem hy, if_neg (fun h => lt_irrefl _ h.2)]
+    rw [oneRoot_of_mem hx, oneRoot_of_mem hy, ite_eq_right (fun h => lt_irrefl _ h.2)]
   rw [e2, one_mul]
   refine Finset.prod_congr rfl fun y hy => ?_
   rw [oneRoot_of_mem hx, oneRoot_of_notMem (Finset.mem_sdiff.1 hy).2]
@@ -1248,13 +1248,13 @@ lemma sum_roots_two {M : Type*} [AddCommMonoid M] {n : ℕ} (hn : 0 < n)
         fun x => ?_, fun x => ?_⟩
       · unfold twoRoot
         by_cases h : x ∈ S
-        · rw [if_pos h, if_pos hx.2]
-        · rw [if_neg h, if_neg hm2]
+        · rw [ite_eq_left h, ite_eq_left hx.2]
+        · rw [ite_eq_right h, ite_eq_right hm2]
       · unfold twoRoot
         by_cases h : x ∈ S
-        · rw [if_pos h]
+        · rw [ite_eq_left h]
           exact hz x
-        · rw [if_neg h]
+        · rw [ite_eq_right h]
           exact Finset.min'_le _ x (Finset.mem_sdiff.2 ⟨Finset.mem_univ _, h⟩)
     refine ⟨mem_roots.2 hroot, ?_⟩
     have : fix (twoRoot z S hc) Finset.univ = {z, m2} := by
@@ -1264,13 +1264,13 @@ lemma sum_roots_two {M : Type*} [AddCommMonoid M] {n : ℕ} (hn : 0 < n)
       constructor
       · rintro ⟨-, h⟩
         by_cases hx : x ∈ S
-        · rw [if_pos hx] at h
+        · rw [ite_eq_left hx] at h
           exact Or.inl h.symm
-        · rw [if_neg hx] at h
+        · rw [ite_eq_right hx] at h
           exact Or.inr h.symm
       · rintro (rfl | rfl)
-        · exact ⟨Finset.mem_univ _, by rw [if_pos hx.2]⟩
-        · exact ⟨Finset.mem_univ _, by rw [if_neg hm2]⟩
+        · exact ⟨Finset.mem_univ _, by rw [ite_eq_left hx.2]⟩
+        · exact ⟨Finset.mem_univ _, by rw [ite_eq_right hm2]⟩
     rw [this, Finset.card_pair (fun e => hm2 (by rw [← e]; exact hx.2))]
   · intro r hr
     rw [Finset.mem_filter] at hr ⊢
@@ -1287,12 +1287,12 @@ lemma sum_roots_two {M : Type*} [AddCommMonoid M] {n : ℕ} (hn : 0 < n)
     constructor
     · rintro ⟨-, h⟩
       by_contra hxS
-      rw [if_neg hxS] at h
+      rw [ite_eq_right hxS] at h
       have := Finset.min'_mem _ (compl_nonempty_of_mem_splits hS)
       rw [h] at this
       exact (Finset.mem_sdiff.1 this).2 hx.2
     · intro hxS
-      exact ⟨Finset.mem_univ _, by rw [if_pos hxS]⟩
+      exact ⟨Finset.mem_univ _, by rw [ite_eq_left hxS]⟩
   · intro r hr
     rw [Finset.mem_filter] at hr
     have hr' := mem_roots.1 hr.1
@@ -1301,8 +1301,8 @@ lemma sum_roots_two {M : Type*} [AddCommMonoid M] {n : ℕ} (hn : 0 < n)
     unfold twoRoot
     dsimp only
     by_cases hx : x ∈ blk r Finset.univ z
-    · rw [if_pos hx, (mem_blk.1 hx).2]
-    · rw [if_neg hx]
+    · rw [ite_eq_left hx, (mem_blk.1 hx).2]
+    · rw [ite_eq_right hx]
       have hc : (Finset.univ \ blk r Finset.univ z).Nonempty := ⟨x, by simpa using hx⟩
       -- the other least input
       have hxf := hr'.root_mem_fix (Finset.mem_univ x)
@@ -1386,9 +1386,9 @@ lemma sgn_twoRoot {n : ℕ} (p : Fin n → Bool) {z : Fin n} (hz : ∀ x, z ≤ 
     rw [ht, ht]
     by_cases hx : x ∈ S <;> by_cases hy : y ∈ S
     · simp [hx, hy]
-    · simp only [hx, hy, if_true, if_false, hzm, and_true, not_false_eq_true, true_and]
-    · simp only [hx, hy, if_true, if_false, false_and]
-      rw [if_neg fun h => absurd (hzm.trans h.2) (lt_irrefl _)]
+    · simp only [hx, hy, ite_true, ite_false, hzm, and_true, not_false_eq_true, true_and]
+    · simp only [hx, hy, ite_true, ite_false, false_and]
+      rw [ite_eq_right fun h => absurd (hzm.trans h.2) (lt_irrefl _)]
     · simp [hx, hy]
   unfold sgn LInf.usgn
   simp only [key]
@@ -1397,10 +1397,10 @@ lemma sgn_twoRoot {n : ℕ} (p : Fin n → Bool) {z : Fin n} (hz : ∀ x, z ≤ 
           else 1 := by
         refine Finset.prod_congr rfl fun x _ => ?_
         by_cases hx : x ∈ S
-        · rw [if_pos hx]
+        · rw [ite_eq_left hx]
           refine Finset.prod_congr rfl fun y _ => ?_
           simp only [hx, true_and, Finset.mem_filter, Finset.mem_compl]
-        · rw [if_neg hx]
+        · rw [ite_eq_right hx]
           exact Finset.prod_eq_one fun y _ => by simp [hx]
     _ = ∏ x ∈ S, ∏ y, (if y ∈ Sᶜ.filter (· < x) then σ R (p x && p y) else 1) := by
         rw [Finset.prod_ite_mem, Finset.univ_inter]
@@ -1423,30 +1423,30 @@ lemma twoRoot_facts {n : ℕ} {z : Fin n} (hz : ∀ x, z ≤ x) {S : Finset (Fin
     constructor
     · rintro ⟨-, h⟩
       by_cases hx : x ∈ S
-      · rw [if_pos hx] at h
+      · rw [ite_eq_left hx] at h
         exact Or.inl h.symm
-      · rw [if_neg hx] at h
+      · rw [ite_eq_right hx] at h
         exact Or.inr h.symm
     · rintro (rfl | rfl)
-      · exact ⟨Finset.mem_univ _, by rw [if_pos hzS]⟩
-      · exact ⟨Finset.mem_univ _, by rw [if_neg hm2]⟩
+      · exact ⟨Finset.mem_univ _, by rw [ite_eq_left hzS]⟩
+      · exact ⟨Finset.mem_univ _, by rw [ite_eq_right hm2]⟩
   · ext x
     rw [mem_blk, ht]
     constructor
     · rintro ⟨-, h⟩
       by_contra hx
-      rw [if_neg hx] at h
+      rw [ite_eq_right hx] at h
       exact hzm.ne h.symm
     · intro hx
-      exact ⟨Finset.mem_univ _, by rw [if_pos hx]⟩
+      exact ⟨Finset.mem_univ _, by rw [ite_eq_left hx]⟩
   · ext x
     rw [mem_blk, ht, Finset.mem_compl]
     constructor
     · rintro ⟨-, h⟩ hx
-      rw [if_pos hx] at h
+      rw [ite_eq_left hx] at h
       exact hzm.ne h
     · intro hx
-      exact ⟨Finset.mem_univ _, by rw [if_neg hx]⟩
+      exact ⟨Finset.mem_univ _, by rw [ite_eq_right hx]⟩
 
 omit [Invertible (2 : R)] in
 /-- Pairing a splitting with its complement halves the sum of the brackets. -/

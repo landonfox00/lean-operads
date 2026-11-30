@@ -486,7 +486,7 @@ lemma map_e0_comp (g h : G) :
     SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (bin2 g 1) (bin2 h 1)) =
       binL (R := K) g h 1 := by
   have h1 := comp_e0_bin2 (R := K) g h 1 1
-  simp only [if_true] at h1
+  simp only [ite_true] at h1
   exact h1
 
 /-- `g (h (x₀, x₂), x₁)` is the composite of the generators at the first input, the last two
@@ -502,7 +502,7 @@ lemma map_e1_comp (g h : G) :
     SymOperad.map (R := K) e1 (SymOperad.comp (R := K) 1 (bin2 g 1) (bin2 h 1)) =
       binR (R := K) g h 1 := by
   have h1 := comp_e1_bin2 (R := K) g h 1 1
-  simp only [if_true] at h1
+  simp only [ite_true] at h1
   exact h1
 
 variable {r₂ : Set (FreeBin K G (Fin 2))} {r₃ : Set (FreeBin K G (Fin 3))}
@@ -518,7 +518,7 @@ lemma outer_anti_mem {b : G} (hb : BinRel.antisymm K b ∈ r₂) (h : G) (π : E
     ((SymOperadIdeal.span K (rel23 r₂ r₃)).map_mem e0
       ((SymOperadIdeal.span K (rel23 r₂ r₃)).comp_mem_left 0 (bin2 h 1) h0))
   rw [BinRel.antisymm, map_add, LinearMap.add_apply, map_add, map_add, comp_e0_bin2,
-    comp_e0_bin2, if_pos rfl, if_neg swap_ne_one, if_pos rfl, if_pos rfl, map_binL, map_binR,
+    comp_e0_bin2, ite_eq_left rfl, ite_eq_right swap_ne_one, ite_eq_left rfl, ite_eq_left rfl, map_binL, map_binR,
     mul_one] at h1
   exact h1
 
@@ -532,8 +532,8 @@ lemma inner_anti_mem {b : G} (hb : BinRel.antisymm K b ∈ r₂) (g : G) (π : E
   have h1 := (SymOperadIdeal.span K (rel23 r₂ r₃)).map_mem π
     ((SymOperadIdeal.span K (rel23 r₂ r₃)).map_mem e0
       ((SymOperadIdeal.span K (rel23 r₂ r₃)).comp_mem_right 0 (bin2 g 1) h0))
-  rw [BinRel.antisymm, map_add, map_add, map_add, comp_e0_bin2, comp_e0_bin2, if_pos rfl,
-    if_pos rfl, if_pos rfl, if_neg swap_ne_one, map_binL, map_binL, mul_one] at h1
+  rw [BinRel.antisymm, map_add, map_add, map_add, comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl,
+    ite_eq_left rfl, ite_eq_left rfl, ite_eq_right swap_ne_one, map_binL, map_binL, mul_one] at h1
   exact h1
 
 /-- **The Jacobi rule** `[[x₀, x₁], x₂] = [[x₀, x₂], x₁] + [x₀, [x₁, x₂]]` is a relation of an

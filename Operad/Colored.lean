@@ -220,12 +220,12 @@ def cfeed (i : A) (h : d' = cA i) (v : ∀ z : Without A i ⊕ B, V (compColor c
 
 lemma cfeed_self (i : A) (h : d' = cA i) (v : ∀ z : Without A i ⊕ B, V (compColor cA i cB z))
     (w : V d') : cfeed R i h v w i = castV R V h w :=
-  dif_pos rfl
+  dite_eq_left rfl
 
 lemma cfeed_of_ne {i a : A} (ha : a ≠ i) (h : d' = cA i)
     (v : ∀ z : Without A i ⊕ B, V (compColor cA i cB z)) (w : V d') :
     cfeed R i h v w a = v (Sum.inl ⟨a, ha⟩) :=
-  dif_neg ha
+  dite_eq_right ha
 
 variable [DecidableEq B]
 

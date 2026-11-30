@@ -103,19 +103,19 @@ lemma subtreeAt_leafPos (k : ℕ) : ∀ y : LTree E, k ∈ y.labels → y.subtre
     rfl
   | node e l r, h => by
     by_cases hl : k ∈ l.labels
-    · simp only [leafPos, hl, if_true, subtreeAt]
+    · simp only [leafPos, hl, ite_true, subtreeAt]
       exact subtreeAt_leafPos k l hl
     · have hr : k ∈ r.labels := by simpa [hl] using h
-      simp only [leafPos, hl, if_false, subtreeAt]
+      simp only [leafPos, hl, ite_false, subtreeAt]
       exact subtreeAt_leafPos k r hr
 
 lemma validPath_leafPos (k : ℕ) : ∀ y : LTree E, ValidPath y (leafPos k y)
   | leaf _ => trivial
   | node e l r => by
     by_cases hl : k ∈ l.labels
-    · simp only [leafPos, hl, if_true]
+    · simp only [leafPos, hl, ite_true]
       exact validPath_leafPos k l
-    · simp only [leafPos, hl, if_false]
+    · simp only [leafPos, hl, ite_false]
       exact validPath_leafPos k r
 
 lemma subtreeAt_plug_leafPos (ins : ℕ → LTree E) {y : LTree E} {k : ℕ} (hk : k ∈ y.labels)
@@ -135,13 +135,13 @@ lemma replaceAt_plug_leafPos (ins : ℕ → LTree E) {k : ℕ} (d : List Bool) (
     have hnd' := List.nodup_append.1 (by simpa using hnd : (l.labels ++ r.labels).Nodup)
     by_cases hl : k ∈ l.labels
     · have hr : k ∉ r.labels := fun hr => hnd'.2.2 k hl k hr rfl
-      simp only [leafPos, hl, if_true, plug, List.cons_append, replaceAt,
+      simp only [leafPos, hl, ite_true, plug, List.cons_append, replaceAt,
         replaceAt_plug_leafPos ins d X l hnd'.1 hl]
       congr 1
       exact plug_congr fun a ha => by
         rw [Function.update_of_ne (fun h : a = k => hr (h ▸ ha))]
     · have hr : k ∈ r.labels := by simpa [hl] using h
-      simp only [leafPos, hl, if_false, plug, List.cons_append, replaceAt,
+      simp only [leafPos, hl, ite_false, plug, List.cons_append, replaceAt,
         replaceAt_plug_leafPos ins d X r hnd'.2.1 hr]
       congr 1
       exact plug_congr fun a ha => by
@@ -531,10 +531,10 @@ lemma minLabel_cutIns : ∀ (S : LTree Unit) (u : LTree E), ∀ a ∈ (trunc S u
     simp [cutIns, ha]
   | node _ S₁ S₂, node e l r, a, ha => by
     by_cases h₁ : a ∈ (trunc S₁ l).labels
-    · simp only [cutIns, h₁, if_true]
+    · simp only [cutIns, h₁, ite_true]
       exact minLabel_cutIns S₁ l a h₁
     · have h₂ : a ∈ (trunc S₂ r).labels := by simpa [trunc, h₁] using ha
-      simp only [cutIns, h₁, if_false]
+      simp only [cutIns, h₁, ite_false]
       exact minLabel_cutIns S₂ r a h₂
 
 lemma isShuffle_cutIns : ∀ (S : LTree Unit) (u : LTree E), u.IsShuffle →

@@ -318,7 +318,7 @@ theorem Rules.isFull_of_mem_KD {A : Finset ℕ} {w : ℕ} {v : SMono (BE E) A �
   by_contra hk₀L
   have hc := G.dL_cut_add hk₀ hk₀L (Y := X) rfl
   have hcut : Bar.cut K k₀ (Finsupp.single X (1 : K)) = 0 := by
-    rw [Bar.cut, CutComplex.hL_single, one_smul, CutComplex.hX, if_pos]
+    rw [Bar.cut, CutComplex.hL_single, one_smul, CutComplex.hX, ite_eq_left]
     rw [Bar.cuts_eq_of_mem_P hXP, ← edgeKeys_forget, ← forgetM_val]
     exact hk₀
   rw [hcut, map_zero, zero_add] at hc

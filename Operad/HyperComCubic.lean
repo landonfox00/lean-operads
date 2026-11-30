@@ -222,12 +222,12 @@ lemma wVal_cub_eq_zero {n : ℕ} (hn : 6 ≤ n) (S : Finset (Fin n)) (v : Fin n 
   · have hc : S.card + Sᶜ.card = n := by rw [Finset.card_add_card_compl, Fintype.card_fin]
     by_cases h2 : S.card = 2
     · unfold cubOut
-      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
     · by_cases h1 : Sᶜ.card = 1
       · have hz : cubInn S.card (∏ x ∈ S, v x) (∏ x ∈ S, sh R (v x)) (∏ x ∈ S, cL R (v x))
             = 0 := by
           unfold cubInn
-          rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+          rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
         rw [hz, cubOut_zero]
       · exact cubOut_cubInn_eq_zero (by omega) (by omega) (by omega) _ _ _ _ _ _
   · rfl
@@ -241,7 +241,7 @@ lemma sum_wVal_cub_three {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : 
     revert i j k
     decide
   rw [HyperCom.filter_pair _ _ _ hij hik hjk, Finset.sum_singleton, wVal_cub, hc,
-    Finset.card_pair hij, Finset.card_singleton, if_pos ⟨le_rfl, le_rfl⟩, Finset.prod_pair hij,
+    Finset.card_pair hij, Finset.card_singleton, ite_eq_left ⟨le_rfl, le_rfl⟩, Finset.prod_pair hij,
     Finset.prod_singleton]
   rfl
 
@@ -285,7 +285,7 @@ lemma sum_wVal_cub_four {i j k l : Fin 4} (hij : i ≠ j) (hik : i ≠ k) (hjk :
     rw [Finset.prod_insert (by simp [hij, hil]), Finset.prod_pair hjl]
   rw [filter_fin4 i j k hij hik hjk, Finset.sum_pair (pair_ne_compl_fin4 i j k hij),
     wVal_cub, wVal_cub, h1, h2, h3, Finset.card_pair hij, Finset.card_pair hkl, c3,
-    Finset.card_singleton, if_pos ⟨by omega, by omega⟩, if_pos ⟨by omega, by omega⟩]
+    Finset.card_singleton, ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩]
   simp only [Finset.prod_pair hij, Finset.prod_pair hkl, Finset.prod_singleton, p3]
   rfl
 
@@ -354,8 +354,8 @@ lemma sum_wVal_cub_five {i j k l m : Fin 5} (hij : i ≠ j) (hik : i ≠ k) (hjk
     Finset.sum_insert n2, Finset.sum_pair n3, wVal_cub, wVal_cub, wVal_cub, wVal_cub, c1, c2,
     c3, c4, c5, Finset.card_pair hij, card_three hkl hkm hlm, card_three hij hil hjl,
     Finset.card_pair hkm, card_three hij him hjm, Finset.card_pair hkl,
-    card_four hij hil him hjl hjm hlm, Finset.card_singleton, if_pos ⟨by omega, by omega⟩,
-    if_pos ⟨by omega, by omega⟩, if_pos ⟨by omega, by omega⟩, if_pos ⟨by omega, by omega⟩]
+    card_four hij hil him hjl hjm hlm, Finset.card_singleton, ite_eq_left ⟨by omega, by omega⟩,
+    ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩]
   simp only [Finset.prod_pair hij, Finset.prod_pair hkm, Finset.prod_pair hkl,
     Finset.prod_singleton, prod_three hkl hkm hlm, prod_three hij hil hjl,
     prod_three hij him hjm, prod_four hij hil him hjl hjm hlm]

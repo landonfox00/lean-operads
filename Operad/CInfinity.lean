@@ -40,12 +40,12 @@ noncomputable def merge {a c : ℕ} (S : Finset (Fin (a + c))) (hS : S.card = a)
 lemma merge_of_mem {a c : ℕ} {S : Finset (Fin (a + c))} (hS : S.card = a) {X : Type*}
     (x : Fin a → X) (y : Fin c → X) {t : Fin (a + c)} (h : t ∈ S) :
     merge S hS x y t = x ((S.orderIsoOfFin hS).symm ⟨t, h⟩) :=
-  dif_pos h
+  dite_eq_left h
 
 lemma merge_of_not_mem {a c : ℕ} {S : Finset (Fin (a + c))} (hS : S.card = a) {X : Type*}
     (x : Fin a → X) (y : Fin c → X) {t : Fin (a + c)} (h : t ∉ S) :
     ∃ j, merge S hS x y t = y j :=
-  ⟨_, dif_neg h⟩
+  ⟨_, dite_eq_right h⟩
 
 variable (ε : V →ₗ[R] V)
 

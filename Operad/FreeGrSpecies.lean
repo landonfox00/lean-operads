@@ -65,11 +65,11 @@ variable {R : Type u} [CommRing R] {V : (A : Type) → [Fintype A] → [Decidabl
   {A : Type} [Fintype A] [DecidableEq A]
 
 lemma par_par_self (b : Bool) (x : V A) : par (R := R) b (par (R := R) b x) = par (R := R) b x :=
-  by rw [par_par, if_pos rfl]
+  by rw [par_par, ite_eq_left rfl]
 
 lemma par_par_ne {b b' : Bool} (h : b ≠ b') (x : V A) :
     par (R := R) b (par (R := R) b' x) = 0 := by
-  rw [par_par, if_neg h]
+  rw [par_par, ite_eq_right h]
 
 end GrSpecies
 
@@ -343,9 +343,9 @@ lemma Kills.part_par (hf : Kills f) {n : ℕ} (b b' : Bool) (v : V (Fin n)) :
       = if b = b' then f.1 n (GrGen.part b v) else 0 := by
   by_cases hb : b = b'
   · subst hb
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact val_congr f (GrSpecies.par_par_self b v) _ _
-  · rw [if_neg hb]
+  · rw [ite_eq_right hb]
     exact (val_congr f (GrSpecies.par_par_ne hb v) _ (map_zero _)).trans (hf.zero _)
 
 /-- The linear map on `V (Fin n)` defined by values on the generators killing the linearity
@@ -403,7 +403,7 @@ noncomputable def killsEquiv :
     have h0 : ∀ b', b' ≠ b → f.1 n (GrGen.part b' v) = 0 := by
       intro b' hb
       have h' : GrSpecies.par (R := R) b v = v := h
-      rw [← h', hf.part_par, if_neg hb]
+      rw [← h', hf.part_par, ite_eq_right hb]
     have h1 : f.1 n (GrGen.part b v) = f.1 n ⟨(v, b), h⟩ := val_congr f h _ _
     cases b
     · rw [h0 true (by decide), add_zero, h1]

@@ -188,9 +188,9 @@ variable {A B : Type} [DecidableEq A]
 filled, in which case the point of the inner one. -/
 def comp (i a : A) (b : B) : Without A i ⊕ B := if h : a = i then Sum.inr b else Sum.inl ⟨a, h⟩
 
-@[simp] lemma comp_self (i : A) (b : B) : comp i i b = Sum.inr b := dif_pos rfl
+@[simp] lemma comp_self (i : A) (b : B) : comp i i b = Sum.inr b := dite_eq_left rfl
 
-lemma comp_of_ne {i a : A} (h : a ≠ i) (b : B) : comp i a b = Sum.inl ⟨a, h⟩ := dif_neg h
+lemma comp_of_ne {i a : A} (h : a ≠ i) (b : B) : comp i a b = Sum.inl ⟨a, h⟩ := dite_eq_right h
 
 /-- **The set operad of pointed inputs.** -/
 instance instSetOperad : SetOperad PointedSet where

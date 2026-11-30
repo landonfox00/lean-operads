@@ -40,10 +40,10 @@ lemma rsg_update_mul_after (L L' : LinOrd A) (c : A → Bool) (j : A) (q : Bool)
   have hs : σ R (q && c a) * σ R (q && c a) = 1 := σ_mul_self R _
   by_cases haj : a = j
   · subst haj
-    simp only [L.irrefl, L'.irrefl, and_false, if_false, mul_one]
+    simp only [L.irrefl, L'.irrefl, and_false, ite_false, mul_one]
   rcases L.total a j haj with h1 | h1 <;> rcases L'.total a j haj with h2 | h2 <;>
-    simp only [h1, h2, GrEnd.lt_asymm _ h1, GrEnd.lt_asymm _ h2, and_true, and_false, if_true,
-      if_false, mul_one, one_mul, hs]
+    simp only [h1, h2, GrEnd.lt_asymm _ h1, GrEnd.lt_asymm _ h2, and_true, and_false, ite_true,
+      ite_false, mul_one, one_mul, hs]
 
 end RsgAfter
 
@@ -124,7 +124,7 @@ lemma actLin_eq (L : LinOrd A) (f : S → A) (i : S) (z : C Y) (q : Bool) (a : A
     (x : C (Fib f a)) :
     actLin (R := R) L f i z q a x
       = GrOperad.map (R := R) (actEq f i a h) (GrOperad.comp (R := R) (⟨i, h⟩ : Fib f a) x z) := by
-  rw [actLin, dif_pos h]
+  rw [actLin, dite_eq_left h]
   rfl
 
 omit [Fintype A] in
@@ -132,7 +132,7 @@ lemma actLin_ne (L : LinOrd A) (f : S → A) (i : S) (z : C Y) (q : Bool) (a : A
     (x : C (Fib f a)) :
     actLin (R := R) L f i z q a x = GrOperad.tw (R := R) (P := C) (q && ltB L (f i) a)
       (GrOperad.map (R := R) (actNe f i a h) x) := by
-  rw [actLin, dif_neg h]
+  rw [actLin, dite_eq_right h]
   rfl
 
 omit [Fintype A] in
@@ -315,7 +315,7 @@ lemma actY_hom (L : LinOrd A) (f : S → A) (y : ∀ a, C (Fib f a)) (i : S) (z 
   unfold actY
   by_cases h : f i = a
   · subst h
-    rw [actLin_eq _ _ _ _ _ _ rfl, actLin_eq _ _ _ _ _ _ rfl, ltB_self, if_neg Bool.false_ne_true,
+    rw [actLin_eq _ _ _ _ _ _ rfl, actLin_eq _ _ _ _ _ _ rfl, ltB_self, ite_eq_right Bool.false_ne_true,
       one_smul]
   · rw [actLin_ne _ _ _ _ _ _ h, actLin_ne _ _ _ _ _ _ h, Bool.false_and, GrOperad.tw_false,
       GrOperad.tw_hom _ (c := c a) (by rw [← GrOperad.map_par, hy])]
@@ -438,7 +438,7 @@ lemma actFun_respects (i : S) (z : C Y) :
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun q _ => ?_
     exact mk_actGen_reorder g.L L' g.m (owner g) (ownY (R := R) g) i (GrOperad.par (R := R) q z) q
-      (by rw [GrOperad.par_par, if_pos rfl]) c fun a => by
+      (by rw [GrOperad.par_par, ite_eq_left rfl]) c fun a => by
         show GrOperad.par (R := R) (c a) (GrOperad.map (R := R) _ (g.y a)) = _
         rw [← GrOperad.map_par]
         exact congrArg _ (hy a)
@@ -550,7 +550,7 @@ lemma actOwn_hom (L : LinOrd A) (m : V A) (f : S → A) (y : ∀ a, C (Fib f a))
   rw [Finset.sum_eq_single q]
   · rw [hz]
   · intro q' _ hq'
-    rw [← hz, GrOperad.par_par, if_neg hq']
+    rw [← hz, GrOperad.par_par, ite_eq_right hq']
     exact mk_actGen_zero L m f y i q'
   · intro h
     exact absurd (Finset.mem_univ q) h
@@ -664,11 +664,11 @@ lemma par_act (b : Bool) (i : S) (z : C Y) {q : Bool} (hz : GrOperad.par (R := R
     refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun c _ => ?_
     have hm : GrSpecies.par (R := R) p (parGen (R := R) g p c).m = (parGen (R := R) g p c).m := by
       show GrSpecies.par (R := R) p (GrSpecies.par (R := R) p g.m) = _
-      rw [GrSpecies.par_par, if_pos rfl]
+      rw [GrSpecies.par_par, ite_eq_left rfl]
     have hy : ∀ a, GrSpecies.par (R := R) (c a) ((parGen (R := R) g p c).y a)
         = (parGen (R := R) g p c).y a := fun a => by
       show GrSpecies.par (R := R) (c a) (GrSpecies.par (R := R) (c a) (g.y a)) = _
-      rw [GrSpecies.par_par, if_pos rfl]
+      rw [GrSpecies.par_par, ite_eq_left rfl]
     have hy' : ∀ a, GrOperad.par (R := R) (c a) (ownY (R := R) (parGen (R := R) g p c) a)
         = ownY (R := R) (parGen (R := R) g p c) a := fun a => by
       show GrOperad.par (R := R) (c a) (GrOperad.map (R := R) _ _) = _

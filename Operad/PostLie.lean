@@ -655,14 +655,14 @@ variable [Fintype G] [DecidableEq G] [Fintype G'] [DecidableEq G']
 lemma binL_eq_comp (g h : G) (σ : Equiv.Perm (Fin 3)) :
     binL (R := R) g h σ = SymOperad.map (R := R) σ (SymOperad.map (R := R) e0
       (SymOperad.comp (R := R) 0 (bin2 g 1) (bin2 h 1))) := by
-  rw [comp_e0_bin2, if_pos rfl, if_pos rfl, ← mono3_false (R := R) g h 1, map_mono3]
+  rw [comp_e0_bin2, ite_eq_left rfl, ite_eq_left rfl, ← mono3_false (R := R) g h 1, map_mono3]
   simp only [act3, mul_one]
   rfl
 
 lemma binR_eq_comp (g h : G) (σ : Equiv.Perm (Fin 3)) :
     binR (R := R) g h σ = SymOperad.map (R := R) σ (SymOperad.map (R := R) e1
       (SymOperad.comp (R := R) 1 (bin2 g 1) (bin2 h 1))) := by
-  rw [comp_e1_bin2, if_pos rfl, if_pos rfl, ← mono3_true (R := R) g h 1, map_mono3]
+  rw [comp_e1_bin2, ite_eq_left rfl, ite_eq_left rfl, ← mono3_true (R := R) g h 1, map_mono3]
   simp only [act3, mul_one]
   rfl
 

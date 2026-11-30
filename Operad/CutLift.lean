@@ -299,7 +299,7 @@ lemma par_par_even {f : GrOperad.Inv R (ConvOp R C 𝒞)} (hf : GrOperad.Inv.IsP
       = ConvOp.toLin (f.1 A) (GrSpecies.par (R := R) b a) := by
   have h := ConvOp.parC_eq_self_iff.1 (show ConvOp.parC false (f.1 A) = f.1 A from hf A) b a
   rw [Bool.xor_false] at h
-  rw [h, GrOperad.par_par, if_pos rfl]
+  rw [h, GrOperad.par_par, ite_eq_left rfl]
 
 omit [Algebra ℚ R] [GrCooperad.Coaug R C] in
 lemma isParC_of_isPar {Q : (A : Type) → [Fintype A] → [DecidableEq A] → Type*}

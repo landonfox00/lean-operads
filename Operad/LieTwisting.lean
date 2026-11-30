@@ -91,7 +91,7 @@ lemma par_self (y : Λ A) : GrSpecies.par (R := K) (Fintype.card A + 1).bodd y =
   rw [(toOrd K).app_par]
   exact LinearMap.congr_fun (OrdCo.hom_ext
     (f := GrSpecies.par (R := K) (Fintype.card A + 1).bodd) (g := LinearMap.id) fun L => by
-      rw [OrdCo.par_bs, if_pos rfl]
+      rw [OrdCo.par_bs, ite_eq_left rfl]
       rfl) _
 
 lemma coef_nu_sd (n : ℕ) : coef (nu K n) (sd n) = 1 := by

@@ -535,7 +535,7 @@ omit [SymSpecies R V] in
 @[simp] lemma binBasisOf_op (b₂ : Module.Basis G R (V (Fin 2)))
     (h : ∀ k, k ≠ 2 → Subsingleton (V (Fin k))) (g : G) :
     binBasisOf b₂ h 2 (BinGen.op g) = b₂ g := by
-  rw [binBasisOf, dif_pos rfl]
+  rw [binBasisOf, dite_eq_left rfl]
   exact (b₂.reindex_apply binGenEquiv (BinGen.op g)).trans rfl
 
 variable (c : ∀ k, Module.Basis (BinGen G k) R (V (Fin k))) [Fintype G] [DecidableEq G]

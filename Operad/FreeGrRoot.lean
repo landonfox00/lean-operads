@@ -110,7 +110,7 @@ lemma unitCoeffL_eq_zero {A : Type} [Fintype A] [DecidableEq A] (h : IsEmpty (Un
     (FreeGr.unitCoeff (grGenPar R W) R A) 0 (fun t => ?_) x
   · simpa using h0
   show FreeGr.unitCoeff (grGenPar R W) R A (SgnLin.bas (treeSgn (grGenPar R W)) R t) = 0
-  rw [FreeGr.unitCoeff_bas, if_neg]
+  rw [FreeGr.unitCoeff_bas, ite_eq_right]
   intro hl
   have h1 := treeOf_arity t
   rw [Tree.eq_leaf_of_isLeaf hl, Tree.arity_leaf] at h1
@@ -121,7 +121,7 @@ variable (R W) in
 noncomputable def aug : GrAug R (FreeGrL R W) where
   u := unitCoeffL R W
   u_map σ x := unitCoeffL_map σ x
-  u_par x := by rw [unitCoeffL_par, if_pos rfl]
+  u_par x := by rw [unitCoeffL_par, ite_eq_left rfl]
   u_one := unitCoeffL_one
   u_comp i x y := unitCoeffL_comp i x y
   u_eq_zero h x := unitCoeffL_eq_zero h x

@@ -46,8 +46,8 @@ theorem weight_replace_add : ∀ {t u : STree E} {p : List ℕ}, t.get? p = some
     have h1 : ∀ j ∈ Finset.univ.erase (⟨i, hi⟩ : Fin k), (c' j).weight = (c j).weight :=
       fun j hj => by
         simp only [c']
-        rw [if_neg fun h' => (Finset.mem_erase.1 hj).1 (Fin.ext h')]
-    have h2 : c' ⟨i, hi⟩ = (c ⟨i, hi⟩).replace p v := if_pos rfl
+        rw [ite_eq_right fun h' => (Finset.mem_erase.1 hj).1 (Fin.ext h')]
+    have h2 : c' ⟨i, hi⟩ = (c ⟨i, hi⟩).replace p v := ite_eq_left rfl
     rw [replace_node_cons, weight_node, weight_node]
     change 1 + ∑ j, (c' j).weight + u.weight = 1 + ∑ j, (c j).weight + v.weight
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (⟨i, hi⟩ : Fin k)),
@@ -142,8 +142,8 @@ lemma filter_congr_support {X : Type*} {v : X →₀ K} {p q : X → Prop} [Deci
   rw [Finsupp.filter_apply, Finsupp.filter_apply]
   by_cases hx : x ∈ v.support
   · by_cases hp : p x
-    · rw [if_pos hp, if_pos ((h x hx).1 hp)]
-    · rw [if_neg hp, if_neg fun hq => hp ((h x hx).2 hq)]
+    · rw [ite_eq_left hp, ite_eq_left ((h x hx).1 hp)]
+    · rw [ite_eq_right hp, ite_eq_right fun hq => hp ((h x hx).2 hq)]
   · rw [Finsupp.notMem_support_iff.1 hx, ite_self, ite_self]
 
 lemma filter_eq_zero_of {X : Type*} {v : X →₀ K} {p : X → Prop} [DecidablePred p]
@@ -151,7 +151,7 @@ lemma filter_eq_zero_of {X : Type*} {v : X →₀ K} {p : X → Prop} [Decidable
   ext x
   rw [Finsupp.filter_apply, Finsupp.coe_zero, Pi.zero_apply]
   by_cases hx : x ∈ v.support
-  · rw [if_neg (h x hx)]
+  · rw [ite_eq_right (h x hx)]
   · rw [Finsupp.notMem_support_iff.1 hx, ite_self]
 
 section Weighted
@@ -363,7 +363,7 @@ theorem Rules.pbw (hres : (G.rw A).Resolvable) {n : ℕ} {v : SMono E A →₀ K
       · exfalso
         have : wpart n ((G.rw A).nf v) Y = ((G.rw A).nf v) Y := by
           show ((G.rw A).nf v).filter _ Y = _
-          rw [Finsupp.filter_apply, if_pos h]
+          rw [Finsupp.filter_apply, ite_eq_left h]
         rw [h2, Finsupp.coe_zero, Pi.zero_apply] at this
         exact (Finsupp.mem_support_iff.1 hY) this.symm
     · rw [← neg_sub]
@@ -420,7 +420,7 @@ theorem Rules.toGr_surjective : Function.Surjective (G.toGr A n) := by
       have h1 : (wpart n w - w) Y = 0 := by
         rw [Finsupp.sub_apply]
         show w.filter _ Y - w Y = 0
-        rw [Finsupp.filter_apply, if_neg (by omega), Finsupp.notMem_support_iff.1
+        rw [Finsupp.filter_apply, ite_eq_right (by omega), Finsupp.notMem_support_iff.1
           fun h' => h ((Finsupp.mem_supported K w).1 hw h'), sub_zero]
       exact (Finsupp.mem_support_iff.1 hY) h1
     show Y.1.weight < n
@@ -430,7 +430,7 @@ theorem Rules.toGr_surjective : Function.Surjective (G.toGr A n) := by
       apply Finsupp.mem_support_iff.1 hY
       rw [Finsupp.sub_apply]
       show w.filter _ Y - w Y = 0
-      rw [Finsupp.filter_apply, if_pos h, sub_self]
+      rw [Finsupp.filter_apply, ite_eq_left h, sub_self]
   · rw [LinearMap.map_sub]
     rfl
 

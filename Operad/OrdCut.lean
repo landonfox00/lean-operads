@@ -214,8 +214,8 @@ lemma mu0_val (τ : Fin 2 ≃ Fin 2) : (mu0 K).val τ = if τ = Equiv.refl _ the
     · rintro rfl
       exact (SetOperad.map_refl (S := NOrd) _).symm
   by_cases h : τ = Equiv.refl _
-  · rw [if_pos (hiff.2 h), if_pos h]
-  · rw [if_neg fun h' => h (hiff.1 h'), if_neg h]
+  · rw [ite_eq_left (hiff.2 h), ite_eq_left h]
+  · rw [ite_eq_right fun h' => h (hiff.1 h'), ite_eq_right h]
 
 /-- The planar terms of the square of the desuspension map vanish, except those of two inner
 inputs in two outer inputs. -/

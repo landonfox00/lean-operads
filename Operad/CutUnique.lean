@@ -203,8 +203,8 @@ lemma secC_proj_bas (p : Reg (TreeOfArity (GrGen R V)) A) :
     secC R V A ((𝒥).proj A (𝔟 p))
       = if (treeOf p).isLeaf = false then (𝒥).proj A (𝔟 p) else 0 := by
   by_cases hp : (treeOf p).isLeaf = false
-  · rw [if_pos hp, secC_of_unitCoeff (unitCoeffL_proj_bas hp)]
-  · rw [if_neg hp]
+  · rw [ite_eq_left hp, secC_of_unitCoeff (unitCoeffL_proj_bas hp)]
+  · rw [ite_eq_right hp]
     obtain ⟨e, he⟩ := proj_bas_leaf (Bool.eq_true_of_not_eq_false hp)
     rw [he, secC_unit]
 
@@ -231,15 +231,15 @@ lemma eulerAt_proj_bas (S : Finset X) (t : Reg (TreeOfArity (GrGen R V)) X) :
   rw [secC_proj_bas, secC_proj_bas]
   by_cases hp : (treeOf pq.1).isLeaf = false
   · by_cases hq : (treeOf pq.2).isLeaf = false
-    · rw [if_pos hp, if_pos hq, if_pos ⟨hp, hq⟩]
+    · rw [ite_eq_left hp, ite_eq_left hq, ite_eq_left ⟨hp, hq⟩]
       have h2 : GrOperad.comp (R := R) none ((𝒥).proj _ (𝔟 pq.1)) ((𝒥).proj _ (𝔟 pq.2))
           = (𝒥).proj _ (GrOperad.comp (R := R) none (𝔟 pq.1) (𝔟 pq.2)) := rfl
       rw [h2, FreeGr.comp_bas_eq, hc, map_smul, proj_bas_map, map_smul,
         ← GrOperad.map_trans, Equiv.symm_trans_self, GrOperad.map_refl, smul_smul, σ_mul_self,
         one_smul]
-    · rw [if_pos hp, if_neg hq, if_neg (show ¬((treeOf pq.1).isLeaf = false
+    · rw [ite_eq_left hp, ite_eq_right hq, ite_eq_right (show ¬((treeOf pq.1).isLeaf = false
         ∧ (treeOf pq.2).isLeaf = false) from fun h => hq h.2), map_zero, map_zero, smul_zero]
-  · rw [if_neg hp, if_neg (show ¬((treeOf pq.1).isLeaf = false
+  · rw [ite_eq_right hp, ite_eq_right (show ¬((treeOf pq.1).isLeaf = false
       ∧ (treeOf pq.2).isLeaf = false) from fun h => hp h.1), LinearMap.map_zero₂, map_zero,
       smul_zero]
 
@@ -261,8 +261,8 @@ theorem euler_eq (y : 𝒞 X) : euler R V X y = (wtD R V).app X y - secC R V X y
   rw [euler_proj_bas, wtD_proj_bas, secC_proj_bas]
   by_cases ht : (treeOf t).isLeaf = false
   · have h1 := Tree.one_le_weight ht
-    rw [if_pos ht, ← Nat.cast_smul_eq_nsmul R, Nat.cast_sub h1, Nat.cast_one, sub_smul, one_smul]
-  · rw [if_neg ht, Tree.eq_leaf_of_isLeaf (Bool.eq_true_of_not_eq_false ht), Tree.weight_leaf,
+    rw [ite_eq_left ht, ← Nat.cast_smul_eq_nsmul R, Nat.cast_sub h1, Nat.cast_one, sub_smul, one_smul]
+  · rw [ite_eq_right ht, Tree.eq_leaf_of_isLeaf (Bool.eq_true_of_not_eq_false ht), Tree.weight_leaf,
       Nat.zero_sub, zero_smul, Nat.cast_zero, zero_smul, sub_zero]
 
 /-! ## Vertices -/

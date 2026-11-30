@@ -101,7 +101,7 @@ lemma par_par' (b b' : Bool) (x : GrComposite R V C S) :
 
 lemma par_par_self' (b : Bool) (x : GrComposite R V C S) :
     par R V C b (par R V C b x) = par R V C b x := by
-  rw [par_par', if_pos rfl]
+  rw [par_par', ite_eq_left rfl]
 
 end Basic
 
@@ -284,15 +284,15 @@ lemma parE_parE (c c' : Bool) (X : SqExt R V C ε A) :
     parE c (parE c' X) = if c = c' then parE c' X else 0 := by
   by_cases h : c = c'
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     ext
     · simp only [fst_parE, GrOperad.par_par_self]
     · simp only [snd_parE, par_par_self']
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     ext
-    · simp only [fst_parE, GrOperad.par_par, if_neg h]
+    · simp only [fst_parE, GrOperad.par_par, ite_eq_right h]
       rfl
-    · simp only [snd_parE, par_par', if_neg h]
+    · simp only [snd_parE, par_par', ite_eq_right h]
       rfl
 
 lemma compE_par (i : A) (p q : Bool) (X : SqExt R V C ε A) (Y : SqExt R V C ε B) :

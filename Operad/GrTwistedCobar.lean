@@ -45,11 +45,11 @@ noncomputable def Red.sec (A : Type) [Fintype A] [DecidableEq A] : Red R C A →
     (fun _ => 0)
 
 lemma Red.sec_proj (h : IsEmpty (Unit ≃ A)) (x : C A) : Red.sec A (Red.proj R C A x) = x := by
-  rw [Red.sec, dif_pos h]
+  rw [Red.sec, dite_eq_left h]
   rfl
 
 lemma Red.sec_of_nonempty (h : Nonempty (Unit ≃ A)) (v : Red R C A) : Red.sec A v = 0 := by
-  rw [Red.sec, dif_neg (not_isEmpty_iff.2 h)]
+  rw [Red.sec, dite_eq_right (not_isEmpty_iff.2 h)]
   rfl
 
 omit [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] in
@@ -168,8 +168,8 @@ lemma map₂_par_odd (φ : SymSpeciesHom R M M')
     simp only [map_sum, par_parGen, apply_ite ((map₂ φ ψ).app S), map_zero, map₂_mk, hg]
     refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun c _ => ?_
     by_cases h : xor p (GrEnd.tot c) = b
-    · rw [if_pos h, if_pos (by rw [← h]; cases p <;> simp)]
-    · rw [if_neg h, if_neg (fun h' => h (by cases p <;> cases b <;> simp_all))]
+    · rw [ite_eq_left h, ite_eq_left (by rw [← h]; cases p <;> simp)]
+    · rw [ite_eq_right h, ite_eq_right (fun h' => h (by cases p <;> cases b <;> simp_all))]
 
 end OddOuter
 
@@ -554,7 +554,7 @@ lemma cobarEps_par {A : Type} [Fintype A] [DecidableEq A] (b : Bool) (x : C A) :
   simp only [LinearMap.comp_apply, LinearMap.zero_apply] at h
   cases b
   · rw [ConvOp.counit_par_false, GrOperad.par_one]
-  · rw [h, zero_smul, ← GrOperad.par_one (R := R) (P := Ω), GrOperad.par_par, if_neg (by decide),
+  · rw [h, zero_smul, ← GrOperad.par_one (R := R) (P := Ω), GrOperad.par_par, ite_eq_right (by decide),
       map_zero, smul_zero]
 
 /-- **The counit of the outer cooperation is even.** -/
@@ -779,9 +779,9 @@ lemma par_corolla_one (r : Bool) :
       = if r = false then corolla R Ω Unit (Coaug.one (R := R) (C := C)) else 0 := by
   rw [par_corolla]
   cases r
-  · rw [Coaug.par_one, if_pos rfl]
-  · rw [if_neg (by decide), ← Coaug.par_one (R := R) (C := C), GrSpecies.par_par,
-      if_neg (by decide), map_zero]
+  · rw [Coaug.par_one, ite_eq_left rfl]
+  · rw [ite_eq_right (by decide), ← Coaug.par_one (R := R) (C := C), GrSpecies.par_par,
+      ite_eq_right (by decide), map_zero]
 
 lemma unitCor_par {B : Type} [Fintype B] [DecidableEq B] (b : Bool) (z : Ω B) :
     unitCor R C B (GrOperad.par (R := R) b z) = par R C Ω b (unitCor R C B z) := by
@@ -805,17 +805,17 @@ lemma par_smul_unitTerm {B : Type} [Fintype B] [DecidableEq B] (b : Bool) (z : �
       = if r = false then FreeGrL.unitL R 𝒲 B else 0 := fun r => by
     rw [FreeGrL.unitL, map_sum]
     cases r
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
       refine Finset.sum_congr rfl fun e _ => ?_
       rw [← GrOperad.map_par, GrOperad.par_one]
-    · rw [if_neg (by decide)]
+    · rw [ite_eq_right (by decide)]
       refine Finset.sum_eq_zero fun e _ => ?_
       rw [← GrOperad.map_par, ← GrOperad.par_one (R := R) (P := Ω), GrOperad.par_par,
-        if_neg (by decide), map_zero]
+        ite_eq_right (by decide), map_zero]
   rw [map_smul, unitTerm, ← unitCor_par, hL]
   cases b
-  · rw [GrAug.u_par_false, if_pos rfl]
-  · rw [(εΩ).u_par, zero_smul, if_neg (by decide), map_zero, smul_zero]
+  · rw [GrAug.u_par_false, ite_eq_left rfl]
+  · rw [(εΩ).u_par, zero_smul, ite_eq_right (by decide), map_zero, smul_zero]
 
 /-- `x ∘ᵢ (1 ⊗ y) = ε(x) (1 ⊗ x ∘ᵢ y)` -/
 lemma lact_unitCor {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] (i : A)

@@ -195,7 +195,7 @@ lemma glue_facts {S : Finset α} {t : α → α} (ht : IsRoot S t) {ρ : α → 
   have hin : IsRoot (blk t S m) (ρ m) := by
     have := hρ m
     unfold blockRoots at this
-    rw [if_pos hm] at this
+    rw [ite_eq_left hm] at this
     exact mem_roots.1 this
   have hg := ht.glue hρ
   have ha : ∀ x ∈ blk t S m, ρ m x = glue t ρ x := fun x hx => by
@@ -210,12 +210,12 @@ lemma glue_facts {S : Finset α} {t : α → α} (ht : IsRoot S t) {ρ : α → 
       have hfix : x ∈ fix (glue t ρ) S := mem_fix.2 ⟨hxS, by rw [← ha x hxb, hxx]⟩
       refine mem_blk.2 ⟨hfix, ?_⟩
       unfold restrictRoot
-      rw [if_pos hfix, hxm]
+      rw [ite_eq_left hfix, hxm]
     · intro hx
       obtain ⟨hfix, hsx⟩ := mem_blk.1 hx
       obtain ⟨hxS, hxx⟩ := mem_fix.1 hfix
       unfold restrictRoot at hsx
-      rw [if_pos hfix] at hsx
+      rw [ite_eq_left hfix] at hsx
       have hxb : x ∈ blk t S m := mem_blk.2 ⟨hxS, hsx⟩
       exact mem_fix.2 ⟨hxb, by rw [ha x hxb, hxx]⟩
   · obtain ⟨hm'b, -⟩ := mem_fix.1 hm'
@@ -361,7 +361,7 @@ lemma isRoot_pull {S : Finset α} {r' : β → β} (ι : α ↪o β)
     exact ⟨a, ha, e⟩
   have hpull : ∀ x ∈ S, ι (pullRoot ι S r' x) = r' (ι x) := fun x hx => by
     unfold pullRoot
-    rw [if_pos hx]
+    rw [ite_eq_left hx]
     obtain ⟨a, -, e⟩ := hroot x hx
     rw [← e, @Function.leftInverse_invFun α β ⟨x⟩ ι ι.injective]
   have hpS : ∀ x ∈ S, pullRoot ι S r' x ∈ S := fun x hx => by
@@ -371,7 +371,7 @@ lemma isRoot_pull {S : Finset α} {r' : β → β} (ι : α ↪o β)
     rwa [ι.injective this]
   have hoff : ∀ x, x ∉ S → pullRoot ι S r' x = x := fun x hx => by
     unfold pullRoot
-    rw [if_neg hx]
+    rw [ite_eq_right hx]
   refine ⟨⟨hpS, hoff, fun x => ?_, fun x => ?_⟩, ?_⟩
   · by_cases hx : x ∈ S
     · apply ι.injective

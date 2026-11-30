@@ -272,7 +272,7 @@ lemma evL_vecOf {n : ℕ} {t : LTree (AssShGen 2)} (ht : t ∈ monomials n) :
     evL K n (vecOf K n t) = Finsupp.single (ev t) 1 := by
   rw [evL_apply, Finset.sum_eq_single ⟨t, ht⟩ (fun σ _ hσ => ?_) (by simp)]
   · simp [vecOf]
-  · rw [show vecOf K n t σ = 0 from if_neg fun h => hσ (Subtype.ext h), zero_smul]
+  · rw [show vecOf K n t σ = 0 from ite_eq_right fun h => hσ (Subtype.ext h), zero_smul]
 
 /-- **The evaluation vanishes on the ideal**: the word of a substitution at an edge is a
 function of the word of the substituted monomial. -/
@@ -351,16 +351,16 @@ theorem rel_eq_span : rel K = Submodule.span K (Set.range fun r : AssShGen.Rule 
         have ht : σ.1 ≠ tail3 r.1.1.1 r.1.1.2 r.2 :=
           fun h => (spec3 r.1.2 r.2).2.2.2 (h ▸ hσ1 ▸ ⟨e, f, s, hne, rfl⟩)
         rw [hσ1] at ht
-        simp only [g, Pi.sub_apply, vecOf, hσ1, if_neg ht, sub_zero]
+        simp only [g, Pi.sub_apply, vecOf, hσ1, ite_eq_right ht, sub_zero]
       have hsum : u σ = v σ := by
         simp only [u, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hval, mul_ite, mul_one,
           mul_zero]
         rw [Finset.sum_eq_single (⟨⟨(e, f), hne⟩, s⟩ : AssShGen.Rule) (fun r _ hr => ?_)
           (by simp)]
-        · rw [if_pos rfl]
+        · rw [ite_eq_left rfl]
           congr 1
           exact Subtype.ext hσ1.symm
-        · rw [if_neg]
+        · rw [ite_eq_right]
           intro h
           obtain ⟨h1, h2, h3⟩ := lead3_inj h
           exact hr (Prod.ext (Subtype.ext (Prod.ext h1.symm h2.symm)) h3.symm)

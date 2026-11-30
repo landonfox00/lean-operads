@@ -196,7 +196,7 @@ theorem ker_evL_three : LinearMap.ker (PoisShGen.evL K (Finset.range 3)) =
     refine Finsupp.mem_support_iff.1 hg ?_
     rw [hg']
     simp only [u, Finsupp.sub_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
-      ℓ, ruleVec_lead, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+      ℓ, ruleVec_lead, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
       sub_self]
   have h0 := PoisShGen.eq_zero_of_evL hN hu
   rw [sub_eq_zero.1 h0]

@@ -173,7 +173,7 @@ lemma killBad_badSpan {w : List ℕ} {p : W K} (hp : p ∈ badSpan K w) : killBa
   induction hp using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨u, _, hu, rfl⟩ := hx
-    rw [killBad, aeval_X, if_pos hu]
+    rw [killBad, aeval_X, ite_eq_left hu]
   | zero => exact map_zero _
   | add x y _ _ hx hy => rw [map_add, hx, hy, add_zero]
   | smul a x _ hx => rw [map_smul, hx, smul_zero]
@@ -248,7 +248,7 @@ theorem comb_sub_mem : ∀ (w : List ℕ), w.Nodup → w ≠ [] → (∀ a ∈ w
 theorem killBad_comb (w : List ℕ) (hnd : w.Nodup) (hne : w ≠ []) (hmin : ∀ a ∈ w, w.headI ≤ a) :
     killBad K (comb K w) = X w := by
   have h := killBad_badSpan (K := K) (comb_sub_mem w hnd hne hmin)
-  rw [map_sub, sub_eq_zero, killBad, aeval_X, if_neg] at h
+  rw [map_sub, sub_eq_zero, killBad, aeval_X, ite_eq_right] at h
   · exact h
   · rintro ⟨a, ha, hlt⟩
     exact absurd (hmin a ha) (not_le.2 hlt)

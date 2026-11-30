@@ -127,14 +127,14 @@ lemma mem_ideal23Sub_two {r₂ : Set (FreeBin R G (Fin 2))} {W : Submodule R (Fr
     x ∈ ideal23Sub R r₂ W A ↔
       ∀ f : A ≃ Fin 2, SymOperad.map (R := R) f x ∈ Submodule.span R (orbit2 R r₂) := by
   unfold ideal23Sub
-  rw [if_pos hA]
+  rw [ite_eq_left hA]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
 
 lemma mem_ideal23Sub_ne {r₂ : Set (FreeBin R G (Fin 2))} {W : Submodule R (FreeBin R G (Fin 3))}
     {A : Type} [Fintype A] [DecidableEq A] (hA : Fintype.card A ≠ 2) {x : FreeBin R G A} :
     x ∈ ideal23Sub R r₂ W A ↔ x ∈ ideal3Sub R W A := by
   unfold ideal23Sub
-  rw [if_neg hA]
+  rw [ite_eq_right hA]
 
 variable {r₂ : Set (FreeBin R G (Fin 2))} {W : Submodule R (FreeBin R G (Fin 3))}
 
@@ -500,7 +500,7 @@ theorem evalW_injective : Function.Injective (evalW R (G := G)) := by
   rw [Finset.sum_eq_single m] at h
   · simpa using h
   · intro b _ hb
-    rw [Finsupp.single_apply, if_neg (fun h => hb (word_injective h)), mul_zero]
+    rw [Finsupp.single_apply, ite_eq_right (fun h => hb (word_injective h)), mul_zero]
   · intro hm
     exact absurd (Finset.mem_univ m) hm
 
@@ -775,7 +775,7 @@ lemma mem_comRel3_Q (ρ : Equiv.Perm (Fin 3)) :
     ⟨0, e0, bin2 () 1, BinRel.comm K (), Or.inr rfl, rfl⟩ :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (bin2 () 1) (BinRel.comm K ()))
         ∈ ideal3Of K {BinRel.comm K ()})
-  rw [comp_comm_right0, if_pos rfl, map_sub, map_binL, map_binL] at h
+  rw [comp_comm_right0, ite_eq_left rfl, map_sub, map_binL, map_binL] at h
   simpa using Submodule.mem_sup_left h
 
 /-- **Every left comb is congruent to `(x₀x₁)x₂` modulo the relations of `Com`.** -/
@@ -820,11 +820,11 @@ lemma finrank_comRel3 : 11 ≤ Module.finrank K (comRel3 K) := by
       · exact mem_comRel3_L K ρ
       · exact mem_comRel3_R K ρ)
     (fun i => i.1) (fun i j => by
-      rw [map_sub, Finsupp.sub_apply, repr_mono3, repr_mono3, if_neg (Ne.symm i.2), sub_zero]
+      rw [map_sub, Finsupp.sub_apply, repr_mono3, repr_mono3, ite_eq_right (Ne.symm i.2), sub_zero]
       constructor
       · intro h
         by_contra hji
-        exact h (if_neg fun h' => hji (Subtype.ext h'))
+        exact h (ite_eq_right fun h' => hji (Subtype.ext h'))
       · rintro rfl
         simp)
   have hc : Fintype.card {m : Mono3 Unit // m ≠ (false, (), (), 1)} = 11 := by
@@ -879,8 +879,8 @@ lemma mem_lie_g1 (ρ : Equiv.Perm (Fin 3)) :
     ⟨0, e0, bin2 () 1, BinRel.antisymm K (), Or.inr rfl, rfl⟩ :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (bin2 () 1) (BinRel.antisymm K ()))
         ∈ ideal3Of K {BinRel.antisymm K ()})
-  rw [BinRel.antisymm, map_add, map_add, comp_e0_bin2, comp_e0_bin2, if_pos rfl, if_pos rfl,
-    if_pos rfl, if_neg (by decide), map_add, map_binL, map_binL, mul_one] at h
+  rw [BinRel.antisymm, map_add, map_add, comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl, ite_eq_left rfl,
+    ite_eq_left rfl, ite_eq_right (by decide), map_add, map_binL, map_binL, mul_one] at h
   exact h
 
 lemma mem_lie_g3 (ρ : Equiv.Perm (Fin 3)) :
@@ -890,7 +890,7 @@ lemma mem_lie_g3 (ρ : Equiv.Perm (Fin 3)) :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (BinRel.antisymm K ()) (bin2 () 1))
         ∈ ideal3Of K {BinRel.antisymm K ()})
   rw [BinRel.antisymm, map_add, LinearMap.add_apply, map_add, comp_e0_bin2, comp_e0_bin2,
-    if_pos rfl, if_pos rfl, if_neg (by decide), if_pos rfl, map_add, map_binL, map_binR,
+    ite_eq_left rfl, ite_eq_left rfl, ite_eq_right (by decide), ite_eq_left rfl, map_add, map_binL, map_binR,
     mul_one] at h
   exact h
 
@@ -1030,14 +1030,14 @@ lemma mem_ideal_Q (ρ : Equiv.Perm (Fin 3)) :
     ⟨0, e0, bin2 () 1, BinRel.comm K (), Or.inr rfl, rfl⟩ :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (bin2 () 1) (BinRel.comm K ()))
         ∈ ideal3Of K {BinRel.comm K ()})
-  rw [comp_comm_right0, if_pos rfl, map_sub, map_binL, map_binL] at h
+  rw [comp_comm_right0, ite_eq_left rfl, map_sub, map_binL, map_binL] at h
   simpa using h
 
 lemma mem_ideal_S : cR K 1 - cR K (perm3 0 2 1) ∈ ideal3Of K {BinRel.comm K ()} := by
   have h : SymOperad.map (R := K) e1 (SymOperad.comp (R := K) 1 (bin2 () 1) (BinRel.comm K ()))
       ∈ ideal3Of K {BinRel.comm K ()} :=
     Submodule.subset_span ⟨1, e1, bin2 () 1, BinRel.comm K (), Or.inr rfl, rfl⟩
-  rw [comp_comm_right1, if_pos rfl] at h
+  rw [comp_comm_right1, ite_eq_left rfl] at h
   exact h
 
 /-- **The class difference** `u₂ - u₀`: the monomials whose outer input is `x₂`, minus those

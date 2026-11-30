@@ -437,7 +437,7 @@ lemma topSgn_mul_tauS (e : E) (l r : LTree E) (hs : (node e l r).IsShuffle)
     have hne : ∀ y ∈ S, vkey y ≠ vkey x := fun y hy h =>
       hndk.1 (h ▸ List.mem_map_of_mem hy)
     rw [edgeKeys_eq_vlist, List.toFinset_eq_of_perm _ _ (hperm.map vkey), List.map_cons,
-      List.toFinset_cons, Finset.filter_insert, if_neg (lt_irrefl _)]
+      List.toFinset_cons, Finset.filter_insert, ite_eq_right (lt_irrefl _)]
     rw [← Finset.card_image_of_injOn (f := vkey) (s := S.toFinset.filter (· < x))]
     · congr 1
       ext k

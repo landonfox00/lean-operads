@@ -194,10 +194,10 @@ variable {T : ℕ → Type v} {A B : Type} [DecidableEq A]
 def compFun (i : A) (y : PTree T B) (a : A) : PTree T (Without A i ⊕ B) :=
   if h : a = i then y.map Sum.inr else leaf (Sum.inl ⟨a, h⟩)
 
-lemma compFun_self (i : A) (y : PTree T B) : compFun i y i = y.map Sum.inr := dif_pos rfl
+lemma compFun_self (i : A) (y : PTree T B) : compFun i y i = y.map Sum.inr := dite_eq_left rfl
 
 lemma compFun_ne (i : A) (y : PTree T B) {a : A} (h : a ≠ i) :
-    compFun i y a = leaf (Sum.inl ⟨a, h⟩) := dif_neg h
+    compFun i y a = leaf (Sum.inl ⟨a, h⟩) := dite_eq_right h
 
 end CompFun
 
@@ -235,14 +235,14 @@ lemma leaves_comp (i : A) {x : PTree T A} (hx : x.leaves = (Finset.univ : Finset
       · rw [hai, compFun_self, leaves_map, Multiset.count_eq_zero]
         simp
       · rw [compFun_ne i y hai, leaves_leaf, Multiset.count_singleton]
-        exact if_neg fun h => ha (congrArg Subtype.val (Sum.inl_injective h)).symm
+        exact ite_eq_right fun h => ha (congrArg Subtype.val (Sum.inl_injective h)).symm
     · exact fun h => (h (Finset.mem_univ _)).elim
   · rw [Finset.sum_eq_single i]
     · rw [compFun_self, leaves_map, Multiset.count_map_eq_count' _ _ Sum.inr_injective, hy]
       exact Multiset.count_eq_one_of_mem Finset.univ.nodup (Finset.mem_univ b)
     · intro a _ ha
       rw [compFun_ne i y ha, leaves_leaf, Multiset.count_singleton]
-      exact if_neg Sum.inr_ne_inl
+      exact ite_eq_right Sum.inr_ne_inl
     · exact fun h => (h (Finset.mem_univ _)).elim
 
 /-- **Labelled trees form a symmetric set operad**: relabelling the leaves, and substituting at
@@ -546,12 +546,12 @@ lemma sorted_comp {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Linear
     by_cases h : a = i
     · subst h
       rw [compFun_self, PTree.map_map]
-      simp only [hg, if_pos rfl, PTree.map_map]
+      simp only [hg, ite_eq_left rfl, PTree.map_map]
       congr 1
       funext b
       exact (posR_opos _ e b).symm
     · rw [compFun_ne i _ h]
-      simp only [hg, if_neg fun h' => h (opos_injective h'), PTree.map_leaf]
+      simp only [hg, ite_eq_right fun h' => h (opos_injective h'), PTree.map_leaf]
       exact congrArg PTree.leaf (posL_opos i e ⟨a, h⟩).symm
   have hfirst : ∀ n, (sortTree (g n)).first = fL i e n := fun n => by
     rw [hsg, fL, graftFam]

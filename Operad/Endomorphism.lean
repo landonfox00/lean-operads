@@ -58,19 +58,19 @@ def outPos (a b : ℕ) (k : Fin (a + b)) : Fin (a + 1 + b) :=
 
 lemma outIdx_val_of_lt (a b : ℕ) {n : ℕ} (k : Fin (a + b)) (h : (k : ℕ) < a) :
     (outIdx (n := n) a b k : ℕ) = (k : ℕ) := by
-  unfold outIdx; rw [if_pos h]
+  unfold outIdx; rw [ite_eq_left h]
 
 lemma outIdx_val_of_not_lt (a b : ℕ) {n : ℕ} (k : Fin (a + b)) (h : ¬ (k : ℕ) < a) :
     (outIdx (n := n) a b k : ℕ) = (k : ℕ) + n := by
-  unfold outIdx; rw [if_neg h]
+  unfold outIdx; rw [ite_eq_right h]
 
 lemma outPos_val_of_lt (a b : ℕ) (k : Fin (a + b)) (h : (k : ℕ) < a) :
     (outPos a b k : ℕ) = (k : ℕ) := by
-  unfold outPos; rw [if_pos h]
+  unfold outPos; rw [ite_eq_left h]
 
 lemma outPos_val_of_not_lt (a b : ℕ) (k : Fin (a + b)) (h : ¬ (k : ℕ) < a) :
     (outPos a b k : ℕ) = (k : ℕ) + 1 := by
-  unfold outPos; rw [if_neg h]
+  unfold outPos; rw [ite_eq_right h]
 
 lemma midIdx_injective (a b : ℕ) {n : ℕ} : Injective (midIdx (n := n) a b) := by
   intro j j' h
@@ -176,17 +176,17 @@ def insTuple (a b : ℕ) {n : ℕ} (x : V) (v : Fin (a + n + b) → V) (i : Fin 
 lemma insTuple_of_lt (a b : ℕ) {n : ℕ} (x : V) (v : Fin (a + n + b) → V)
     (i : Fin (a + 1 + b)) (h : (i : ℕ) < a) :
     insTuple a b x v i = v ⟨i, by have := i.isLt; omega⟩ := by
-  unfold insTuple; rw [dif_pos h]
+  unfold insTuple; rw [dite_eq_left h]
 
 lemma insTuple_of_eq (a b : ℕ) {n : ℕ} (x : V) (v : Fin (a + n + b) → V)
     (i : Fin (a + 1 + b)) (h : (i : ℕ) = a) :
     insTuple a b x v i = x := by
-  unfold insTuple; rw [dif_neg (by omega), dif_pos h]
+  unfold insTuple; rw [dite_eq_right (by omega), dite_eq_left h]
 
 lemma insTuple_of_gt (a b : ℕ) {n : ℕ} (x : V) (v : Fin (a + n + b) → V)
     (i : Fin (a + 1 + b)) (h : a < (i : ℕ)) :
     insTuple a b x v i = v ⟨(i : ℕ) + n - 1, by have := i.isLt; omega⟩ := by
-  unfold insTuple; rw [dif_neg (by omega), dif_neg (by omega)]
+  unfold insTuple; rw [dite_eq_right (by omega), dite_eq_right (by omega)]
 
 @[simp] lemma insTuple_slotPos (a b : ℕ) {n : ℕ} (x : V) (v : Fin (a + n + b) → V) :
     insTuple a b x v (slotPos a b) = x :=
@@ -222,7 +222,7 @@ lemma midTuple_update_outIdx (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + n + b)
     midTuple a b (Function.update v (outIdx a b k) z) = midTuple a b v := by
   funext j
   rw [midTuple_apply, midTuple_apply, Function.update_apply,
-    if_neg (midIdx_ne_outIdx a b j k)]
+    ite_eq_right (midIdx_ne_outIdx a b j k)]
 
 lemma midTuple_update_midIdx (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + n + b))]
     [DecidableEq (Fin n)] (v : Fin (a + n + b) → V) (j : Fin n) (z : V) :
@@ -231,8 +231,8 @@ lemma midTuple_update_midIdx (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + n + b)
   funext j'
   rw [midTuple_apply, Function.update_apply, Function.update_apply]
   by_cases h : j' = j
-  · rw [if_pos h, if_pos (by rw [h])]
-  · rw [if_neg h, if_neg (fun hh => h (midIdx_injective a b hh)), midTuple_apply]
+  · rw [ite_eq_left h, ite_eq_left (by rw [h])]
+  · rw [ite_eq_right h, ite_eq_right (fun hh => h (midIdx_injective a b hh)), midTuple_apply]
 
 lemma insTuple_update_midIdx (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + n + b))]
     (x : V) (v : Fin (a + n + b) → V) (j : Fin n) (z : V) :
@@ -241,7 +241,7 @@ lemma insTuple_update_midIdx (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + n + b)
   rcases posCases a b i with rfl | ⟨k, rfl⟩
   · rw [insTuple_slotPos, insTuple_slotPos]
   · rw [insTuple_outPos, insTuple_outPos, Function.update_apply,
-      if_neg (fun hh => midIdx_ne_outIdx a b j k hh.symm)]
+      ite_eq_right (fun hh => midIdx_ne_outIdx a b j k hh.symm)]
 
 lemma insTuple_update_outIdx (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + n + b))]
     [DecidableEq (Fin (a + 1 + b))] (x : V) (v : Fin (a + n + b) → V)
@@ -251,12 +251,12 @@ lemma insTuple_update_outIdx (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + n + b)
   funext i
   rcases posCases a b i with rfl | ⟨k', rfl⟩
   · rw [insTuple_slotPos, Function.update_apply,
-      if_neg (fun hh => outPos_ne_slotPos a b k hh.symm), insTuple_slotPos]
+      ite_eq_right (fun hh => outPos_ne_slotPos a b k hh.symm), insTuple_slotPos]
   · rw [insTuple_outPos, Function.update_apply, Function.update_apply]
     by_cases h : k' = k
-    · rw [if_pos (by rw [h]), if_pos (by rw [h])]
-    · rw [if_neg (fun hh => h (outIdx_injective a b hh)),
-        if_neg (fun hh => h (outPos_injective a b hh)), insTuple_outPos]
+    · rw [ite_eq_left (by rw [h]), ite_eq_left (by rw [h])]
+    · rw [ite_eq_right (fun hh => h (outIdx_injective a b hh)),
+        ite_eq_right (fun hh => h (outPos_injective a b hh)), insTuple_outPos]
 
 /-- `insTuple` depends on its slot argument only through the slot position. -/
 lemma insTuple_eq_update (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + 1 + b))]
@@ -264,9 +264,9 @@ lemma insTuple_eq_update (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + 1 + b))]
     insTuple a b y v = Function.update (insTuple a b x v) (slotPos a b) y := by
   funext i
   rcases posCases a b i with rfl | ⟨k, rfl⟩
-  · rw [insTuple_slotPos, Function.update_apply, if_pos rfl]
+  · rw [insTuple_slotPos, Function.update_apply, ite_eq_left rfl]
   · rw [insTuple_outPos, Function.update_apply,
-      if_neg (outPos_ne_slotPos a b k), insTuple_outPos]
+      ite_eq_right (outPos_ne_slotPos a b k), insTuple_outPos]
 
 end Tuples
 

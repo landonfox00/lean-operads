@@ -47,7 +47,7 @@ lemma mergeMono_rk₁' {k l N : ℕ} (m₁ : STree T) (q : Fin k) (m₂ : STree 
   funext a
   split_ifs with h
   · rfl
-  · rw [rk₁', if_neg h]
+  · rw [rk₁', ite_eq_right h]
 
 /-- **Merging two basis generators of the bar construction** gives the basis generator of the
 merged monomial, its inputs relabelled by the permutation `π` naming the leaves of the merged
@@ -85,7 +85,7 @@ theorem msVal_genBasis {k l N : ℕ} (m₁ : VMono T k) (q : Fin k) (m₂ : VMon
     rw [hy]
     rcases y with a | i
     · rw [compEquiv_inl, FreeGrL.sval_inl, hθ₁, labOfInj_val, rk₁',
-        if_neg (fun h => a.2 (Fin.ext h)), rk₁_of, ← hx]
+        ite_eq_right (fun h => a.2 (Fin.ext h)), rk₁_of, ← hx]
     · rw [compEquiv_inr, FreeGrL.sval_inr, hθ₂, labOfInj_val, rk₂_of, ← hx]
   have hB := comp_tBasis c hc m₁.idx m₂.idx θ₁ θ₂
     (rk₁' q hN π) (rk₂ q hN π) (fun _ => rfl) (fun _ => rfl) q hY E' hE
@@ -903,7 +903,7 @@ lemma kzAt_of_mem_tail_child (K : Type u) [CommRing K] {k : ℕ} {m : VMono T k}
       exact (List.nodup_cons.1 hnd').1 hκ
     · exact not_mem_wKeys_of_ne ht hnd (Ne.symm hjj) (List.mem_of_mem_tail hκ)
         (by rw [wKeys_eq_cons hw']; exact List.mem_cons_self ..)
-  rw [kzAt, dif_neg hno, Fintype.prod_eq_single a fun j hj =>
+  rw [kzAt, dite_eq_right hno, Fintype.prod_eq_single a fun j hj =>
     kzAt_of_not_mem K (not_mem_wKeys_of_ne ht hnd (Ne.symm hj) (List.mem_of_mem_tail hκ))]
 
 /-- The keys of a tree cut at a child `j`: the keys of the other children. -/
@@ -1100,7 +1100,7 @@ lemma evM_eq {t : STree (VMono T)} {κ : ℕ ×ₗ ℕ} (hκ : κ ∈ (wKeys t).
     (h' : (mergeT t κ).labels = Y.val) :
     evM c hc t κ Y h = FreeGrL.shEv (genBasis c hc) (mergeT t κ) Y h' := by
   unfold evM
-  rw [dif_pos ⟨hκ, ht, hnd⟩]
+  rw [dite_eq_left ⟨hκ, ht, hnd⟩]
 
 /-- **The expansion of the bar differential over the edges**, on the evaluations of a tree. -/
 def DProp (t : STree (VMono T)) : Prop :=

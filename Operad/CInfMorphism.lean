@@ -155,22 +155,22 @@ lemma par_bpar_compl (b : ℕ → ℕ) (px py : ℕ → Bool) (J : Finset ℕ) (
   | succ m ih =>
     by_cases hm : m ∈ J
     · have e : (Finset.range (m + 1)).filter (· ∉ J) = (Finset.range m).filter (· ∉ J) := by
-        rw [Finset.range_add_one, Finset.filter_insert, if_neg (not_not.2 hm)]
+        rw [Finset.range_add_one, Finset.filter_insert, ite_eq_right (not_not.2 hm)]
       have e' : yb b J (m + 1) = yb b J m := by
         unfold yb
-        rw [Finset.range_add_one, Finset.filter_insert, if_neg (not_not.2 hm)]
+        rw [Finset.range_add_one, Finset.filter_insert, ite_eq_right (not_not.2 hm)]
       rw [e, e', ih]
     · have e : (Finset.range (m + 1)).filter (· ∉ J)
           = insert m ((Finset.range m).filter (· ∉ J)) := by
-        rw [Finset.range_add_one, Finset.filter_insert, if_pos hm]
+        rw [Finset.range_add_one, Finset.filter_insert, ite_eq_left hm]
       have e' : yb b J (m + 1) = yb b J m + b m := by
         unfold yb
-        rw [Finset.range_add_one, Finset.filter_insert, if_pos hm, Finset.sum_insert
+        rw [Finset.range_add_one, Finset.filter_insert, ite_eq_left hm, Finset.sum_insert
           (fun h => Finset.notMem_range_self (Finset.mem_filter.1 h).1), add_comm]
       rw [e, par_insert _ (fun h => Finset.notMem_range_self (Finset.mem_filter.1 h).1), ih, e',
         par_range_add]
       unfold bpar
-      rw [if_neg hm]
+      rw [ite_eq_right hm]
       cases par (shift py (yb b J m)) (Finset.range (b m)) <;>
         cases par py (Finset.range (yb b J m)) <;> rfl
 
@@ -227,10 +227,10 @@ theorem shf_blocks {f : Ser R V W} (hf : ∀ n, VanAt α εV f n) {x y : ℕ →
     rw [Finset.range_zero, Finset.powerset_empty, Finset.sum_filter, Finset.sum_singleton,
       Finset.sum_empty]
     rcases Nat.eq_zero_or_pos A with rfl | hA
-    · rw [Finset.powersetCard_zero, Finset.sum_singleton, if_pos rfl, ks_empty_left,
+    · rw [Finset.powersetCard_zero, Finset.sum_singleton, ite_eq_left rfl, ks_empty_left,
         ks_empty_left, hG]
     · rw [Finset.powersetCard_eq_empty.2 (by simpa using hA), Finset.sum_empty,
-        if_neg (by omega)]
+        ite_eq_right (by omega)]
   | succ ℓ ih =>
     have hSl : S b ℓ ≤ S b (ℓ + 1) := by rw [S_succ]; omega
     set P := cut M (S b ℓ) with hPdef
@@ -469,17 +469,17 @@ lemma emb_rank (J : Finset ℕ) {t : ℕ} (ht : t ∈ J) :
 
 lemma sub_rank (J : Finset ℕ) (w : ℕ → ℕ) {t : ℕ} (ht : t ∈ J) : sub J w (rank J t) = w t := by
   unfold sub
-  rw [dif_pos (rank_lt_card ht), emb_rank J ht]
+  rw [dite_eq_left (rank_lt_card ht), emb_rank J ht]
 
 lemma sub_of_le (J : Finset ℕ) (w : ℕ → ℕ) {k : ℕ} (hk : J.card ≤ k) : sub J w k = 0 := by
   unfold sub
-  rw [dif_neg (by omega)]
+  rw [dite_eq_right (by omega)]
 
 lemma mergeA_emb {X : Type*} (J M : Finset ℕ) (u v : ℕ → X) {k : ℕ} (hk : k < J.card) :
     mergeA J M u v (J.orderEmbOfFin rfl ⟨k, hk⟩) = u k := by
   classical
   unfold mergeA
-  rw [if_pos (Finset.orderEmbOfFin_mem _ _ _), rank_orderEmbOfFin]
+  rw [ite_eq_left (Finset.orderEmbOfFin_mem _ _ _), rank_orderEmbOfFin]
 
 /-- **Reindexing by ranks.** -/
 lemma sum_range_rank {X : Type*} [AddCommMonoid X] (J : Finset ℕ) {m : ℕ} (hm : m ≤ J.card)
@@ -488,7 +488,7 @@ lemma sum_range_rank {X : Type*} [AddCommMonoid X] (J : Finset ℕ) {m : ℕ} (h
     (rank J) ?_ ?_ ?_ ?_ ?_
   · intro k hk
     simp only [Finset.mem_range, Finset.mem_filter] at hk ⊢
-    rw [dif_pos (by omega), rank_orderEmbOfFin]
+    rw [dite_eq_left (by omega), rank_orderEmbOfFin]
     exact ⟨Finset.orderEmbOfFin_mem _ _ _, hk⟩
   · intro i hi
     simp only [Finset.mem_filter] at hi
@@ -583,13 +583,13 @@ lemma mergeA_of_mem {X : Type*} {J M : Finset ℕ} (u v : ℕ → X) {t : ℕ} (
     mergeA J M u v t = u (rank J t) := by
   classical
   unfold mergeA
-  rw [if_pos ht]
+  rw [ite_eq_left ht]
 
 lemma mergeA_of_not_mem {X : Type*} {J M : Finset ℕ} (u v : ℕ → X) {t : ℕ} (ht : t ∉ J) :
     mergeA J M u v t = v (rank (M \ J) t) := by
   classical
   unfold mergeA
-  rw [if_neg ht]
+  rw [ite_eq_right ht]
 
 lemma mergeA_emb_compl {X : Type*} (J M : Finset ℕ) (u v : ℕ → X) {k : ℕ}
     (hk : k < (M \ J).card) : mergeA J M u v ((M \ J).orderEmbOfFin rfl ⟨k, hk⟩) = v k := by
@@ -604,7 +604,7 @@ lemma sum_sub (J : Finset ℕ) (w : ℕ → ℕ) : S (sub J w) J.card = ∑ i �
 lemma sub_pos {J : Finset ℕ} {w : ℕ → ℕ} (h : ∀ t ∈ J, 0 < w t) :
     ∀ k < J.card, 0 < sub J w k := fun k hk => by
   unfold sub
-  rw [dif_pos hk]
+  rw [dite_eq_left hk]
   exact h _ (Finset.orderEmbOfFin_mem _ _ _)
 
 /-- **The composition of the blocks at the positions of `J`.** -/
@@ -733,7 +733,7 @@ lemma bwd_mem (hA : A ≤ n) {a : Σ _ : Composition A × Composition (n - A), F
   simp only [bwd, length_ofWord]
   refine ⟨hJ, ?_⟩
   rw [Finset.sum_congr rfl fun t ht => by
-    rw [cb_ofWord, if_pos (Finset.mem_range.1 (hJ ht)), mergeA_of_mem _ _ ht], sum_rank, hc,
+    rw [cb_ofWord, ite_eq_left (Finset.mem_range.1 (hJ ht)), mergeA_of_mem _ _ ht], sum_rank, hc,
     sum_cb]
 
 lemma bwd_fwd (hA : A ≤ n) {a : Σ _ : Composition n, Finset ℕ} (ha : a ∈ LIdx n A) :
@@ -751,7 +751,7 @@ lemma bwd_fwd (hA : A ≤ n) {a : Σ _ : Composition n, Finset ℕ} (ha : a ∈ 
   refine comp_eq_of_cb (by rw [length_ofWord, length_subComp, length_subComp, hL]) ?_
   intro k hk
   rw [length_ofWord, length_subComp, length_subComp, hL] at hk
-  rw [cb_ofWord, if_pos (by rw [length_subComp, length_subComp, hL]; exact hk)]
+  rw [cb_ofWord, ite_eq_left (by rw [length_subComp, length_subComp, hL]; exact hk)]
   simp only [length_subComp, hL, cb_subComp]
   by_cases h : k ∈ J
   · rw [mergeA_of_mem _ _ h, sub_rank J _ h]
@@ -772,13 +772,13 @@ lemma fwd_bwd (hA : A ≤ n) {a : Σ _ : Composition A × Composition (n - A), F
     rw [length_subComp] at hk
     rw [cb_subComp]
     unfold sub
-    rw [dif_pos hk, cb_ofWord, if_pos (Finset.mem_range.1 (hJ (Finset.orderEmbOfFin_mem _ _ _))),
+    rw [dite_eq_left hk, cb_ofWord, ite_eq_left (Finset.mem_range.1 (hJ (Finset.orderEmbOfFin_mem _ _ _))),
       mergeA_emb]
   · refine comp_eq_of_cb (by rw [length_subComp]; exact hK) fun k hk => ?_
     rw [length_subComp] at hk
     rw [cb_subComp]
     unfold sub
-    rw [dif_pos hk, cb_ofWord, if_pos (Finset.mem_range.1
+    rw [dite_eq_left hk, cb_ofWord, ite_eq_left (Finset.mem_range.1
       (Finset.mem_sdiff.1 (Finset.orderEmbOfFin_mem _ _ _)).1), mergeA_emb_compl]
 
 end bij

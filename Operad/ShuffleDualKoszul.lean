@@ -70,8 +70,8 @@ lemma eq_sum_vecOf {n : ℕ} (v : Mono E n → K) :
     v = ∑ ρ : Mono E n, v ρ • vecOf K n ρ.1 := by
   funext y
   simp only [Finset.sum_apply, Pi.smul_apply, vecOf, smul_eq_mul, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_eq_single y (fun ρ _ hρ => if_neg fun h => hρ (Subtype.ext h).symm)
-    (by simp), if_pos rfl]
+  rw [Finset.sum_eq_single y (fun ρ _ hρ => ite_eq_right fun h => hρ (Subtype.ext h).symm)
+    (by simp), ite_eq_left rfl]
 
 /-- **Every monomial of arity three outside `L` is the least monomial of a Koszul dual relator**:
 the coordinate of `w` in the normal form, twisted by the signs. -/
@@ -84,7 +84,7 @@ theorem exists_dualRel_lead (hG : IsGroebner K rk L R) (w : Mono E 3) (hw : w.1 
       rw [mem_supportedOn]
       intro y hy
       simp only [vecOf]
-      rw [if_neg]
+      rw [ite_eq_right]
       intro h
       exact hy (by rw [normalSet, Set.mem_setOf_eq, h]; exact (isNormal_three σ.2).2 hσ))
   -- the coordinate of `w` vanishes on the monomials of key at most that of `w`
@@ -114,7 +114,7 @@ theorem exists_dualRel_lead (hG : IsGroebner K rk L R) (w : Mono E 3) (hw : w.1 
         rw [ih ρ (keyOrder_lt hkey) hρw (hkey.le.trans hσk), mul_zero]
     · rw [hnormal σ hσL]
       simp only [vecOf]
-      exact if_neg fun h => hσw (Subtype.ext h).symm
+      exact ite_eq_right fun h => hσw (Subtype.ext h).symm
   refine ⟨fun σ => (chi3 σ.1 : K) * π (vecOf K 3 σ.1) w, ?_, ?_, fun σ hσ hxσ => ?_⟩
   · rw [dualRel, LinearMap.BilinForm.mem_orthogonal_iff]
     intro r hr
@@ -135,7 +135,7 @@ theorem exists_dualRel_lead (hG : IsGroebner K rk L R) (w : Mono E 3) (hw : w.1 
       eq_comm] using hexp
   · show (chi3 w.1 : K) * π (vecOf K 3 w.1) w ≠ 0
     rw [hnormal w hw]
-    simp only [vecOf, if_true, mul_one]
+    simp only [vecOf, ite_true, mul_one]
     exact chi3_cast_ne_zero w.1
   · by_contra hk
     exact hxσ (by
@@ -201,11 +201,11 @@ theorem isLeading_dual (hG : IsGroebner K rk L R) {n : ℕ} (y : Mono E n)
   refine ⟨substVec K n y.1 p s x, substVec_mem_idealOf K _ y he hx, ?_, fun z hz => ?_⟩
   · simp only [substVec, Finset.sum_apply, Pi.smul_apply, vecOf, smul_eq_mul, mul_ite, mul_one,
       mul_zero]
-    rw [Finset.sum_eq_single w (fun σ _ hσ => ?_) (by simp), if_pos hself.symm]
+    rw [Finset.sum_eq_single w (fun σ _ hσ => ?_) (by simp), ite_eq_left hself.symm]
     · exact hxw
     · by_cases hxσ : x σ = 0
       · simp [hxσ]
-      · rw [if_neg]
+      · rw [ite_eq_right]
         intro h
         have := hlt σ hσ hxσ
         rw [← h] at this

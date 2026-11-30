@@ -64,7 +64,7 @@ lemma shStd_sd (n k : ℕ) : shStd K n k (sd n) = 1 := by
   have h := alt_apply (K := K) n 1
   rw [show SetOperad.map (1 : Equiv.Perm (Fin (n + 1))) (sd n) = sd n from
     SetOperad.map_refl _] at h
-  rw [shStd, restr_apply, if_pos (sd_mem_consSet n k), h]
+  rw [shStd, restr_apply, ite_eq_left (sd_mem_consSet n k), h]
   simp
 
 /-- **A shuffle other than the standard order has fewer inputs before the first input of the
@@ -154,7 +154,7 @@ theorem single_mem_sup (n : ℕ) (L : NOrd (Fin (n + 1))) :
           shStd, restr_apply] at hM
         have hmem : SetOperad.map e.symm M ∈ consSet (stdCons n r) := by
           by_contra h
-          rw [if_neg h] at hM
+          rw [ite_eq_right h] at hM
           exact hM rfl
         have hne' : SetOperad.map e.symm M ≠ sd n := fun h => hMne (by
           rw [← h, SetOperad.map_map_symm])

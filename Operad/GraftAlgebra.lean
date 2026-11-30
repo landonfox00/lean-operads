@@ -85,22 +85,22 @@ theorem graft_assoc (T U W : RootedTree A) :
   by_cases hTU : Disjoint T.S U.S
   · by_cases hTW : Disjoint T.S W.S
     · by_cases hUW : Disjoint U.S W.S
-      · rw [if_pos ⟨hTU, hTW, hUW⟩]
+      · rw [ite_eq_left ⟨hTU, hTW, hUW⟩]
         have h1 : graftMul R (graftProd R T U) (Finsupp.single W 1)
             = ∑ v ∈ T.S, ∑ w ∈ T.S ∪ U.S, Finsupp.single (graft (graft T U v) W w) (1 : R) := by
           unfold graftProd
-          rw [if_pos hTU, graftMul_sum_left]
+          rw [ite_eq_left hTU, graftMul_sum_left]
           refine Finset.sum_congr rfl fun v hv => ?_
           rw [graftMul_single, graftProd_graft hTU hv,
-            if_pos (Finset.disjoint_union_left.2 ⟨hTW, hUW⟩)]
+            ite_eq_left (Finset.disjoint_union_left.2 ⟨hTW, hUW⟩)]
         have h2 : graftMul R (Finsupp.single T 1) (graftProd R U W)
             = ∑ w ∈ U.S, ∑ v ∈ T.S, Finsupp.single (graft (graft T U v) W w) (1 : R) := by
           unfold graftProd
-          rw [if_pos hUW, map_sum]
+          rw [ite_eq_left hUW, map_sum]
           refine Finset.sum_congr rfl fun w hw => ?_
           rw [graftMul_single]
           unfold graftProd
-          rw [graft_S hUW hw, if_pos (Finset.disjoint_union_right.2 ⟨hTU, hTW⟩)]
+          rw [graft_S hUW hw, ite_eq_left (Finset.disjoint_union_right.2 ⟨hTU, hTW⟩)]
           refine Finset.sum_congr rfl fun v hv => ?_
           rw [graft_graft_assoc hTU hTW hUW hv hw]
         rw [h1, h2, Finset.sum_comm (s := U.S), ← Finset.sum_sub_distrib]
@@ -108,17 +108,17 @@ theorem graft_assoc (T U W : RootedTree A) :
         rw [Finset.sum_union hTU, add_sub_cancel_right]
       · have h1 : graftMul R (graftProd R T U) (Finsupp.single W 1) = 0 := by
           unfold graftProd
-          rw [if_pos hTU, graftMul_sum_left]
+          rw [ite_eq_left hTU, graftMul_sum_left]
           refine Finset.sum_eq_zero fun v hv => ?_
-          rw [graftMul_single, graftProd_graft hTU hv, if_neg fun h => hUW
+          rw [graftMul_single, graftProd_graft hTU hv, ite_eq_right fun h => hUW
             (Finset.disjoint_of_subset_left Finset.subset_union_right h)]
-        have h2 : graftProd R U W = 0 := by unfold graftProd; rw [if_neg hUW]
-        rw [h1, h2, map_zero, sub_zero, if_neg fun h => hUW h.2.2]
+        have h2 : graftProd R U W = 0 := by unfold graftProd; rw [ite_eq_right hUW]
+        rw [h1, h2, map_zero, sub_zero, ite_eq_right fun h => hUW h.2.2]
     · have h1 : graftMul R (graftProd R T U) (Finsupp.single W 1) = 0 := by
         unfold graftProd
-        rw [if_pos hTU, graftMul_sum_left]
+        rw [ite_eq_left hTU, graftMul_sum_left]
         refine Finset.sum_eq_zero fun v hv => ?_
-        rw [graftMul_single, graftProd_graft hTU hv, if_neg fun h => hTW
+        rw [graftMul_single, graftProd_graft hTU hv, ite_eq_right fun h => hTW
           (Finset.disjoint_of_subset_left Finset.subset_union_left h)]
       have h2 : graftMul R (Finsupp.single T 1) (graftProd R U W) = 0 := by
         unfold graftProd
@@ -127,11 +127,11 @@ theorem graft_assoc (T U W : RootedTree A) :
           refine Finset.sum_eq_zero fun w hw => ?_
           rw [graftMul_single]
           unfold graftProd
-          rw [graft_S hUW hw, if_neg fun h => hTW
+          rw [graft_S hUW hw, ite_eq_right fun h => hTW
             (Finset.disjoint_of_subset_right Finset.subset_union_right h)]
         · exact map_zero _
-      rw [h1, h2, sub_zero, if_neg fun h => hTW h.2.1]
-  · have h1 : graftProd R T U = 0 := by unfold graftProd; rw [if_neg hTU]
+      rw [h1, h2, sub_zero, ite_eq_right fun h => hTW h.2.1]
+  · have h1 : graftProd R T U = 0 := by unfold graftProd; rw [ite_eq_right hTU]
     have h2 : graftMul R (Finsupp.single T 1) (graftProd R U W) = 0 := by
       unfold graftProd
       split_ifs with hUW
@@ -139,10 +139,10 @@ theorem graft_assoc (T U W : RootedTree A) :
         refine Finset.sum_eq_zero fun w hw => ?_
         rw [graftMul_single]
         unfold graftProd
-        rw [graft_S hUW hw, if_neg fun h => hTU
+        rw [graft_S hUW hw, ite_eq_right fun h => hTU
           (Finset.disjoint_of_subset_right Finset.subset_union_left h)]
       · exact map_zero _
-    rw [h1, h2, map_zero, LinearMap.zero_apply, sub_zero, if_neg fun h => hTU h.1]
+    rw [h1, h2, map_zero, LinearMap.zero_apply, sub_zero, ite_eq_right fun h => hTU h.1]
 
 /-- The associator of the grafting product is symmetric on trees. -/
 theorem graft_assoc_symm (T U W : RootedTree A) :
@@ -153,10 +153,10 @@ theorem graft_assoc_symm (T U W : RootedTree A) :
     := by
   rw [graft_assoc, graft_assoc]
   by_cases h : Disjoint T.S U.S ∧ Disjoint T.S W.S ∧ Disjoint U.S W.S
-  · rw [if_pos h, if_pos ⟨h.2.1, h.1, h.2.2.symm⟩, Finset.sum_comm]
+  · rw [ite_eq_left h, ite_eq_left ⟨h.2.1, h.1, h.2.2.symm⟩, Finset.sum_comm]
     refine Finset.sum_congr rfl fun w hw => Finset.sum_congr rfl fun v hv => ?_
     rw [graft_graft_comm h.1 h.2.1 h.2.2 hv hw]
-  · rw [if_neg h, if_neg fun h' => h ⟨h'.2.1, h'.1, h'.2.2.symm⟩]
+  · rw [ite_eq_right h, ite_eq_right fun h' => h ⟨h'.2.1, h'.1, h'.2.2.symm⟩]
 
 variable (R) in
 /-- The defect of the pre-Lie identity. -/

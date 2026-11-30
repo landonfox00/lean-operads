@@ -445,7 +445,7 @@ lemma kill_badG {w : List ℕ} {p : Gw K} (hp : p ∈ badG K w) : kill K p = 0 :
   induction hp using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨u, _, hu, rfl⟩ := hx
-    rw [kill_wd, if_pos hu]
+    rw [kill_wd, ite_eq_left hu]
   | zero => exact map_zero _
   | add x y _ _ hx hy => rw [map_add, hx, hy, add_zero]
   | smul a x _ hx => rw [map_smul, hx, smul_zero]
@@ -454,7 +454,7 @@ lemma kill_badG {w : List ℕ} {p : Gw K} (hp : p ∈ badG K w) : kill K p = 0 :
 theorem kill_lc (w : List ℕ) (hnd : w.Nodup) (hne : w ≠ []) (hmin : ∀ a ∈ w, w.headI ≤ a) :
     kill K (lc K w) = wd K w := by
   have h := kill_badG (K := K) (lc_sub_mem w hnd hne hmin)
-  rw [map_sub, sub_eq_zero, kill_wd, if_neg] at h
+  rw [map_sub, sub_eq_zero, kill_wd, ite_eq_right] at h
   · exact h
   · rintro ⟨a, ha, hlt⟩
     exact absurd (hmin a ha) (not_le.2 hlt)

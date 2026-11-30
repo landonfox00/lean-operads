@@ -581,7 +581,7 @@ lemma mem_mvs_w {ε : Fin n → Bool} {w : List ℕ} (a : Fin n) :
     · simp at hx
   · rintro ⟨ha, he⟩
     refine List.mem_flatMap.2 ⟨a.1, ha, ?_⟩
-    rw [dif_pos a.2]
+    rw [dite_eq_left a.2]
     simp [mv, he]
 
 end Independence

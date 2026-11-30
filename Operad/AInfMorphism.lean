@@ -239,13 +239,13 @@ def hat (f : MSer R V W) : MSer R (V × V) (W × W) := fun n =>
     (∑ s : Fin n, (f n).compLinearMap (hatFn εV s))
 
 lemma hatFn_of_lt {n : ℕ} {s t : Fin n} (h : t < s) :
-    hatFn εV s t = εV ∘ₗ LinearMap.fst R V V := if_pos h
+    hatFn εV s t = εV ∘ₗ LinearMap.fst R V V := ite_eq_left h
 
 lemma hatFn_self {n : ℕ} (s : Fin n) : hatFn εV s s = LinearMap.snd R V V := by
-  rw [hatFn, if_neg (lt_irrefl s), if_pos rfl]
+  rw [hatFn, ite_eq_right (lt_irrefl s), ite_eq_left rfl]
 
 lemma hatFn_of_gt {n : ℕ} {s t : Fin n} (h : s < t) : hatFn εV s t = LinearMap.fst R V V := by
-  rw [hatFn, if_neg (not_lt.mpr h.le), if_neg (ne_of_gt h)]
+  rw [hatFn, ite_eq_right (not_lt.mpr h.le), ite_eq_right (ne_of_gt h)]
 
 lemma hat_apply (f : MSer R V W) (n : ℕ) (v : Fin n → V × V) :
     hat εV f n v = (f n fun t => (v t).1, ∑ s : Fin n, f n fun t => hatFn εV s t (v t)) := by

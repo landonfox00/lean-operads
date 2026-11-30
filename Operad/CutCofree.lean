@@ -107,7 +107,7 @@ instance instGrOperad : GrOperad R (ScalarOp R) where
     · simp [mul_right_comm]
     · simp [mul_right_comm]
     · rw [← hy]
-      simp only [parS_apply, if_true]
+      simp only [parS_apply, ite_true]
       show val x * 0 * val z = σ R (true && true) * (val x * val z * 0)
       ring
 
@@ -952,16 +952,16 @@ theorem exists_genLift_of
     fun k b x g => ?_⟩, fun k hk => ?_⟩⟩
   · beta_reduce
     by_cases hk : 2 ≤ k
-    · rw [dif_pos hk]
+    · rw [dite_eq_left hk]
       exact lc_liftLOf φ _ x
-    · rw [dif_neg hk]
+    · rw [dite_eq_right hk]
       exact (hred (Fin k) (by rw [Fintype.card_fin]; omega) _).trans
         (hred (Fin k) (by rw [Fintype.card_fin]; omega) _).symm
   · by_cases hk : 2 ≤ k
-    · simp only [dif_pos hk]
+    · simp only [dite_eq_left hk]
       exact liftLOf_par φ _ b x g
-    · simp only [dif_neg hk, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply, ite_self]
-  · exact dif_neg (by omega)
+    · simp only [dite_eq_right hk, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply, ite_self]
+  · exact dite_eq_right (by omega)
 
 variable [hC : ∀ k : ℕ, Module.Projective R (C (Fin k))]
 
@@ -989,7 +989,7 @@ noncomputable def liftL (φ : GrSpeciesHom R C V) (k : ℕ) : C (Fin k) →ₗ[R
 lemma liftL_apply (φ : GrSpeciesHom R C V) {k : ℕ} (hk : 2 ≤ k) (x : C (Fin k))
     (g : GrGen R V k) :
     liftL φ k x g = liftPar φ k g.1.2 (GrSpecies.par (R := R) g.1.2 x) ⟨g, rfl⟩ := by
-  rw [liftL, if_pos hk, LinearMap.coe_sum, Finset.sum_apply, Finsupp.finsetSum_apply,
+  rw [liftL, ite_eq_left hk, LinearMap.coe_sum, Finset.sum_apply, Finsupp.finsetSum_apply,
     Fintype.sum_bool]
   simp only [LinearMap.comp_apply, Finsupp.lmapDomain_apply, mapDomain_val_apply]
   obtain ⟨⟨v, c⟩, hv⟩ := g
@@ -1002,7 +1002,7 @@ theorem exists_genLift
     (φ : GrSpeciesHom R C V) : Nonempty (GenLift φ) := by
   refine ⟨⟨⟨liftL φ, fun k x => ?_, fun k b x g => ?_⟩, fun k hk => ?_⟩⟩
   · by_cases hk : 2 ≤ k
-    · rw [liftL, if_pos hk, LinearMap.coe_sum, Finset.sum_apply, map_sum, Fintype.sum_bool]
+    · rw [liftL, ite_eq_left hk, LinearMap.coe_sum, Finset.sum_apply, map_sum, Fintype.sum_bool]
       simp only [LinearMap.comp_apply, Finsupp.lmapDomain_apply, ← coe_parValMap, parValMap_liftPar,
         ← φ.app_par, GrSpecies.par_par_self]
       rw [add_comm, ← map_add, GrSpecies.par_add]
@@ -1018,10 +1018,10 @@ theorem exists_genLift
         rw [GrSpecies.par_par_self, if_pos rfl]
       · rw [GrSpecies.par_par_ne h, map_zero, if_neg h]
         rfl
-    · rw [liftL, if_neg hk]
+    · rw [liftL, ite_eq_right hk]
       simp
   · show liftL φ k = 0
-    rw [liftL, if_neg (by omega)]
+    rw [liftL, ite_eq_right (by omega)]
 
 end Exists
 
@@ -1045,10 +1045,10 @@ lemma counit_eq_unitCoeffL (z : FreeGrL R V Unit) :
     = FreeGr.unitCoeff (grGenPar R V) R Unit (𝔟 t)
   rw [FreeGr.unitCoeff_bas]
   by_cases ht : (FreeGr.treeOf t).isLeaf = true
-  · rw [if_pos ht, FreeGr.eq_of_isLeaf ht (rfl : (FreeGr.treeOf
+  · rw [ite_eq_left ht, FreeGr.eq_of_isLeaf ht (rfl : (FreeGr.treeOf
       (SetOperad.one : Reg (TreeOfArity (GrGen R V)) Unit)).isLeaf = true),
       Finsupp.single_eq_same]
-  · rw [if_neg ht, Finsupp.single_eq_of_ne]
+  · rw [ite_eq_right ht, Finsupp.single_eq_of_ne]
     rintro rfl
     exact ht rfl
 

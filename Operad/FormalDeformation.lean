@@ -439,11 +439,11 @@ lemma ser_apply (φ : ℕ → SymEndo R P) (n : ℕ) (ω : SymCochain R P) (z : 
 
 lemma ser_lt (φ : ℕ → SymEndo R P) {n : ℕ} (ω : SymCochain R P) (z : Deformed ω A) {m : ℕ}
     (hm : m < n) : μ.ser φ n ω A z m = (φ m).app A (Deformed.fst z) := by
-  rw [ser_apply, if_pos hm]
+  rw [ser_apply, ite_eq_left hm]
 
 lemma ser_self (φ : ℕ → SymEndo R P) (n : ℕ) (ω : SymCochain R P) (z : Deformed ω A) :
     μ.ser φ n ω A z n = Deformed.snd z := by
-  rw [ser_apply, if_neg (lt_irrefl n), if_pos rfl]
+  rw [ser_apply, ite_eq_right (lt_irrefl n), ite_eq_left rfl]
 
 /-- **The obstruction is a cocycle**: if `Φ` is a morphism up to order `n - 1`, its obstruction at
 order `n` is a two-cocycle. -/
@@ -475,8 +475,8 @@ theorem isCocycle_obstruction (φ : ℕ → SymEndo R P)
     show _ = μ.sone m
     simp only [sone]
     rcases Nat.eq_zero_or_pos m with rfl | hm0
-    · rw [if_pos (show 0 < n by omega), hφ0, if_pos rfl]
-    · rw [if_neg (show ¬ m = 0 by omega)]
+    · rw [ite_eq_left (show 0 < n by omega), hφ0, ite_eq_left rfl]
+    · rw [ite_eq_right (show ¬ m = 0 by omega)]
       split_ifs with h
       · exact hφ1 m (by omega)
       · rfl
@@ -719,10 +719,10 @@ def trivHom (φ : ℕ → SymEndo R P) (hφ : μ.PartialTriv 0 φ) (hmor : ∀ n
     show _ = μ.sone m
     rw [Finset.sum_eq_single (m, 0)]
     · show (φ m).app Unit ((trivial R P).sone 0) = if m = 0 then SymOperad.one R else 0
-      rw [show (trivial R P).sone 0 = SymOperad.one R from if_pos rfl]
+      rw [show (trivial R P).sone 0 = SymOperad.one R from ite_eq_left rfl]
       rcases Nat.eq_zero_or_pos m with rfl | hm
-      · rw [hφ.1, if_pos rfl]
-      · rw [hφ.2.1 m (by omega), if_neg (by omega)]
+      · rw [hφ.1, ite_eq_left rfl]
+      · rw [hφ.2.1 m (by omega), ite_eq_right (by omega)]
     · intro p hp hne
       have := Finset.mem_antidiagonal.mp hp
       have h2 : p.2 ≠ 0 := fun h => hne (Prod.ext (by simp; omega) h)

@@ -229,7 +229,7 @@ instance instGrOperad : GrOperad R I.Quot where
     rw [← hY, ← hZ]
     exact (congrArg (I.proj _) (GrOperad.comp_assoc_par (R := R) hik x
       (y := GrOperad.par (R := R) q y) (z := GrOperad.par (R := R) r z)
-      (by rw [GrOperad.par_par, if_pos rfl]) (by rw [GrOperad.par_par, if_pos rfl]))).trans
+      (by rw [GrOperad.par_par, ite_eq_left rfl]) (by rw [GrOperad.par_par, ite_eq_left rfl]))).trans
       (map_smul (I.proj _) _ _)
 
 /-- **The quotient map is a morphism of graded operads.** -/

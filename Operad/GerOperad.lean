@@ -137,32 +137,32 @@ lemma isHom_three {p q r : Bool} {x y z : V} (hx : IsP (R := R) p x) (hy : IsP (
 
 lemma bsg_std_zero {n : ℕ} (q : Bool) (c : Fin (n + 1) → Bool) :
     bsg R (LinOrd.std (n + 1)) 0 q c = 1 :=
-  Finset.prod_eq_one fun a _ => if_neg (Fin.not_lt_zero a)
+  Finset.prod_eq_one fun a _ => ite_eq_right (Fin.not_lt_zero a)
 
 lemma bsg_std_one (q : Bool) (c : Fin 2 → Bool) : bsg R (LinOrd.std 2) 1 q c = σ R (q && c 0) := by
   unfold bsg
-  rw [Fin.prod_univ_two, if_pos (show (LinOrd.std 2).lt 0 1 from (by decide : (0 : Fin 2) < 1)),
-    if_neg (show ¬ (LinOrd.std 2).lt 1 1 from (by decide : ¬ (1 : Fin 2) < 1)), mul_one]
+  rw [Fin.prod_univ_two, ite_eq_left (show (LinOrd.std 2).lt 0 1 from (by decide : (0 : Fin 2) < 1)),
+    ite_eq_right (show ¬ (LinOrd.std 2).lt 1 1 from (by decide : ¬ (1 : Fin 2) < 1)), mul_one]
 
 lemma rsg_swap_two (d : Fin 2 → Bool) :
     rsg R (LinOrd.std 2) (LinOrd.map (Equiv.swap (0 : Fin 2) 1).symm (LinOrd.std 2)) d
       = σ R (d 0 && d 1) := by
   unfold rsg
   simp only [Fin.prod_univ_two, LinOrd.map_lt, LinOrd.std_lt, Equiv.symm_symm,
-    Equiv.swap_apply_left, Equiv.swap_apply_right, lt_self_iff_false, false_and, if_false,
+    Equiv.swap_apply_left, Equiv.swap_apply_right, lt_self_iff_false, false_and, ite_false,
     one_mul, mul_one]
-  rw [if_pos (by decide), if_neg (by decide), mul_one]
+  rw [ite_eq_left (by decide), ite_eq_right (by decide), mul_one]
 
 lemma rsg_swap_three (d : Fin 3 → Bool) :
     rsg R (LinOrd.std 3) (LinOrd.map (Equiv.swap (0 : Fin 3) 1).symm (LinOrd.std 3)) d
       = σ R (d 0 && d 1) := by
   unfold rsg
   simp only [Fin.prod_univ_three, LinOrd.map_lt, LinOrd.std_lt, Equiv.symm_symm,
-    lt_self_iff_false, false_and, if_false, one_mul, mul_one]
+    lt_self_iff_false, false_and, ite_false, one_mul, mul_one]
   rw [Equiv.swap_apply_left, Equiv.swap_apply_right,
     Equiv.swap_apply_of_ne_of_ne (by decide : (2 : Fin 3) ≠ 0) (by decide : (2 : Fin 3) ≠ 1)]
-  rw [if_pos (by decide), if_neg (by decide), if_neg (by decide), if_neg (by decide),
-    if_neg (by decide), if_neg (by decide)]
+  rw [ite_eq_left (by decide), ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide),
+    ite_eq_right (by decide), ite_eq_right (by decide)]
   simp
 
 /-- **The transposition of two inputs**, with its Koszul sign. -/
@@ -180,7 +180,7 @@ lemma sv_swap_two (F : EndGr R V (Fin 2)) {p q : Bool} {x y : V} (hx : IsP (R :=
 
 lemma bsg_std_first {n : ℕ} (h : 0 < n) (q : Bool) (c : Fin n → Bool) :
     bsg R (LinOrd.std n) ⟨0, h⟩ q c = 1 :=
-  Finset.prod_eq_one fun a _ => if_neg fun h' : a < ⟨0, h⟩ => Nat.not_lt_zero _ h'
+  Finset.prod_eq_one fun a _ => ite_eq_right fun h' : a < ⟨0, h⟩ => Nat.not_lt_zero _ h'
 
 lemma bsg_std_second (h : 1 < 2) (q : Bool) (c : Fin 2 → Bool) :
     bsg R (LinOrd.std 2) ⟨1, h⟩ q c = σ R (q && c 0) :=

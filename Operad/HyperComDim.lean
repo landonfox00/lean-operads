@@ -174,7 +174,7 @@ lemma wTerm_eq (S : Finset (Fin 3)) (hS : S.card = 2) :
     rw [Lin.compL_single, Lin.mapL_single, mul_one]
     rfl
   unfold wTerm
-  rw [dif_pos ⟨by omega, by omega⟩]
+  rw [dite_eq_left ⟨by omega, by omega⟩]
   exact key _ _ hc hS (wEquiv S) _ _ fun x => by
     rw [wEquiv_inl]
     exact Finset.mem_compl.1 (Finset.orderEmbOfFin_mem _ _ _)
@@ -240,7 +240,7 @@ noncomputable def truncSp (A : Type) [Fintype A] [DecidableEq A] : Submodule R (
 variable {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
 
 lemma mem_truncSp_of_card (h : 4 ≤ Fintype.card A) (x : HyperComOp R A) : x ∈ truncSp R A := by
-  rw [truncSp, if_pos h]
+  rw [truncSp, ite_eq_left h]
   exact Submodule.mem_top
 
 lemma mem_truncSp_of_basic {x : HyperComOp R A} (hx : x ∈ basic R A) : x ∈ truncSp R A := by
@@ -346,7 +346,7 @@ lemma comp_mem_truncSp (i : A) {x : HyperComOp R A} {y : HyperComOp R B}
   have hA1 := Fintype.card_pos_iff.2 ⟨i⟩
   have hyS : y ∈ Submodule.span R (basic R B) := by
     unfold truncSp at hy
-    rwa [if_neg (by omega)] at hy
+    rwa [ite_eq_right (by omega)] at hy
   by_cases hA : 4 ≤ Fintype.card A
   · have hB : Fintype.card B = 0 := by omega
     haveI := Fintype.card_eq_zero_iff.1 hB
@@ -357,7 +357,7 @@ lemma comp_mem_truncSp (i : A) {x : HyperComOp R A} {y : HyperComOp R B}
     exact zero_mem _
   have hxS : x ∈ Submodule.span R (basic R A) := by
     unfold truncSp at hx
-    rwa [if_neg hA] at hx
+    rwa [ite_eq_right hA] at hx
   have hm := Submodule.apply_mem_map₂ (SymOperad.comp (R := R) i) hxS hyS
   rw [Submodule.map₂_span_span] at hm
   refine (Submodule.span_le.2 ?_) hm
@@ -404,7 +404,7 @@ theorem mem_span_basic (hA : Fintype.card A ≤ 3) (x : HyperComOp R A) :
     x ∈ Submodule.span R (basic R A) := by
   have := mem_truncSp x
   unfold truncSp at this
-  rwa [if_neg (by omega)] at this
+  rwa [ite_eq_right (by omega)] at this
 
 /-! ## The upper bounds -/
 

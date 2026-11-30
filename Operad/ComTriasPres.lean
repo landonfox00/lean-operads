@@ -162,11 +162,11 @@ lemma psi_of_not_all (s : NonemptySubset A) (h : ¬ ∀ a, s.1 a = true) :
     D.psi A s = map (Equiv.sumCompl fun a => s.1 a = true)
       (bin D.left (𝐏 {a // s.1 a = true} (nonempty_true s))
         (𝐏 {a // ¬ s.1 a = true} (nonempty_false h))) := by
-  rw [psi, dif_neg h]
+  rw [psi, dite_eq_right h]
 
 lemma psi_of_all (s : NonemptySubset A) (h : ∀ a, s.1 a = true) (hA : Nonempty A) :
     D.psi A s = 𝐏 A hA := by
-  rw [psi, dif_pos h]
+  rw [psi, dite_eq_left h]
 
 /-- **The normal form of a full subset**, along any relabelling. -/
 lemma psi_of_all' {X : Type} [Fintype X] [DecidableEq X] (s : NonemptySubset A) (h : ∀ a,
@@ -201,7 +201,7 @@ theorem psi_eq {P N : Type} [Fintype P] [DecidableEq P] [Fintype N] [DecidableEq
         rw [← hx, Equiv.apply_symm_apply] at this
         exact absurd this ha
       · exact ⟨n, Subtype.ext (show E (Sum.inr n) = a by rw [← hx, Equiv.apply_symm_apply])⟩⟩
-  rw [psi, dif_neg h, ← SetOperad.map_prod hP σ, ← SetOperad.map_prod hN τ, bin_map, map_map]
+  rw [psi, dite_eq_right h, ← SetOperad.map_prod hP σ, ← SetOperad.map_prod hN τ, bin_map, map_map]
   exact map_congr (fun c => by rcases c with p | n <;> rfl) _
 
 /-- **The normal forms are invariant under relabelling.** -/
@@ -214,7 +214,7 @@ theorem psi_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (s : No
       map_map]
     rfl
   · conv_rhs => rw [psi]
-    rw [dif_neg h, map_map]
+    rw [dite_eq_right h, map_map]
     refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)
     · simp only [Equiv.trans_apply, Equiv.sumCompl_apply_inl, NonemptySubset.map_val,
         Function.comp_apply,

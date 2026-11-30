@@ -299,7 +299,7 @@ lemma wVal_pair (μ : ∀ n, 2 ≤ n → EndOp R V (Fin n)) (v : Fin 3 → V) {S
   have hc : S.card = 2 := by rw [hS]; exact Finset.card_pair hpq.ne
   have hc' : Sᶜ.card = 1 := by rw [hr]; rfl
   unfold wVal
-  rw [dif_pos ⟨hc.ge, hc'.ge⟩]
+  rw [dite_eq_left ⟨hc.ge, hc'.ge⟩]
   refine μ_congr μ (by omega) _ _ fun t => ?_
   refine Fin.cases ?_ (fun t => ?_) t
   · rw [Fin.cons_zero]
@@ -369,7 +369,7 @@ noncomputable def comOps (n : ℕ) (_ : 2 ≤ n) : EndOp R A (Fin n) :=
 lemma comOps_two (v : Fin 2 → A) : comOps R A 2 le_rfl v = v 0 * v 1 := by
   simp [comOps, MultilinearMap.mkPiAlgebra_apply, Fin.prod_univ_two]
 
-lemma comOps_of_ne {n : ℕ} (h : 2 ≤ n) (hn : n ≠ 2) : comOps R A n h = 0 := if_neg hn
+lemma comOps_of_ne {n : ℕ} (h : 2 ≤ n) (hn : n ≠ 2) : comOps R A n h = 0 := ite_eq_right hn
 
 lemma wVal_comOps_eq_zero {n : ℕ} (hn : 4 ≤ n) (S : Finset (Fin n)) (v : Fin n → A) :
     wVal A (comOps R A) S v = 0 := by

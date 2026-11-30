@@ -197,13 +197,13 @@ lemma induction_finset {A : Type} [Fintype A] [DecidableEq A]
       (fun a => by
         by_cases h : a₀ = a
         · subst h
-          rw [update_self, extY, dif_pos rfl, ← GrOperad.map_par, GrOperad.par_one]
-        · rw [update_of_ne (Ne.symm h), extY, dif_neg h, ← GrOperad.map_par, hyy])
+          rw [update_self, extY, dite_eq_left rfl, ← GrOperad.map_par, GrOperad.par_one]
+        · rw [update_of_ne (Ne.symm h), extY, dite_eq_right h, ← GrOperad.map_par, hyy])
       (fun a ha => by
         by_cases h : a₀ = a
-        · exact ⟨extUnit f a₀ h, by rw [extY, dif_pos h]⟩
+        · exact ⟨extUnit f a₀ h, by rw [extY, dite_eq_left h]⟩
         · obtain ⟨e, he⟩ := hu a (by simp [Finset.mem_insert, Ne.symm h, ha])
-          exact ⟨e.trans (extIncl f a₀ h), by rw [extY, dif_neg h, he, GrOperad.map_trans]⟩)
+          exact ⟨e.trans (extIncl f a₀ h), by rw [extY, dite_eq_right h, he, GrOperad.map_trans]⟩)
     have h2 := hmap _ S (extEquiv f a₀) _ (hact _ _ (Sum.inr ()) (yy a₀) _ h1)
     rw [map_act_ext L w f yy c hyy a₀] at h2
     have h3 := hsmul S (∏ a, σ R ((c a₀ && ltB L a₀ a) && c a)) _ h2

@@ -87,11 +87,11 @@ lemma cterm_of_eq {m a b n : ℕ} (h : a + n + b = m) (φ : C (a + 1 + b) →ₗ
     cterm m a b n φ ψ
       = (reindex R P h).toLinearMap ∘ₗ compT a b ∘ₗ TensorProduct.map φ ψ ∘ₗ
           NSCooperad.decomp a b n ∘ₗ (reindex R C h.symm).toLinearMap :=
-  dif_pos h
+  dite_eq_left h
 
 lemma cterm_of_ne {m a b n : ℕ} (h : a + n + b ≠ m) (φ : C (a + 1 + b) →ₗ[R] P (a + 1 + b))
     (ψ : C n →ₗ[R] P n) : cterm m a b n φ ψ = 0 :=
-  dif_neg h
+  dite_eq_right h
 
 lemma convTerm_eq_cterm (f g : Conv R C P) (m a n b : ℕ) :
     convTerm f g m a n b = cterm m a b n (f (a + 1 + b)) (g n) := rfl
@@ -215,10 +215,10 @@ lemma sum_split3 {M : Type*} [AddCommMonoid M] (x : ℕ × ℕ × ℕ) (s : Fins
   simp only [sum_filter, ← sum_add_distrib]
   refine sum_congr rfl fun y _ => ?_
   by_cases h1 : y.1 ≤ x.1 ∧ x.1 < y.1 + y.2.1
-  · rw [if_pos h1, if_neg (by omega), if_neg (by omega), add_zero, add_zero]
+  · rw [ite_eq_left h1, ite_eq_right (by omega), ite_eq_right (by omega), add_zero, add_zero]
   · by_cases h2 : x.1 < y.1
-    · rw [if_neg h1, if_pos h2, if_neg (by omega), zero_add, add_zero]
-    · rw [if_neg h1, if_neg h2, if_pos (by omega), zero_add, zero_add]
+    · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right (by omega), zero_add, add_zero]
+    · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left (by omega), zero_add, zero_add]
 
 /-! ## The nested terms: `h` inserted into `g`
 

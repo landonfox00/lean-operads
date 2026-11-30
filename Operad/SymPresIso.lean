@@ -431,7 +431,7 @@ lemma poisF_mul : (poisF K).app (Fin 2) (c K 2 (.op mul)) = poisGen K .mul := by
   show regApp _ (Fin 2) (c K 2 (.op mul)) = _
   rw [regApp_two, val_c, val_c, symm_refl, symm_swap, map_add, map_swap_poisGen_mul,
     map_swap_poisGen_br]
-  simp only [Pi.single_apply, reduceCtorEq, if_true, if_false]
+  simp only [Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   show ((1 + 0) / 2 : K) • (poisGen K .mul + poisGen K .bracket)
     + ((1 - 0) / 2 : K) • (poisGen K .mul + -poisGen K .bracket) = poisGen K .mul
   match_scalars <;> field_simp <;> ring
@@ -440,7 +440,7 @@ lemma poisF_br : (poisF K).app (Fin 2) (c K 2 (.op br)) = poisGen K .bracket := 
   show regApp _ (Fin 2) (c K 2 (.op br)) = _
   rw [regApp_two, val_c, val_c, symm_refl, symm_swap, map_add, map_swap_poisGen_mul,
     map_swap_poisGen_br]
-  simp only [Pi.single_apply, reduceCtorEq, if_true, if_false]
+  simp only [Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   show ((0 + 1) / 2 : K) • (poisGen K .mul + poisGen K .bracket)
     + ((0 - 1) / 2 : K) • (poisGen K .mul + -poisGen K .bracket) = poisGen K .bracket
   match_scalars <;> field_simp <;> ring

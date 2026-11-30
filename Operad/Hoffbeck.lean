@@ -43,7 +43,7 @@ lemma sgn_erase_self (S : Finset N) (k : N) : sgn R (S.erase k) k = sgn R S k :=
   rw [sgn, sgn, Finset.filter_erase, Finset.erase_eq_of_notMem (by simp)]
 
 lemma sgn_insert_self (S : Finset N) (k : N) : sgn R (insert k S) k = sgn R S k := by
-  rw [sgn, sgn, Finset.filter_insert, if_neg (lt_irrefl k)]
+  rw [sgn, sgn, Finset.filter_insert, ite_eq_right (lt_irrefl k)]
 
 lemma sgn_erase {S : Finset N} {k k' : N} (hk : k ∈ S) :
     sgn R (S.erase k) k' = if k < k' then -sgn R S k' else sgn R S k' := by
@@ -111,10 +111,10 @@ theorem d_d (hcs : ∀ x, ∀ k ∈ cs x, cs (mg k x) = (cs x).erase k)
       rw [hcs x k hk]).trans (sum_sum_erase_eq_zero _ _ fun k hk k' hk' hne => ?_)
     rw [hmg x k hk k' hk', ← add_smul, sgn_erase hk, sgn_erase hk']
     rcases lt_or_gt_of_ne hne with h | h
-    · rw [if_pos h, if_neg (not_lt.2 h.le)]
+    · rw [ite_eq_left h, ite_eq_right (not_lt.2 h.le)]
       ring_nf
       exact zero_smul R _
-    · rw [if_neg (not_lt.2 h.le), if_pos h]
+    · rw [ite_eq_right (not_lt.2 h.le), ite_eq_left h]
       ring_nf
       exact zero_smul R _
 
@@ -163,41 +163,41 @@ theorem dL_hL_add {t : M} (hk₀ : k₀ ∉ L t)
   rw [hL_single, dL_single, one_smul, one_smul]
   by_cases h₀ : k₀ ∈ cs x
   · -- the cut `k₀` is present: only merging along it survives
-    rw [hX, if_pos h₀, map_zero, zero_add, dLX, map_sum, hx]
+    rw [hX, ite_eq_left h₀, map_zero, zero_add, dLX, map_sum, hx]
     have hk₀' : k₀ ∈ (cs x).filter (· ∉ L t) := Finset.mem_filter.2 ⟨h₀, hk₀⟩
     rw [← Finset.add_sum_erase _ _ hk₀']
     have h1 : ∑ k ∈ ((cs x).filter (· ∉ L t)).erase k₀,
         hL cs ct k₀ (sgn R (cs x) k • single (mg k x) (1 : R)) = 0 := by
       refine Finset.sum_eq_zero fun k hk => ?_
       obtain ⟨hne, hk⟩ := Finset.mem_erase.1 hk
-      rw [map_smul, hL_single, one_smul, hX, if_pos, smul_zero]
+      rw [map_smul, hL_single, one_smul, hX, ite_eq_left, smul_zero]
       rw [hcs x hx k (Finset.mem_filter.1 hk).1]
       exact Finset.mem_erase.2 ⟨Ne.symm hne, h₀⟩
-    rw [h1, add_zero, map_smul, hL_single, one_smul, hX, if_neg, hcs x hx k₀ h₀, sgn_erase_self,
+    rw [h1, add_zero, map_smul, hL_single, one_smul, hX, ite_eq_right, hcs x hx k₀ h₀, sgn_erase_self,
       smul_smul, sgn_mul_self, one_smul, hct_mg x hx h₀]
     rw [hcs x hx k₀ h₀]
     exact Finset.notMem_erase k₀ _
   · -- the cut `k₀` is absent: cutting then merging along it is the identity, and the other
     -- terms cancel
-    rw [hX, if_neg h₀, map_smul, dL_single, one_smul, dLX, hu_ct, hx, hcs_ct x hx h₀]
+    rw [hX, ite_eq_right h₀, map_smul, dL_single, one_smul, dLX, hu_ct, hx, hcs_ct x hx h₀]
     have hF : (insert k₀ (cs x)).filter (· ∉ L t) = insert k₀ ((cs x).filter (· ∉ L t)) := by
-      rw [Finset.filter_insert, if_pos hk₀]
+      rw [Finset.filter_insert, ite_eq_left hk₀]
     rw [hF, Finset.sum_insert (fun h => h₀ (Finset.mem_filter.1 h).1), hmg_ct x hx h₀,
       sgn_insert_self, smul_add, smul_smul, sgn_mul_self, one_smul, add_assoc, add_eq_left,
       dLX, hx, map_sum, Finset.smul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_eq_zero fun k hk => ?_
     have hkS := (Finset.mem_filter.1 hk).1
     have hne : k ≠ k₀ := fun h => h₀ (h ▸ hkS)
-    rw [map_smul, hL_single, one_smul, hX, if_neg (by
+    rw [map_smul, hL_single, one_smul, hX, ite_eq_right (by
         rw [hcs x hx k hkS]
         exact fun h => h₀ (Finset.mem_of_mem_erase h)),
       hcs x hx k hkS, hcomm x hx h₀ k hkS, smul_smul, smul_smul, ← add_smul, sgn_insert h₀,
       sgn_erase hkS]
     rcases lt_or_gt_of_ne hne with h | h
-    · rw [if_neg (not_lt.2 h.le), if_pos h]
+    · rw [ite_eq_right (not_lt.2 h.le), ite_eq_left h]
       ring_nf
       exact zero_smul R _
-    · rw [if_pos h, if_neg (not_lt.2 h.le)]
+    · rw [ite_eq_left h, ite_eq_right (not_lt.2 h.le)]
       ring_nf
       exact zero_smul R _
 

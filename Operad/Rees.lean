@@ -507,15 +507,15 @@ noncomputable def evZero : SymOperadHom R (Gr R W) (Com R) :=
       · rw [hd, pow_zero, one_smul]
         by_cases hs : W.w _ s = 0
         · by_cases ht : W.w _ t = 0
-          · rw [if_pos hs, if_pos ht, if_pos (by omega), mul_one]
-          · rw [if_pos hs, if_neg ht, if_neg (by omega), mul_zero]
-        · rw [if_neg hs, if_neg (by omega), zero_mul]
+          · rw [ite_eq_left hs, ite_eq_left ht, ite_eq_left (by omega), mul_one]
+          · rw [ite_eq_left hs, ite_eq_right ht, ite_eq_right (by omega), mul_zero]
+        · rw [ite_eq_right hs, ite_eq_right (by omega), zero_mul]
       · rw [zero_pow hd, zero_smul]
         by_cases hs : W.w _ s = 0
         · by_cases ht : W.w _ t = 0
           · exact absurd (by omega : W.defect i s t = 0) hd
-          · rw [if_neg ht, mul_zero]
-        · rw [if_neg hs, zero_mul])
+          · rw [ite_eq_right ht, mul_zero]
+        · rw [ite_eq_right hs, zero_mul])
 
 @[simp] lemma evZero_single (s : S A) (r : R) :
     (evZero (R := R) W).app A (TwLin.single W 0 s r) = if W.w A s = 0 then r else 0 := by

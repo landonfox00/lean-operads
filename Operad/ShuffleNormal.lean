@@ -406,12 +406,12 @@ theorem IsGroebner.isLeading (hG : IsGroebner K rk L R) {n : ℕ} (x : Mono E n)
   · simp only [substVec, Finset.sum_apply, Pi.smul_apply, vecOf, smul_eq_mul, mul_ite, mul_one,
       mul_zero]
     rw [Finset.sum_eq_single ⟨_, hG.mem _ hw⟩ (fun σ _ hσ => ?_) (by simp)]
-    · rw [if_pos hself.symm]
+    · rw [ite_eq_left hself.symm]
       exact hrw
     · by_cases hrσ : r σ = 0
       · simp [hrσ]
       · have hne : σ.1 ≠ x.1.windowAt p s := fun h => hσ (Subtype.ext h)
-        rw [if_neg]
+        rw [ite_eq_right]
         intro h
         have := hsmall σ hne hrσ
         rw [← h] at this
@@ -486,14 +486,14 @@ theorem nfOf_of_isNormal {c : LTree E} (hs : c.IsShuffle) (hnd : c.labels.Nodup)
     rw [mem_supportedOn]
     intro y hy
     simp only [vecOf]
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h
     exact hy (by rw [normalSet, Set.mem_setOf_eq, h]; exact (isNormal_std L).2 hcn)
   rw [nfOf, nfProj_eq_self hc hv, Finset.sum_eq_single ⟨std c, hmem⟩]
   · simp [vecOf, destd_std]
   · intro m _ hm
     simp only [vecOf]
-    rw [if_neg fun h => hm (Subtype.ext h), zero_smul]
+    rw [ite_eq_right fun h => hm (Subtype.ext h), zero_smul]
   · simp
 
 /-- **The normal forms of the substitutions of a relator at an edge cancel.** -/
@@ -529,7 +529,7 @@ theorem mem_support_nfOf {c : LTree E} (hnd : c.labels.Nodup)
   by_cases hmy : destd c.labelSet m.1 = y
   swap
   · simp [hmy] at hm
-  rw [if_pos hmy] at hm
+  rw [ite_eq_left hmy] at hm
   subst hmy
   have hmn : IsNormal L m.1 := by
     by_contra hn

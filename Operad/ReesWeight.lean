@@ -125,7 +125,7 @@ theorem toRees_injective (A : Type) [Fintype A] [DecidableEq A] :
   (injective_iff_map_eq_zero _).2 fun x hx => by
     refine Finsupp.ext fun s => Polynomial.ext fun k => ?_
     have h := W.toRees_coeff R x (k + W.w A s) s
-    rw [hx, if_pos (Nat.le_add_left _ _), Nat.add_sub_cancel] at h
+    rw [hx, ite_eq_left (Nat.le_add_left _ _), Nat.add_sub_cancel] at h
     exact h.symm
 
 /-- **The comparison is surjective**: `ħⁿ s` with `w s ≤ n` is the image of `X^(n - w s) s`. -/

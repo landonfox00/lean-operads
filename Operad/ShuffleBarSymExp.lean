@@ -83,12 +83,12 @@ lemma of_val (hm : m ∈ Y₁) (h : Y.val + {m} = Y₁.val + Y₂.val) : LabSpli
     rw [hcnt, hcnt, hcnt]
     by_cases hxm : x = m
     · subst hxm
-      rw [if_pos rfl] at h1
+      rw [ite_eq_left rfl] at h1
       omega
-    · rw [if_neg hxm] at h1
+    · rw [ite_eq_right hxm] at h1
       omega
   · have h1 := hc x
-    rw [if_neg hxm] at h1
+    rw [ite_eq_right hxm] at h1
     have := hle Y x
     have := (hcnt _ _).1 hx
     have := (hcnt _ _).1 hx₂
@@ -346,14 +346,14 @@ lemma kzF_update {α : Type*} {N : ℕ} (B : Fin N → List α) (π : Equiv.Perm
   · subst ha hb
     simp [kzF]
   · subst ha
-    rw [if_pos rfl, if_neg hb, mul_one]
+    rw [ite_eq_left rfl, ite_eq_right hb, mul_one]
     unfold kzF
     rw [update_self, List.length_nil, Nat.zero_mul, pow_zero, ite_self, one_mul]
   · subst hb
-    rw [if_neg ha, if_pos rfl, mul_one]
+    rw [ite_eq_right ha, ite_eq_left rfl, mul_one]
     unfold kzF
     rw [update_self, List.length_nil, Nat.mul_zero, pow_zero, ite_self, one_mul]
-  · rw [if_neg ha, if_neg hb, mul_one, mul_one]
+  · rw [ite_eq_right ha, ite_eq_right hb, mul_one, mul_one]
     unfold kzF
     rw [update_of_ne ha, update_of_ne hb]
 
@@ -372,13 +372,13 @@ theorem kz_mul_after {α : Type*} {N : ℕ} (B : Fin N → List α) (π : Equiv.
     split_ifs <;> simp
   have hcol : ∀ (g : Fin N → K) (a : Fin N),
       (∏ b : Fin N, if b = r₀ then g a else 1) = g a := fun g a => by
-    rw [Finset.prod_ite_eq' Finset.univ r₀ (fun _ => g a), if_pos (Finset.mem_univ _)]
+    rw [Finset.prod_ite_eq' Finset.univ r₀ (fun _ => g a), ite_eq_left (Finset.mem_univ _)]
   have hsplit : ∏ a, ∏ b, kzF K π B a b = (∏ a, ∏ b, kzF K π (update B r₀ []) a b)
       * (∏ b, kzF K π B r₀ b) * ∏ a, kzF K π B a r₀ := by
     rw [Finset.prod_congr rfl fun a _ => Finset.prod_congr rfl fun b _ => kzF_update K B π r₀ a b]
     simp only [Finset.prod_mul_distrib, hrow, hcol]
     rw [Finset.prod_ite_eq' Finset.univ r₀ (fun _ => ∏ b, kzF K π B r₀ b),
-      if_pos (Finset.mem_univ _)]
+      ite_eq_left (Finset.mem_univ _)]
   rw [kz_eq_prod_kzF, kz_eq_prod_kzF, hsplit]
   rw [mul_assoc, mul_assoc, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
   congr 1
@@ -414,9 +414,9 @@ lemma vaft_node_of_leaf (p : ∀ k, B k → Bool) {k : ℕ} (β : B k) (C : Fin 
   funext s
   by_cases hs : s = s₀
   · subst hs
-    rw [if_pos (by rw [hC]; exact Multiset.mem_singleton_self m), hC, vaft_leaf,
-      if_neg (lt_irrefl _)]
-  · rw [if_neg (hm s hs)]
+    rw [ite_eq_left (by rw [hC]; exact Multiset.mem_singleton_self m), hC, vaft_leaf,
+      ite_eq_right (lt_irrefl _)]
+  · rw [ite_eq_right (hm s hs)]
     have hiff : (∃ j', j' < s ∧ m ∈ (C j').labels) ↔ s₀ < s := by
       constructor
       · rintro ⟨j', hj', hmj⟩
@@ -426,8 +426,8 @@ lemma vaft_node_of_leaf (p : ∀ k, B k → Bool) {k : ℕ} (β : B k) (C : Fin 
       · intro h
         exact ⟨s₀, h, by rw [hC]; exact Multiset.mem_singleton_self m⟩
     by_cases h : s₀ < s
-    · rw [if_pos (hiff.2 h), if_pos h]
-    · rw [if_neg (fun h' => h (hiff.1 h')), if_neg h]
+    · rw [ite_eq_left (hiff.2 h), ite_eq_left h]
+    · rw [ite_eq_right (fun h' => h (hiff.1 h')), ite_eq_right h]
 
 lemma σ_and_vaft_node_of_leaf (K : Type u) [CommRing K] (p : ∀ k, B k → Bool) {k : ℕ} (β : B k)
     (C : Fin k → STree B) (s₀ : Fin k) (m : ℕ) (hC : C s₀ = .leaf m)
@@ -568,9 +568,9 @@ lemma rk₁'_injective {k l N : ℕ} (q : Fin k) (hN : N + 1 = k + l) (π : Equi
     Function.Injective fun a : Fin k => rk₁' q hN π a := by
   have hval : ∀ (a : Fin k) (ha : a ≠ q),
       rk₁' q hN π a = π.symm (posEquivF q l N hN (Sum.inl ⟨a, ha⟩)) := fun a ha => by
-    rw [rk₁', if_neg (fun h => ha (Fin.ext h))]
+    rw [rk₁', ite_eq_right (fun h => ha (Fin.ext h))]
     exact rk₁_of q hN π ⟨a, ha⟩
-  have hq : rk₁' q hN π q = N := if_pos rfl
+  have hq : rk₁' q hN π q = N := ite_eq_left rfl
   intro a b hab
   change rk₁' q hN π a = rk₁' q hN π b at hab
   by_cases ha : a = q <;> by_cases hb : b = q
@@ -600,7 +600,7 @@ lemma mergeMono_rk₁' {k l N : ℕ} (m₁ : LTree G) (q : Fin k) (m₂ : LTree 
   funext a
   split_ifs with h
   · rfl
-  · rw [rk₁', if_neg h]
+  · rw [rk₁', ite_eq_right h]
 
 /-- **Merging two basis generators of the bar construction** gives the basis generator of the
 merged monomial, its inputs relabelled by the permutation `π` naming the leaves of the merged
@@ -636,7 +636,7 @@ theorem msVal_genBasis {k l N : ℕ} (m₁ : VMono G k) (q : Fin k) (m₂ : VMon
     rw [hy]
     rcases y with a | i
     · rw [compEquiv_inl, FreeGrL.sval_inl, hθ₁, labOfInj_val, rk₁',
-        if_neg (fun h => a.2 (Fin.ext h)), rk₁_of, ← hx]
+        ite_eq_right (fun h => a.2 (Fin.ext h)), rk₁_of, ← hx]
     · rw [compEquiv_inr, FreeGrL.sval_inr, hθ₂, labOfInj_val, rk₂_of, ← hx]
   have hB := comp_tBasis c hc m₁.1 (by simpa using m₁.2.1) m₂.1 (by simpa using m₂.2.1) θ₁ θ₂
     (rk₁' q hN π) (rk₂ q hN π) (fun _ => rfl) (fun _ => rfl) q hY E' hE
@@ -831,7 +831,7 @@ lemma prod_after_left {k l N : ℕ} (ch : Fin k → STree B) (j : Fin k) (c₂ :
   have hlt' : (i₀ : ℕ) < j := hlt
   have hv0 : (posEquivF j l N hN (Sum.inl ⟨i₀, hi₀⟩) : ℕ) = i₀ := by
     rw [posEquivF_inl_val]
-    exact if_pos hlt'
+    exact ite_eq_left hlt'
   have h1 : (∏ a : Without (Fin k) j, if posEquivF j l N hN (Sum.inl ⟨i₀, hi₀⟩)
       < posEquivF j l N hN (Sum.inl a) then (-1 : K) ^ ((ch i₀).weight
         * (planar ch j c₂ hN (posEquivF j l N hN (Sum.inl a))).weight) else 1) = 1 := by
@@ -850,7 +850,7 @@ lemma prod_after_left {k l N : ℕ} (ch : Fin k → STree B) (j : Fin k) (c₂ :
       rw [Fin.lt_def, hv0, posEquivF_inr]
       omega
   rw [h1, one_mul]
-  simp only [if_pos (h2 _), planar_inr]
+  simp only [ite_eq_left (h2 _), planar_inr]
   rw [Finset.prod_pow_eq_pow_sum, Finset.mul_sum]
 
 /-- The children after a child `i₀` of the child `j`, all of whose later siblings are leaves, the
@@ -886,7 +886,7 @@ lemma prod_after_merged {k l N : ℕ} (ch : Fin k → STree B) (j' : Fin k) (c�
   have hlt' : ¬ (j : ℕ) < j' := fun h => absurd hlt (not_lt.2 (le_of_lt h))
   have hv0 : (posEquivF j' l N hN (Sum.inl ⟨j, hjj⟩) : ℕ) = j + l - 1 := by
     rw [posEquivF_inl_val]
-    exact if_neg hlt'
+    exact ite_eq_right hlt'
   split_ifs with h
   · rcases y with a | i
     · have hv := posEquivF_inl_val j' hN a
@@ -1690,7 +1690,7 @@ lemma kzAt_of_mem_tail_child (K : Type u) [CommRing K] {k : ℕ} {m : VMono G k}
       exact (List.nodup_cons.1 hnd').1 hκ
     · exact not_mem_preKeys_of_ne ht hnd (Ne.symm hjj) (List.mem_of_mem_tail hκ)
         (by rw [preKeys_eq_cons hw']; exact List.mem_cons_self ..)
-  rw [kzAt, dif_neg hno, Fintype.prod_eq_single a fun j hj =>
+  rw [kzAt, dite_eq_right hno, Fintype.prod_eq_single a fun j hj =>
     kzAt_of_not_mem K (not_mem_preKeys_of_ne ht hnd (Ne.symm hj) (List.mem_of_mem_tail hκ))]
 
 /-- The keys of a tree cut at a child `j`: the keys of the other children. -/
@@ -1891,7 +1891,7 @@ lemma evM_eq {t : STree (VMono G)} {κ : ℕ ×ₗ ℕ} (hκ : κ ∈ (preKeys t
     (h' : (mergeT t κ).labels = Y.val) :
     evM c hc t κ Y h = FreeGrL.shEv (genBasis c hc) (mergeT t κ) Y h' := by
   unfold evM
-  rw [dif_pos ⟨hκ, ht, hnd⟩]
+  rw [dite_eq_left ⟨hκ, ht, hnd⟩]
 
 /-- **The expansion of the bar differential over the edges**, on the evaluations of a tree. -/
 def DProp (t : STree (VMono G)) : Prop :=

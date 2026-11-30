@@ -34,13 +34,13 @@ lemma sum_Ico_graft {M : Type*} [AddCommMonoid M] (f : ℕ → M) {n m v : ℕ} 
   have h1 : ∑ k ∈ Finset.Ico 1 v, f (k + if v ≤ k then m else 0) = ∑ k ∈ Finset.Ico 1 v, f k :=
     Finset.sum_congr rfl fun k hk => by
       rw [Finset.mem_Ico] at hk
-      rw [if_neg (by omega), Nat.add_zero]
+      rw [ite_eq_right (by omega), Nat.add_zero]
   have h2 : ∑ k ∈ Finset.Ico v n, f (k + if v ≤ k then m else 0)
       = ∑ k ∈ Finset.Ico (v + m) (n + m), f k := by
     rw [← Finset.sum_Ico_add']
     exact Finset.sum_congr rfl fun k hk => by
       rw [Finset.mem_Ico] at hk
-      rw [if_pos hk.1]
+      rw [ite_eq_left hk.1]
   have h3 : ∑ k ∈ Finset.Ico 1 m, f (v + k) = ∑ k ∈ Finset.Ico (v + 1) (v + m), f k := by
     rw [show v + 1 = 1 + v by omega, show v + m = m + v by omega, ← Finset.sum_Ico_add']
     exact Finset.sum_congr rfl fun k _ => by rw [Nat.add_comm]
@@ -250,7 +250,7 @@ theorem barD_comp_bas (hμ : MergeFn.Odd gp μ) (i : A) (x : Reg (TreeOfArity T)
         σ R (Tree.contrSgn gp (treeOf (SetOperad.comp i x y)) ((treeOf x).vb (x.1.rank i))) •
         SgnLin.bas (treeSgn gp) R (contrR μ (SetOperad.comp i x y) ((treeOf x).vb (x.1.rank i)))
       = mcomp μ gp R i (SgnLin.bas (treeSgn gp) R x) (SgnLin.bas (treeSgn gp) R y) := by
-    rw [mcomp_bas, if_pos ⟨hx, hy⟩, contrR_comp_root i x y hy, smul_smul, ← σ_xor, ht,
+    rw [mcomp_bas, ite_eq_left ⟨hx, hy⟩, contrR_comp_root i x y hy, smul_smul, ← σ_xor, ht,
       Tree.contrSgn_graft_root gp hr hy]
     rfl
   have hL : barD μ gp R _ (GrOperad.comp (R := R) i (SgnLin.bas (treeSgn gp) R x)
@@ -277,7 +277,7 @@ theorem barD_comp_bas (hμ : MergeFn.Odd gp μ) (i : A) (x : Reg (TreeOfArity T)
   rw [hL, hR1, hR2]
   by_cases hy : (treeOf y).isLeaf = true
   · have hwy : (treeOf y).weight = 0 := by rw [Tree.eq_leaf_of_isLeaf hy]; rfl
-    rw [mcomp_bas, if_neg (by simp [hy]), add_zero, hwy, Nat.add_zero,
+    rw [mcomp_bas, ite_eq_right (by simp [hy]), add_zero, hwy, Nat.add_zero,
       Finset.Ico_eq_empty_of_le zero_le_one, Finset.sum_empty, add_zero]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [← houter k hk, hwy]
@@ -285,7 +285,7 @@ theorem barD_comp_bas (hμ : MergeFn.Odd gp μ) (i : A) (x : Reg (TreeOfArity T)
   by_cases hx : (treeOf x).isLeaf = true
   · have hv : (treeOf x).vb (x.1.rank i) = 0 := by rw [Tree.eq_leaf_of_isLeaf hx]; rfl
     have hwx : (treeOf x).weight = 0 := by rw [Tree.eq_leaf_of_isLeaf hx]; rfl
-    rw [mcomp_bas, if_neg (by simp [hx]), add_zero, hwx, Nat.zero_add,
+    rw [mcomp_bas, ite_eq_right (by simp [hx]), add_zero, hwx, Nat.zero_add,
       Finset.Ico_eq_empty_of_le zero_le_one, Finset.sum_empty, zero_add]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [← hinner k hk, hv, Nat.zero_add]
@@ -675,15 +675,15 @@ theorem par_barD (hμ : MergeFn.Odd gp μ) (b : Bool) (x : FreeGr R gp A) :
   rw [hp, barD_bas, map_sum]
   simp only [map_smul, hp, treeOf_contrR]
   by_cases hs : Tree.tpar gp (treeOf s) = !b
-  · rw [if_pos hs, barD_bas]
+  · rw [ite_eq_left hs, barD_bas]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [Finset.mem_Ico] at hk
-    rw [if_pos (by rw [Tree.tpar_contr μ gp hμ hk.1 hk.2, hs, Bool.not_not])]
-  · rw [if_neg hs, map_zero]
+    rw [ite_eq_left (by rw [Tree.tpar_contr μ gp hμ hk.1 hk.2, hs, Bool.not_not])]
+  · rw [ite_eq_right hs, map_zero]
     refine Finset.sum_eq_zero fun k hk => ?_
     rw [Finset.mem_Ico] at hk
     have hc := Tree.tpar_contr μ gp hμ hk.1 hk.2
-    rw [if_neg (fun h => hs (by rw [hc] at h; rw [← h, Bool.not_not])), smul_zero]
+    rw [ite_eq_right (fun h => hs (by rw [hc] at h; rw [← h, Bool.not_not])), smul_zero]
 
 /-- **The bar differential commutes with relabellings.** -/
 theorem map_barD {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (x : FreeGr R gp A) :

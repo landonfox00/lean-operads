@@ -128,7 +128,7 @@ lemma d_eps (x : P A) : 𝐝 (𝐩 false x - 𝐩 true x) = -(𝐩 false (𝐝 x
 omit [Fintype B] [DecidableEq B] in
 lemma eps_eps (x : P A) :
     𝐩 false (𝐩 false x - 𝐩 true x) - 𝐩 true (𝐩 false x - 𝐩 true x) = x := by
-  simp only [map_sub, par_par, if_true, Bool.false_eq_true, if_false, Bool.true_eq_false,
+  simp only [map_sub, par_par, ite_true, Bool.false_eq_true, ite_false, Bool.true_eq_false,
     sub_zero, zero_sub, sub_neg_eq_add]
   exact par_add x
 
@@ -290,9 +290,9 @@ instance instGrOperadHomology : GrOperad R (HomologyOp R P) where
     rw [homMap_cls, homMap_cls]
     split_ifs with h
     · subst h
-      exact cls_congr (by rw [par_par, if_pos rfl]) _ _
+      exact cls_congr (by rw [par_par, ite_eq_left rfl]) _ _
     · rw [← cls_zero]
-      exact cls_congr (by rw [par_par, if_neg h]) _ _
+      exact cls_congr (by rw [par_par, ite_eq_right h]) _ _
   map e := homMap (GrOperad.map e) (fun _ hx => map_cycle e hx) (map_boundary e)
   map_refl X := by
     obtain ⟨x, hx, rfl⟩ := exists_cls X
@@ -343,8 +343,8 @@ instance instGrOperadHomology : GrOperad R (HomologyOp R P) where
     rw [homMap_cls] at hY hZ
     rw [← hY, ← hZ, hcomp_cls, hcomp_cls, homMap_cls, hcomp_cls, hcomp_cls, cls_smul]
     refine cls_congr (comp_assoc_par hik x ?_ ?_) _ _
-    · rw [par_par, if_pos rfl]
-    · rw [par_par, if_pos rfl]
+    · rw [par_par, ite_eq_left rfl]
+    · rw [par_par, ite_eq_left rfl]
 
 end DGOperad
 

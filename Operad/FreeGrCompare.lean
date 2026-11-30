@@ -196,8 +196,8 @@ private lemma comp_trunc_eq {g g' : GrSpeciesHom R X Y} {m : ℕ}
       = (g'.comp (GrSpEnd.trunc R X m).toHom).app B v := by
   rw [GrSpeciesHom.comp_app, GrSpeciesHom.comp_app, GrSpEnd.toHom_app, GrSpEnd.trunc_app]
   rcases le_or_gt (Fintype.card B) m with h | h
-  · rw [if_pos h, one_smul, hg B h]
-  · rw [if_neg (by omega), zero_smul, map_zero, map_zero]
+  · rw [ite_eq_left h, one_smul, hg B h]
+  · rw [ite_eq_right (by omega), zero_smul, map_zero, map_zero]
 
 variable [Algebra ℚ R]
   (hred : ∀ (B : Type) [Fintype B] [DecidableEq B], Fintype.card B ≤ 1 → ∀ v : X B, v = 0)

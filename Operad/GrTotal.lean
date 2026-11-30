@@ -78,12 +78,12 @@ lemma fill_ord_inr_inl (D : SgnData A) (d : (a : A) → SgnData (B a)) (l : List
       simp only at h
       subst h
       show (LinOrd.comp _ _ _).lt _ _ ↔ _
-      simp only [stepEquiv, Equiv.coe_fn_symm_mk, dif_pos, LinOrd.comp_lt,
+      simp only [stepEquiv, Equiv.coe_fn_symm_mk, dite_eq_left, LinOrd.comp_lt,
         LinOrd.compLt_inr_inl]
       exact fill_ord_inl D d l hl' _ ⟨a'.1, ha'⟩
     · have hal : a.1 ∈ l := (List.mem_cons.1 a.2).resolve_left h
       show (LinOrd.comp _ _ _).lt _ _ ↔ _
-      simp only [stepEquiv, Equiv.coe_fn_symm_mk, dif_neg h, LinOrd.comp_lt]
+      simp only [stepEquiv, Equiv.coe_fn_symm_mk, dite_eq_right h, LinOrd.comp_lt]
       exact ih hl' ⟨a.1, hal⟩ b ⟨a'.1, ha'⟩
 
 /-- **The parity after an input not filled yet**: the parities of the operations inserted after
@@ -105,9 +105,9 @@ lemma fill_aft_inl (D : SgnData A) (d : (a : A) → SgnData (B a)) (l : List A) 
         from rfl, SgnData.comp_aft_inl, ih hl' ⟨a.1, ha⟩, aftL]
     have hord := fill_ord_inl D d l hl' ⟨a.1, ha⟩ ⟨a₀, ha₀⟩
     by_cases h : D.ord.lt a.1 a₀
-    · rw [if_pos (hord.2 h), (GrComposite.ltB_eq_true _ _ _).2 h, Bool.true_and]
+    · rw [ite_eq_left (hord.2 h), (GrComposite.ltB_eq_true _ _ _).2 h, Bool.true_and]
       cases D.aft a.1 <;> cases (d a₀).tot <;> cases aftL D.ord (fun a => (d a).tot) a.1 l <;> rfl
-    · rw [if_neg (fun h' => h (hord.1 h')),
+    · rw [ite_eq_right (fun h' => h (hord.1 h')),
         show GrComposite.ltB D.ord a.1 a₀ = false from Bool.eq_false_iff.2 fun h' =>
           h ((GrComposite.ltB_eq_true _ _ _).1 h'), Bool.false_and, Bool.false_xor]
 
@@ -158,25 +158,25 @@ lemma sigma_rL (R : Type u) [CommRing R] (L L' : LinOrd A) (c : A → Bool) (l :
     obtain ⟨ha₀, hl'⟩ := List.nodup_cons.1 hl
     have hF : a₀ ∉ l.toFinset := by simpa using ha₀
     rw [rL, σ_xor, ih hl', sigma_aftL R L L' c (c a₀) a₀ l hl', List.toFinset_cons,
-      prod_insert_sq _ hF (if_neg fun h => L.irrefl _ h.1)]
+      prod_insert_sq _ hF (ite_eq_right fun h => L.irrefl _ h.1)]
     congr 1
     refine Finset.prod_congr rfl fun b hb => ?_
     have hne : a₀ ≠ b := fun h => hF (h ▸ hb)
     have e1 := lt_swap_iff L hne
     have e2 := lt_swap_iff L' hne
     by_cases h1 : L.lt a₀ b <;> by_cases h2 : L'.lt a₀ b
-    · rw [if_neg (fun h => e2.1 h.2 h2), if_neg (fun h => e1.1 h.1 h1),
+    · rw [ite_eq_right (fun h => e2.1 h.2 h2), ite_eq_right (fun h => e1.1 h.1 h1),
         (GrComposite.ltB_eq_true _ _ _).2 h1, (GrComposite.ltB_eq_true _ _ _).2 h2]
       simp
-    · rw [if_pos ⟨h1, e2.2 h2⟩, if_neg (fun h => e1.1 h.1 h1),
+    · rw [ite_eq_left ⟨h1, e2.2 h2⟩, ite_eq_right (fun h => e1.1 h.1 h1),
         (GrComposite.ltB_eq_true _ _ _).2 h1,
         Bool.eq_false_iff.2 fun h => h2 ((GrComposite.ltB_eq_true _ _ _).1 h)]
       simp
-    · rw [if_neg (fun h => h1 h.1), if_pos ⟨e1.2 h1, h2⟩,
+    · rw [ite_eq_right (fun h => h1 h.1), ite_eq_left ⟨e1.2 h1, h2⟩,
         Bool.eq_false_iff.2 fun h => h1 ((GrComposite.ltB_eq_true _ _ _).1 h),
         (GrComposite.ltB_eq_true _ _ _).2 h2]
       simp [Bool.and_comm]
-    · rw [if_neg (fun h => h1 h.1), if_neg (fun h => h2 h.2),
+    · rw [ite_eq_right (fun h => h1 h.1), ite_eq_right (fun h => h2 h.2),
         Bool.eq_false_iff.2 fun h => h1 ((GrComposite.ltB_eq_true _ _ _).1 h),
         Bool.eq_false_iff.2 fun h => h2 ((GrComposite.ltB_eq_true _ _ _).1 h)]
       simp
@@ -209,10 +209,10 @@ lemma fill_aft_inr (D : SgnData A) (d : (a : A) → SgnData (B a)) (l : List A) 
         SgnData.comp_aft_inl, ih hl' ⟨a.1, hal⟩ b, aftL]
       have hord := fill_ord_inr_inl D d l hl' ⟨a.1, hal⟩ b ⟨a₀, ha₀⟩
       by_cases h' : D.ord.lt a.1 a₀
-      · rw [if_pos (hord.2 h'), (GrComposite.ltB_eq_true _ _ _).2 h', Bool.true_and]
+      · rw [ite_eq_left (hord.2 h'), (GrComposite.ltB_eq_true _ _ _).2 h', Bool.true_and]
         cases (d a.1).aft b <;> cases D.aft a.1 <;> cases (d a₀).tot <;>
           cases aftL D.ord (fun a => (d a).tot) a.1 l <;> rfl
-      · rw [if_neg (fun h'' => h' (hord.1 h'')),
+      · rw [ite_eq_right (fun h'' => h' (hord.1 h'')),
           show GrComposite.ltB D.ord a.1 a₀ = false from Bool.eq_false_iff.2 fun h'' =>
             h' ((GrComposite.ltB_eq_true _ _ _).1 h''), Bool.false_and, Bool.false_xor]
 
@@ -523,11 +523,11 @@ lemma padS_rel {X J : Type} [DecidableEq X] [DecidableEq J] {j₀ : X} {j : J} (
     (hκ : ∀ b, κ b = j ↔ b = j₀) (Z : S Y) (b : X) :
     padS j Z (κ b) = SetOperad.map (padRel κ hκ b) (padS j₀ Z b) := by
   by_cases h : b = j₀
-  · rw [padS, padS, dif_pos ((hκ b).2 h), dif_pos h, ← SetOperad.map_trans]
+  · rw [padS, padS, dite_eq_left ((hκ b).2 h), dite_eq_left h, ← SetOperad.map_trans]
     refine map_congr ?_ Z
     intro z
     rfl
-  · rw [padS, padS, dif_neg (fun e => h ((hκ b).1 e)), dif_neg h, ← SetOperad.map_trans]
+  · rw [padS, padS, dite_eq_right (fun e => h ((hκ b).1 e)), dite_eq_right h, ← SetOperad.map_trans]
     refine map_congr ?_ (SetOperad.one : S Unit)
     intro u
     rfl
@@ -594,7 +594,7 @@ lemma total_padS_ne (f : S → A) (i : S) {a : A} (h : f i ≠ a) (v : T (Fib f 
       = SetOperad.map (actNe f i a h) v := by
   have hb : ∀ b : Fib f a, (⟨a, b⟩ : Σ a, Fib f a) ≠ ⟨f i, ⟨i, rfl⟩⟩ :=
     fun b e => h (congrArg Sigma.fst e).symm
-  rw [total_units v _ (fun b => padOut (hb b)) (fun b => dif_neg (hb b)), ← SetOperad.map_trans]
+  rw [total_units v _ (fun b => padOut (hb b)) (fun b => dite_eq_right (hb b)), ← SetOperad.map_trans]
   refine May.map_congr ?_ v
   intro b
   rfl
@@ -725,7 +725,7 @@ lemma totalFun_eq_single (g : GrCompGen M P S) (c₀ : g.A → Bool)
   simp only [totalGen]
   rw [total_cor_eq_zero _ _ _ _ (a := a) (by
     rw [← hy a]
-    exact (GrOperad.par_par (R := R) _ _ _).trans (if_neg ha)), map_zero]
+    exact (GrOperad.par_par (R := R) _ _ _).trans (ite_eq_right ha)), map_zero]
 
 lemma totalFun_reorder (g : GrCompGen M P S) (L' : LinOrd g.A) (c₀ : g.A → Bool)
     (hy : ∀ a, GrSpecies.par (R := R) (c₀ a) (g.y a) = g.y a) :

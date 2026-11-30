@@ -72,8 +72,8 @@ lemma replace_node_cons_update {k : ℕ} (e : T k) (cc : Fin k → STree T) {i :
   funext j
   by_cases hj : j = ⟨i, hi⟩
   · subst hj
-    rw [update_self, if_pos rfl]
-  · rw [update_of_ne hj, if_neg fun h'' => hj (Fin.ext h'')]
+    rw [update_self, ite_eq_left rfl]
+  · rw [update_of_ne hj, ite_eq_right fun h'' => hj (Fin.ext h'')]
 
 /-- In a nodup union of a family indexed by a nodup multiset, distinct members are disjoint. -/
 lemma disjoint_of_nodup_bind {s : Multiset ℕ} {f : ℕ → Multiset ℕ} (h : (s.bind f).Nodup)

@@ -95,9 +95,9 @@ theorem exists_sort {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [Decida
   let Y₁ : Finset ℕ := insert m (Finset.univ.image fun a : Without A i => (e (Sum.inl a)).1)
   let f₁ : A → Lab Y₁ := fun a => if h : a = i then ⟨m, Finset.mem_insert_self _ _⟩ else
     ⟨(e (Sum.inl ⟨a, h⟩)).1, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (by simp))⟩
-  have hf₁i : f₁ i = ⟨m, Finset.mem_insert_self _ _⟩ := dif_pos rfl
+  have hf₁i : f₁ i = ⟨m, Finset.mem_insert_self _ _⟩ := dite_eq_left rfl
   have hf₁a : ∀ a (h : a ≠ i), f₁ a = ⟨(e (Sum.inl ⟨a, h⟩)).1,
-      Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (by simp))⟩ := fun a h => dif_neg h
+      Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (by simp))⟩ := fun a h => dite_eq_right h
   have hbij₁ : Bijective f₁ := by
     refine ⟨fun a a' h => ?_, fun ⟨y, hy⟩ => ?_⟩
     · by_cases ha : a = i <;> by_cases ha' : a' = i
@@ -472,7 +472,7 @@ lemma par_labBasis {Y : Finset ℕ} (b : Bool) (x : FreeGrL K E (Lab Y)) :
     (labBasis c hc Y).ext h0
   have htrue : GrOperad.par (R := K) (P := FreeGrL K E) (A := Lab Y) true = 0 :=
     (labBasis c hc Y).ext fun t => by
-      rw [← h0 t, GrOperad.par_par, if_neg (by decide), LinearMap.zero_apply]
+      rw [← h0 t, GrOperad.par_par, ite_eq_right (by decide), LinearMap.zero_apply]
   cases b
   · exact LinearMap.congr_fun hfalse x
   · exact LinearMap.congr_fun htrue x
@@ -576,7 +576,7 @@ theorem map_tBasis3 {Y : Finset ℕ} (θ : Fin 3 ≃ Lab Y) (ins : ℕ → LTree
     rw [labels_toBinSTree, Multiset.mem_coe] at ha
     have ha3 := hlt a ha
     rw [show ins a = ins (⟨a, ha3⟩ : Fin 3) from rfl, hins]
-    simp only [f, dif_pos ha3]
+    simp only [f, dite_eq_left ha3]
     rfl
   have he : ∀ x : Lab (Finset.range (Fintype.card (Fin 3))),
       (((FreeGrL.posEquiv (Fin 3)).symm.trans θ) x).1 = f x.1 := by
@@ -587,7 +587,7 @@ theorem map_tBasis3 {Y : Finset ℕ} (θ : Fin 3 ≃ Lab Y) (ins : ℕ → LTree
     have hx3 : x.1 < 3 := by
       rw [hx]
       exact Fin.is_lt _
-    simp only [Equiv.trans_apply, f, dif_pos hx3]
+    simp only [Equiv.trans_apply, f, dite_eq_left hx3]
     congr 2
     exact Fin.ext hx.symm
   rw [tBasis_apply, FreeGrL.shuffleBasis_apply, ← GrOperad.map_trans, labBasis,
@@ -608,7 +608,7 @@ theorem map_mem_ShIT_three {Y : Finset ℕ} (θ : Fin 3 ≃ Lab Y) (hθ : Strict
   rcases isEmpty_or_nonempty G with hG | hG
   · haveI := isEmpty_mono3 hG
     rw [map_tBasis3 c hc θ (fun a => LTree.leaf (if h : a < 3 then (θ ⟨a, h⟩).1 else 0))
-      (fun j => by simp only [dif_pos j.2]) isEmptyElim (fun σ => isEmptyElim σ) y]
+      (fun j => by simp only [dite_eq_left j.2]) isEmptyElim (fun σ => isEmptyElim σ) y]
     simp only [Finset.univ_eq_empty, Finset.sum_empty]
     exact zero_mem _
   obtain ⟨g⟩ := hG

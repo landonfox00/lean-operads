@@ -337,13 +337,13 @@ variable (hG : IsGroebner K rk L R)
 
 lemma lrel_self {ℓ : LTree E} (h : ℓ ∈ L) : (lrel hG ℓ : Mono E 3 → K) ⟨ℓ, hG.mem ℓ h⟩ = 1 := by
   have hs := Classical.choose_spec (hG.lead ℓ h)
-  simp only [lrel, dif_pos h, Submodule.coe_smul, Pi.smul_apply, smul_eq_mul]
+  simp only [lrel, dite_eq_left h, Submodule.coe_smul, Pi.smul_apply, smul_eq_mul]
   exact inv_mul_cancel₀ hs.2.1
 
 lemma lrel_lt {ℓ : LTree E} (h : ℓ ∈ L) {σ : Mono E 3} (hσ : σ.1 ≠ ℓ)
     (hr : (lrel hG ℓ : Mono E 3 → K) σ ≠ 0) : pathKey rk 3 σ.1 < pathKey rk 3 ℓ := by
   have hs := Classical.choose_spec (hG.lead ℓ h)
-  simp only [lrel, dif_pos h, Submodule.coe_smul, Pi.smul_apply, smul_eq_mul] at hr
+  simp only [lrel, dite_eq_left h, Submodule.coe_smul, Pi.smul_apply, smul_eq_mul] at hr
   exact hs.2.2 σ hσ (right_ne_zero_of_mul hr)
 
 /-- Substituting at a leading window another monomial of its relator lowers the key. -/
@@ -365,11 +365,11 @@ lemma substVec_lrel_self {n : ℕ} (t : Mono E n) {p : List Bool} {s : Bool} (he
   simp only [substVec, Finset.sum_apply, Pi.smul_apply, vecOf, smul_eq_mul, mul_ite, mul_one,
     mul_zero]
   rw [Finset.sum_eq_single ⟨_, hG.mem _ hl⟩ (fun σ _ hσ => ?_) (by simp)]
-  · rw [if_pos hself.symm]
+  · rw [ite_eq_left hself.symm]
     exact lrel_self hG hl
   · by_cases hr : (lrel hG (t.1.windowAt p s) : Mono E 3 → K) σ = 0
     · simp [hr]
-    · rw [if_neg]
+    · rw [ite_eq_right]
       intro h
       have := pathKey_substAt_lrel hG t.2 he hl (fun h' => hσ (Subtype.ext h')) hr
       rw [← h] at this

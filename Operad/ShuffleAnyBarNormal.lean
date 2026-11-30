@@ -43,7 +43,7 @@ theorem mem_cutKeys_iff : ∀ {t : STree (BE E)} {y : ℕ ×ₗ ℕ}, y ∈ cutK
       · exact ⟨[], k, d, c, rfl, hd, rfl⟩
       · obtain ⟨q, k', d', c', hq, hd', rfl⟩ := mem_cutKeys_iff.1 hi
         refine ⟨i :: q, k', d', c', ?_, hd', rfl⟩
-        rw [get?_node_cons, dif_pos i.2]
+        rw [get?_node_cons, dite_eq_left i.2]
         exact hq
     · rintro ⟨q, k', d', c', hq, hd', rfl⟩
       rcases q with _ | ⟨i, q⟩

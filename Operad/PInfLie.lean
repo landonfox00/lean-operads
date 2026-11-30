@@ -67,12 +67,12 @@ lemma swap_val {N : ℕ} (i : ℕ) (h : i + 1 < N) (x : Fin N) :
       = if (x : ℕ) = i then i + 1 else if (x : ℕ) = i + 1 then i else x := by
   by_cases h1 : (x : ℕ) = i
   · have hx : x = ⟨i, by omega⟩ := Fin.ext h1
-    rw [hx, Equiv.swap_apply_left, if_pos rfl]
+    rw [hx, Equiv.swap_apply_left, ite_eq_left rfl]
   · by_cases h2 : (x : ℕ) = i + 1
     · have hx : x = ⟨i + 1, h⟩ := Fin.ext h2
-      rw [hx, Equiv.swap_apply_right, if_neg (show ¬ i + 1 = i from by omega), if_pos rfl]
+      rw [hx, Equiv.swap_apply_right, ite_eq_right (show ¬ i + 1 = i from by omega), ite_eq_left rfl]
     · rw [Equiv.swap_apply_of_ne_of_ne (fun e => h1 (congrArg Fin.val e))
-        (fun e => h2 (congrArg Fin.val e)), if_neg h1, if_neg h2]
+        (fun e => h2 (congrArg Fin.val e)), ite_eq_right h1, ite_eq_right h2]
 
 /-- **The Koszul sign of the exchange of two adjacent inputs.** -/
 lemma ks_swap {N : ℕ} (i : ℕ) (h : i + 1 < N) (p : Fin N → Bool) :
@@ -88,21 +88,21 @@ lemma ks_swap {N : ℕ} (i : ℕ) (h : i + 1 < N) (p : Fin N → Bool) :
   unfold ks rsg
   rw [Finset.prod_eq_single (⟨i + 1, h⟩ : Fin N)]
   · rw [Finset.prod_eq_single (⟨i, by omega⟩ : Fin N)]
-    · rw [if_pos, Bool.and_comm]
+    · rw [ite_eq_left, Bool.and_comm]
       refine ⟨(hlt _ _).2 ?_, Fin.mk_lt_mk.2 (Nat.lt_succ_self i)⟩
       rw [swap_val, swap_val]
       simp
     · intro b _ hb
-      refine if_neg fun hc => ?_
+      refine ite_eq_right fun hc => ?_
       have h1 := (hlt _ _).1 hc.1
       have h2 : (b : ℕ) < i + 1 := hc.2
       have hbi : (b : ℕ) ≠ i := fun e => hb (Fin.ext e)
       rw [swap_val, swap_val] at h1
-      simp only [show ¬ i + 1 = i from by omega, if_false, if_true] at h1
+      simp only [show ¬ i + 1 = i from by omega, ite_false, ite_true] at h1
       split_ifs at h1 <;> omega
     · exact fun hn => absurd (Finset.mem_univ _) hn
   · intro a _ ha
-    refine Finset.prod_eq_one fun b _ => if_neg fun hc => ?_
+    refine Finset.prod_eq_one fun b _ => ite_eq_right fun hc => ?_
     have h1 := (hlt _ _).1 hc.1
     have h2 : (b : ℕ) < a := hc.2
     have hai : (a : ℕ) ≠ i + 1 := fun e => ha (Fin.ext e)
@@ -133,13 +133,13 @@ lemma decφ_swap {N : ℕ} (i : ℕ) (h : i + 1 < N) (c : Fin N → Bool) :
     Finset.prod_eq_mul (⟨i, by omega⟩ : Fin N) ⟨i + 1, h⟩
       (fun e => by have := congrArg Fin.val e; simp at this)]
   · rw [swap_val, swap_val]
-    simp only [if_true, show ¬ i + 1 = i from by omega, if_false]
+    simp only [ite_true, show ¬ i + 1 = i from by omega, ite_false]
     rw [show N + (i + 1) + 1 = N + i + 1 + 1 from rfl, σ_bodd_succ, mul_comm
       (σ K ((N + i + 1 + 1).bodd && c ⟨i + 1, h⟩)), σ_bodd_succ]
   · intro k _ hk
     have h1 : (k : ℕ) ≠ i := fun e => hk.1 (Fin.ext e)
     have h2 : (k : ℕ) ≠ i + 1 := fun e => hk.2 (Fin.ext e)
-    rw [swap_val, if_neg h1, if_neg h2]
+    rw [swap_val, ite_eq_right h1, ite_eq_right h2]
     exact LInf.σ_mul_self _
   · exact fun hn => absurd (Finset.mem_univ _) hn
   · exact fun hn => absurd (Finset.mem_univ _) hn
@@ -320,13 +320,13 @@ noncomputable def unshFun (S : Finset (Fin N)) (k : Fin N) : Fin N :=
     omega⟩
 
 lemma unshFun_of_lt (S : Finset (Fin N)) (k : Fin N) (h : (k : ℕ) < S.card) :
-    unshFun S k = S.orderEmbOfFin rfl ⟨k, h⟩ := dif_pos h
+    unshFun S k = S.orderEmbOfFin rfl ⟨k, h⟩ := dite_eq_left h
 
 lemma unshFun_of_ge (S : Finset (Fin N)) (k : Fin N) (h : S.card ≤ (k : ℕ)) :
     unshFun S k = Sᶜ.orderEmbOfFin rfl ⟨k - S.card, by
       have := k.2
       rw [card_compl_fin]
-      omega⟩ := dif_neg (not_lt.2 h)
+      omega⟩ := dite_eq_right (not_lt.2 h)
 
 lemma unshFun_mem_iff (S : Finset (Fin N)) (k : Fin N) : unshFun S k ∈ S ↔ (k : ℕ) < S.card := by
   constructor
@@ -403,12 +403,12 @@ theorem ks_unsh (S : Finset (Fin N)) (p : Fin N → Bool) :
       exact ⟨Fin.lt_def.2 (by omega), hlt⟩
   unfold ks rsg LInf.usgn
   refine (Finset.prod_subset (Finset.subset_univ S) fun a _ ha =>
-    Finset.prod_eq_one fun b _ => if_neg fun hc => ha ((hcond a b).1 hc).1).symm.trans ?_
+    Finset.prod_eq_one fun b _ => ite_eq_right fun hc => ha ((hcond a b).1 hc).1).symm.trans ?_
   refine Finset.prod_congr rfl fun a ha => ?_
   refine (Finset.prod_subset (Finset.subset_univ (Sᶜ.filter (· < a))) fun b _ hb =>
-    if_neg fun hc => hb (Finset.mem_filter.2
+    ite_eq_right fun hc => hb (Finset.mem_filter.2
       ⟨Finset.mem_compl.2 ((hcond a b).1 hc).2.1, ((hcond a b).1 hc).2.2⟩)).symm.trans ?_
-  exact Finset.prod_congr rfl fun b hb => if_pos ((hcond a b).2
+  exact Finset.prod_congr rfl fun b hb => ite_eq_left ((hcond a b).2
     ⟨ha, Finset.mem_compl.1 (Finset.mem_filter.1 hb).1, (Finset.mem_filter.1 hb).2⟩)
 
 lemma oe_cast {S : Finset (Fin N)} {k : ℕ} (hk : S.card = k) (a : Fin k) :

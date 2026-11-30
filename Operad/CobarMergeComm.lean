@@ -508,10 +508,10 @@ lemma mM_repI_ιL {A₁ B₁ : Type} [Fintype A₁] [DecidableEq A₁] [Fintype 
         then (treeOf t₂).weight else 0)
         = (if p.1.rank u < p.1.rank r then (treeOf t₂).weight else 0) := by
       rcases p.1.total u r hu with h | h
-      · rw [if_pos (vert_le_of_inl_lt rfl hu (e.symm_apply_apply _) h),
-          if_pos (p.1.rank_lt_rank h)]
-      · rw [if_neg (not_le.2 (vert_lt_of_inl_gt rfl hq hu (e.symm_apply_apply _) h)),
-          if_neg (not_lt.2 (p.1.rank_lt_rank h).le)]
+      · rw [ite_eq_left (vert_le_of_inl_lt rfl hu (e.symm_apply_apply _) h),
+          ite_eq_left (p.1.rank_lt_rank h)]
+      · rw [ite_eq_right (not_le.2 (vert_lt_of_inl_gt rfl hq hu (e.symm_apply_apply _) h)),
+          ite_eq_right (not_lt.2 (p.1.rank_lt_rank h).le)]
     exact (congrArg _ ((congrArg (fun n => starI R V _ (vert r p + n)) hif).trans hst2)).symm
   · refine (mM_repI_ιL_inr r p q e w t₂ hq h₂).trans ?_
     have hq' : (treeOf (SetOperad.comp w q t₂)).isLeaf = false := by
@@ -524,7 +524,7 @@ lemma mM_repI_ιL {A₁ B₁ : Type} [Fintype A₁] [DecidableEq A₁] [Fintype 
       omega
     have h3 : (vert r p + if vert (e (Sum.inr w)) (SetOperad.map e (SetOperad.comp r p q))
         ≤ vert r p then (treeOf t₂).weight else 0) = vert r p := by
-      rw [if_neg hne, Nat.add_zero]
+      rw [ite_eq_right hne, Nat.add_zero]
     rw [treeOf_map]
     exact (congrArg _ ((congrArg (starI R V _) h3).trans hst2)).symm
 

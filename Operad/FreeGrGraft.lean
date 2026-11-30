@@ -149,8 +149,8 @@ lemma par_comp_eq_sum {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [Deci
           (GrOperad.par (R := R) q y) else 0 := fun p q => by
     rw [← GrOperad.comp_par i p q x y, GrOperad.par_par]
     by_cases h : xor p q = b
-    · rw [if_pos h.symm, if_pos h, GrOperad.comp_par]
-    · rw [if_neg (Ne.symm h), if_neg h]
+    · rw [ite_eq_left h.symm, ite_eq_left h, GrOperad.comp_par]
+    · rw [ite_eq_right (Ne.symm h), ite_eq_right h]
   simp only [h]
   abel
 
@@ -180,7 +180,7 @@ noncomputable def graftSub : GrSuboperad R (FreeGrL R W) where
     cases b
     · rw [GrOperad.par_one, root_one, map_zero, ← GrOperad.map_refl (R := R)
         (GrOperad.one (R := R) (P := FreeGrL R W)), secC_unit]
-    · rw [← GrOperad.par_one (R := R) (P := FreeGrL R W), GrOperad.par_par, if_neg (by decide),
+    · rw [← GrOperad.par_one (R := R) (P := FreeGrL R W), GrOperad.par_par, ite_eq_right (by decide),
         map_zero, map_zero, map_zero]
   comp_mem := by
     intro A B _ _ _ _ i x y hx hy

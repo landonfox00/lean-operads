@@ -242,7 +242,7 @@ lemma outerProj_of_mem (P : ℕ → Prop) [DecidablePred P] {x : GrComposite R M
     (hx : x ∈ outerSpanP R M N S P) : outerProj R M N S P x = x := by
   have h : outerSpanP R M N S P ≤ LinearMap.ker (outerProj R M N S P - LinearMap.id) :=
     Submodule.span_le.2 fun _ ⟨g, hg, hx⟩ => by
-      rw [hx, SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, outerProj_mk, if_pos hg,
+      rw [hx, SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, outerProj_mk, ite_eq_left hg,
         LinearMap.id_apply, sub_self]
   have := h hx
   rwa [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero] at this
@@ -251,7 +251,7 @@ lemma outerProj_eq_zero (P Q : ℕ → Prop) [DecidablePred P] (hPQ : ∀ k, Q k
     {x : GrComposite R M N S} (hx : x ∈ outerSpanP R M N S Q) : outerProj R M N S P x = 0 := by
   have h : outerSpanP R M N S Q ≤ LinearMap.ker (outerProj R M N S P) :=
     Submodule.span_le.2 fun _ ⟨g, hg, hx⟩ => by
-      rw [hx, SetLike.mem_coe, LinearMap.mem_ker, outerProj_mk, if_neg (hPQ _ hg)]
+      rw [hx, SetLike.mem_coe, LinearMap.mem_ker, outerProj_mk, ite_eq_right (hPQ _ hg)]
   exact h hx
 
 lemma outerProj_add_compl (P : ℕ → Prop) [DecidablePred P] (x : GrComposite R M N S) :
@@ -263,8 +263,8 @@ lemma outerProj_add_compl (P : ℕ → Prop) [DecidablePred P] (x : GrComposite 
   | hmk g =>
     rw [outerProj_mk, outerProj_mk]
     by_cases h : P (Fintype.card g.A)
-    · rw [if_pos h, if_neg (not_not.2 h), add_zero]
-    · rw [if_neg h, if_pos h, zero_add]
+    · rw [ite_eq_left h, ite_eq_right (not_not.2 h), add_zero]
+    · rw [ite_eq_right h, ite_eq_left h, zero_add]
 
 lemma outerProj_map₂ (P : ℕ → Prop) [DecidablePred P] (ψ : GrSpeciesHom R N N')
     (x : GrComposite R M N S) :

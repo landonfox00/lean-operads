@@ -298,14 +298,14 @@ lemma sum_trip_eq_zero {N : Type*} [AddCommGroup N] (S : Finset α)
     · have h2 : m ∉ q.2 := Finset.disjoint_left.1 h5 h1
       have h3 : m ∉ S \ (q.1 ∪ q.2) := fun h' =>
         (Finset.mem_sdiff.1 h').2 (Finset.mem_union_left _ h1)
-      rw [if_pos h1, if_neg h2, if_neg h3, add_zero, add_zero]
+      rw [ite_eq_left h1, ite_eq_right h2, ite_eq_right h3, add_zero, add_zero]
     · by_cases h2 : m ∈ q.2
       · have h3 : m ∉ S \ (q.1 ∪ q.2) := fun h' =>
           (Finset.mem_sdiff.1 h').2 (Finset.mem_union_right _ h2)
-        rw [if_neg h1, if_pos h2, if_neg h3, zero_add, add_zero]
+        rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3, zero_add, add_zero]
       · have h3 : m ∈ S \ (q.1 ∪ q.2) :=
           Finset.mem_sdiff.2 ⟨hm, fun h' => (Finset.mem_union.1 h').elim h1 h2⟩
-        rw [if_neg h1, if_neg h2, if_pos h3, zero_add, zero_add]
+        rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, zero_add, zero_add]
   rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib, Finset.sum_add_distrib]
   have e2 := sum_trip_swap S fun A B C => if m ∈ B then F A B C else 0
   have e2' := sum_trip_xz S fun A B C => if m ∈ A then F A B C else 0
@@ -606,7 +606,7 @@ lemma prod_ite_pair {N : Type*} [CommMonoid N] (T U : Finset α) (x₀ y₀ : α
       = if x = x₀ then (if y₀ ∈ U then c else 1) else 1 := by
     intro x
     by_cases hx : x = x₀
-    · simp only [hx, true_and, if_true]
+    · simp only [hx, true_and, ite_true]
       exact Finset.prod_ite_eq' U y₀ fun _ => c
     · simp [hx]
   rw [Finset.prod_congr rfl fun x _ => h1 x, Finset.prod_ite_eq' T x₀ fun _ => _]
@@ -632,20 +632,20 @@ lemma ks_swap (haa : a < a') (hadj : ∀ z, ¬ (a < z ∧ z < a')) (p : α → B
   simp only [Function.comp_apply, Equiv.coe_toEmbedding]
   by_cases h1 : x = a' ∧ y = a
   · obtain ⟨hx1, hy1⟩ := h1
-    rw [hx1, hy1, Equiv.swap_apply_left, Equiv.swap_apply_right, if_pos haa,
-      if_neg (lt_asymm haa), if_pos ⟨rfl, rfl⟩, if_neg (fun h => haa.ne' h.1)]
+    rw [hx1, hy1, Equiv.swap_apply_left, Equiv.swap_apply_right, ite_eq_left haa,
+      ite_eq_right (lt_asymm haa), ite_eq_left ⟨rfl, rfl⟩, ite_eq_right (fun h => haa.ne' h.1)]
     simp only [one_mul, mul_one]
   · by_cases h2 : x = a ∧ y = a'
     · obtain ⟨hx1, hy1⟩ := h2
-      rw [hx1, hy1, Equiv.swap_apply_left, Equiv.swap_apply_right, if_neg (lt_asymm haa),
-        if_pos haa, if_neg (fun h => haa.ne h.1), if_pos ⟨rfl, rfl⟩, Bool.and_comm (p a')]
+      rw [hx1, hy1, Equiv.swap_apply_left, Equiv.swap_apply_right, ite_eq_right (lt_asymm haa),
+        ite_eq_left haa, ite_eq_right (fun h => haa.ne h.1), ite_eq_left ⟨rfl, rfl⟩, Bool.and_comm (p a')]
       simp only [one_mul]
       rw [LInf.σ_mul_self]
     · have hiff := swap_lt_swap_iff haa hadj h1 h2
-      rw [if_neg h1, if_neg h2, mul_one, mul_one]
+      rw [ite_eq_right h1, ite_eq_right h2, mul_one, mul_one]
       by_cases hlt : y < x
-      · rw [if_pos hlt, if_pos (hiff.2 hlt)]
-      · rw [if_neg hlt, if_neg (mt hiff.1 hlt)]
+      · rw [ite_eq_left hlt, ite_eq_left (hiff.2 hlt)]
+      · rw [ite_eq_right hlt, ite_eq_right (mt hiff.1 hlt)]
 
 /-- The sign picked up by a tree on `S` when the inputs `a` and `a'` are exchanged. -/
 def cs (p : α → Bool) (a a' : α) (S : Finset α) : R :=
@@ -666,7 +666,7 @@ omit [Invertible (2 : R)] in
 lemma cs_of_card_le_one (p : α → Bool) (hne : a ≠ a') {S : Finset α} (hS : S.card ≤ 1) :
     cs (R := R) p a a' S = 1 := by
   unfold cs
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro ⟨h1, h2⟩
   exact hne (Finset.card_le_one.1 hS a h1 a' h2)
 

@@ -54,11 +54,11 @@ end
 
 lemma relabelAtF_cons_of_lt {k : ℕ} {t : Tree E} {f : Forest E k} {v : ℕ} (h : v < t.weight) :
     Forest.relabelAtF g (.cons t f) v = .cons (relabelAt g t v) f := by
-  rw [Forest.relabelAtF, if_pos h]
+  rw [Forest.relabelAtF, ite_eq_left h]
 
 lemma relabelAtF_cons_of_ge {k : ℕ} {t : Tree E} {f : Forest E k} {v : ℕ} (h : t.weight ≤ v) :
     Forest.relabelAtF g (.cons t f) v = .cons t (Forest.relabelAtF g f (v - t.weight)) := by
-  rw [Forest.relabelAtF, if_neg (by omega)]
+  rw [Forest.relabelAtF, ite_eq_right (by omega)]
 
 mutual
 
@@ -196,17 +196,17 @@ theorem relabelAt_graft_outer : ∀ (s : Tree E) (p : ℕ) (u : Tree E) (k : ℕ
   | .leaf, _, _, _, _, hk => by simp at hk
   | .node e f, p, u, 0, _, _ => by
     simp only [vb_node, graft_node]
-    rw [if_neg (by omega), Nat.add_zero, relabelAt_node_zero, relabelAt_node_zero, graft_node]
+    rw [ite_eq_right (by omega), Nat.add_zero, relabelAt_node_zero, relabelAt_node_zero, graft_node]
   | .node e f, p, u, k + 1, h, hk => by
     simp only [vb_node, graft_node, weight_node] at hk ⊢
     have := Forest.relabelAtF_graftF_outer f p u k (by simpa using h) (by omega)
     by_cases hvk : f.vbF p ≤ k
-    · simp only [show f.vbF p + 1 ≤ k + 1 by omega, if_true] at this ⊢
-      simp only [hvk, if_true] at this
+    · simp only [show f.vbF p + 1 ≤ k + 1 by omega, ite_true] at this ⊢
+      simp only [hvk, ite_true] at this
       rw [show k + 1 + u.weight = (k + u.weight) + 1 by omega, relabelAt_node_succ,
         relabelAt_node_succ, graft_node, this]
-    · simp only [show ¬(f.vbF p + 1 ≤ k + 1) by omega, if_false, Nat.add_zero] at this ⊢
-      simp only [hvk, if_false, Nat.add_zero] at this
+    · simp only [show ¬(f.vbF p + 1 ≤ k + 1) by omega, ite_false, Nat.add_zero] at this ⊢
+      simp only [hvk, ite_false, Nat.add_zero] at this
       rw [relabelAt_node_succ, relabelAt_node_succ, graft_node, this]
 
 /-- The forest half of `relabelAt_graft_outer`. -/
@@ -226,13 +226,13 @@ theorem _root_.Operad.Forest.relabelAtF_graftF_outer : ∀ {k : ℕ} (f : Forest
             < (t.graft p u).weight by split_ifs <;> omega),
           relabelAt_graft_outer t p u j hp hjt, relabelAtF_cons_of_lt g hjt,
           graftF_cons_of_lt _ (by rwa [arity_relabelAt])]
-      · rw [if_pos (by omega), relabelAtF_cons_of_ge g (by omega),
+      · rw [ite_eq_left (by omega), relabelAtF_cons_of_ge g (by omega),
           relabelAtF_cons_of_ge g (by omega), graftF_cons_of_lt _ hp,
           show j + u.weight - (t.graft p u).weight = j - t.weight by omega]
     · rw [graftF_cons_of_ge _ (by omega), vbF_cons_of_ge (by omega)]
       by_cases hjt : j < t.weight
       · have := Forest.vbF_le_weightF f (p - t.arity)
-        simp only [show ¬(t.weight + f.vbF (p - t.arity) ≤ j) by omega, if_false, Nat.add_zero]
+        simp only [show ¬(t.weight + f.vbF (p - t.arity) ≤ j) by omega, ite_false, Nat.add_zero]
         rw [relabelAtF_cons_of_lt g hjt, relabelAtF_cons_of_lt g hjt,
           graftF_cons_of_ge _ (by rw [arity_relabelAt]; omega),
           arity_relabelAt]
@@ -281,9 +281,9 @@ theorem graft_eq_relabelAt {t s' u' : Tree E} {r k : ℕ} (hr : r < s'.arity) (h
     have hk1 : k = (k - if s.vb r ≤ k then u.weight else 0)
         + if s.vb r ≤ k - (if s.vb r ≤ k then u.weight else 0) then u.weight else 0 := by
       by_cases h1 : s.vb r ≤ k
-      · simp only [h1, if_true, show s.vb r ≤ k - u.weight by omega]
+      · simp only [h1, ite_true, show s.vb r ≤ k - u.weight by omega]
         omega
-      · simp only [h1, if_false, Nat.sub_zero, Nat.add_zero]
+      · simp only [h1, ite_false, Nat.sub_zero, Nat.add_zero]
     rw [← hsu, hk1, relabelAt_graft_outer g s r u _ hrs hk0] at h
     have := graft_cancel (fun _ _ => PUnit.unit) s' _ u' u r hr h (by
       show shape s' = shape (relabelAt g s _)
@@ -323,11 +323,11 @@ end
 
 lemma bparF_cons_of_lt {k : ℕ} {t : Tree E} {f : Forest E k} {v : ℕ} (h : v < t.weight) :
     Forest.bparF gp (.cons t f) v = bpar gp t v := by
-  rw [Forest.bparF, if_pos h]
+  rw [Forest.bparF, ite_eq_left h]
 
 lemma bparF_cons_of_ge {k : ℕ} {t : Tree E} {f : Forest E k} {v : ℕ} (h : t.weight ≤ v) :
     Forest.bparF gp (.cons t f) v = xor (tpar gp t) (Forest.bparF gp f (v - t.weight)) := by
-  rw [Forest.bparF, if_neg (by omega)]
+  rw [Forest.bparF, ite_eq_right (by omega)]
 
 mutual
 
@@ -566,13 +566,13 @@ theorem bpar_graft_outer : ∀ (s : Tree E) (p : ℕ) (u : Tree E) (k : ℕ), p 
     simp only [vb_node, graft_node, weight_node] at hk ⊢
     have := Forest.bparF_graftF_outer f p u k (by simpa using h) (by omega)
     by_cases hvk : f.vbF p ≤ k
-    · simp only [show f.vbF p + 1 ≤ k + 1 by omega, if_true, decide_true] at this ⊢
-      simp only [hvk, if_true, decide_true] at this
+    · simp only [show f.vbF p + 1 ≤ k + 1 by omega, ite_true, decide_true] at this ⊢
+      simp only [hvk, ite_true, decide_true] at this
       rw [show k + 1 + u.weight = (k + u.weight) + 1 by omega, bpar_node_succ, bpar_node_succ,
         this, Bool.xor_assoc]
-    · simp only [show ¬(f.vbF p + 1 ≤ k + 1) by omega, if_false, Nat.add_zero, decide_false,
+    · simp only [show ¬(f.vbF p + 1 ≤ k + 1) by omega, ite_false, Nat.add_zero, decide_false,
         Bool.and_false, Bool.xor_false] at this ⊢
-      simp only [hvk, if_false, Nat.add_zero, decide_false, Bool.and_false,
+      simp only [hvk, ite_false, Nat.add_zero, decide_false, Bool.and_false,
         Bool.xor_false] at this
       rw [bpar_node_succ, bpar_node_succ, this]
 
@@ -592,7 +592,7 @@ theorem _root_.Operad.Forest.bparF_graftF_outer : ∀ {n : ℕ} (f : Forest E n)
       · rw [bparF_cons_of_lt gp (show (j + if t.vb p ≤ j then u.weight else 0)
             < (t.graft p u).weight by split_ifs <;> omega),
           bpar_graft_outer t p u j hp hjt, bparF_cons_of_lt gp hjt]
-      · simp only [show t.vb p ≤ j by omega, if_true, decide_true, Bool.and_true]
+      · simp only [show t.vb p ≤ j by omega, ite_true, decide_true, Bool.and_true]
         rw [bparF_cons_of_ge gp (by omega), bparF_cons_of_ge gp (by omega),
           show j + u.weight - (t.graft p u).weight = j - t.weight by omega,
           tpar_graft gp t p u hp]
@@ -600,7 +600,7 @@ theorem _root_.Operad.Forest.bparF_graftF_outer : ∀ {n : ℕ} (f : Forest E n)
     · rw [graftF_cons_of_ge _ (by omega), vbF_cons_of_ge (by omega)]
       by_cases hjt : j < t.weight
       · have := Forest.vbF_le_weightF f (p - t.arity)
-        simp only [show ¬(t.weight + f.vbF (p - t.arity) ≤ j) by omega, if_false, Nat.add_zero,
+        simp only [show ¬(t.weight + f.vbF (p - t.arity) ≤ j) by omega, ite_false, Nat.add_zero,
           decide_false, Bool.and_false, Bool.xor_false]
         rw [bparF_cons_of_lt gp hjt, bparF_cons_of_lt gp hjt]
       · have e1 : (j + if t.weight + f.vbF (p - t.arity) ≤ j then u.weight else 0) - t.weight

@@ -151,23 +151,23 @@ lemma IsRoot.restrictRoot {S : Finset α} {r t : α → α} (hr : IsRoot S r) (h
   have hfix : ∀ x ∈ S, t x ∈ fix r S := fun x hx => mem_fix.2 ⟨ht.mem x hx, key x hx⟩
   unfold IPart.restrictRoot
   refine ⟨⟨fun x hx => ?_, fun x hx => ?_, fun x => ?_, fun x => ?_⟩, ?_⟩
-  · rw [if_pos hx]
+  · rw [ite_eq_left hx]
     exact hfix x (mem_fix.1 hx).1
-  · rw [if_neg hx]
+  · rw [ite_eq_right hx]
   · by_cases hx : x ∈ fix r S
-    · rw [if_pos hx, if_pos (hfix x (mem_fix.1 hx).1), ht.idem]
-    · rw [if_neg hx, if_neg hx]
+    · rw [ite_eq_left hx, ite_eq_left (hfix x (mem_fix.1 hx).1), ht.idem]
+    · rw [ite_eq_right hx, ite_eq_right hx]
   · split_ifs
     · exact ht.le x
     · exact le_rfl
   · funext x
     simp only [Function.comp_apply]
     by_cases hx : x ∈ S
-    · rw [if_pos (hr.root_mem_fix hx), hrt]
+    · rw [ite_eq_left (hr.root_mem_fix hx), hrt]
     · have hx' : r x ∉ fix r S := by
         rw [hr.off x hx]
         exact fun h => hx (mem_fix.1 h).1
-      rw [if_neg hx', hr.off x hx, ht.off x hx]
+      rw [ite_eq_right hx', hr.off x hx, ht.off x hx]
 
 lemma restrictRoot_comp {S : Finset α} {r s : α → α} (hs : IsRoot (fix r S) s) :
     IPart.restrictRoot r (s ∘ r) S = s := by
@@ -243,9 +243,9 @@ lemma prod_sgn_blk {S : Finset α} {t : α → α} (ht : IsRoot S t) (p : α →
   rw [Finset.prod_filter]
   refine Finset.prod_congr rfl fun y _ => ?_
   by_cases hy : t y = t x
-  · rw [if_pos hy]
+  · rw [ite_eq_left hy]
     simp only [hy, true_and]
-  · rw [if_neg hy, if_neg]
+  · rw [ite_eq_right hy, ite_eq_right]
     rintro ⟨h, -⟩
     exact hy h.symm
 
@@ -295,22 +295,22 @@ theorem sgn_coarsen {S : Finset α} {r t : α → α} (hr : IsRoot S r) (ht : Is
     have hxy : ¬ x < y := not_lt.2 hyx.le
     have hsym : σ R (p y && p x) = σ R (p x && p y) := by rw [Bool.and_comm]
     have hσ := LInf.σ_mul_self (R := R) (p x && p y)
-    simp only [hyx, hxy, true_and, false_and, and_false, if_false, mul_one, hsym]
+    simp only [hyx, hxy, true_and, false_and, and_false, ite_false, mul_one, hsym]
     rcases lt_trichotomy (t x) (t y) with h | h | h
     · have hne : r x ≠ r y := fun e => h.ne (by rw [← hrt x, e, hrt y])
       have h' : ¬ t x = t y := h.ne
       have h'' : ¬ t y < t x := not_lt.2 h.le
-      simp only [h, h', h'', false_and, and_true, and_false, if_true, if_false, mul_one]
+      simp only [h, h', h'', false_and, and_true, and_false, ite_true, ite_false, mul_one]
       rcases lt_or_gt_of_ne hne with h3 | h3
       · simp [h3, not_lt.2 h3.le]
       · simp [h3, not_lt.2 h3.le]
-    · simp only [h, lt_self_iff_false, true_and, and_false, if_false, mul_one, one_mul]
+    · simp only [h, lt_self_iff_false, true_and, and_false, ite_false, mul_one, one_mul]
     · have h' : ¬ t x = t y := h.ne'
       have h'' : ¬ t x < t y := not_lt.2 h.le
-      simp only [h, h', h'', false_and, and_true, and_false, if_false, mul_one]
+      simp only [h, h', h'', false_and, and_true, and_false, ite_false, mul_one]
       by_cases h3 : r x < r y
-      · simp only [h3, if_true, hσ, one_mul]
-      · simp only [h3, if_false, mul_one]
+      · simp only [h3, ite_true, hσ, one_mul]
+      · simp only [h3, ite_false, mul_one]
 
 end coarsen_sign
 
@@ -330,12 +330,12 @@ noncomputable def restr (r : α → α) (B : Finset α) : α → α := by
 lemma restr_of_mem {r : α → α} {B : Finset α} {x : α} (hx : x ∈ B) : restr r B x = r x := by
   classical
   unfold restr
-  rw [if_pos hx]
+  rw [ite_eq_left hx]
 
 lemma restr_of_notMem {r : α → α} {B : Finset α} {x : α} (hx : x ∉ B) : restr r B x = x := by
   classical
   unfold restr
-  rw [if_neg hx]
+  rw [ite_eq_right hx]
 
 variable [Fintype α]
 
@@ -350,12 +350,12 @@ lemma IsRoot.glue {S : Finset α} {t : α → α} (ht : IsRoot S t) {ρ : α →
   have hin : ∀ x ∈ S, IsRoot (blk t S (t x)) (ρ (t x)) := fun x hx => by
     have := hρ (t x)
     unfold blockRoots at this
-    rw [if_pos (ht.root_mem_fix hx)] at this
+    rw [ite_eq_left (ht.root_mem_fix hx)] at this
     exact mem_roots.1 this
   have hout : ∀ m, m ∉ fix t S → ρ m = id := fun m hm => by
     have := hρ m
     unfold blockRoots at this
-    rw [if_neg hm] at this
+    rw [ite_eq_right hm] at this
     exact Finset.mem_singleton.1 this
   have hxb : ∀ x ∈ S, x ∈ blk t S (t x) := fun x hx => mem_blk.2 ⟨hx, rfl⟩
   have hblk : ∀ x ∈ S, ρ (t x) x ∈ blk t S (t x) := fun x hx => (hin x hx).mem x (hxb x hx)
@@ -413,8 +413,8 @@ lemma glue_splitRoots {S : Finset α} {r t : α → α} (hr : IsRoot S r) (ht : 
   funext x
   unfold IPart.glue splitRoots
   by_cases hx : x ∈ S
-  · rw [if_pos (ht.root_mem_fix hx), restr_of_mem (mem_blk.2 ⟨hx, rfl⟩)]
-  · rw [ht.off x hx, if_neg fun h => hx (mem_fix.1 h).1, hr.off x hx]
+  · rw [ite_eq_left (ht.root_mem_fix hx), restr_of_mem (mem_blk.2 ⟨hx, rfl⟩)]
+  · rw [ht.off x hx, ite_eq_right fun h => hx (mem_fix.1 h).1, hr.off x hx]
     rfl
 
 lemma splitRoots_glue {S : Finset α} {t : α → α} {ρ : α → α → α}
@@ -423,20 +423,20 @@ lemma splitRoots_glue {S : Finset α} {t : α → α} {ρ : α → α → α}
   funext m x
   unfold splitRoots
   by_cases hm : m ∈ fix t S
-  · rw [if_pos hm]
+  · rw [ite_eq_left hm]
     have h1 := hρ m
     unfold blockRoots at h1
-    rw [if_pos hm] at h1
+    rw [ite_eq_left hm] at h1
     have h2 := mem_roots.1 h1
     by_cases hx : x ∈ blk t S m
     · rw [restr_of_mem hx]
       unfold IPart.glue
       rw [(mem_blk.1 hx).2]
     · rw [restr_of_notMem hx, h2.off x hx]
-  · rw [if_neg hm]
+  · rw [ite_eq_right hm]
     have h1 := hρ m
     unfold blockRoots at h1
-    rw [if_neg hm] at h1
+    rw [ite_eq_right hm] at h1
     rw [Finset.mem_singleton.1 h1]
 
 /-- **Partitions of the blocks of a partition, against partitions of the least inputs of a

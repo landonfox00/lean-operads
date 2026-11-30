@@ -68,7 +68,7 @@ lemma mapG_id : ∀ t : STree E, t.mapG (fun _ e => e) = t
     by_cases h : 0 < k
     · rw [mapG_node, first_node _ _ h, first_node _ _ h]
       exact first_mapG (c _)
-    · simp only [mapG_node, first, dif_neg h]
+    · simp only [mapG_node, first, dite_eq_right h]
 
 @[simp] lemma labels_mapG : ∀ t : STree E, (t.mapG φ).labels = t.labels
   | leaf _ => rfl
@@ -397,14 +397,14 @@ theorem mem_cutKeys_setF_false (x : ℕ ×ₗ ℕ) : ∀ (t : STree (BE E)) (y :
     simp only [mem_cutKeys_setF_false x]
     by_cases hk : key (node d c) = x
     · subst hk
-      simp only [if_true, Bool.false_eq_true, false_and, false_or]
+      simp only [ite_true, Bool.false_eq_true, false_and, false_or]
       constructor
       · rintro ⟨i, hne, hi⟩
         exact ⟨hne, Or.inr ⟨i, hi⟩⟩
       · rintro ⟨hne, ⟨-, rfl⟩ | ⟨i, hi⟩⟩
         · exact absurd rfl hne
         · exact ⟨i, hne, hi⟩
-    · simp only [hk, if_false]
+    · simp only [hk, ite_false]
       constructor
       · rintro (⟨h, rfl⟩ | ⟨i, hne, hi⟩)
         · exact ⟨hk, Or.inl ⟨h, rfl⟩⟩
@@ -426,9 +426,9 @@ theorem mem_cutKeys_setF_true (x : ℕ ×ₗ ℕ) : ∀ (t : STree (BE E)) (y : 
     rw [setF_node, mem_cutKeys_node, mem_cutKeys_node, key_node_setF, mem_vkeys_node]
     simp only [mem_cutKeys_setF_true x]
     by_cases hk : key (node d c) = x
-    · simp only [hk, if_true]
+    · simp only [hk, ite_true]
       aesop
-    · simp only [hk, if_false]
+    · simp only [hk, ite_false]
       aesop
 
 theorem cutKeys_setF_true {x : ℕ ×ₗ ℕ} {t : STree (BE E)} (hx : x ∈ t.vkeys) :
@@ -446,10 +446,10 @@ theorem setF_comm {x y : ℕ ×ₗ ℕ} (hxy : x ≠ y) (b b' : Bool) :
     congr 1
     · by_cases hx : key (node d c) = x
       · have hy : key (node d c) ≠ y := hx ▸ hxy
-        simp only [hx, if_true, if_neg (hx ▸ hy)]
+        simp only [hx, ite_true, ite_eq_right (hx ▸ hy)]
       · by_cases hy : key (node d c) = y
-        · simp only [hy, if_true, if_neg (hy ▸ hx)]
-        · simp only [if_neg hx, if_neg hy]
+        · simp only [hy, ite_true, ite_eq_right (hy ▸ hx)]
+        · simp only [ite_eq_right hx, ite_eq_right hy]
     · funext i
       exact setF_comm hxy b b' (c i)
 
@@ -461,8 +461,8 @@ theorem setF_setF_self (x : ℕ ×ₗ ℕ) (b b' : Bool) :
     rw [setF_node, setF_node, setF_node, key_node_setF]
     congr 1
     · by_cases hx : key (node d c) = x
-      · simp only [hx, if_true]
-      · simp only [if_neg hx]
+      · simp only [hx, ite_true]
+      · simp only [ite_eq_right hx]
     · funext i
       exact setF_setF_self x b b' (c i)
 
@@ -472,7 +472,7 @@ theorem setF_of_notMem {x : ℕ ×ₗ ℕ} (b : Bool) :
   | leaf _, _ => rfl
   | node d c, h => by
     rw [mem_vkeys_node, not_or, not_exists] at h
-    rw [setF_node, if_neg (Ne.symm h.1)]
+    rw [setF_node, ite_eq_right (Ne.symm h.1)]
     congr 1
     funext i
     exact setF_of_notMem b (h.2 i)
@@ -517,7 +517,7 @@ theorem setF_true_of_mem : ∀ {x : ℕ ×ₗ ℕ} {t : STree (BE E)}, t.vkeys.N
       have hc : ∀ i, key (node d c) ∉ (c i).vkeys := fun i hi =>
         hn.1 ((Multiset.mem_sum (s := Finset.univ)).2 ⟨i, Finset.mem_univ i, hi⟩)
       rcases mem_cutKeys_node.1 h with ⟨hd, -⟩ | ⟨i, hi⟩
-      · rw [if_pos rfl]
+      · rw [ite_eq_left rfl]
         obtain ⟨d₁, d₂⟩ := d
         simp only at hd
         subst hd
@@ -525,7 +525,7 @@ theorem setF_true_of_mem : ∀ {x : ℕ ×ₗ ℕ} {t : STree (BE E)}, t.vkeys.N
         funext i
         exact setF_of_notMem true (hc i)
       · exact absurd (mem_vkeys_of_mem_cutKeys hi) (hc i)
-    · rw [if_neg hk]
+    · rw [ite_eq_right hk]
       rcases mem_cutKeys_node.1 h with ⟨-, rfl⟩ | ⟨i, hi⟩
       · exact absurd rfl hk
       · congr 1

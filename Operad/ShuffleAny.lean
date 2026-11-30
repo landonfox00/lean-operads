@@ -72,7 +72,7 @@ def IsShuffle : STree E → Prop
 
 lemma first_node {k : ℕ} (e : E k) (c : Fin k → STree E) (h : 0 < k) :
     (node e c).first = (c ⟨0, h⟩).first := by
-  simp only [first, dif_pos h]
+  simp only [first, dite_eq_left h]
 
 @[simp] lemma labels_leaf (a : ℕ) : (leaf a : STree E).labels = {a} := rfl
 
@@ -251,7 +251,7 @@ lemma get?_node_cons {k : ℕ} (e : E k) (c : Fin k → STree E) (i : ℕ) (p : 
 
 lemma get?_node_cons_fin {k : ℕ} (e : E k) (c : Fin k → STree E) (i : Fin k) (p : List ℕ) :
     (node e c).get? (i.1 :: p) = (c i).get? p := by
-  rw [get?_node_cons, dif_pos i.2]
+  rw [get?_node_cons, dite_eq_left i.2]
 
 lemma get?_node_cons_eq_some {k : ℕ} {e : E k} {c : Fin k → STree E} {i : ℕ} {p : List ℕ}
     {u : STree E} :
@@ -316,9 +316,9 @@ theorem get?_replace : ∀ {t : STree E} {p : List ℕ}, (t.get? p).isSome → �
   | leaf _, _ :: _, h, _ => by simp at h
   | @node _ k e c, i :: p, h, u => by
     obtain ⟨hi, h⟩ := get?_node_cons_isSome.1 h
-    rw [replace_node_cons, get?_node_cons, dif_pos hi]
+    rw [replace_node_cons, get?_node_cons, dite_eq_left hi]
     show STree.get? (if i = i then _ else _) p = _
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact get?_replace h u
 
 /-- **Replacing twice at the same position.** -/
@@ -455,9 +455,9 @@ theorem first_replace : ∀ {t u : STree E} {p : List ℕ}, t.get? p = some u �
     show STree.first (if 0 = i then _ else _) = _
     by_cases h0 : 0 = i
     · subst h0
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact first_replace h hv
-    · rw [if_neg h0]
+    · rw [ite_eq_right h0]
 
 /-- **Replacing a subtree of a shuffle tree by a shuffle tree with the same least leaf** gives a
 shuffle tree. -/
@@ -501,8 +501,8 @@ theorem labels_replace : ∀ {t u : STree E} {p : List ℕ}, t.get? p = some u �
     have h1 : ∀ j ∈ Finset.univ.erase (⟨i, hi⟩ : Fin k), (c' j).labels = (c j).labels :=
       fun j hj => by
         simp only [c']
-        rw [if_neg fun h' => (Finset.mem_erase.1 hj).1 (Fin.ext h')]
-    have h2 : c' ⟨i, hi⟩ = (c ⟨i, hi⟩).replace p v := if_pos rfl
+        rw [ite_eq_right fun h' => (Finset.mem_erase.1 hj).1 (Fin.ext h')]
+    have h2 : c' ⟨i, hi⟩ = (c ⟨i, hi⟩).replace p v := ite_eq_left rfl
     rw [replace_node_cons, labels_node, labels_node]
     change ∑ j, (c' j).labels + u.labels = ∑ j, (c j).labels + v.labels
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (⟨i, hi⟩ : Fin k)),
@@ -552,7 +552,7 @@ noncomputable def pos (t : STree E) (a : ℕ) : List ℕ :=
 
 lemma get?_pos {t : STree E} {a : ℕ} (h : a ∈ t.labels) : t.get? (t.pos a) = some (leaf a) := by
   have h' := exists_get?_leaf h
-  rw [pos, dif_pos h']
+  rw [pos, dite_eq_left h']
   exact h'.choose_spec
 
 lemma pos_eq {t : STree E} (hn : t.labels.Nodup) {a : ℕ} {q : List ℕ}
@@ -568,7 +568,7 @@ theorem get?_subst : ∀ {t u : STree E} {q : List ℕ}, t.get? q = some u → �
   | leaf _, _, _ :: _, h, _ => by simp at h
   | @node _ k e c, u, i :: q, h, xs => by
     obtain ⟨hi, h⟩ := get?_node_cons_eq_some.1 h
-    rw [subst_node, get?_node_cons, dif_pos hi]
+    rw [subst_node, get?_node_cons, dite_eq_left hi]
     exact get?_subst h xs
 
 /-- **The subtrees of a substituted tree**: a substituted subtree of the tree, or a subtree of a
@@ -585,8 +585,8 @@ theorem get?_subst_cases : ∀ {t w : STree E} {xs : ℕ → STree E} {q : List 
     rw [subst_node, get?_node_cons] at h
     split_ifs at h with hi
     rcases get?_subst_cases h with ⟨u, hu, rfl⟩ | ⟨q₀, j, q', a, rfl, h₀, h'⟩
-    · exact Or.inl ⟨u, by rw [get?_node_cons, dif_pos hi]; exact hu, rfl⟩
-    · exact Or.inr ⟨i :: q₀, j, q', a, rfl, by rw [get?_node_cons, dif_pos hi]; exact h₀, h'⟩
+    · exact Or.inl ⟨u, by rw [get?_node_cons, dite_eq_left hi]; exact hu, rfl⟩
+    · exact Or.inr ⟨i :: q₀, j, q', a, rfl, by rw [get?_node_cons, dite_eq_left hi]; exact h₀, h'⟩
 
 /-- **Substituting after replacing.** -/
 theorem replace_subst : ∀ {t : STree E} {p : List ℕ}, (t.get? p).isSome →
@@ -653,12 +653,12 @@ lemma shift_shift (V : Set (List ℕ)) (p q : List ℕ) : shift (shift V p) q = 
 
 lemma trunc_node_of_mem {k : ℕ} (e : E k) (c : Fin k → STree E) {V : Set (List ℕ)}
     (h : [] ∈ V) : (node e c).trunc V = node e fun i => (c i).trunc (shift V [i]) := by
-  rw [trunc, if_pos h]
+  rw [trunc, ite_eq_left h]
   rfl
 
 lemma trunc_node_of_not_mem {k : ℕ} (e : E k) (c : Fin k → STree E) {V : Set (List ℕ)}
     (h : [] ∉ V) : (node e c).trunc V = leaf (node e c).first := by
-  rw [trunc, if_neg h]
+  rw [trunc, ite_eq_right h]
 
 /-- **Truncation keeps the least leaf.** -/
 theorem first_trunc : ∀ {t : STree E}, t.IsShuffle → ∀ V : Set (List ℕ), (t.trunc V).first = t.first
@@ -723,7 +723,7 @@ theorem get?_trunc : ∀ {t u : STree E} {q : List ℕ}, t.get? q = some u → �
   | @node _ k e c, u, i :: q, h, V, hV => by
     obtain ⟨hi, h⟩ := get?_node_cons_eq_some.1 h
     rw [trunc_node_of_mem e c (hV [] List.nil_prefix (List.cons_ne_nil i q).symm), get?_node_cons,
-      dif_pos hi]
+      dite_eq_left hi]
     rw [show shift V (i :: q) = shift (shift V [i]) q by rw [shift_shift]; rfl]
     refine get?_trunc h fun q' hq' hne => ?_
     exact hV (i :: q') (List.cons_prefix_cons.2 ⟨rfl, hq'⟩) fun h' => hne (List.cons_injective h')
@@ -768,7 +768,7 @@ theorem exists_subst_trunc : ∀ {t : STree E}, t.IsShuffle → t.labels.Nodup �
       have hZ : ∀ i, ∀ a ∈ ((c i).trunc (shift V [(i : ℕ)])).labels, Z a = zs i a := by
         intro i a ha
         have hex : ∃ i, a ∈ ((c i).trunc (shift V [(i : ℕ)])).labels := ⟨i, ha⟩
-        simp only [Z, dif_pos hex]
+        simp only [Z, dite_eq_left hex]
         congr 1
         by_contra hne
         exact not_mem_of_node hn hne

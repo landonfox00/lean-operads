@@ -411,7 +411,7 @@ lemma sstar_apply_rc :
   · simp
   · obtain ⟨x, rfl⟩ := eq_cor t₁
     obtain ⟨t₂, ht₂⟩ := t₂
-    simp only [cor, corolla, Fin.val_zero, graft_node, arity_leaf, Nat.lt_one_iff, if_true,
+    simp only [cor, corolla, Fin.val_zero, graft_node, arity_leaf, Nat.lt_one_iff, ite_true,
       graft_leaf, rc, node.injEq] at h
     obtain ⟨_, rfl, _⟩ := h
     simp at ht₂

@@ -44,17 +44,17 @@ def cfTuple {m n : ℕ} (i : Fin m) (β : End R V n) (v : Fin (m - 1 + n) → V)
 lemma cfTuple_of_lt {m n : ℕ} (i : Fin m) (β : End R V n) (v : Fin (m - 1 + n) → V)
     (s : Fin m) (h : (s : ℕ) < i) :
     cfTuple i β v s = v ⟨s, by have := s.isLt; have := i.isLt; omega⟩ := by
-  rw [cfTuple, dif_pos h]
+  rw [cfTuple, dite_eq_left h]
 
 lemma cfTuple_of_eq {m n : ℕ} (i : Fin m) (β : End R V n) (v : Fin (m - 1 + n) → V)
     (s : Fin m) (h : (s : ℕ) = i) :
     cfTuple i β v s = β (fun t => v ⟨i + t, by have := t.isLt; have := i.isLt; omega⟩) := by
-  rw [cfTuple, dif_neg (by omega), dif_pos h]
+  rw [cfTuple, dite_eq_right (by omega), dite_eq_left h]
 
 lemma cfTuple_of_gt {m n : ℕ} (i : Fin m) (β : End R V n) (v : Fin (m - 1 + n) → V)
     (s : Fin m) (h : (i : ℕ) < s) :
     cfTuple i β v s = v ⟨s + n - 1, by have := s.isLt; have := i.isLt; omega⟩ := by
-  rw [cfTuple, dif_neg (by omega), dif_neg (by omega)]
+  rw [cfTuple, dite_eq_right (by omega), dite_eq_right (by omega)]
 
 /-- **`compFin` evaluated**: the inputs before the slot, then `β` of the next `n` inputs, then the
 rest. -/
@@ -80,10 +80,10 @@ def twist (q i : ℕ) {n : ℕ} : End R V n →ₗ[R] End R V n :=
     twist ε q i α v = α (fun t => twistFn ε q i t (v t)) := rfl
 
 lemma twistFn_of_lt (q i : ℕ) {n : ℕ} (t : Fin n) (h : (t : ℕ) < i) :
-    twistFn ε q i t = ε ^ q := if_pos h
+    twistFn ε q i t = ε ^ q := ite_eq_left h
 
 lemma twistFn_of_ge (q i : ℕ) {n : ℕ} (t : Fin n) (h : i ≤ (t : ℕ)) :
-    twistFn ε q i t = LinearMap.id := if_neg (by omega)
+    twistFn ε q i t = LinearMap.id := ite_eq_right (by omega)
 
 /-- Twisting the same inputs twice adds the exponents. -/
 lemma twist_twist (q r i : ℕ) {n : ℕ} (α : End R V n) :

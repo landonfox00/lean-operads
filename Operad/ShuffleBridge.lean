@@ -197,10 +197,10 @@ lemma get?_toS : ∀ (t : LTree (F 2)) (p : List Bool) {e : F 2} {l r : LTree (F
     rfl
   | .leaf _, _ :: _, _, _, _, h => by cases h
   | .node _ l' _, false :: p, _, _, _, h => by
-    rw [toS_node, bpath_cons, STree.get?_node_cons, dif_pos (by decide)]
+    rw [toS_node, bpath_cons, STree.get?_node_cons, dite_eq_left (by decide)]
     exact get?_toS l' p h
   | .node _ _ r', true :: p, _, _, _, h => by
-    rw [toS_node, bpath_cons, STree.get?_node_cons, dif_pos (by decide)]
+    rw [toS_node, bpath_cons, STree.get?_node_cons, dite_eq_left (by decide)]
     exact get?_toS r' p h
 
 /-- **Every position of a binary tree is a path.** -/
@@ -444,7 +444,7 @@ lemma vecEquiv_eq_sum {n : ℕ} (v : LTree.Mono (F 2) n → K) :
   rw [vecEquiv_apply, Finsupp.finsetSum_apply,
     Finset.sum_eq_single ((monoEquiv F n).symm g) (fun x _ hx => ?_) (by simp)]
   · simp
-  · rw [Finsupp.smul_apply, Finsupp.single_apply, if_neg, smul_zero]
+  · rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right, smul_zero]
     intro h
     exact hx (by rw [← h, Equiv.symm_apply_apply])
 
@@ -454,9 +454,9 @@ lemma vecEquiv_vecOf {n : ℕ} {t : LTree (F 2)} (ht : t ∈ LTree.monomials n) 
   ext g
   rw [vecEquiv_apply, Finsupp.single_apply, LTree.vecOf]
   by_cases h : monoEquiv F n ⟨t, ht⟩ = g
-  · rw [if_pos h, if_pos]
+  · rw [ite_eq_left h, ite_eq_left]
     rw [← h, Equiv.symm_apply_apply]
-  · rw [if_neg h, if_neg]
+  · rw [ite_eq_right h, ite_eq_right]
     intro h'
     apply h
     rw [← Equiv.apply_symm_apply (monoEquiv F n) g]
@@ -591,24 +591,24 @@ noncomputable def eltIn (C : Finset ℕ) (b : ℕ) : ℕ :=
   if h : b < C.card then (C.orderIsoOfFin rfl ⟨b, h⟩ : ℕ) else 0
 
 lemma posIn_lt {C : Finset ℕ} {a : ℕ} (ha : a ∈ C) : posIn C a < C.card := by
-  rw [posIn, dif_pos ha]
+  rw [posIn, dite_eq_left ha]
   exact Fin.is_lt _
 
 lemma eltIn_mem {C : Finset ℕ} {b : ℕ} (hb : b < C.card) : eltIn C b ∈ C := by
-  rw [eltIn, dif_pos hb]
+  rw [eltIn, dite_eq_left hb]
   exact Subtype.prop _
 
 lemma eltIn_posIn {C : Finset ℕ} {a : ℕ} (ha : a ∈ C) : eltIn C (posIn C a) = a := by
-  rw [eltIn, dif_pos (posIn_lt ha)]
-  simp only [posIn, dif_pos ha, Fin.eta, OrderIso.apply_symm_apply]
+  rw [eltIn, dite_eq_left (posIn_lt ha)]
+  simp only [posIn, dite_eq_left ha, Fin.eta, OrderIso.apply_symm_apply]
 
 lemma posIn_eltIn {C : Finset ℕ} {b : ℕ} (hb : b < C.card) : posIn C (eltIn C b) = b := by
-  rw [posIn, dif_pos (eltIn_mem hb)]
-  simp only [eltIn, dif_pos hb, Subtype.coe_eta, OrderIso.symm_apply_apply]
+  rw [posIn, dite_eq_left (eltIn_mem hb)]
+  simp only [eltIn, dite_eq_left hb, Subtype.coe_eta, OrderIso.symm_apply_apply]
 
 lemma strictMonoOn_posIn (C : Finset ℕ) : StrictMonoOn (posIn C) C := by
   intro a ha a' ha' h
-  simp only [posIn, dif_pos (show a ∈ C from ha), dif_pos (show a' ∈ C from ha')]
+  simp only [posIn, dite_eq_left (show a ∈ C from ha), dite_eq_left (show a' ∈ C from ha')]
   exact (C.orderIsoOfFin rfl).symm.lt_iff_lt.2 (Subtype.mk_lt_mk.2 h)
 
 lemma strictMonoOn_eltIn (C : Finset ℕ) :
@@ -616,7 +616,7 @@ lemma strictMonoOn_eltIn (C : Finset ℕ) :
   intro b hb b' hb' h
   have hb₁ : b < C.card := Finset.mem_range.1 hb
   have hb₂ : b' < C.card := Finset.mem_range.1 hb'
-  simp only [eltIn, dif_pos hb₁, dif_pos hb₂]
+  simp only [eltIn, dite_eq_left hb₁, dite_eq_left hb₂]
   exact Subtype.mk_lt_mk.1 ((C.orderIsoOfFin rfl).lt_iff_lt.2 (Fin.mk_lt_mk.2 h))
 
 lemma image_posIn (C : Finset ℕ) : C.image (posIn C) = Finset.range C.card := by

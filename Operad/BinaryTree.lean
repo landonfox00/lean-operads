@@ -87,11 +87,11 @@ lemma graft_node (e : E) (l r : BTree E) (i : ℕ) (s : BTree E) :
 
 lemma graft_node_of_lt {e : E} {l : BTree E} (r : BTree E) {i : ℕ} (s : BTree E)
     (h : i < l.arity) : (node e l r).graft i s = node e (l.graft i s) r := by
-  rw [graft_node, if_pos h]
+  rw [graft_node, ite_eq_left h]
 
 lemma graft_node_of_ge {e : E} (l : BTree E) {r : BTree E} {i : ℕ} (s : BTree E)
     (h : l.arity ≤ i) : (node e l r).graft i s = node e l (r.graft (i - l.arity) s) := by
-  rw [graft_node, if_neg (by omega)]
+  rw [graft_node, ite_eq_right (by omega)]
 
 /-- Grafting replaces one leaf by `s`. -/
 theorem arity_graft : ∀ (t : BTree E) (i : ℕ) (s : BTree E), i < t.arity →

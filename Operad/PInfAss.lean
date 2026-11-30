@@ -121,7 +121,7 @@ lemma prod_fin_split {n : ℕ} (i : Fin n) (f : Fin n → K) :
 lemma prod_neg_one_lt {n : ℕ} (i : Fin n) :
     ∏ a : Without (Fin n) i, (if a.1 < i then (-1 : K) else 1) = σ K (i : ℕ).bodd := by
   have h := prod_fin_split K i fun a => if a < i then (-1 : K) else 1
-  rw [if_neg (lt_irrefl i), one_mul] at h
+  rw [ite_eq_right (lt_irrefl i), one_mul] at h
   rw [← h, Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_const, σ_bodd]
   congr 1
   rw [show (Finset.univ.filter fun a : Fin n => a < i) = Finset.Iio i from by
@@ -158,12 +158,12 @@ theorem sign_core {n l : ℕ} (i : Fin n) (h : (n - 1 + l) + 1 = n + l)
     simp only [Equiv.symm_apply_apply]
   have h2 : bsg K (LinOrd.std n) i l.bodd (slot i l.bodd e)
       = ∏ a : Without (Fin n) i, if a.1 < i then σ K (l.bodd && e (Sum.inl a)) else 1 := by
-    rw [bsg, prod_fin_split K i, if_neg ((LinOrd.std n).irrefl i), one_mul]
+    rw [bsg, prod_fin_split K i, ite_eq_right ((LinOrd.std n).irrefl i), one_mul]
     refine Finset.prod_congr rfl fun a _ => ?_
     rw [slot, feed_of_ne a.2]
     by_cases hlt : a.1 < i
-    · rw [if_pos hlt, if_pos (show (LinOrd.std n).lt a.1 i from hlt)]
-    · rw [if_neg hlt, if_neg (show ¬ (LinOrd.std n).lt a.1 i from hlt)]
+    · rw [ite_eq_left hlt, ite_eq_left (show (LinOrd.std n).lt a.1 i from hlt)]
+    · rw [ite_eq_right hlt, ite_eq_right (show ¬ (LinOrd.std n).lt a.1 i from hlt)]
   have h3 : decφ K n (slot i l.bodd e)
       = (σ K ((n + i + 1).bodd && l.bodd) * ∏ t : Fin l, σ K ((n + i + 1).bodd && e (Sum.inr t)))
         * ∏ a : Without (Fin n) i, σ K ((n + a.1 + 1).bodd && e (Sum.inl a)) := by
@@ -174,7 +174,7 @@ theorem sign_core {n l : ℕ} (i : Fin n) (h : (n - 1 + l) + 1 = n + l)
       rw [slot, feed_of_ne a.2]
   have h4 : (∏ t : Fin n, if t < i then -σ K (slot i l.bodd e t) else 1)
       = σ K (i : ℕ).bodd * ∏ a : Without (Fin n) i, if a.1 < i then σ K (e (Sum.inl a)) else 1 := by
-    rw [prod_fin_split K i, if_neg (lt_irrefl i), one_mul, ← prod_neg_one_lt K i,
+    rw [prod_fin_split K i, ite_eq_right (lt_irrefl i), one_mul, ← prod_neg_one_lt K i,
       ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun a _ => ?_
     rw [slot, feed_of_ne a.2]
@@ -189,7 +189,7 @@ theorem sign_core {n l : ℕ} (i : Fin n) (h : (n - 1 + l) + 1 = n + l)
     have han := a.1.isLt
     by_cases hlt : a.1 < i
     · have hE : (posEquivF i l (n - 1 + l) h (Sum.inl a) : ℕ) = a.1 := posEquivF_inl_of_lt i h a hlt
-      rw [if_pos hlt, if_pos hlt, hE]
+      rw [ite_eq_left hlt, ite_eq_left hlt, hE]
       have hb : (n - 1 + l + (a.1 : ℕ) + 1).bodd = xor (xor (n + a.1 + 1).bodd l.bodd) true := by
         rw [bodd_congr (x := n - 1 + l + (a.1 : ℕ) + 1) (y := n + a.1 + 1 + l + 1) (a := 1)
           (b := 0) (by omega), Nat.bodd_add, Nat.bodd_add, Nat.bodd_one]
@@ -198,7 +198,7 @@ theorem sign_core {n l : ℕ} (i : Fin n) (h : (n - 1 + l) + 1 = n + l)
     · have hgt : i < a.1 := lt_of_le_of_ne (not_lt.1 hlt) (Ne.symm a.2)
       have hE := posEquivF_inl_of_gt i h a hgt
       have hgt' : (i : ℕ) < a.1 := hgt
-      rw [if_neg hlt, if_neg hlt, mul_one, mul_one]
+      rw [ite_eq_right hlt, ite_eq_right hlt, mul_one, mul_one]
       have hb : (n - 1 + l + (posEquivF i l (n - 1 + l) h (Sum.inl a) : ℕ) + 1).bodd
           = (n + a.1 + 1).bodd := by
         exact bodd_congr (a := 1) (b := l) (by omega)

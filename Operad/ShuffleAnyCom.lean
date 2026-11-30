@@ -98,7 +98,7 @@ theorem isComb_or_occ : ∀ t : STree ComGen,
     | leaf a =>
       rcases isComb_or_occ (c 1) with h | ⟨p, x, y, z, hp⟩
       · exact Or.inl ⟨⟨a, h0⟩, h⟩
-      · exact Or.inr ⟨1 :: p, x, y, z, by rw [get?_node_cons, dif_pos (by norm_num)]; exact hp⟩
+      · exact Or.inr ⟨1 :: p, x, y, z, by rw [get?_node_cons, dite_eq_left (by norm_num)]; exact hp⟩
     | node e d =>
       cases e
       exact Or.inr ⟨[], d 0, d 1, c 1, by rw [get?_nil, node_eq_bin c, h0, node_eq_bin d]⟩
@@ -114,15 +114,15 @@ theorem IsComb.leaf_of_get? : ∀ {t : STree ComGen} {p : List ℕ} {c : Fin 2 �
     exact hd.1
   | node mu d, 0 :: p, c, hd, h => by
     obtain ⟨a, ha⟩ := hd.1
-    rw [get?_node_cons, dif_pos (by norm_num)] at h
+    rw [get?_node_cons, dite_eq_left (by norm_num)] at h
     change (d 0).get? p = _ at h
     rw [ha] at h
     cases p <;> simp at h
   | node mu d, 1 :: p, c, hd, h => by
-    rw [get?_node_cons, dif_pos (by norm_num)] at h
+    rw [get?_node_cons, dite_eq_left (by norm_num)] at h
     exact IsComb.leaf_of_get? hd.2 h
   | node mu d, (i + 2) :: p, c, hd, h => by
-    rw [get?_node_cons, dif_neg (by omega)] at h
+    rw [get?_node_cons, dite_eq_right (by omega)] at h
     simp at h
 
 /-- **Two right combs on the same leaves are equal.** -/

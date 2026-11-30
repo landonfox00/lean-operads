@@ -82,11 +82,11 @@ end
 
 lemma aparF_cons_of_lt {k : ℕ} (t : Tree E) (f : Forest E k) {p : ℕ} (h : p < t.arity) :
     Forest.aparF gp (.cons t f) p = xor (apar gp t p) (Forest.tparF gp f) := by
-  rw [Forest.aparF, if_pos h]
+  rw [Forest.aparF, ite_eq_left h]
 
 lemma aparF_cons_of_ge {k : ℕ} (t : Tree E) (f : Forest E k) {p : ℕ} (h : t.arity ≤ p) :
     Forest.aparF gp (.cons t f) p = Forest.aparF gp f (p - t.arity) := by
-  rw [Forest.aparF, if_neg (by omega)]
+  rw [Forest.aparF, ite_eq_right (by omega)]
 
 @[simp] lemma tparF_cons {k : ℕ} (t : Tree E) (f : Forest E k) :
     Forest.tparF gp (.cons t f) = xor (tpar gp t) (Forest.tparF gp f) := rfl
@@ -284,11 +284,11 @@ lemma comp_aft_inl (i : A) (x : SgnData A) (y : SgnData B) (a : Without A i) :
 
 lemma comp_aft_inl_of_lt (i : A) (x : SgnData A) (y : SgnData B) (a : Without A i)
     (h : x.ord.lt a.1 i) : (comp i x y).aft (.inl a) = xor (x.aft a.1) y.tot :=
-  if_pos h
+  ite_eq_left h
 
 lemma comp_aft_inl_of_not_lt (i : A) (x : SgnData A) (y : SgnData B) (a : Without A i)
     (h : ¬ x.ord.lt a.1 i) : (comp i x y).aft (.inl a) = x.aft a.1 :=
-  if_neg h
+  ite_eq_right h
 
 end SgnData
 
@@ -426,9 +426,9 @@ lemma sgn_par [DecidableEq D] {i k : A} (hik : i ≠ k) (x : SgnData A) (y : Sgn
   classical
   simp only [sgn, comp_aft_inl]
   rcases x.ord.total i k hik with h | h
-  · rw [if_neg (not_lt_of_lt x h), if_pos h]
+  · rw [ite_eq_right (not_lt_of_lt x h), ite_eq_left h]
     cases y.tot <;> cases x.aft i <;> cases z.tot <;> cases x.aft k <;> rfl
-  · rw [if_pos h, if_neg (not_lt_of_lt x h)]
+  · rw [ite_eq_left h, ite_eq_right (not_lt_of_lt x h)]
     cases y.tot <;> cases x.aft i <;> cases z.tot <;> cases x.aft k <;> rfl
 
 end SgnData
@@ -518,11 +518,11 @@ lemma parT_parT (b b' : Bool) (x : S A →₀ R) :
   | single s r =>
     rw [parT_single]
     by_cases h : (δ.app A s).tot = b'
-    · rw [if_pos h, parT_single]
+    · rw [ite_eq_left h, parT_single]
       by_cases hb : b = b'
-      · rw [if_pos (h.trans hb.symm), if_pos hb]
-      · rw [if_neg (fun h' => hb (h'.symm.trans h)), if_neg hb]
-    · rw [if_neg h, map_zero]
+      · rw [ite_eq_left (h.trans hb.symm), ite_eq_left hb]
+      · rw [ite_eq_right (fun h' => hb (h'.symm.trans h)), ite_eq_right hb]
+    · rw [ite_eq_right h, map_zero]
       split_ifs <;> rfl
 
 lemma mapL_parT (e : A ≃ B) (b : Bool) (x : S A →₀ R) :
@@ -536,7 +536,7 @@ lemma mapL_parT (e : A ≃ B) (b : Bool) (x : S A →₀ R) :
 
 lemma parT_one : parT R δ false (Finsupp.single (SetOperad.one : S Unit) 1)
     = Finsupp.single SetOperad.one 1 := by
-  rw [parT_single, δ.app_one, SgnData.one_def, SgnData.one_tot, if_pos rfl]
+  rw [parT_single, δ.app_one, SgnData.one_def, SgnData.one_tot, ite_eq_left rfl]
 
 lemma compT_par (i : A) (p q : Bool) (x : S A →₀ R) (y : S B →₀ R) :
     parT R δ (xor p q) (compT R δ i (parT R δ p x) (parT R δ q y))
@@ -552,7 +552,7 @@ lemma compT_par (i : A) (p q : Bool) (x : S A →₀ R) (y : S B →₀ R) :
       rw [parT_single, parT_single]
       split_ifs with h1 h2
       · rw [compT_single, parT_single, δ.app_comp, SgnData.comp_def, SgnData.comp_tot, h1, h2,
-          if_pos rfl]
+          ite_eq_left rfl]
       · simp
       · simp
       · simp
@@ -633,16 +633,16 @@ lemma compT_assoc_par {i k : A} (hik : i ≠ k) (x : S A →₀ R) (q r : Bool) 
         rw [parT_single, parT_single]
         by_cases h1 : (δ.app B t).tot = q
         · by_cases h2 : (δ.app D w).tot = r
-          · rw [if_pos h1, if_pos h2, compT_single, compT_single, Lin.mapL_single, compT_single,
+          · rw [ite_eq_left h1, ite_eq_left h2, compT_single, compT_single, Lin.mapL_single, compT_single,
               compT_single, SetOperad.comp_assoc_par, δ.app_comp, δ.app_comp, SgnData.comp_def,
               SgnData.comp_def, Finsupp.smul_single, smul_eq_mul]
             congr 1
             have key := congrArg (σ R) (SgnData.sgn_par hik (δ.app A s) (δ.app B t) (δ.app D w))
             rw [σ_xor, σ_xor, σ_xor, h1, h2] at key
             linear_combination (c * c' * c'') * key
-          · rw [if_neg h2]
+          · rw [ite_eq_right h2]
             simp
-        · rw [if_neg h1]
+        · rw [ite_eq_right h1]
           simp
 
 variable (R δ) in
@@ -889,7 +889,7 @@ noncomputable def bas (δ : SetOperadHom S SgnD) (R : Type u) [CommRing R] (x : 
 
 lemma par_bas (x : S A) :
     GrOperad.par (R := R) (δ.app A x).tot (bas δ R x) = bas δ R x :=
-  (parT_single _ x 1).trans (if_pos rfl)
+  (parT_single _ x 1).trans (ite_eq_left rfl)
 
 lemma map_bas (e : A ≃ B) (x : S A) :
     GrOperad.map (R := R) e (bas δ R x) = bas δ R (SetOperad.map e x) :=
@@ -943,8 +943,8 @@ lemma ofSOApp_par {Ψ : SetOperadHom S (SgnOp R Q)} (hΨ : (SgnOp.proj R Q).comp
     rw [dat_eq hΨ] at hx
     rw [parT_single, ofSOApp_single, map_smul]
     by_cases h : (δ.app A x).tot = b
-    · rw [if_pos h, ofSOApp_single, ← h, hx]
-    · rw [if_neg h, map_zero, ← hx, GrOperad.par_par, if_neg (Ne.symm h), smul_zero]
+    · rw [ite_eq_left h, ofSOApp_single, ← h, hx]
+    · rw [ite_eq_right h, map_zero, ← hx, GrOperad.par_par, ite_eq_right (Ne.symm h), smul_zero]
 
 lemma ofSOApp_map (Ψ : SetOperadHom S (SgnOp R Q)) (e : A ≃ B) (z : S A →₀ R) :
     ofSOApp Ψ B (Lin.mapL R e z) = GrOperad.map (R := R) e (ofSOApp Ψ A z) := by
@@ -1077,13 +1077,13 @@ noncomputable def treeSgn : SetOperadHom (Reg (TreeOfArity T)) SgnD where
       · rcases x.1.total a.1 i a.2 with h | h
         · rw [LinOrd.rank_comp_inl_of_lt _ _ _ _ h,
             Tree.apar_graft_before gp _ _ _ _ (x.1.rank_lt_rank h) hi]
-          exact (if_pos h).symm
+          exact (ite_eq_left h).symm
         · have hr := x.1.rank_lt_rank h
           have e : x.1.rank a.1 - 1 + Fintype.card B = x.1.rank a.1 + (treeOf y).arity - 1 := by
             omega
           rw [LinOrd.rank_comp_inl_of_gt _ _ _ _ h, e,
             Tree.apar_graft_after gp _ _ _ _ hr (rank_lt_arity x a.1)]
-          exact (if_neg (fun h' => x.1.irrefl _ (x.1.trans _ _ _ h' h))).symm
+          exact (ite_eq_right (fun h' => x.1.irrefl _ (x.1.trans _ _ _ h' h))).symm
       · rw [LinOrd.rank_comp_inr, Tree.apar_graft_inner gp _ _ _ _ hi (by
           rw [← hy]
           exact y.1.rank_lt_card b)]

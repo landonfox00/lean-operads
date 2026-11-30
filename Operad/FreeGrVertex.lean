@@ -39,11 +39,11 @@ lemma sum_range_graft {M : Type*} [AddCommMonoid M] (f : ℕ → M) {n m v : ℕ
   have e1 : ∑ k ∈ Finset.range v, f (k + if v ≤ k then m else 0) = ∑ k ∈ Finset.range v, f k :=
     Finset.sum_congr rfl fun k hk => by
       rw [Finset.mem_range] at hk
-      rw [if_neg (by omega), Nat.add_zero]
+      rw [ite_eq_right (by omega), Nat.add_zero]
   have e2 : ∑ k ∈ Finset.range (n - v), f (v + k + if v ≤ v + k then m else 0)
       = ∑ k ∈ Finset.range (n - v), f (v + (m + k)) :=
     Finset.sum_congr rfl fun k _ => by
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       congr 1
       omega
   rw [e1, e2]
@@ -178,14 +178,14 @@ theorem par_vD (hg : ∀ k e, gp k (g k e) = !gp k e) (b : Bool) (x : FreeGr R g
   rw [hp, vD_bas, map_sum]
   simp only [map_smul, hp, treeOf_relabelAtR]
   by_cases hs : Tree.tpar gp (treeOf s) = !b
-  · rw [if_pos hs, vD_bas]
+  · rw [ite_eq_left hs, vD_bas]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [Finset.mem_range] at hk
-    rw [if_pos (by rw [Tree.tpar_relabelAt gp hg, hs, decide_eq_true hk]; cases b <;> rfl)]
-  · rw [if_neg hs, map_zero]
+    rw [ite_eq_left (by rw [Tree.tpar_relabelAt gp hg, hs, decide_eq_true hk]; cases b <;> rfl)]
+  · rw [ite_eq_right hs, map_zero]
     refine Finset.sum_eq_zero fun k hk => ?_
     rw [Finset.mem_range] at hk
-    rw [if_neg (fun h => hs (by
+    rw [ite_eq_right (fun h => hs (by
       rw [Tree.tpar_relabelAt gp hg, decide_eq_true hk] at h
       rw [← h]
       cases Tree.tpar gp (treeOf s) <;> rfl)), smul_zero]
@@ -458,9 +458,9 @@ theorem decomp_vD_bas (hg : ∀ k e, gp k (g k e) = !gp k e) (i : A)
         have hkk : (k₀ + if s₀.vb (p.1.rank i) ≤ k₀ then u₀.weight else 0) = k := by
           rw [hk₀]
           by_cases h1 : s₀.vb (p.1.rank i) ≤ k
-          · simp only [h1, if_true, show s₀.vb (p.1.rank i) ≤ k - u₀.weight by omega]
+          · simp only [h1, ite_true, show s₀.vb (p.1.rank i) ≤ k - u₀.weight by omega]
             omega
-          · simp only [h1, if_false, Nat.sub_zero, Nat.add_zero]
+          · simp only [h1, ite_false, Nat.sub_zero, Nat.add_zero]
         rw [hwq, hkk]
         congr 1
         exact Prod.ext (reg_ext rfl (by rw [treeOf_relabelAtR, treeOf_withTree, hps])) rfl
@@ -794,7 +794,7 @@ theorem gam_gen_mem
       rw [hE]
       exact hmap E _ (fun a j => h₂ a j) a j
     · have hu : unitCoeff gp R B₁ (SgnLin.bas (treeSgn gp) R y₁) = 0 := by
-        rw [unitCoeff_bas, if_neg hl]
+        rw [unitCoeff_bas, ite_eq_right hl]
       rw [gam_comp_right μ hμ hg j i' _ _ _ hu]
       exact I.map_mem _ (I.comp_mem_left _ _ (h₁ a j))
   · intro l b k a j
@@ -854,7 +854,7 @@ theorem gam_bas_mem
         rw [hE]
         exact hmap E _ h₁ _
       · have hu : unitCoeff gp R B₁ (SgnLin.bas (treeSgn gp) R x₂) = 0 := by
-          rw [unitCoeff_bas, if_neg hl]
+          rw [unitCoeff_bas, ite_eq_right hl]
         refine mem_of_map_mem I (seqEquiv j b D) ?_
         rw [gam_comp_inner μ hμ hg j b _ _ _ hu]
         exact I.comp_mem_right _ _ (h₂ b)

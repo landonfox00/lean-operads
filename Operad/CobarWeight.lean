@@ -135,12 +135,12 @@ private lemma pr_shift (φ : M →ₗ[R] M) (hφ : ∀ i, ∀ y ∈ W (i + 1), �
     beta_reduce
     cases i with
     | zero =>
-      rw [hφ0 _ m.2, pr_zero, pr_of_mem W m.2, if_neg (Nat.succ_ne_zero j).symm, map_zero]
+      rw [hφ0 _ m.2, pr_zero, pr_of_mem W m.2, ite_eq_right (Nat.succ_ne_zero j).symm, map_zero]
     | succ i =>
       rw [pr_of_mem W (hφ i _ m.2), pr_of_mem W m.2]
       by_cases h : i = j
-      · rw [if_pos h, if_pos (congrArg (· + 1) h)]
-      · rw [if_neg h, if_neg (fun h' => h (Nat.succ.inj h')), map_zero]
+      · rw [ite_eq_left h, ite_eq_left (congrArg (· + 1) h)]
+      · rw [ite_eq_right h, ite_eq_right (fun h' => h (Nat.succ.inj h')), map_zero]
   · intro m m' hm hm'
     beta_reduce at hm hm' ⊢
     rw [map_add, pr_add, pr_add, hm, hm', map_add]
@@ -215,10 +215,10 @@ theorem exists_eq_D_of_weights [Algebra ℚ R] (E d h δ S : M →ₗ[R] M) (c :
           = (decompose W y (N + 2) : M) := by
         have := pr_add W (N + 2) (decompose W y (N + 2) : M)
           (S (decompose W y (N + 2)) - decompose W y (N + 2))
-        rw [add_sub_cancel, pr_of_mem W hYn, if_pos rfl,
-          pr_of_mem W (hS _), if_neg (by omega), add_zero] at this
+        rw [add_sub_cancel, pr_of_mem W hYn, ite_eq_left rfl,
+          pr_of_mem W (hS _), ite_eq_right (by omega), add_zero] at this
         exact this
-      rw [e, pr_sub, hE _ _ hYn, pr_smul, pr_of_mem W hYn, if_pos rfl, e2,
+      rw [e, pr_sub, hE _ _ hYn, pr_smul, pr_of_mem W hYn, ite_eq_left rfl, e2,
         show ((N + 2 : ℕ) : R) = ((N + 1 : ℕ) : R) + 1 by push_cast; ring, add_smul, one_smul,
         add_sub_cancel_right]
     obtain ⟨u, hu⟩ := isUnit_natCast_of_ne_zero (R := R) (Nat.succ_ne_zero N)
@@ -231,11 +231,11 @@ theorem exists_eq_D_of_weights [Algebra ℚ R] (E d h δ S : M →ₗ[R] M) (c :
     have htop : ∀ j, N + 1 < j → (decompose W (y - (d Z - δ Z)) j : M) = 0 := by
       intro j hj
       rw [pr_sub, pr_sub, pr_comm W d hd, pr_shift W δ hδ hδ0, pr_of_mem W hZ, pr_of_mem W hZ,
-        if_neg (show N + 2 ≠ j + 1 by omega), map_zero, sub_zero]
+        ite_eq_right (show N + 2 ≠ j + 1 by omega), map_zero, sub_zero]
       by_cases hj2 : N + 2 = j
       · subst hj2
-        rw [if_pos rfl, hdZ, sub_self]
-      · rw [if_neg hj2, map_zero, sub_zero, hN j (by omega)]
+        rw [ite_eq_left rfl, hdZ, sub_self]
+      · rw [ite_eq_right hj2, map_zero, sub_zero, hN j (by omega)]
     obtain ⟨z', hz'⟩ := ih (y - (d Z - δ Z)) htop
       (by rw [map_sub d, map_sub δ, sub_sub_sub_comm, hy, hDD, sub_zero])
       (by rw [map_sub, hcy, hc, sub_zero])
