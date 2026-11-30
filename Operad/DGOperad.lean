@@ -22,7 +22,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 /-! ## Graded operads -/
 
@@ -219,7 +219,8 @@ def hcomp (i : A) :
         ((Homology.mk 𝐝) ∘ₗ compCyc i x) fun y hy => by
           obtain ⟨w, hw⟩ := hy
           have hw' : (y : P B) = 𝐝 w := hw.symm
-          rw [LinearMap.mem_ker, LinearMap.comp_apply]
+          rw [LinearMap.mem_ker]
+          show Homology.mk 𝐝 (compCyc i x y) = 0
           have : compCyc i x y = ⟨𝐝 (𝐜 i (𝐩 false x.1 - 𝐩 true x.1) w), d_d _⟩ := by
             apply Subtype.ext
             show 𝐜 i x.1 y.1 = _
@@ -249,8 +250,7 @@ def hcomp (i : A) :
       have hw' : (x : P A) = 𝐝 w := hw.symm
       rw [LinearMap.mem_ker]
       refine Submodule.linearMap_qext _ (LinearMap.ext fun y => ?_)
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, LinearMap.coe_comp, Function.comp_apply,
-        Submodule.mkQ_apply, Submodule.liftQ_apply]
+      show Homology.mk 𝐝 (compCyc i x y) = 0
       have : compCyc i x y = ⟨𝐝 (𝐜 i w y.1), d_d _⟩ := by
         apply Subtype.ext
         show 𝐜 i x.1 y.1 = _

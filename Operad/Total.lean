@@ -118,7 +118,6 @@ Here no reindexing is needed, because `j + 0` *is* definitionally `j`. -/
     rw [compFin_one]; exact reindex_self _ _
   rw [Finset.sum_congr rfl fun i _ => h i, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin]
-  rfl
 
 /-! ### The Lie bracket
 

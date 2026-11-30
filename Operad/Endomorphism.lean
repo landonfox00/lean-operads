@@ -27,7 +27,7 @@ open Function
 
 /-- The `n`-ary multilinear operations on `V`. -/
 abbrev End (R : Type u) [CommRing R] (V : Type v) [AddCommGroup V] [Module R V] :
-    ℕ → Type v := fun n => MultilinearMap R (fun _ : Fin n => V) V
+    ℕ → Type v := fun n => MultilinearMap (RingHom.id R) (fun _ : Fin n => V) V
 
 namespace End
 
@@ -298,7 +298,7 @@ lemma slot_smul (a b : ℕ) {n : ℕ} [DecidableEq (Fin (a + 1 + b))]
   have e3 : Function.update (insTuple a b x v) (slotPos a b) x = insTuple a b x v := by
     conv_rhs => rw [← Function.update_eq_self (slotPos a b) (insTuple a b x v)]
     rw [insTuple_slotPos]
-  rw [e1, α.map_update_smul, e3]
+  rw [e1, α.map_update_smul, e3, RingHom.id_apply]
 
 /-- Partial composition of multilinear operations. Multilinearity in the `a + n + b` inputs
 splits into exactly two cases: the input is consumed by `β`, or it survives into `α`. -/
@@ -347,12 +347,12 @@ def compL (a b : ℕ) {n : ℕ} :
         show α (insTuple a b ((β + β') (midTuple a b v)) v)
             = α (insTuple a b (β (midTuple a b v)) v)
               + α (insTuple a b (β' (midTuple a b v)) v)
-        rw [MultilinearMap.add_apply, slot_add]
+        rw [add_apply, slot_add]
       map_smul' := fun c β => by
         refine MultilinearMap.ext fun v => ?_
         show α (insTuple a b ((c • β) (midTuple a b v)) v)
             = c • α (insTuple a b (β (midTuple a b v)) v)
-        rw [MultilinearMap.smul_apply, slot_smul] }
+        rw [smul_apply, slot_smul] }
   map_add' _ _ := by refine LinearMap.ext fun β => MultilinearMap.ext fun v => ?_; rfl
   map_smul' _ _ := by refine LinearMap.ext fun β => MultilinearMap.ext fun v => ?_; rfl
 
