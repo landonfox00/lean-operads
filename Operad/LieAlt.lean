@@ -23,7 +23,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace LieDual
@@ -268,7 +268,7 @@ theorem exists_nu (n : ℕ) : ∃ ν : Koszul.Dual K (ELie K) (rLie K) (Fin (n +
       have h2 := GrCooperad.Coaug.counit_one (R := K) (C := Koszul.Dual K (ELie K) (rLie K))
       rw [h1, map_zero] at h2
       exact zero_ne_one h2
-    · haveI : Nontrivial (Koszul.Dual K (ELie K) (rLie K) (Fin (n + 1))) :=
+    · have : Nontrivial (Koszul.Dual K (ELie K) (rLie K) (Fin (n + 1))) :=
         Module.nontrivial_of_finrank_pos (R := K)
           (by rw [finrank_dual_lie K (by omega)]; exact one_pos)
       exact exists_ne 0

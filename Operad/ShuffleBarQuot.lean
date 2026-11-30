@@ -52,7 +52,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 /-! ## Homology and isomorphisms -/
 
@@ -424,7 +424,7 @@ lemma gen_eq_zero {B : Type} [Fintype B] [DecidableEq B] (hB : Fintype.card B �
     v = 0 := by
   let e : B ≃ Fin (Fintype.card B) := Fintype.equivFin B
   have hk : ∀ k, k ≠ 2 → IsEmpty (BinGen G k) := fun k hk => ⟨fun b => by cases b; exact hk rfl⟩
-  haveI := hk _ hB
+  have := hk _ hB
   have h0 : SymSpecies.map (R := K) (V := E) e v = 0 :=
     (c (Fintype.card B)).repr.injective (Subsingleton.elim _ _)
   have := congrArg (SymSpecies.map (R := K) (V := E) e.symm) h0
@@ -631,7 +631,7 @@ noncomputable def spMapEquiv {V : (A : Type) → [Fintype A] → [DecidableEq A]
     [∀ (A : Type) [Fintype A] [DecidableEq A], Module K (V A)] [SymSpecies K V]
     {A A' : Type} [Fintype A] [DecidableEq A] [Fintype A'] [DecidableEq A'] (e : A ≃ A') :
     V A ≃ₗ[K] V A' :=
-  LinearEquiv.ofLinear (SymSpecies.map (R := K) e) (SymSpecies.map (R := K) e.symm)
+  LinearEquiv.ofLinearMap (SymSpecies.map (R := K) e) (SymSpecies.map (R := K) e.symm)
     (LinearMap.ext fun x => by
       rw [LinearMap.comp_apply, ← SymSpecies.map_trans, Equiv.symm_trans_self,
         SymSpecies.map_refl]

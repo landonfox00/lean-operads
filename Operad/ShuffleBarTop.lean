@@ -104,7 +104,7 @@ theorem TensorProduct.mem_range_of_coderiv {K : Type*} [Field K] {M N M' N' : Ty
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 namespace FreeGrL
 

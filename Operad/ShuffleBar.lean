@@ -1252,7 +1252,8 @@ lemma mergeK_cutAux {k : ℕ ×ₗ ℕ} : ∀ y : BarTree E, k ∉ cutKeys y →
       simp only at hd
       subst hd
       rfl
-    · rw [cutAux, ite_eq_right hroot, mergeK, ite_eq_right (by rw [key_node_cutAux]; exact fun h => hroot h.2),
+    · rw [cutAux, ite_eq_right hroot, mergeK,
+        ite_eq_right (by rw [key_node_cutAux]; exact fun h => hroot h.2),
         mergeK_cutAux l hkl, mergeK_cutAux r hkr]
 
 lemma cutAux_mergeK {k : ℕ ×ₗ ℕ} : ∀ y : BarTree E, y.labels.Nodup → k ∈ cutKeys y →
@@ -1328,9 +1329,11 @@ lemma mergeK_cutAux_comm {k k₀ : ℕ ×ₗ ℕ} (hkk : k ≠ k₀) :
       rw [cutAux, ite_eq_left h0, mergeK, ite_eq_right (fun h => hkk (h.2.symm.trans h0)), mergeK,
         ite_eq_right h1, cutAux, ite_eq_left (by rw [key_node_mergeK]; exact h0)]
     · by_cases h1 : d.2 ∧ key (node d l r) = k
-      · rw [cutAux, ite_eq_right h0, mergeK, ite_eq_left (by rw [key_node_cutAux]; exact h1), mergeK,
+      · rw [cutAux, ite_eq_right h0, mergeK, ite_eq_left (by rw [key_node_cutAux]; exact h1),
+          mergeK,
           ite_eq_left h1, cutAux, ite_eq_right (show ¬key (node (d.1, false) l r) = k₀ from h0)]
-      · rw [cutAux, ite_eq_right h0, mergeK, ite_eq_right (by rw [key_node_cutAux]; exact h1), mergeK,
+      · rw [cutAux, ite_eq_right h0, mergeK, ite_eq_right (by rw [key_node_cutAux]; exact h1),
+          mergeK,
           ite_eq_right h1, cutAux, ite_eq_right (by rw [key_node_mergeK]; exact h0),
           mergeK_cutAux_comm hkk l, mergeK_cutAux_comm hkk r]
 
@@ -1341,8 +1344,10 @@ lemma mergeK_cutK_comm {k k₀ : ℕ ×ₗ ℕ} (hkk : k ≠ k₀) (x : BarTree 
   | leaf => rfl
   | node d l r =>
     by_cases h1 : d.2 ∧ key (node d l r) = k
-    · rw [cutK, mergeK, ite_eq_left (by rw [key_node_cutAux]; exact h1), mergeK, ite_eq_left h1, cutK]
-    · rw [cutK, mergeK, ite_eq_right (by rw [key_node_cutAux]; exact h1), mergeK, ite_eq_right h1, cutK,
+    · rw [cutK, mergeK, ite_eq_left (by rw [key_node_cutAux]; exact h1), mergeK, ite_eq_left h1,
+        cutK]
+    · rw [cutK, mergeK, ite_eq_right (by rw [key_node_cutAux]; exact h1), mergeK, ite_eq_right h1,
+        cutK,
         mergeK_cutAux_comm hkk l, mergeK_cutAux_comm hkk r]
 
 lemma normalBar_cutK {L : Set (LTree E)} {x : BarTree E} (hnd : x.labels.Nodup) {k : ℕ ×ₗ ℕ}

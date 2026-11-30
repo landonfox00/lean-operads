@@ -27,7 +27,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV ConvOp GrComposite
+open Function Operad.Sym GerBV ConvOp GrComposite
 
 /-! ## Augmentations of quotients -/
 
@@ -209,7 +209,7 @@ lemma eq_smul_one {A : Type} [Fintype A] [DecidableEq A] (e : Unit ≃ A) (x : F
     (by rw [← Fintype.card_congr e, Fintype.card_unit]) x
   rw [GrCooperad.unitSpan, GrCooperad.unitSpanOf, Submodule.mem_span_range_iff_exists_fun] at h
   obtain ⟨c, hc⟩ := h
-  haveI := subsingleton_of_unit e
+  have := subsingleton_of_unit e
   rw [Fintype.sum_subsingleton _ e] at hc
   exact ⟨c e, hc.symm⟩
 

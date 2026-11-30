@@ -365,7 +365,7 @@ lemma kstar_apply_12 (d : End R V 1) (μ : End R V 2) (v : Fin 2 → V) :
 omit hε in
 lemma kstar_apply_21 (μ : End R V 2) (d : End R V 1) (v : Fin 2 → V) :
     kstar ε 1 μ d v = μ ![d ![v 0], v 1] + μ ![ε (v 0), d ![v 1]] := by
-  rw [kstar, Fin.sum_univ_two, MultilinearMap.add_apply]
+  rw [kstar, Fin.sum_univ_two, add_apply]
   congr 1
   · rw [kcompFin, compFin_apply, twist_apply]
     congr 1
@@ -397,7 +397,7 @@ lemma kstar_apply_21 (μ : End R V 2) (d : End R V 1) (v : Fin 2 → V) :
 omit hε in
 lemma kstar_apply_22 (μ ν : End R V 2) (v : Fin 3 → V) :
     kstar ε 1 μ ν v = μ ![ν ![v 0, v 1], v 2] + μ ![ε (v 0), ν ![v 1, v 2]] := by
-  rw [kstar, Fin.sum_univ_two, MultilinearMap.add_apply]
+  rw [kstar, Fin.sum_univ_two, add_apply]
   congr 1
   · rw [kcompFin, compFin_apply, twist_apply]
     congr 1
@@ -456,7 +456,7 @@ theorem isAInf_dga_iff {d : End R V 1} {μ : End R V 2} (hd : IsHomog ε 1 d)
     · have := congrArg (fun F => F 0 ![x]) hmc
       simpa [h0, kstar_apply_11] using this
     · have := congrArg (fun F => F 1 ![x, y]) hmc
-      simp only [h1, Pi.zero_apply, MultilinearMap.zero_apply, MultilinearMap.add_apply,
+      simp only [h1, Pi.zero_apply, zero_apply, add_apply,
         kstar_apply_12, kstar_apply_21] at this
       simpa [add_assoc] using this
     · have := congrArg (fun F => F 2 ![x, y, z]) hmc
@@ -474,7 +474,7 @@ theorem isAInf_dga_iff {d : End R V 1} {μ : End R V 2} (hd : IsHomog ε 1 d)
         rw [h0, kstar_apply_11]
         exact e1 (v 0)
       · ext v
-        rw [h1, MultilinearMap.add_apply, kstar_apply_12, kstar_apply_21, ← add_assoc]
+        rw [h1, add_apply, kstar_apply_12, kstar_apply_21, ← add_assoc]
         exact e2 (v 0) (v 1)
       · ext v
         rw [h2, kstar_apply_22]

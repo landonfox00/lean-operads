@@ -134,7 +134,8 @@ lemma toS_mergeK : ∀ x : ShuffleBar.BarTree (F 2), x.IsShuffle → ∀ k : ℕ
         exact Prod.ext rfl (by simpa using hd)
     · rw [ShuffleBar.mergeK, ite_eq_right (fun h' => hk (kup_injective (hkey ▸ h'.2))), toS_node,
         toS_node, setF_node,
-        ite_eq_right (show ¬ (STree.node d ![toS (F := BE F) l, toS (F := BE F) r]).key = k from hk),
+        ite_eq_right (show ¬ (STree.node d ![toS (F := BE F) l,
+            toS (F := BE F) r]).key = k from hk),
         toS_mergeK l h.2.1 k, toS_mergeK r h.2.2 k]
       congr 1
       funext i

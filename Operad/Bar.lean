@@ -25,7 +25,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 /-! ## Order isomorphisms onto standard orders -/

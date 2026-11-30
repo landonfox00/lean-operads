@@ -58,9 +58,11 @@ lemma coeffVec_X_smul_succ (N : ℕ) (f : α → K[X]) :
   funext a
   simp only [coeffVec, Pi.smul_apply, smul_eq_mul]
   by_cases h : W a ≤ N
-  · rw [ite_eq_left (by omega), ite_eq_left h, show N + 1 - W a = (N - W a) + 1 by omega, coeff_X_mul]
+  · rw [ite_eq_left (by omega), ite_eq_left h, show N + 1 - W a = (N - W a) + 1 by omega,
+      coeff_X_mul]
   · by_cases h' : W a = N + 1
-    · rw [ite_eq_left (by omega), ite_eq_right h, show N + 1 - W a = 0 by omega, mul_coeff_zero, coeff_X_zero,
+    · rw [ite_eq_left (by omega), ite_eq_right h, show N + 1 - W a = 0 by omega, mul_coeff_zero,
+        coeff_X_zero,
         zero_mul]
     · rw [ite_eq_right (by omega), ite_eq_right h]
 

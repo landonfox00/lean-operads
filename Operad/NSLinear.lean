@@ -75,10 +75,10 @@ noncomputable def invOfBijective (φ : NSOperadHom R P Q) (h : ∀ n, Function.B
   app n := (LinearEquiv.ofBijective (φ.app n) (h n)).symm.toLinearMap
   app_one := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_one]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_one]
   app_comp a b n x y := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_comp]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_comp]
 
 lemma app_invOfBijective (φ : NSOperadHom R P Q) (h : ∀ n, Function.Bijective (φ.app n))
     (n : ℕ) (y : Q n) : φ.app n ((φ.invOfBijective h).app n y) = y :=
@@ -289,7 +289,7 @@ end Lin
 
 namespace SetOperad
 
-open Sym
+open Operad.Sym
 
 variable (R) {S : (A : Type) → [Fintype A] → [DecidableEq A] → Type v} [SetOperad S]
 

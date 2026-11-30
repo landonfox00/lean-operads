@@ -164,7 +164,7 @@ end SymOperad
 
 namespace Schur
 
-open Sym
+open Operad.Sym
 
 variable {R : Type u} [CommRing R]
   {P : (A : Type) → [Fintype A] → [DecidableEq A] → Type w}

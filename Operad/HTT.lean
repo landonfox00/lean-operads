@@ -110,10 +110,10 @@ lemma bin_apply (μ : End R V 2) {a b : ℕ} (A : End R V a) (B : End R V b) (v 
 /-- **The binary composite is bilinear.** -/
 def binL (μ : End R V 2) (a b : ℕ) : End R V a →ₗ[R] End R V b →ₗ[R] End R V (a + b) :=
   LinearMap.mk₂ R (bin μ)
-    (fun A A' B => by ext v; simp only [bin_apply, MultilinearMap.add_apply, mu_add_left])
-    (fun c A B => by ext v; simp only [bin_apply, MultilinearMap.smul_apply, mu_smul_left])
-    (fun A B B' => by ext v; simp only [bin_apply, MultilinearMap.add_apply, mu_add_right])
-    (fun c A B => by ext v; simp only [bin_apply, MultilinearMap.smul_apply, mu_smul_right])
+    (fun A A' B => by ext v; simp only [bin_apply, add_apply, mu_add_left])
+    (fun c A B => by ext v; simp only [bin_apply, smul_apply, mu_smul_left])
+    (fun A B B' => by ext v; simp only [bin_apply, add_apply, mu_add_right])
+    (fun c A B => by ext v; simp only [bin_apply, smul_apply, mu_smul_right])
 
 lemma binL_apply (μ : End R V 2) {a b : ℕ} (A : End R V a) (B : End R V b) :
     binL μ a b A B = bin μ A B := rfl
@@ -172,8 +172,8 @@ lemma comp_bin (d : V →ₗ[R] V) (μ : End R V 2)
       -bin μ (d.compMultilinearMap A) B -
         bin μ (ε.compMultilinearMap A) (d.compMultilinearMap B) := by
   ext v
-  simp only [LinearMap.compMultilinearMap_apply, MultilinearMap.sub_apply,
-    MultilinearMap.neg_apply, bin_apply]
+  simp only [LinearMap.compMultilinearMap_apply, sub_apply,
+    neg_apply, bin_apply]
   linear_combination (norm := module) hL (A _) (B _)
 
 /-- **Associativity** for binary composites. -/
@@ -182,7 +182,7 @@ lemma bin_assoc (μ : End R V 2) (hA : ∀ x y z, μ ![μ ![x, y], z] + μ ![ε 
     bin μ (bin μ A B) C = -reindex R (End R V) (add_assoc a b c).symm
       (bin μ (ε.compMultilinearMap A) (bin μ B C)) := by
   ext v
-  simp only [bin_apply, MultilinearMap.neg_apply, reindex_apply,
+  simp only [bin_apply, neg_apply, reindex_apply,
     LinearMap.compMultilinearMap_apply]
   have e1 : (fun i => v (Fin.cast (add_assoc a b c).symm (Fin.castAdd (b + c) i))) =
       fun i => v (Fin.castAdd c (Fin.castAdd b i)) := funext fun i => congrArg v (Fin.ext rfl)
@@ -373,7 +373,7 @@ lemma comp_acast (f : V →ₗ[R] V) {a b : ℕ} (x : End R V a) :
   by_cases h : a = b
   · subst h
     simp
-  · rw [acast, dif_neg h, acast, dif_neg h]
+  · rw [acast, dite_eq_right h, acast, dite_eq_right h]
     ext v
     simp
 
@@ -513,7 +513,7 @@ lemma kstar_comp (q : ℕ) (f : V →ₗ[R] V) {j k : ℕ} (α : End R V (j + 1)
 lemma isHomog_sum {q n : ℕ} {ι : Type*} (s : Finset ι) {x : ι → End R V n}
     (h : ∀ i ∈ s, IsHomog ε q (x i)) : IsHomog ε q (∑ i ∈ s, x i) := by
   intro v
-  simp only [MultilinearMap.sum_apply, map_sum, Finset.smul_sum]
+  simp only [sum_apply, map_sum, Finset.smul_sum]
   exact Finset.sum_congr rfl fun i hi => h i hi v
 
 lemma isHomog_acast {q a b : ℕ} {x : End R V a} (h : IsHomog ε q x) :
@@ -688,8 +688,8 @@ lemma morph_of_key {n : ℕ}
       linear_combination (norm := module) hK
     rw [hK']
     ext v
-    simp only [fcomp, MultilinearMap.add_apply, LinearMap.compMultilinearMap_apply,
-      MultilinearMap.neg_apply, map_neg]
+    simp only [fcomp, add_apply, LinearMap.compMultilinearMap_apply,
+      neg_apply, map_neg]
     show d (h _) + _ = e (e _) + -h (d _)
     have := hr.homotopy (BIN μ (tf μ e h) (tf μ e h) (m + 1) v)
     rw [hr.ee]
@@ -751,9 +751,9 @@ theorem isAInf_transfer : IsAInf ε (transfer μ e h d) where
         acast_acast (by omega), acast_self]
       ext v
       have hv := congrArg (fun F => e (F v)) hK
-      simp only [fcomp, MultilinearMap.add_apply, LinearMap.compMultilinearMap_apply, map_add,
-        MultilinearMap.zero_apply, map_zero] at hv
-      simp only [Pi.zero_apply, MultilinearMap.zero_apply, MultilinearMap.add_apply,
+      simp only [fcomp, add_apply, LinearMap.compMultilinearMap_apply, map_add,
+        zero_apply, map_zero] at hv
+      simp only [Pi.zero_apply, zero_apply, add_apply,
         LinearMap.compMultilinearMap_apply, LinearMap.coe_comp, Function.comp_apply]
       show e (d (e (e _))) + _ = 0
       rw [hr.ee, hr.de, hr.ee]

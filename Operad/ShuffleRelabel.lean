@@ -99,7 +99,7 @@ theorem map_relabelVec_idealOf_le (π : E ≃ F) (R : Submodule K (Mono E 3 → 
       idealOf K (R.map (relabelVec K π 3).toLinearMap) n := by
   rw [Submodule.map_le_iff_le_comap, idealOf, Submodule.span_le]
   rintro _ ⟨t, p, s, r, hr, he, rfl⟩
-  rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_coe, relabelVec_substVec π n he]
+  rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_toLinearMap, relabelVec_substVec π n he]
   exact substVec_mem_idealOf K _ (monoMap π n t) ((isEdge_mapDec π t.1 p s).2 he)
     (Submodule.mem_map_of_mem hr)
 

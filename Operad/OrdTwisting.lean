@@ -19,7 +19,7 @@ universe u w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace OrdCo
@@ -182,7 +182,7 @@ omit [Fintype B] [DecidableEq B] in
 operation of arity one vanishes. -/
 theorem killsUnit_iff (α : GrOperad.Inv K (ConvOp K (OrdCo K) Q)) :
     KillsUnit K (OrdCo K) Q α ↔ famOf α 0 = 0 := by
-  haveI : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
+  have : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
   have h1 : (bs (SetOperad.one : NOrd Unit) : OrdCo K Unit)
       = GrOperad.map (R := K) (Equiv.ofUnique (Fin 1) Unit) (bs (sd 0)) := by
     rw [SgnLin.map_bas]

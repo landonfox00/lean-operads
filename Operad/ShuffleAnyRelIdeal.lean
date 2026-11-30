@@ -29,7 +29,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -214,7 +214,7 @@ theorem repr_comp_graftR (t₂ : SMono T Y₂) (i₁ : Lab Y₁) (hf : t₂.1.fi
       = (Finsupp.lmapDomain K K (graftR t₂ i₁ hf Ψ hΨ)) ∘ₗ
         ((labBasis c hc Y₁).repr : FreeGrL K E (Lab Y₁) →ₗ[K] _) :=
     (labBasis c hc Y₁).ext fun t₁ => by
-      simp only [LinearMap.comp_apply, LinearMap.flip_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, LinearMap.flip_apply, LinearEquiv.coe_toLinearMap,
         Module.Basis.repr_self, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
       rw [comp_labBasis c hc t₁ t₂ i₁ hf Ψ hΨ (graftR t₂ i₁ hf Ψ hΨ t₁) rfl,
         Module.Basis.repr_self]
@@ -232,7 +232,7 @@ theorem repr_comp_graftL (t₁ : SMono T Y₁) (i₁ : Lab Y₁) (hi₂ : i₁.1
       = (Finsupp.lmapDomain K K (graftL t₁ i₁ hi₂ hmin Ψ hΨ)) ∘ₗ
         ((labBasis c hc Y₂).repr : FreeGrL K E (Lab Y₂) →ₗ[K] _) :=
     (labBasis c hc Y₂).ext fun t₂ => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.repr_self,
         Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
       rw [comp_labBasis c hc t₁ t₂ i₁ (first_eq_of_min t₂ hi₂ hmin) Ψ hΨ
         (graftL t₁ i₁ hi₂ hmin Ψ hΨ t₂) rfl, Module.Basis.repr_self]
@@ -363,7 +363,7 @@ theorem repr_map_mono {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y)
           (strictMonoOn_valFn e₀ hmono) (image_valFn e₀))) ∘ₗ
         ((tBasisN c hc n).repr : FreeGrL K E (Fin n) →ₗ[K] (SMono T (Finset.range n) →₀ K)) :=
     (tBasisN c hc n).ext fun m => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.repr_self,
         Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
       have hlab : ((m.cast (by rw [Fintype.card_fin]) :
           SMono T (Finset.range (Fintype.card (Fin n)))).1.relabel (valFn e₀)).labels = Y.val :=

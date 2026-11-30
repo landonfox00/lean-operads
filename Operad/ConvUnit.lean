@@ -18,7 +18,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV ConvOp
+open Operad.Sym GerBV ConvOp
 open scoped TensorProduct
 
 variable {R : Type u} [CommRing R]

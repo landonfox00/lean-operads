@@ -131,7 +131,7 @@ theorem isCInf_dga_iff {d : End R V 1} {μ : End R V 2} :
       exact hμ _ _ _ _ (hx 0) (hy 0)
     · obtain ⟨k, hk⟩ : ∃ k, a + c + 1 = k + 2 := ⟨a + c - 1, by omega⟩
       refine Finset.sum_eq_zero fun S _ => ?_
-      rw [show dga R V d μ (a + c + 1) = 0 by rw [hk]; rfl, MultilinearMap.zero_apply,
+      rw [show dga R V d μ (a + c + 1) = 0 by rw [hk]; rfl, zero_apply,
         smul_zero]
 
 end CInf

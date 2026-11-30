@@ -30,7 +30,7 @@ namespace Operad
 namespace GerDim
 
 open STree PoisDim GerBV
-open Sym (insertEquiv)
+open Operad.Sym (insertEquiv)
 
 /-! ## Planar trees of shuffle trees -/
 

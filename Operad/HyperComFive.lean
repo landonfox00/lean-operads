@@ -45,7 +45,7 @@ universe u
 
 namespace Operad
 
-open Sym Finset SetOperad
+open Operad.Sym Finset SetOperad
 
 namespace HyperCom
 
@@ -104,11 +104,11 @@ lemma comp_mem_dec5 (i : A) {x : HyperComOp R A} {y : HyperComOp R B} (hx : x �
     exact Submodule.mem_top
   have hA1 := Fintype.card_pos_iff.2 ⟨i⟩
   by_cases hB0 : Fintype.card B = 0
-  · haveI := subsingleton_of_card (R := R) hB0
+  · have := subsingleton_of_card (R := R) hB0
     rw [Subsingleton.elim y 0, map_zero]
     exact zero_mem _
   by_cases hA : Fintype.card A = 1
-  · haveI : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 (by omega)
+  · have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 (by omega)
     have hx' := mem_span_basic (R := R) (by omega) x
     refine (Submodule.span_le.2 ?_ : Submodule.span R (basic R A) ≤
       (dec5 R (Without A i ⊕ B)).comap ((SymOperad.comp (R := R) i).flip y)) hx'

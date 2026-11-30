@@ -43,7 +43,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV FreeGrL FreeGr
+open Operad.Sym GerBV FreeGrL FreeGr
 open scoped TensorProduct
 
 namespace CutLift
@@ -1097,7 +1097,7 @@ noncomputable def cuC (A : Type) [Fintype A] [DecidableEq A] : C A →ₗ[R] R :
 omit [Algebra ℚ R] [GrCooperad.Coaug R C] in
 lemma cuC_eq (e : Unit ≃ A) (x : C A) :
     cuC R C A x = GrCooperad.counit (R := R) (C := C) (SymSpecies.map (R := R) e.symm x) := by
-  haveI : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u =>
+  have : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u =>
     (e₂.apply_symm_apply (e₁ u)).symm.trans (congrArg e₂ (Subsingleton.elim _ _))⟩
   rw [cuC, LinearMap.sum_apply, Fintype.sum_subsingleton _ e]
   rfl
@@ -1463,7 +1463,7 @@ theorem decomp_liftL_split (hV0 : ∀ v : V (Fin 0), v = 0) (S : Finset A)
       exact h1
     · rw [map_sub, rTensor_unitCoeffL_decomp, sub_self]
     · rw [map_sub, lTensor_unitCoeffL_decomp, sub_self]
-  · haveI : IsEmpty (SIn S) := ⟨fun b => hS ⟨b.1, b.2⟩⟩
+  · have : IsEmpty (SIn S) := ⟨fun b => hS ⟨b.1, b.2⟩⟩
     have hz : ∀ t : 𝒞 (SOut S) ⊗[R] 𝒞 (SIn S), t = 0 := fun t => by
       induction t using TensorProduct.induction_on with
       | zero => rfl

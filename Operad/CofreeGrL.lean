@@ -29,7 +29,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr FreeReg
+open Operad.Sym GerBV TreeOfArity FreeGr FreeReg
 open scoped TensorProduct
 
 /-! ## Marked generators -/

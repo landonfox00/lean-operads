@@ -22,7 +22,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 /-! ## A contraction on the positive eigenspaces -/
 

@@ -30,7 +30,7 @@ universe u v w
 
 namespace Operad
 
-open Sym NSSetOperad NSSetOperad.Arr
+open Operad.Sym NSSetOperad NSSetOperad.Arr
 
 /-! ## Dialgebras -/
 
@@ -636,7 +636,8 @@ lemma val_mk_comp (a b : ℕ) {n : ℕ} (x : PTrias (a + 1 + b)) (y : PTrias n) 
     · by_cases h2 : k < a + n
       · have : (insertEquiv a b n).symm ⟨k, hk⟩ = Sum.inr ⟨k - a, by omega⟩ := by
           simp [insertEquiv, h1, h2]
-        rw [this, ite_eq_right h1, ite_eq_left h2, val_mk _ ⟨a, by omega⟩, val_mk _ ⟨k - a, by omega⟩]
+        rw [this, ite_eq_right h1, ite_eq_left h2, val_mk _ ⟨a, by omega⟩, val_mk _ ⟨k - a,
+            by omega⟩]
         rfl
       · have : (insertEquiv a b n).symm ⟨k, hk⟩ = Sum.inl ⟨⟨k - n + 1, by omega⟩, fun e => by
             have := congrArg Fin.val e; simp only at this; omega⟩ := by
@@ -673,7 +674,8 @@ lemma val_bin (g : PTrias 2) (X Y : Arr PTrias) (k : ℕ) :
   simp only [Nat.not_lt_zero, ite_false, Nat.zero_add, Nat.sub_zero]
   by_cases hk : k < X.1
   · rw [ite_eq_left hk, ite_eq_left hk, val_comp _ (by show 1 < 2; omega), ite_eq_left (by omega)]
-  · rw [ite_eq_right hk, ite_eq_right hk, val_comp _ (by show 1 < 2; omega), ite_eq_right (by omega)]
+  · rw [ite_eq_right hk, ite_eq_right hk, val_comp _ (by show 1 < 2; omega),
+      ite_eq_right (by omega)]
     by_cases h2 : k - X.1 + 1 < 1 + Y.1
     · rw [ite_eq_left h2, show k - X.1 + 1 - 1 = k - X.1 by omega]
     · rw [ite_eq_right h2, val_of_le (by show 2 ≤ k - X.1 + 1 - Y.1 + 1; omega),

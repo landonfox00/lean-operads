@@ -234,7 +234,8 @@ theorem neg_one_pow_inv_flatten_perm {N : ℕ} (B : Fin N → List α) (π : Equ
       (fun a => ite_eq_right (lt_irrefl _)),
     prod_prod_orient (fun a b => if a < b then f a b else 1) (fun a => ite_eq_right (lt_irrefl _)),
     kz, prod_prod_orient (fun a b => if a < b ∧ π.symm b < π.symm a then
-      (-1 : K) ^ ((B a).length * (B b).length) else 1) (fun a => ite_eq_right fun h => lt_irrefl _ h.1),
+      (-1 : K) ^ ((B a).length * (B b).length) else 1)
+      (fun a => ite_eq_right fun h => lt_irrefl _ h.1),
     ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun a _ => ?_
   rw [← Finset.prod_mul_distrib]

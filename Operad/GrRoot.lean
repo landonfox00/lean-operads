@@ -18,7 +18,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 /-! ## Augmentations -/
 
@@ -120,7 +120,7 @@ noncomputable def lact (i : A) (x : C A) :
 
 lemma lact_eq (i : A) (x : C A) (e : Unit ≃ A) (ν : GrComposite R V C B) :
     lact R V ε i x ν = ε.u A x • map (unitEquiv e i B).symm ν := by
-  haveI : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun _ => by
+  have : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun _ => by
     rw [← e.apply_symm_apply (e₁ _), ← e.apply_symm_apply (e₂ _)]⟩
   rw [lact, Fintype.sum_subsingleton _ e]
   rfl

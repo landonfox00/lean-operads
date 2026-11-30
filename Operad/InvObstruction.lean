@@ -25,7 +25,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV Finset
+open Operad.Sym GerBV Finset
 
 namespace GrOperad.Inv
 
@@ -159,7 +159,8 @@ theorem sq_update (x : ℕ → Inv R Q) (hx0 : IsPar true (x 0)) (n : ℕ) (hx :
         subst hj
         rw [Function.update_of_ne (by omega), Function.update_self, hx, map_zero,
           ite_eq_left rfl, ite_eq_right (by simp), add_zero, zero_add]
-      · rw [Function.update_of_ne hi, Function.update_of_ne hj, ite_eq_right, ite_eq_right, add_zero,
+      · rw [Function.update_of_ne hi, Function.update_of_ne hj, ite_eq_right, ite_eq_right,
+          add_zero,
           add_zero]
         · intro hc
           exact hi (congrArg Prod.fst hc)

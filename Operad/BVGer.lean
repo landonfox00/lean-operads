@@ -29,7 +29,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV GrOperad
+open Operad.Sym GerBV GrOperad
 
 /-! ## The inner derivation of a unary operation, positionally -/
 

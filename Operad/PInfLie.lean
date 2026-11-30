@@ -31,7 +31,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV GrEnd
+open Operad.Sym GerBV GrEnd
 open scoped TensorProduct
 
 namespace PInfLie
@@ -70,7 +70,8 @@ lemma swap_val {N : ℕ} (i : ℕ) (h : i + 1 < N) (x : Fin N) :
     rw [hx, Equiv.swap_apply_left, ite_eq_left rfl]
   · by_cases h2 : (x : ℕ) = i + 1
     · have hx : x = ⟨i + 1, h⟩ := Fin.ext h2
-      rw [hx, Equiv.swap_apply_right, ite_eq_right (show ¬ i + 1 = i from by omega), ite_eq_left rfl]
+      rw [hx, Equiv.swap_apply_right, ite_eq_right (show ¬ i + 1 = i from by omega),
+          ite_eq_left rfl]
     · rw [Equiv.swap_apply_of_ne_of_ne (fun e => h1 (congrArg Fin.val e))
         (fun e => h2 (congrArg Fin.val e)), ite_eq_right h1, ite_eq_right h2]
 
@@ -180,7 +181,7 @@ lemma dec_sv_swap {N : ℕ} (i : ℕ) (h : i + 1 < N) (G : EndGr K V (Fin N))
       (G.fam (LinOrd.map s.symm (LinOrd.std N))) = _
     rw [EndGr.fam_compat G (LinOrd.std N) (LinOrd.map s.symm (LinOrd.std N))]
     rfl
-  rw [← hs, hsv, dec_apply_hom hx, dec_apply_hom hxs, MultilinearMap.smul_apply,
+  rw [← hs, hsv, dec_apply_hom hx, dec_apply_hom hxs, smul_apply,
     EndOp.mapL_apply, twist_apply_hom hxs, hφ, hsign, smul_smul, smul_smul, smul_smul]
   congr 1
   have hd := decφ_swap (K := K) i h c
@@ -448,7 +449,7 @@ theorem dec_sv_term (γ : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V)))
   have hg : parML K V (m' + 1).bodd (EndGr.sv (famOf γ m')) = EndGr.sv (famOf γ m') :=
     (EndGr.sv_par _ _).symm.trans (congrArg EndGr.sv ((isPar_iff γ).1 hγ m'))
   have hcast : n + 1 - S.card + 1 - 1 + (m' + 1) = n + 1 := by omega
-  rw [NOrd.plTN, dif_pos ⟨Nat.zero_le _, by show n + 1 - S.card < n + 1; omega⟩,
+  rw [NOrd.plTN, dite_eq_left ⟨Nat.zero_le _, by show n + 1 - S.card < n + 1; omega⟩,
     dec_apply_hom hy,
     sv_plT γ γ (n + 1 - S.card) m' _ hg (by show n + 1 - (n + 1 - S.card) = m' + 1; omega) _ _ hy,
     smul_smul, decφ_mul_self, one_smul, AInf.acast_of_eq hcast, End.reindex_apply,
@@ -481,7 +482,7 @@ theorem dec_sv_sum (γ : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V)))
         ((Equiv.Perm.sign (unsh S) : ℤ) : K) • GrOperad.map (R := K) (unsh S)
           (NOrd.plTN γ γ (n + 1) (n + 1 - S.card, 0)))) x
       = LInf.jac (lfam K V (barFam γ)) (fun a => !c a) x := by
-  rw [sv_sum, map_sum, MultilinearMap.sum_apply, LInf.jac]
+  rw [sv_sum, map_sum, sum_apply, LInf.jac]
   exact Finset.sum_congr (by ext S; simp) fun S hS =>
     dec_sv_term γ hγ n S (NOrd.mem_nonempties.1 hS) hx
 

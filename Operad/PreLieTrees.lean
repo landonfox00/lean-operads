@@ -40,7 +40,7 @@ universe u
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Binary operations as bilinear maps -/
 

@@ -26,7 +26,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV ConvOp
+open Function Operad.Sym GerBV ConvOp
 
 variable {R : Type u} [CommRing R]
   {C : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}

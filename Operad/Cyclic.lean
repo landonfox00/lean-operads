@@ -29,7 +29,7 @@ attribute [-instance] Option.decidableEqNone Option.decidableNoneEq
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Gluing bijections -/
 

@@ -346,7 +346,8 @@ lemma outer_val (g h : PoisOp) (π : Equiv.Perm (Fin 3)) (c : K) :
       (bin2 (R := K) g 1 + c • bin2 g (Equiv.swap 0 1)) (bin2 h 1))) =
       binL (R := K) g h π + c • binR g h (π * perm3 2 0 1) := by
   rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, map_add, map_smul,
-    comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl, ite_eq_right swap_ne_one, ite_eq_left rfl, ite_eq_left rfl, map_add,
+    comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl, ite_eq_right swap_ne_one, ite_eq_left rfl,
+    ite_eq_left rfl, map_add,
     map_smul, map_binL, map_binR, mul_one]
   rfl
 
@@ -354,7 +355,8 @@ lemma inner_val (g h : PoisOp) (π : Equiv.Perm (Fin 3)) (c : K) :
     SymOperad.map (R := K) π (SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0
       (bin2 (R := K) g 1) (bin2 h 1 + c • bin2 h (Equiv.swap 0 1)))) =
       binL (R := K) g h π + c • binL g h (π * perm3 1 0 2) := by
-  rw [map_add, map_smul, map_add, map_smul, comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl, ite_eq_left rfl,
+  rw [map_add, map_smul, map_add, map_smul, comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl,
+      ite_eq_left rfl,
     ite_eq_left rfl, ite_eq_right swap_ne_one, map_add, map_smul, map_binL,
     map_binL, mul_one]
   rfl
@@ -363,7 +365,8 @@ lemma innerR_val (g h : PoisOp) (π : Equiv.Perm (Fin 3)) (c : K) :
     SymOperad.map (R := K) π (SymOperad.map (R := K) e1 (SymOperad.comp (R := K) 1
       (bin2 (R := K) g 1) (bin2 h 1 + c • bin2 h (Equiv.swap 0 1)))) =
       binR (R := K) g h π + c • binR g h (π * perm3 0 2 1) := by
-  rw [map_add, map_smul, map_add, map_smul, comp_e1_bin2, comp_e1_bin2, ite_eq_left rfl, ite_eq_left rfl,
+  rw [map_add, map_smul, map_add, map_smul, comp_e1_bin2, comp_e1_bin2, ite_eq_left rfl,
+      ite_eq_left rfl,
     ite_eq_left rfl, ite_eq_right swap_ne_one, map_add, map_smul, map_binR,
     map_binR, mul_one]
   rfl

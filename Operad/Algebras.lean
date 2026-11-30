@@ -27,7 +27,7 @@ universe u v
 
 namespace Operad
 
-open Sym SetOperad NSSetOperad NSSetOperad.Arr
+open Operad.Sym SetOperad NSSetOperad NSSetOperad.Arr
 
 variable {R : Type u} [CommRing R] {V : Type v} [AddCommGroup V] [Module R V]
 

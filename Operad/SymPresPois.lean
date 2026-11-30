@@ -38,7 +38,7 @@ namespace Operad
 
 namespace SymPresPois
 
-open Sym SymPresB PoisShGen MvPolynomial KK
+open Operad.Sym SymPresB PoisShGen MvPolynomial KK
 
 variable (K : Type u) [Field K] [NeZero (2 : K)]
 
@@ -146,14 +146,14 @@ lemma val_c (g : PoisShGen 2) (τ : Fin 2 ≃ Fin 2) :
 lemma μ_mul (x y : PoisDim.W K) : μ (c K) (φ K) mul x y = x * y := by
   rw [φ, μ_model, val_c, val_c, symm_refl, symm_swap]
   simp only [mb, LinearMap.add_apply, LinearMap.mul_apply', bracketL, LinearMap.mk₂_apply,
-    Pi.single_apply, reduceCtorEq, if_true, if_false]
+    Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   rw [bracket_antisymm wordBracket_antisymm y x, mul_comm y x]
   match_scalars <;> field_simp <;> ring
 
 lemma μ_br (x y : PoisDim.W K) : μ (c K) (φ K) br x y = 𝔟 x y := by
   rw [φ, μ_model, val_c, val_c, symm_refl, symm_swap]
   simp only [mb, LinearMap.add_apply, LinearMap.mul_apply', bracketL, LinearMap.mk₂_apply,
-    Pi.single_apply, reduceCtorEq, if_true, if_false]
+    Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   rw [bracket_antisymm wordBracket_antisymm y x, mul_comm y x]
   match_scalars <;> field_simp <;> ring
 

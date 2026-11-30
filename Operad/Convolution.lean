@@ -249,7 +249,7 @@ argument, times the inner map at the unit. -/
 theorem convTerm_ass (f g : Conv R (Ass R) (Ass R)) {m a n b : ℕ} (h : a + n + b = m) (x : R) :
     convTerm f g m a n b x = f (a + 1 + b) x * g n 1 := by
   rw [convTerm_of_eq _ _ h]
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, reindex_ass]
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, reindex_ass]
   show compT a b (TensorProduct.map (f (a + 1 + b)) (g n) ((TensorProduct.rid R R).symm x)) = _
   rw [TensorProduct.rid_symm_apply, TensorProduct.map_tmul, compT_tmul]
   rfl

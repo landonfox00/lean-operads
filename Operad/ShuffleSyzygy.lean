@@ -92,7 +92,7 @@ theorem schreyer {β : Type*} [LinearOrder β] (key : X → β) (Q : Submodule K
     intro b hb v hv _
     have hempty : {k | (key (lvl k) : WithTop β) < b} = ∅ := by
       ext k
-      simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       intro hk
       have hmem : lvl k ∈ Finset.univ.filter fun x => (key x : WithTop β) < b := by simp [hk]
       have := Finset.card_pos.2 ⟨lvl k, hmem⟩
@@ -104,7 +104,7 @@ theorem schreyer {β : Type*} [LinearOrder β] (key : X → β) (Q : Submodule K
     by_cases hFe : F = ∅
     · have hempty : {k | (key (lvl k) : WithTop β) < b} = ∅ := by
         ext k
-        simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
         intro hk
         have : lvl k ∈ F := by simp [hF, hk]
         rw [hFe] at this
@@ -425,7 +425,7 @@ include hG in
 /-- **Every leading monomial of a vector of the ideal is the monomial of a leading position.** -/
 lemma exists_lpos {n : ℕ} (v : Mono E n → K) (hv : v ∈ idealOf K R n) (x : Mono E n)
     (hx : letI := keyOrder rk n; IsLeadingOf v x) : ∃ i : LPos L n, i.mono = x := by
-  letI := keyOrder rk n
+  let := keyOrder rk n
   have hlead : IsLeading (idealOf K R n : Set (Mono E n → K)) x := ⟨v, hv, hx⟩
   rw [isLeading_iff_of_supportedOn _ _ (fun x hx => hG.isLeading x hx) (hG.indep n)] at hlead
   obtain ⟨p, s, he, hw⟩ := not_isNormal_iff.1 hlead
@@ -435,7 +435,7 @@ lemma exists_lpos {n : ℕ} (v : Mono E n → K) (hv : v ∈ idealOf K R n) (x :
 lemma mem_span_lrel (r : R) :
     r ∈ Submodule.span K (Set.range fun ℓ : L => lrel hG ℓ.1) := by
   classical
-  letI := keyOrder rk 3
+  let := keyOrder rk 3
   -- generators: the leading relators, twice
   let g : LPos L 3 → (Mono E 3 → K) × R := fun i =>
     ((lrel hG (i.mono.1.windowAt i.path i.side) : Mono E 3 → K),
@@ -520,7 +520,7 @@ lemma syzSpan_le {n : ℕ} : syzSpan D n ≤ Submodule.span K (Set.range (lpair 
 /-- The path-lexicographic key is monotone for the order refining it. -/
 lemma monotone_pathKey (rk : E → ℕ) (n : ℕ) :
     letI := keyOrder rk n; Monotone fun y : Mono E n => pathKey rk n y.1 := by
-  letI := keyOrder rk n
+  let := keyOrder rk n
   intro x y h
   by_contra h'
   exact absurd h (not_le.2 (keyOrder_lt (not_le.1 h')))
@@ -738,7 +738,7 @@ theorem spair_ctx4 (h4 : KillsSyz D 4) {n : ℕ} (M : Mono E n) {q : List Bool}
         exact lpair_fst_low D hG b y hb hyW
       · exact lpair_fst_low D hG a y ha hyW
   -- a standard representation in arity four
-  letI := keyOrder rk 4
+  let := keyOrder rk 4
   obtain ⟨γ, hγ, hγv⟩ := exists_mem_span_fst (fun y : Mono E 4 => pathKey rk 4 y.1)
     (monotone_pathKey rk 4) (idealOf K R 4) (lpair D hG) LPos.mono (lpair_fst_mem D hG)
     (lpair_fst_self D hG) (lpair_fst_low D hG) (fun v hv x hx => exists_lpos hG v hv x hx)
@@ -1027,7 +1027,7 @@ theorem killsSyz_iff_exists_ext {n : ℕ} : KillsSyz D n ↔
     have hx : pairOf D n t.1 p s r ∈ Γ := Submodule.subset_span ⟨t, p, s, he, r, rfl⟩
     have : (⟨substVec K n t.1 p s r, substVec_mem_idealOf K R t he r.2⟩ : idealOf K R n) =
         g ⟨_, hx⟩ := rfl
-    rw [this, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [this, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.quotKerEquivOfSurjective_symm_apply]
     rfl
   · rintro ⟨c, hc⟩ w hw

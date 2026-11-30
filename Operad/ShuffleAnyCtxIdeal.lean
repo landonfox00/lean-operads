@@ -29,7 +29,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -167,7 +167,7 @@ theorem mapDomain_relabelM_mem {C C' : Finset ℕ} (φ : ℕ → ℕ) (hφ : Str
         = (Finsupp.lmapDomain K K (ShuffleBridge.relabelM φ hφ himg)) ∘ₗ
           ((labBasis c hc C).repr : FreeGrL K E (Lab C) →ₗ[K] (SMono T C →₀ K)) :=
       (labBasis c hc C).ext fun m => by
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.repr_self,
           Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
         have h1 : GrOperad.map (R := K) θ (labBasis c hc C m)
             = labBasis c hc C' (ShuffleBridge.relabelM φ hφ himg m) := by

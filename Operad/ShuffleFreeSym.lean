@@ -177,7 +177,7 @@ end PTree
 
 /-! ## The set operad of labelled trees -/
 
-open PTree Sym
+open PTree Operad.Sym
 
 /-- **Labelled trees on `A`**: planar trees whose leaves are the elements of `A`, each once. -/
 @[nolint unusedArguments]
@@ -530,9 +530,9 @@ lemma sorted_comp {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Linear
     exact (Finset.range _).nodup
   have hyR : StrictMonoOn (posR i e) {m | m ∈ (y.1.map opos).leaves} := fun m hm m' hm' h =>
     strictMonoOn_posR he (show m < Fintype.card B by
-      rw [Set.mem_setOf_eq, leaves_map_opos y.2] at hm
+      rw [Set.mem_ofPred_eq, leaves_map_opos y.2] at hm
       exact Finset.mem_range.1 hm) (show m' < Fintype.card B by
-      rw [Set.mem_setOf_eq, leaves_map_opos y.2] at hm'
+      rw [Set.mem_ofPred_eq, leaves_map_opos y.2] at hm'
       exact Finset.mem_range.1 hm') h
   have hsg : ∀ n, sortTree (g n) = graftFam i e (sortTree (y.1.map opos)) n := fun n => by
     simp only [hg, graftFam]
@@ -562,7 +562,7 @@ lemma sorted_comp {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Linear
     · rfl
   have hmono : StrictMonoOn (fun n => (sortTree (g n)).first) {a | a ∈ (x.1.map opos).leaves} := by
     intro n hn n' hn' h
-    rw [Set.mem_setOf_eq, leaves_map_opos x.2, Finset.mem_val, Finset.mem_range] at hn hn'
+    rw [Set.mem_ofPred_eq, leaves_map_opos x.2, Finset.mem_val, Finset.mem_range] at hn hn'
     simp only [hfirst]
     exact strictMonoOn_fL he (sorted y).isShuffle (sorted y).labels_eq hn hn' h
   refine Subtype.ext ?_
@@ -613,7 +613,7 @@ end LT
 
 namespace FreeSet
 
-open PTree LT STree FreeSh
+open PTree Operad.LT STree FreeSh
 
 variable (R : Type u) [CommRing R] (T : ℕ → Type v)
 
@@ -691,7 +691,7 @@ lemma fromSh_toSh (A : Type) [Fintype A] [LinearOrder A] (x : Lin R (FreeSet T) 
 every finite linear order. -/
 noncomputable def shuffleEquiv (A : Type) [Fintype A] [LinearOrder A] :
     Lin R (FreeSet T) A ≃ₗ[R] FreeSh R (SGen T) A :=
-  LinearEquiv.ofLinear ((toSh R T).app A) ((fromSh R T).app A)
+  LinearEquiv.ofLinearMap ((toSh R T).app A) ((fromSh R T).app A)
     (LinearMap.ext fun x => congrArg (fun φ : ShuffleOperadHom R (FreeSh R (SGen T))
       (FreeSh R (SGen T)) => φ.app A x) (toSh_comp_fromSh R))
     (LinearMap.ext fun x => congrArg (fun φ : ShuffleOperadHom R (Shuf (Lin R (FreeSet T)))

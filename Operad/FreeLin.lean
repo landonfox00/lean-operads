@@ -34,7 +34,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## The linearization of a set species -/
 

@@ -32,7 +32,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr DirectSum
+open Operad.Sym GerBV TreeOfArity FreeGr DirectSum
 
 /-! ## Eigenspace decompositions and an acyclicity criterion -/
 
@@ -796,7 +796,7 @@ theorem exists_sub_eq [Algebra ℚ R] (hV0 : ∀ v : V (Fin 0), v = 0)
         u + Cobar.ιL R 𝒞 A ((FreeGrL.ι R V).app A v) = 0)
     (y : CobarGr R 𝒞 A) (hy : (Cobar.d R 𝒞).app A y - δ.app A y = 0) (hcy : c y = 0) :
     ∃ z, (Cobar.d R 𝒞).app A z - δ.app A z = y := by
-  letI := (isInternal_wt (R := R) (V := V) (A := A)).chooseDecomposition
+  let := (isInternal_wt (R := R) (V := V) (A := A)).chooseDecomposition
   exact exists_eq_D_of_weights (fun j => wt R V j A) ((wtΩ R V).app A) ((Cobar.d R 𝒞).app A)
     (hM R V A) (δ.app A) (FreeGrL.secC R (CobarGen R 𝒞) A) c
     (fun _ _ hy => mem_wt.1 hy) (fun _ _ hy => d_mem_wt hV0 hy)
@@ -853,7 +853,7 @@ lemma eq_zero_of_unitsΩ {N : Type*} [AddCommGroup N] [Module R N]
     {Y : CobarGr R 𝒞 A} (hY : Y ∈ unitsΩ R V A) (hφ : φ Y = 0) : Y = 0 := by
   by_cases hA : Nonempty (Unit ≃ A)
   · obtain ⟨e₀⟩ := hA
-    haveI : Unique (Unit ≃ A) := @uniqueOfSubsingleton _ ⟨fun e₁ e₂ => Equiv.ext fun u => by
+    have : Unique (Unit ≃ A) := @uniqueOfSubsingleton _ ⟨fun e₁ e₂ => Equiv.ext fun u => by
       have hA : ∀ a a' : A, a = a' := fun a a' => by
         rw [← e₀.apply_symm_apply a, ← e₀.apply_symm_apply a']
       exact hA _ _⟩ e₀

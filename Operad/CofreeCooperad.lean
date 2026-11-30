@@ -32,7 +32,7 @@ namespace Operad
 
 open scoped TensorProduct
 
-open Sym NSSetOperad
+open Operad.Sym NSSetOperad
 
 /-! ## Cutting planar trees -/
 

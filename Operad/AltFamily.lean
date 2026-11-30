@@ -34,7 +34,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-- **A cooperad of alternating lines**: a coaugmented graded cooperad `C` with an element `ν n`

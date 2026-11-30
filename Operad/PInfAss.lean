@@ -40,7 +40,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV GrEnd
+open Operad.Sym GerBV GrEnd
 open scoped TensorProduct
 
 namespace PInfAss
@@ -309,27 +309,28 @@ theorem term_eq {n l : ℕ} (i : Fin n) (h : (n - 1 + l) + 1 = n + l) (F : EndOp
           * (if t = i then decφ K l (fun t => e (Sum.inr t)) else 1)) • End.cfTuple i G x t := by
     funext t
     rcases lt_trichotomy t i with hlt | heq | hgt
-    · rw [End.twistFn_of_lt _ 1 i t hlt, if_pos hlt, if_neg (ne_of_lt hlt), mul_one,
+    · rw [End.twistFn_of_lt _ 1 i t hlt, ite_eq_left hlt, ite_eq_right (ne_of_lt hlt), mul_one,
         End.cfTuple_of_lt i _ x t hlt, pow_one, LinearMap.neg_apply]
       have h1 := eps_apply_hom (K := K) (hy₀ t)
       rw [End.cfTuple_of_lt i G x t hlt] at h1
       rw [h1, neg_smul, End.cfTuple_of_lt i G x t hlt]
     · subst heq
-      rw [End.twistFn_of_ge _ 1 (t : ℕ) t le_rfl, if_neg (lt_irrefl t), if_pos rfl, one_mul,
+      rw [End.twistFn_of_ge _ 1 (t : ℕ) t le_rfl, ite_eq_right (lt_irrefl t), ite_eq_left rfl,
+          one_mul,
         End.cfTuple_of_eq t _ x t rfl, End.cfTuple_of_eq t G x t rfl, LinearMap.id_apply]
       have h2 : (fun s : Fin l => x ⟨(t : ℕ) + s, by have := s.isLt; have := t.isLt; omega⟩)
           = fun b => x (posEquivF t l (n - 1 + l) h (Sum.inr b)) :=
         funext fun s => congrArg x (Fin.ext (posEquivF_inr t h s).symm)
       rw [h2]
       exact dec_apply_hom hin G
-    · rw [End.twistFn_of_ge _ 1 i t (le_of_lt hgt), if_neg (not_lt.2 (le_of_lt hgt)),
-        if_neg (ne_of_gt hgt), one_mul, one_smul, End.cfTuple_of_gt i _ x t hgt,
+    · rw [End.twistFn_of_ge _ 1 i t (le_of_lt hgt), ite_eq_right (not_lt.2 (le_of_lt hgt)),
+        ite_eq_right (ne_of_gt hgt), one_mul, one_smul, End.cfTuple_of_gt i _ x t hgt,
         End.cfTuple_of_gt i G x t hgt, LinearMap.id_apply]
   have hprod : ∏ t : Fin n, ((if t < i then -σ K (slot i l.bodd e t) else 1)
       * (if t = i then decφ K l (fun t => e (Sum.inr t)) else 1))
       = (∏ t : Fin n, if t < i then -σ K (slot i l.bodd e t) else 1)
         * decφ K l (fun t => e (Sum.inr t)) := by
-    rw [Finset.prod_mul_distrib, Finset.prod_ite_eq' Finset.univ i, if_pos (Finset.mem_univ i)]
+    rw [Finset.prod_mul_distrib, Finset.prod_ite_eq' Finset.univ i, ite_eq_left (Finset.mem_univ i)]
   have hsign := sign_core K i h e
   have hce : (fun k => e ((posEquivF i l (n - 1 + l) h).symm k)) = c := by
     rw [he]
@@ -448,12 +449,12 @@ theorem sv_star (f g : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V)))
   have hodd : ∀ (B : Type) [Fintype B] [DecidableEq B], ConvOp.IsParC true (g.1 B) :=
     fun B _ _ => ConvOp.parC_eq_self_iff.1 (hg B)
   refine ext_hom fun c x hx => ?_
-  rw [NOrd.star_std f g hodd (n + 1) n.succ_pos, sv_sum, MultilinearMap.sum_apply,
-    dec_apply_hom hx, AInf.tstar_apply, MultilinearMap.sum_apply, Finset.smul_sum, NOrd.idx,
+  rw [NOrd.star_std f g hodd (n + 1) n.succ_pos, sv_sum, sum_apply,
+    dec_apply_hom hx, AInf.tstar_apply, sum_apply, Finset.smul_sum, NOrd.idx,
     Finset.sum_filter, Finset.sum_product]
   refine Finset.sum_congr rfl fun j hj => ?_
   have hjn : j ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
-  rw [End.kstar, AInf.acast_sum, MultilinearMap.sum_apply, Finset.smul_sum,
+  rw [End.kstar, AInf.acast_sum, sum_apply, Finset.smul_sum,
     ← Finset.sum_filter,
     show (Finset.range (n + 1)).filter (fun i => i ≤ j) = Finset.range (j + 1) from by
       ext i
@@ -462,7 +463,7 @@ theorem sv_star (f g : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V)))
     Finset.sum_range]
   refine Finset.sum_congr rfl fun i _ => ?_
   have hi : (i : ℕ) ≤ j ∧ j < n + 1 := ⟨Nat.lt_succ_iff.1 i.isLt, by omega⟩
-  rw [NOrd.plTN, dif_pos hi]
+  rw [NOrd.plTN, dite_eq_left hi]
   exact sv_plT f g j (n - j) i (parML_famOf hg _) (by omega) _ _ hx
 
 end Star
@@ -609,7 +610,7 @@ theorem star_dInv_left (g : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V)))
   have hodd : ∀ (B : Type) [Fintype B] [DecidableEq B], ConvOp.IsParC true (g.1 B) :=
     fun B _ _ => ConvOp.parC_eq_self_iff.1 (hg B)
   rw [NOrd.star_std (dInv K V) g hodd (n + 1) n.succ_pos, Finset.sum_eq_single (0, 0)]
-  · rw [NOrd.plTN, dif_pos ⟨le_rfl, n.succ_pos⟩,
+  · rw [NOrd.plTN, dite_eq_left ⟨le_rfl, n.succ_pos⟩,
       plT_eq (dInv K V) g 0 n _ (show n + 1 - 0 = n + 1 from rfl), famOf_dInv_zero,
       lcomp_eq_planar (EndGr.dE K V) (by omega) (famOf g n)]
     have hs : σ K ((n + 1 + 1).bodd && (0 + 1 + ((⟨0, Nat.lt_succ_of_le le_rfl⟩ : Fin (0 + 1)) : ℕ)
@@ -625,7 +626,7 @@ theorem star_dInv_left (g : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V)))
       simp only at hij h0
       subst h0
       rw [Nat.le_zero.1 hij])
-    rw [NOrd.plTN, dif_pos ⟨hij, hjn⟩,
+    rw [NOrd.plTN, dite_eq_left ⟨hij, hjn⟩,
       plT_eq (dInv K V) g j (n - j) _ (show n + 1 - j = n - j + 1 by simp only at hjn; omega),
       famOf_dInv_ne hj, LinearMap.map_zero₂, map_zero, smul_zero]
   · intro h
@@ -651,7 +652,7 @@ theorem star_dInv_right (f : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V))) (n
       Finset.sum_range, Finset.smul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     have hi : (i : ℕ) ≤ n ∧ n < n + 1 := ⟨Nat.lt_succ_iff.1 i.isLt, Nat.lt_succ_self n⟩
-    rw [NOrd.plTN, dif_pos hi,
+    rw [NOrd.plTN, dite_eq_left hi,
       plT_eq f (dInv K V) n 0 _ (show n + 1 - n = 0 + 1 by omega), famOf_dInv_zero,
       show ((0 : ℕ) + 1 + 1).bodd = false from rfl, Bool.false_and, σ_false, one_mul,
       rcomp_eq_planar (EndGr.dE K V) i rfl (famOf f n)]
@@ -660,7 +661,7 @@ theorem star_dInv_right (f : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V))) (n
     have hjn' : j < n := lt_of_le_of_ne (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)) hjn
     refine Finset.sum_eq_zero fun i _ => ?_
     split_ifs with hij
-    · rw [NOrd.plTN, dif_pos ⟨hij, by omega⟩,
+    · rw [NOrd.plTN, dite_eq_left ⟨hij, by omega⟩,
         plT_eq f (dInv K V) j (n - j) _ (show n + 1 - j = n - j + 1 by omega),
         famOf_dInv_ne (by omega), map_zero, map_zero, smul_zero]
     · rfl

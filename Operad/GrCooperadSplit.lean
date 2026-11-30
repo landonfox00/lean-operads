@@ -19,7 +19,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace GrCooperad
@@ -69,7 +69,7 @@ lemma lid_counit_decomp (i : A) (hA : ∀ a : A, a = i) (x : K (Without A i ⊕ 
     exact h
   have hcl := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := K) (B := B))
     (SymSpecies.map (R := R) (leftUnitEquiv B) (SymSpecies.map (R := R) σ.symm x))
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, SymSpecies.map_symm_map,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, SymSpecies.map_symm_map,
     LinearMap.id_apply] at hcl
   refine Eq.trans ?_ ((SymSpecies.map_trans (R := R) σ.symm (leftUnitEquiv B) x).trans
     hcl.symm).symm
@@ -100,7 +100,7 @@ lemma rid_counit_decomp (i : A) (j : B) (hB : ∀ b : B, b = j) (x : K (Without 
     exact h
   have hcl := LinearMap.congr_fun (GrCooperad.counit_right (R := R) (C := K) i)
     (SymSpecies.map (R := R) (rightUnitEquiv i) (SymSpecies.map (R := R) σ.symm x))
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, SymSpecies.map_symm_map,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, SymSpecies.map_symm_map,
     LinearMap.id_apply] at hcl
   refine Eq.trans ?_ ((SymSpecies.map_trans (R := R) σ.symm (rightUnitEquiv i) x).trans
     hcl.symm).symm

@@ -28,7 +28,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Generated shuffle ideals -/
 

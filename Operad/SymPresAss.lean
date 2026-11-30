@@ -31,7 +31,7 @@ namespace Operad
 
 namespace SymPresAss
 
-open Sym SymPresB AssShGen
+open Operad.Sym SymPresB AssShGen
 
 variable (K : Type u) [Field K]
 

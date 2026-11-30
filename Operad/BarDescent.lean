@@ -18,7 +18,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity
+open Operad.Sym GerBV TreeOfArity
 open scoped TensorProduct
 
 namespace FreeGr

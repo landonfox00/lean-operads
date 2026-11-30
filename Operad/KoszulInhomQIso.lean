@@ -30,7 +30,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 /-! ## Homology: a criterion for a quasi-isomorphism onto a module with zero differential -/

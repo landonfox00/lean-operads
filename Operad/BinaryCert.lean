@@ -29,7 +29,7 @@ universe u v
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 namespace FreeBin
 

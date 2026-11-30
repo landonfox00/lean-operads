@@ -216,7 +216,7 @@ end Sym.LinOrd
 
 namespace AssShGen
 
-open Sym FreeBin PoisDim
+open Operad.Sym FreeBin PoisDim
 
 variable (K : Type u) [Field K]
 

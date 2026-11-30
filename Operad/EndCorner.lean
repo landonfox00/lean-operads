@@ -29,7 +29,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV GrEnd
+open Operad.Sym GerBV GrEnd
 
 /-! ## Conjugating multilinear maps -/
 
@@ -109,7 +109,7 @@ lemma ip_parML (hi : IsEvenLin i) (hp : IsEvenLin p) {g : EndOp R V B}
     (hg : ∀ y, i (p (g y)) = g y) (q : Bool) (y : B → V) :
     i (p (parML R V q g y)) = parML R V q g y := by
   simp only [parML, LinearMap.coe_sum, Finset.sum_apply, LinearMap.comp_apply,
-    MultilinearMap.sum_apply, out_apply, inp_apply, map_sum, hp _, hi _, hg]
+    sum_apply, out_apply, inp_apply, map_sum, hp _, hi _, hg]
 
 /-- **Conjugation commutes with the Koszul composite** when it does with the composites of the
 homogeneous components. -/
@@ -217,7 +217,7 @@ lemma compL_dML_right (a : A) (f : EndOp R V A) :
       i_feed, r.d_i]
 
 lemma parML_false_dML : parML R V false (dML R V) = 0 := by
-  rw [← parML_dML, parML_parML, if_neg (by decide)]
+  rw [← parML_dML, parML_parML, ite_eq_right (by decide)]
 
 lemma conjE_comp_dE_left (G : EndGr R V B) :
     conjE r _ (GrOperad.comp (R := R) () (dE R V) G)
@@ -297,7 +297,7 @@ lemma rcomp_fam_apply (D X : EndGr R V Unit) (u : Unit) (y : Unit → V) :
   cases u
   rw [GrOperad.rcomp_apply]
   show (mapE (rightUnitEquiv ()) (compE () X D)).fam LinOrd.one y = _
-  haveI : Subsingleton (Without Unit () ⊕ Unit) := ⟨fun a b => by
+  have : Subsingleton (Without Unit () ⊕ Unit) := ⟨fun a b => by
     rcases a with ⟨u, hu⟩ | a
     · exact absurd (Subsingleton.elim u ()) hu
     rcases b with ⟨v, hv⟩ | b
@@ -483,7 +483,7 @@ lemma d_unE_fam_apply (g : V →ₗ[R] V) (b : Bool)
     (DGOperad.d (R := R) (unE g)).fam LinOrd.one y
       = DGSuperMod.d (R := R) (g (y ())) - σ R b • g (DGSuperMod.d (R := R) (y ())) := by
   rw [d_eq, GrOperad.innerL_apply, Fintype.sum_unique, GrOperad.tw_hom true hg, map_smul,
-    sub_fam', smul_fam, MultilinearMap.sub_apply, MultilinearMap.smul_apply, lcomp_fam_apply,
+    sub_fam', smul_fam, sub_apply, smul_apply, lcomp_fam_apply,
     rcomp_fam_apply, dE_fam_apply, unE_fam_apply, unE_fam_apply, dE_fam_apply, Bool.true_and]
 
 variable (h : V →ₗ[R] V)
@@ -508,12 +508,12 @@ noncomputable def retractE : OpRetract R (EndGr R V) where
         rw [Bool.xor_false]
         show r.i (r.p (SuperMod.pr (R := R) c x)) = SuperMod.pr (R := R) c (r.i (r.p x))
         rw [r.p_even, r.i_even]
-    rw [eE_eq, d_unE_fam_apply _ false he, zero_fam, MultilinearMap.zero_apply, σ_false,
+    rw [eE_eq, d_unE_fam_apply _ false he, zero_fam, zero_apply, σ_false,
       one_smul, LinearMap.comp_apply, LinearMap.comp_apply, r.d_i, r.d_p, sub_self])
   dh := ext LinOrd.one (MultilinearMap.ext fun y => by
     have hh : GrOperad.par (R := R) true (unE h) = unE h :=
       par_unE _ true fun c x => by rw [Bool.xor_true]; exact h_odd c x
-    rw [d_unE_fam_apply _ true hh, sub_fam', MultilinearMap.sub_apply, eE_fam_apply,
+    rw [d_unE_fam_apply _ true hh, sub_fam', sub_apply, eE_fam_apply,
       σ_true, neg_one_smul, sub_neg_eq_add, hdh]
     rfl)
 
@@ -614,7 +614,7 @@ noncomputable def liftPos (α : TwistingDG R C (EndGr R V))
       ConvOp.toLin (α.1.1 A) x ∈ (posE R V).sub A := fun A _ _ x => by
     by_cases hA : Nonempty A
     · exact Or.inl hA
-    · haveI : IsEmpty A := not_nonempty_iff.1 hA
+    · have : IsEmpty A := not_nonempty_iff.1 hA
       exact Or.inr (hα0 A x)
   let αP : GrOperad.Inv R (ConvOp R C (posE R V).Op) :=
     ⟨fun A _ _ => ConvOp.of ((ConvOp.toLin (α.1.1 A)).codRestrict _ (hpos A)),

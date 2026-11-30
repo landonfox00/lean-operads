@@ -32,7 +32,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 namespace GrOperad
 
@@ -345,7 +345,7 @@ lemma dE_comp_dE : GrOperad.comp (R := R) () (dE R V) (dE R V) = 0 := by
   simp only [ht]
   rw [← map_sum, hs]
   refine MultilinearMap.ext fun x => ?_
-  rw [compL_apply, dML_apply, feed_self, dML_apply, DGSuperMod.d_d, MultilinearMap.zero_apply]
+  rw [compL_apply, dML_apply, feed_self, dML_apply, DGSuperMod.d_d, zero_apply]
 
 variable (R V) in
 /-- **The graded endomorphism operad of a dg super module is a dg operad**, the differential

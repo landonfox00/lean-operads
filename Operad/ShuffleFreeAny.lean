@@ -156,7 +156,8 @@ def graftFam (t : STree E) (n : ℕ) : STree E :=
 
 variable {i e}
 
-lemma graftFam_opos (t : STree E) : graftFam i e t (opos i) = t.relabel (posR i e) := ite_eq_left rfl
+lemma graftFam_opos (t : STree E) : graftFam i e t (opos i) = t.relabel (posR i e) :=
+  ite_eq_left rfl
 
 lemma graftFam_ne (t : STree E) (a : A) (ha : a ≠ i) :
     graftFam i e t (opos a) = leaf (opos (e (Sum.inl ⟨a, ha⟩))) := by
@@ -182,7 +183,7 @@ lemma isShuffle_graftFam {t : STree E} (ht : t.IsShuffle)
   unfold graftFam
   split_ifs
   · refine isShuffle_relabel ht fun m hm m' hm' hmm' => ?_
-    simp only [Set.mem_setOf_eq, htl, Finset.mem_val, Finset.mem_range] at hm hm'
+    simp only [Set.mem_ofPred_eq, htl, Finset.mem_val, Finset.mem_range] at hm hm'
     exact strictMonoOn_posR he hm hm' hmm'
   · exact isShuffle_leaf _
 
@@ -235,7 +236,7 @@ lemma isShuffle_graft {s t : STree E} (hs : s.IsShuffle) (hsl : s.labels = (Fins
     (Fintype.card A)).val) (ht : t.IsShuffle) (htl : t.labels = (Finset.range
     (Fintype.card B)).val) : (s.subst (graftFam i e t)).IsShuffle :=
   isShuffle_subst hs (fun n _ => isShuffle_graftFam he ht htl n) fun n hn n' hn' hnn' => by
-    simp only [Set.mem_setOf_eq, hsl, Finset.mem_val, Finset.mem_range] at hn hn'
+    simp only [Set.mem_ofPred_eq, hsl, Finset.mem_val, Finset.mem_range] at hn hn'
     exact strictMonoOn_graftFam he ht htl hn hn' hnn'
 
 omit he in

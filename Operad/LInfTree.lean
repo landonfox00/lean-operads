@@ -354,10 +354,10 @@ lemma tree_eq (S : Finset α) :
 
 lemma tree_of_card_le_one {S : Finset α} (hS : S.card ≤ 1) :
     tree μ e h p v S = ∑ a ∈ S, e (v a) := by
-  rw [tree_eq, if_pos hS]
+  rw [tree_eq, ite_eq_left hS]
 
 lemma tree_of_one_lt {S : Finset α} (hS : 1 < S.card) : tree μ e h p v S = h (lam μ e h p v S) := by
-  rw [tree_eq, if_neg (by omega)]
+  rw [tree_eq, ite_eq_right (by omega)]
 
 @[simp] lemma tree_singleton (a : α) : tree μ e h p v {a} = e (v a) := by
   rw [tree_of_card_le_one μ e h p v (by simp), Finset.sum_singleton]
@@ -638,7 +638,8 @@ lemma ks_swap (haa : a < a') (hadj : ∀ z, ¬ (a < z ∧ z < a')) (p : α → B
   · by_cases h2 : x = a ∧ y = a'
     · obtain ⟨hx1, hy1⟩ := h2
       rw [hx1, hy1, Equiv.swap_apply_left, Equiv.swap_apply_right, ite_eq_right (lt_asymm haa),
-        ite_eq_left haa, ite_eq_right (fun h => haa.ne h.1), ite_eq_left ⟨rfl, rfl⟩, Bool.and_comm (p a')]
+        ite_eq_left haa, ite_eq_right (fun h => haa.ne h.1), ite_eq_left ⟨rfl, rfl⟩,
+        Bool.and_comm (p a')]
       simp only [one_mul]
       rw [LInf.σ_mul_self]
     · have hiff := swap_lt_swap_iff haa hadj h1 h2

@@ -199,7 +199,7 @@ lemma jac_two_three (d : End R V 1) (b : End R V 2) (p : Fin 3 → Bool) (v : Fi
         (two d b ({i} : Finset (Fin 3)).card (restr v {i})) (restr v ({i} : Finset (Fin 3))ᶜ))
         = 0 := fun i => by
     rw [term_eq _ v {i} (k := 1) (m := 2) (Finset.card_singleton i)
-      (by rw [Finset.card_compl, Finset.card_singleton]; rfl), h3, MultilinearMap.zero_apply,
+      (by rw [Finset.card_compl, Finset.card_singleton]; rfl), h3, zero_apply,
       smul_zero]
   rw [jac, hS, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
@@ -209,7 +209,7 @@ lemma jac_two_three (d : End R V 1) (b : End R V 2) (p : Fin 3 → Bool) (v : Fi
     term_eq _ v {0, 2} (k := 2) (m := 1) (by decide) (by decide),
     term_eq _ v {1, 2} (k := 2) (m := 1) (by decide) (by decide),
     term_eq _ v Finset.univ (k := 3) (m := 0) (by decide) (by decide),
-    two_of_ge d b (le_refl 3), MultilinearMap.zero_apply, two_zero_add,
+    two_of_ge d b (le_refl 3), zero_apply, two_zero_add,
     MultilinearMap.map_coord_zero d 0 (Fin.cons_zero _ _), smul_zero, add_zero, two_one_add]
   have h01 : usgn p ({0, 1} : Finset (Fin 3)) = (1 : R) := by
     rw [usgn, Finset.prod_pair (by decide),
@@ -245,9 +245,9 @@ lemma jac_two_of_ge (d : End R V 1) (b : End R V 2) {n : ℕ} (hn : 4 ≤ n) (p 
     rw [Fintype.card_fin] at this
     omega
   by_cases hS : 3 ≤ S.card
-  · rw [two_of_ge d b hS, MultilinearMap.zero_apply,
+  · rw [two_of_ge d b hS, zero_apply,
       MultilinearMap.map_coord_zero _ 0 (Fin.cons_zero _ _), smul_zero]
-  · rw [two_of_ge d b (show 3 ≤ Sᶜ.card + 1 by omega), MultilinearMap.zero_apply, smul_zero]
+  · rw [two_of_ge d b (show 3 ≤ Sᶜ.card + 1 by omega), zero_apply, smul_zero]
 
 lemma jac_zero (ℓ : LFam R V) (p : Fin 0 → Bool) (v : Fin 0 → V) : jac ℓ p v = 0 := by
   refine Finset.sum_eq_zero fun S hS => ?_
@@ -347,7 +347,7 @@ theorem isLInf_two_iff (d : End R V 1) (b : End R V 2) :
         exact hsymm (p 0) (p 1) (v 0) (v 1) (hv 0) (hv 1)
       | k + 3 =>
         intro p v hv i hi
-        rw [two_of_ge d b (by omega), MultilinearMap.zero_apply, MultilinearMap.zero_apply,
+        rw [two_of_ge d b (by omega), zero_apply, zero_apply,
           smul_zero]
     · match n with
       | 0 => exact fun p v _ => jac_zero _ p v
@@ -496,7 +496,7 @@ theorem isLInf_of_dgLie (hε : ∀ x, ε (ε x) = x) {d : End R V 1} {β : End R
     simp only [shiftb_apply, ex, ey, two_smul_left, exy, exz, eyz, smul_smul]
     cases p <;> cases q <;> cases r <;>
       simp only [σ, Bool.not_false, Bool.not_true, Bool.xor_false, Bool.xor_true,
-        Bool.and_false, Bool.and_true, Bool.xor_self, if_true, if_false,
+        Bool.and_false, Bool.and_true, Bool.xor_self, ite_true, ite_false,
         Bool.false_eq_true] at hJ ⊢ <;>
       first
       | linear_combination (norm := module) hJ

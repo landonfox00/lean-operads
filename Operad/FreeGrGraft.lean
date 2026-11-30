@@ -24,7 +24,7 @@ universe u v
 
 namespace Operad
 
-open Function Sym GerBV GrComposite
+open Function Operad.Sym GerBV GrComposite
 
 variable {R : Type u} [CommRing R]
   {W : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
@@ -127,7 +127,7 @@ lemma graft_root_comp {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [Deci
     LinearMap.smul_apply, comp_unitL, secC_apply, unitCoeffL_comp]
   by_cases hA : Nonempty (Unit ≃ A)
   · obtain ⟨e⟩ := hA
-    haveI : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
+    have : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
       rw [← e.apply_symm_apply (e₁ u), ← e.apply_symm_apply (e₂ u)]⟩
     rw [lact_eq (aug R W) i x e, map_smul, graft_map, hy, secC_apply, Fintype.sum_subsingleton _ e,
       map_sub, map_smul, map_unitL, aug_u, smul_sub, smul_smul, mul_comm]
@@ -180,7 +180,8 @@ noncomputable def graftSub : GrSuboperad R (FreeGrL R W) where
     cases b
     · rw [GrOperad.par_one, root_one, map_zero, ← GrOperad.map_refl (R := R)
         (GrOperad.one (R := R) (P := FreeGrL R W)), secC_unit]
-    · rw [← GrOperad.par_one (R := R) (P := FreeGrL R W), GrOperad.par_par, ite_eq_right (by decide),
+    · rw [← GrOperad.par_one (R := R) (P := FreeGrL R W), GrOperad.par_par,
+        ite_eq_right (by decide),
         map_zero, map_zero, map_zero]
   comp_mem := by
     intro A B _ _ _ _ i x y hx hy

@@ -30,7 +30,7 @@ namespace Operad
 
 namespace PoisDim
 
-open MvPolynomial KK Sym SetOperad FreeBin
+open MvPolynomial KK Operad.Sym SetOperad FreeBin
 
 variable (K : Type u) [Field K]
 

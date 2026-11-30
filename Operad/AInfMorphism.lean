@@ -114,7 +114,7 @@ def comp (q : MSer R W X) (p : MSer R V W) : MSer R V X :=
 
 lemma comp_apply (q : MSer R W X) (p : MSer R V W) (n : ℕ) (v : Fin n → V) :
     comp q p n v = ∑ c : Composition n, q c.length (applyComp p c v) := by
-  simp [comp, MultilinearMap.sum_apply]
+  simp [comp, sum_apply]
 
 /-- **Composition of multilinear series is associative.** -/
 theorem comp_assoc (r : MSer R X Y) (q : MSer R W X) (p : MSer R V W) :
@@ -249,7 +249,7 @@ lemma hatFn_of_gt {n : ℕ} {s t : Fin n} (h : s < t) : hatFn εV s t = LinearMa
 
 lemma hat_apply (f : MSer R V W) (n : ℕ) (v : Fin n → V × V) :
     hat εV f n v = (f n fun t => (v t).1, ∑ s : Fin n, f n fun t => hatFn εV s t (v t)) := by
-  simp [hat, MultilinearMap.sum_apply]
+  simp [hat, sum_apply]
 
 variable (εW : W →ₗ[R] W)
 

@@ -30,7 +30,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace ShuffleAnySym
 

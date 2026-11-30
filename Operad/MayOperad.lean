@@ -39,7 +39,7 @@ set_option synthInstance.maxSize 1024
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 namespace May
 

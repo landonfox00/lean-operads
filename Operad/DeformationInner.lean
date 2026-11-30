@@ -40,7 +40,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## The inner derivation of an operation of either parity -/
@@ -284,7 +284,7 @@ noncomputable def ofUnit (θ : P Unit) : Inv R P :=
     show map (R := R) e (ofUnitF R θ A) = ofUnitF R θ B
     by_cases h : Fintype.card A = 1
     · have h' : Fintype.card B = 1 := hc ▸ h
-      haveI : Subsingleton B := Fintype.card_le_one_iff_subsingleton.1 h'.le
+      have : Subsingleton B := Fintype.card_le_one_iff_subsingleton.1 h'.le
       rw [ofUnitF_pos θ h, ofUnitF_pos θ h', ← map_trans]
       exact congrArg (fun e' => map (R := R) e' θ) (Equiv.ext fun _ => Subsingleton.elim _ _)
     · have h' : Fintype.card B ≠ 1 := fun hB => h (hc.trans hB)
@@ -384,7 +384,7 @@ theorem lcomp_unitC (θ : P Unit) (g : ConvOp R C P B) :
   apply ConvOp.ext
   intro x
   have hc := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := C) (B := B)) x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at hc
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at hc
   have hk : kap (unitC R C θ) g = TensorProduct.map (toLin (unitC R C θ)) (toLin g) := by
     simp only [kap, unitC_comp_tw, Fintype.sum_bool, ← TensorProduct.map_add_right, ← toLin_add,
       add_comm (parC true g), parC_add]
@@ -418,7 +418,7 @@ theorem rcomp_unitC {p : Bool} {θ : P Unit} (hθ : GrOperad.par (R := R) p θ =
   apply ConvOp.ext
   intro x
   have hc := LinearMap.congr_fun (GrCooperad.counit_right (R := R) (C := C) a) x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at hc
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at hc
   have key : ∀ t, GrOperad.map (R := R) (rightUnitEquiv a)
       (mu a (TensorProduct.map (toLin f ∘ₗ GrSpecies.tw (R := R) p) (toLin (unitC R C θ)) t))
       = GrOperad.rcomp R θ a (toLin f (GrSpecies.tw (R := R) p

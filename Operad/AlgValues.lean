@@ -17,7 +17,7 @@ namespace Operad
 
 namespace AlgVal
 
-open Sym GrEnd EndGr GerDim
+open Operad.Sym GrEnd EndGr GerDim
 
 variable {K : Type u} [Field K] {T : ℕ → Type} {gp : ∀ k, T k → Bool}
   {r : ∀ n : ℕ, Set (FreeGr K gp (Fin n))}

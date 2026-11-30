@@ -61,7 +61,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV GrComposite
+open Function Operad.Sym GerBV GrComposite
 
 /-- **The leaves `Y`**, as a type: a finite linear order. -/
 abbrev Lab (Y : Finset ℕ) : Type := {x // x ∈ Y}
@@ -1145,7 +1145,7 @@ lemma posEquiv_apply (A : Type) [Fintype A] [LinearOrder A] (a : A) :
 /-- Relabelling, as a linear equivalence. -/
 noncomputable def mapLEquiv {A A' : Type} [Fintype A] [DecidableEq A] [Fintype A']
     [DecidableEq A'] (e : A ≃ A') : FreeGrL R W A ≃ₗ[R] FreeGrL R W A' :=
-  LinearEquiv.ofLinear (GrOperad.map (R := R) e) (GrOperad.map (R := R) e.symm)
+  LinearEquiv.ofLinearMap (GrOperad.map (R := R) e) (GrOperad.map (R := R) e.symm)
     (LinearMap.ext fun x => by
       rw [LinearMap.comp_apply, ← GrOperad.map_trans, Equiv.symm_trans_self, GrOperad.map_refl]
       rfl)
@@ -1164,7 +1164,7 @@ include hb
 dual to them (`FreeGrL.shCoord_shEv`). -/
 theorem linearIndependent_shEv (Y : Finset ℕ) :
     LinearIndependent R (fun t : SMono B Y => shEv b t.1 Y t.2.2) := by
-  haveI : DecidableEq (STree B) := Classical.decEq _
+  have : DecidableEq (STree B) := Classical.decEq _
   refine linearIndependent_iff'.2 fun s g hg t ht => ?_
   have h0 := congrArg (shCoord b p t.1 Y t.2.2) hg
   rw [map_sum, map_zero] at h0

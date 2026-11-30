@@ -40,7 +40,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 /-! ## Composite orders -/
@@ -261,7 +261,8 @@ theorem euler_eq (y : 𝒞 X) : euler R V X y = (wtD R V).app X y - secC R V X y
   rw [euler_proj_bas, wtD_proj_bas, secC_proj_bas]
   by_cases ht : (treeOf t).isLeaf = false
   · have h1 := Tree.one_le_weight ht
-    rw [ite_eq_left ht, ← Nat.cast_smul_eq_nsmul R, Nat.cast_sub h1, Nat.cast_one, sub_smul, one_smul]
+    rw [ite_eq_left ht, ← Nat.cast_smul_eq_nsmul R, Nat.cast_sub h1, Nat.cast_one, sub_smul,
+        one_smul]
   · rw [ite_eq_right ht, Tree.eq_leaf_of_isLeaf (Bool.eq_true_of_not_eq_false ht), Tree.weight_leaf,
       Nat.zero_sub, zero_smul, Nat.cast_zero, zero_smul, sub_zero]
 

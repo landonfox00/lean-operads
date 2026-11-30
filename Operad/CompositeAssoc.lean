@@ -432,9 +432,9 @@ theorem assocInvApp_assocApp (z : Composite R (Composite R M N) L S) :
       rw [LinearMap.comp_apply, assocApp_mk, LinearMap.id_apply]
       show assocInvApp S (assocLin h.B h.e h.m h.y) = mkM h h.m
       induction h.m using induction_on with
-      | h0 => simp only [map_zero, MultilinearMap.zero_apply]
-      | hadd x y hx hy => simp only [map_add, MultilinearMap.add_apply, hx, hy]
-      | hsmul c x hx => simp only [map_smul, MultilinearMap.smul_apply, hx]
+      | h0 => simp only [map_zero, zero_apply]
+      | hadd x y hx hy => simp only [map_add, add_apply, hx, hy]
+      | hsmul c x hx => simp only [map_smul, smul_apply, hx]
       | hmk k =>
         rw [assocLin_mk, assocInvApp_mk, phiML_mk, mkM_apply]
         have hk : (mk R k : Composite R M N h.A)
@@ -474,7 +474,7 @@ theorem assocApp_assocInvApp (z : Composite R M (Composite R N L) S) :
 /-- **The associator `(M ∘ N) ∘ L ≅ M ∘ (N ∘ L)`**, as a linear equivalence in each arity. -/
 noncomputable def assocEquiv (S : Type) [Fintype S] [DecidableEq S] :
     Composite R (Composite R M N) L S ≃ₗ[R] Composite R M (Composite R N L) S :=
-  LinearEquiv.ofLinear (assocApp S) (assocInvApp S) (LinearMap.ext assocApp_assocInvApp)
+  LinearEquiv.ofLinearMap (assocApp S) (assocInvApp S) (LinearMap.ext assocApp_assocInvApp)
     (LinearMap.ext assocInvApp_assocApp)
 
 @[simp] lemma assocEquiv_apply (z : Composite R (Composite R M N) L S) :

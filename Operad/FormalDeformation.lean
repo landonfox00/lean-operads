@@ -35,7 +35,7 @@ universe u v
 
 namespace Operad
 
-open Sym Finset
+open Operad.Sym Finset
 
 /-! ## Regrouping sums over antidiagonals -/
 

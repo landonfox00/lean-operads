@@ -135,7 +135,7 @@ variable (K) in
 /-- **The rescaling of the functions on the monomials**, as a linear equivalence. -/
 noncomputable def scaleMonoEquiv (l : E → K) (hl : ∀ e, l e ≠ 0) (n : ℕ) :
     (Mono E n → K) ≃ₗ[K] (Mono E n → K) :=
-  LinearEquiv.ofLinear (scaleMono K l n) (scaleMono K l⁻¹ n)
+  LinearEquiv.ofLinearMap (scaleMono K l n) (scaleMono K l⁻¹ n)
     (LinearMap.ext fun x => by
       rw [LinearMap.comp_apply, scaleMono_scaleMono,
         show l * l⁻¹ = 1 from funext fun e => mul_inv_cancel₀ (hl e), scaleMono_one,
@@ -525,7 +525,7 @@ theorem full_eq_image {n : ℕ} (hn : 1 ≤ n) :
     {m | m ∈ monomials (E := ComGen 2) n ∧ ShuffleBar.IsFull leads m} =
       lcombOf '' {l | l.Perm (List.range' 1 (n - 1))} := by
   ext m
-  simp only [Set.mem_setOf_eq, Set.mem_image, mem_monomials, isFull_iff_windows]
+  simp only [Set.mem_ofPred_eq, Set.mem_image, mem_monomials, isFull_iff_windows]
   constructor
   · rintro ⟨⟨hs, hl⟩, hw⟩
     obtain ⟨a, l', rfl⟩ := exists_leftComb m (isLeftCombShape_of_windows_mem leads_rcomb m hs hw)

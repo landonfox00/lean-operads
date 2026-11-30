@@ -24,7 +24,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity
+open Operad.Sym GerBV TreeOfArity
 open scoped TensorProduct
 
 namespace Tree
@@ -400,7 +400,7 @@ lemma eq_of_isLeaf {x y : Reg (TreeOfArity T) A} (hx : (treeOf x).isLeaf = true)
     (hy : (treeOf y).isLeaf = true) : x = y := by
   have h1 := treeOf_arity x
   rw [Tree.eq_leaf_of_isLeaf hx, Tree.arity_leaf, x.2.2] at h1
-  haveI : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 h1.symm.le
+  have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 h1.symm.le
   exact reg_ext (LinOrd.eq_of_subsingleton _ _)
     ((Tree.eq_leaf_of_isLeaf hx).trans (Tree.eq_leaf_of_isLeaf hy).symm)
 

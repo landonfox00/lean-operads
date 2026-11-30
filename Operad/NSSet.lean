@@ -229,7 +229,7 @@ noncomputable instance instNSOperadLinNS (R : Type u) [CommRing R] (S : ℕ → 
 
 namespace SetOperad
 
-open Sym
+open Operad.Sym
 
 variable {S : (A : Type) → [Fintype A] → [DecidableEq A] → Type v} [SetOperad S]
 

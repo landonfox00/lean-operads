@@ -243,27 +243,29 @@ lemma sum_ends (μ : End R V 2) {p q A : ℕ} (hp : 0 < p) (hA0 : 0 < A) (hA : A
   have f0 : s 0 • μ ![if (0 : ℕ) = 0 then a else if (0 : ℕ) = p then b else 0,
       if A - 0 = 0 then G0 0 else if A - 0 = q then Gq 0 else 0]
       = if q = A then s 0 • μ ![a, Gq 0] else 0 := by
-    rw [if_pos rfl, Nat.sub_zero, if_neg hA0.ne']
+    rw [ite_eq_left rfl, Nat.sub_zero, ite_eq_right hA0.ne']
     by_cases hq : q = A
-    · rw [if_pos hq.symm, if_pos hq]
-    · rw [if_neg (Ne.symm hq), if_neg hq, z2, smul_zero]
+    · rw [ite_eq_left hq.symm, ite_eq_left hq]
+    · rw [ite_eq_right (Ne.symm hq), ite_eq_right hq, z2, smul_zero]
   have hrest : ∀ i ∈ Finset.range (A + 1), i ≠ 0 ∧ i ≠ p →
       s i • μ ![if i = 0 then a else if i = p then b else 0,
         if A - i = 0 then G0 i else if A - i = q then Gq i else 0] = 0 := by
     intro i _ hi
-    rw [if_neg hi.1, if_neg hi.2, z1, smul_zero]
+    rw [ite_eq_right hi.1, ite_eq_right hi.2, z1, smul_zero]
   rcases Nat.lt_or_ge A p with hlt | hge
   · rw [Finset.sum_eq_single 0 (fun i hi hi0 => hrest i hi ⟨hi0, by
       rw [Finset.mem_range] at hi
-      omega⟩) (fun h => absurd (Finset.mem_range.2 (by omega)) h), f0, if_neg (show p ≠ A by omega),
+      omega⟩) (fun h => absurd (Finset.mem_range.2 (by omega)) h), f0,
+      ite_eq_right (show p ≠ A by omega),
       zero_add]
   · rw [Finset.sum_eq_add 0 p hp.ne hrest (fun h => absurd (Finset.mem_range.2 (by omega)) h)
       (fun h => absurd (Finset.mem_range.2 (by omega)) h), f0, add_comm]
     congr 1
-    rw [if_neg hp.ne']
+    rw [ite_eq_right hp.ne']
     by_cases hpA : p = A
-    · rw [if_pos rfl, if_pos (by omega), if_pos hpA]
-    · rw [if_pos rfl, if_neg (by omega), if_neg (by omega), if_neg hpA, z2, smul_zero]
+    · rw [ite_eq_left rfl, ite_eq_left (by omega), ite_eq_left hpA]
+    · rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right hpA, z2,
+        smul_zero]
 
 /-- **The shuffle sums of a product of two families vanishing on shuffles in lower arities**: of
 the cuts, only those with all letters of one word on each side survive. -/
@@ -315,24 +317,25 @@ theorem shf_ev_BIN (μ : End R V 2) (X Y : Fam R V) {n : ℕ}
     rw [sum_ends μ (q := n - k) (Nat.succ_pos k) hA0 (by omega)]
     congr 1
     · by_cases h1 : k + 1 = A
-      · rw [if_pos h1, if_pos h1]
+      · rw [ite_eq_left h1, ite_eq_left h1]
         obtain rfl := h1
         simp only [Nat.sub_self, Finset.range_zero, par_empty, Bool.false_and, σ_false, one_smul,
           shift_zero, C1]
         rw [show n + 1 - (k + 1) = n - k by omega]
-      · rw [if_neg h1, if_neg h1]
+      · rw [ite_eq_right h1, ite_eq_right h1]
     · by_cases h2 : n - k = A
-      · rw [if_pos h2, if_pos h2]
+      · rw [ite_eq_left h2, ite_eq_left h2]
         obtain rfl := h2
         simp only [Nat.sub_zero, shift_zero, C2]
         rw [show n + 1 - (n - k) = k + 1 by omega]
-      · rw [if_neg h2, if_neg h2]
+      · rw [ite_eq_right h2, ite_eq_right h2]
   rw [Finset.sum_congr rfl key, Finset.sum_add_distrib,
-    Finset.sum_eq_single (A - 1) (fun k _ hk => if_neg (by omega))
+    Finset.sum_eq_single (A - 1) (fun k _ hk => ite_eq_right (by omega))
       (fun h => absurd (Finset.mem_range.2 (by omega)) h),
-    Finset.sum_eq_single (n - A) (fun k hk hk' => if_neg (by rw [Finset.mem_range] at hk; omega))
+    Finset.sum_eq_single (n - A)
+      (fun k hk hk' => ite_eq_right (by rw [Finset.mem_range] at hk; omega))
       (fun h => absurd (Finset.mem_range.2 (by omega)) h),
-    if_pos (by omega), if_pos (by omega)]
+    ite_eq_left (by omega), ite_eq_left (by omega)]
 
 /-! ## The transferred structure of a commutative dg algebra -/
 

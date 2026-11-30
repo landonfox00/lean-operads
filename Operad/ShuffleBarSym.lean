@@ -73,7 +73,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 /-! ## The ideal of the operations with at least two inputs -/
 
@@ -474,7 +474,7 @@ namespace Operad
 
 namespace ShuffleBarSym
 
-open Sym GerBV LTree
+open Operad.Sym GerBV LTree
 
 /-! ## The bases -/
 
@@ -517,7 +517,7 @@ lemma par_tBasis (A : Type) [Fintype A] [LinearOrder A]
 include hc in
 /-- **The free graded operad on binary generators vanishes in arity zero.** -/
 lemma free_zero (y : FreeGrL K E (Fin 0)) : y = 0 := by
-  haveI : IsEmpty {t // t ∈ LTree.monomials (E := G) (Fintype.card (Fin 0))} :=
+  have : IsEmpty {t // t ∈ LTree.monomials (E := G) (Fintype.card (Fin 0))} :=
     ⟨fun ⟨t, ht⟩ => by
       rw [Fintype.card_fin] at ht
       simp [LTree.monomials] at ht⟩
@@ -1286,7 +1286,7 @@ lemma ΦL_range (n : ℕ) : LinearMap.range (ΦL c hc n) = Finsupp.supported K K
 lemma ΦL_signedBasis (n : ℕ) (t : SMono (VMono G) (Finset.range n)) :
     ΦL c hc n (signedBasis c hc n t) = Finsupp.single (toBar t.1) 1 := by
   classical
-  simp only [ΦL, Φ, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [ΦL, Φ, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.trans_apply, Module.Basis.repr_self, Finsupp.domLCongr_single,
     Submodule.coe_subtype]
   rw [Finsupp.supportedEquivFinsupp_symm_apply_coe, Finsupp.extendDomain_single]

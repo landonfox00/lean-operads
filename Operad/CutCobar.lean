@@ -34,7 +34,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV FreeGrL FreeGr TreeOfArity
+open Operad.Sym GerBV FreeGrL FreeGr TreeOfArity
 open scoped TensorProduct
 
 namespace CutCobar

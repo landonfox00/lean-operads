@@ -19,7 +19,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV FreeGrL FreeGr VdL
+open Operad.Sym GerBV FreeGrL FreeGr VdL
 open scoped TensorProduct
 
 namespace TwistingDG

@@ -23,7 +23,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace GrOperad
@@ -309,7 +309,8 @@ lemma isParC_oneC : IsParC false (oneC R C P) := by
   simp only [LinearMap.comp_apply, LinearMap.zero_apply] at h
   cases c
   · rw [counit_par_false, GrOperad.par_one]
-  · rw [h, zero_smul, ← GrOperad.par_one (R := R) (P := P), GrOperad.par_par, ite_eq_right (by decide),
+  · rw [h, zero_smul, ← GrOperad.par_one (R := R) (P := P), GrOperad.par_par,
+      ite_eq_right (by decide),
       smul_zero]
 
 lemma parC_oneC : parC false (oneC R C P) = oneC R C P :=
@@ -382,7 +383,7 @@ lemma compC_oneC (i : A) (f : ConvOp R C P A) :
     mapC (rightUnitEquiv i) (compC i f (oneC R C P)) = f := by
   ext x
   have hc := LinearMap.congr_fun (GrCooperad.counit_right (R := R) (C := C) i) x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at hc
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at hc
   rw [mapC_apply, toLin_compC, kap_hom f isParC_oneC, GrSpecies.tw_false_eq_id,
     LinearMap.comp_id]
   have key : ∀ t, GrOperad.map (R := R) (rightUnitEquiv i)
@@ -402,7 +403,7 @@ lemma oneC_compC (g : ConvOp R C P B) :
     mapC (leftUnitEquiv B) (compC () (oneC R C P) g) = g := by
   ext x
   have hc := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := C) (B := B)) x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at hc
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at hc
   have hk : kap (oneC R C P) g = TensorProduct.map (toLin (oneC R C P)) (toLin g) := by
     simp only [kap, oneC_comp_tw, Fintype.sum_bool, ← TensorProduct.map_add_right, ← toLin_add,
       add_comm (parC true g), parC_add]
@@ -436,7 +437,7 @@ lemma compC_assoc_seq_hom (i : A) (j : B) (f : ConvOp R C P A) {q r : Bool} {g :
   ext x
   set w := SymSpecies.map (R := R) (V := C) (seqEquiv i j D).symm x
   have hco := LinearMap.congr_fun (GrCooperad.decomp_assoc_seq (R := R) (C := C) (D := D) i j) x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hco
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hco
   have hL : toLin (mapC (seqEquiv i j D) (compC (Sum.inr j) (compC i f g) h)) x
       = GrOperad.map (R := R) (seqEquiv i j D) (mu (Sum.inr j)
           (TensorProduct.map (mu i ∘ₗ TensorProduct.map (toLin f ∘ₗ GrSpecies.tw (R := R) q)

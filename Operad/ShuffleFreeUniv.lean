@@ -1167,7 +1167,8 @@ lemma strictMonoOn_fL (he : Operad.IsShuffle i e) {t : STree E} (ht : t.IsShuffl
 
 lemma posL_ne_posR {n : ℕ} (hn : n < Fintype.card A) (hni : n ≠ opos i) (hB : 0 < Fintype.card B) :
     posL i e n ≠ posR i e 0 := by
-  rw [posL, dite_eq_left hn, dite_eq_right (fun h => hni ((oelt_eq_iff hn).1 h)), posR, dite_eq_left hB]
+  rw [posL, dite_eq_left hn, dite_eq_right (fun h => hni ((oelt_eq_iff hn).1 h)), posR,
+      dite_eq_left hB]
   intro h
   exact Sum.inl_ne_inr (e.injective (opos_injective h))
 
@@ -1256,7 +1257,8 @@ theorem liftApp_graft {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Li
     obtain ⟨m', hm', hmm'⟩ := Finset.mem_image.1 hn'
     have hmi : m ≠ opos i := fun h => hna (by rw [h, hfLi])
     rw [Finset.mem_range] at hm hm'
-    rw [fL, ite_eq_right hmi, posL, dite_eq_left hm, dite_eq_right (fun h => hmi ((oelt_eq_iff hm).1 h)), posR,
+    rw [fL, ite_eq_right hmi, posL, dite_eq_left hm,
+        dite_eq_right (fun h => hmi ((oelt_eq_iff hm).1 h)), posR,
       dite_eq_left hm'] at hmm'
     exact Sum.inr_ne_inl (e.injective (opos_injective hmm'))
   have hvs := (SMono.valid s).relabel hfL

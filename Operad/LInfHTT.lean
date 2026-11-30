@@ -132,7 +132,7 @@ lemma lp_update_lin {a : α} {S : Finset α} (haS : a ∈ S) (x y : V) (c : R) :
       ⟨haS, fun x hx => Finset.card_le_one.1 hS x hx a haS⟩
     subst hSa
     refine ⟨?_, ?_⟩ <;> simp [map_add, map_smul]
-  · simp only [if_neg hS]
+  · simp only [ite_eq_right hS]
     obtain ⟨h1, h2⟩ := lam_update_lin b e h p v haS x y c
     rw [h1, h2, map_add, map_smul]
     exact ⟨rfl, rfl⟩
@@ -226,13 +226,13 @@ variable {ε d e h b}
 lemma lt_homog {k : ℕ} {p : Fin k → Bool} {v : Fin k → V} (hv : ∀ i, IsPar ε (p i) (v i)) :
     lt ε d e h b k v = lp d e h b p v Finset.univ := by
   unfold lt
-  rw [MultilinearMap.sum_apply]
+  rw [sum_apply]
   exact sum_proj_homog (fun q => lpML d e h b q) hv
 
 lemma ft_homog {k : ℕ} {p : Fin k → Bool} {v : Fin k → V} (hv : ∀ i, IsPar ε (p i) (v i)) :
     ft ε e h b k v = tree b e h p v Finset.univ := by
   unfold ft
-  rw [MultilinearMap.sum_apply]
+  rw [sum_apply]
   exact sum_proj_homog (fun q => treeML e h b q) hv
 
 end maps
@@ -320,7 +320,7 @@ lemma lp_bset_eq {n : ℕ} (p : Fin n → Bool) (v : Fin n → V) {T S : Finset 
       unfold bset
       rw [Finset.sdiff_self, Finset.map_empty]
       rfl
-    rw [if_pos (by rw [Finset.sdiff_self, Finset.card_empty]), if_pos rfl, h1,
+    rw [ite_eq_left (by rw [Finset.sdiff_self, Finset.card_empty]), ite_eq_left rfl, h1,
       Finset.sum_singleton, lam_of_card_le_one _ _ _ _ _ (by rw [Finset.card_singleton]),
       map_zero, zero_add]
     rfl
@@ -328,7 +328,7 @@ lemma lp_bset_eq {n : ℕ} (p : Fin n → Bool) (v : Fin n → V) {T S : Finset 
       rw [Finset.nonempty_iff_ne_empty]
       intro e'
       exact hT (Finset.Subset.antisymm hTS (Finset.sdiff_eq_empty_iff_subset.1 e'))
-    rw [if_neg (by have := hne.card_pos; omega), if_neg hT, add_zero]
+    rw [ite_eq_right (by have := hne.card_pos; omega), ite_eq_right hT, add_zero]
 
 variable (hε : ∀ x, ε (ε x) = x) (hL : ShLie ε d b) (hr : HTT.Retract ε d e h)
 include hε hL hr
@@ -380,7 +380,7 @@ theorem isLInf_lt : LInf.IsLInf ε (lt ε d e h b) where
       ring
     intro v
     have := congrArg (fun F : End R V k => F v) key
-    simp only [MultilinearMap.compLinearMap_apply, MultilinearMap.smul_apply,
+    simp only [MultilinearMap.compLinearMap_apply, smul_apply,
       LinearMap.compMultilinearMap_apply] at this
     rw [pow_one]
     exact this
@@ -395,7 +395,7 @@ theorem isLInf_lt : LInf.IsLInf ε (lt ε d e h b) where
       (v := v ∘ Equiv.swap ⟨i, by omega⟩ ⟨i + 1, hik⟩) fun a => hv _, lt_homog hv,
       lp_swap d e h b p v haa hadj, Finset.map_univ_equiv]
     unfold cs
-    rw [if_pos ⟨Finset.mem_univ _, Finset.mem_univ _⟩]
+    rw [ite_eq_left ⟨Finset.mem_univ _, Finset.mem_univ _⟩]
   jac n p v hv := by
     rw [jac_lt hL hr p v hv]
     have hK := (morph_key hL hr hv _ (Finset.univ : Finset (Fin n)) rfl).1

@@ -39,7 +39,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Square-zero extensions of an operad with the zero differential -/
@@ -319,7 +319,7 @@ theorem isPar_cochainOf (ω : SymCochain R P) (hω : ω.IsCocycle) :
 deformation complex. -/
 theorem defD_cochainOf (ω : SymCochain R P) (hω : ω.IsCocycle) :
     defD φ (closedZero φ) (cochainOf φ ω hω) = 0 := by
-  haveI : Fact ω.IsCocycle := ⟨hω⟩
+  have : Fact ω.IsCocycle := ⟨hω⟩
   rw [defD_apply]
   exact (((SqZeroExt.ofCocycle ω).zeroDG).conv (Dual R E r)).bracket_res (isPar_alpha φ)
     (star_alpha φ)

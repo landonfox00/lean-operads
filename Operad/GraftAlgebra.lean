@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-- **The binary operation of a bilinear map.** -/
 def EndOp.ofBilin {R : Type*} [CommRing R] {V : Type*} [AddCommGroup V] [Module R V]

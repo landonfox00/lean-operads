@@ -17,7 +17,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity
+open Operad.Sym GerBV TreeOfArity
 open scoped TensorProduct
 
 /-- Splitting the vertices of a graft: those of the outer tree, the root of the grafted tree, and

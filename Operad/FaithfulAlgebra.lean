@@ -21,7 +21,7 @@ universe u w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 namespace Schur
 

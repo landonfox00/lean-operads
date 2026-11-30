@@ -29,7 +29,7 @@ universe u
 
 namespace Operad
 
-open Sym Finset
+open Operad.Sym Finset
 
 namespace HCAlg
 
@@ -54,11 +54,11 @@ variable {R}
 
 lemma modelOps_two (c : ℕ → R) {n : ℕ} (h : 2 ≤ n) (hn : n = 2) (v : Fin n → R × R) :
     modelOps R c n h v = ∏ i, v i := by
-  rw [modelOps, if_pos hn, MultilinearMap.mkPiAlgebra_apply]
+  rw [modelOps, ite_eq_left hn, MultilinearMap.mkPiAlgebra_apply]
 
 lemma modelOps_of_ne (c : ℕ → R) {n : ℕ} (h : 2 ≤ n) (hn : n ≠ 2) (v : Fin n → R × R) :
     modelOps R c n h v = (c n * ∏ i, hL R (v i)) • (1 : R × R) := by
-  rw [modelOps, if_neg hn, MultilinearMap.smul_apply, MultilinearMap.smulRight_apply,
+  rw [modelOps, ite_eq_right hn, smul_apply, MultilinearMap.smulRight_apply,
     MultilinearMap.compLinearMap_apply, MultilinearMap.mkPiAlgebra_apply, smul_smul]
 
 /-- The inner value of a WDVV composite in the model. -/
@@ -175,7 +175,8 @@ lemma sum_wVal_model (c : ℕ → R) {n : ℕ} (hn : 4 ≤ n) {i j k : Fin n} (h
   have hS₂c : (({k} : Finset (Fin n))ᶜ)ᶜ.card = 1 := by
     rw [compl_compl, Finset.card_singleton]
   rw [Finset.sum_eq_add ({i, j} : Finset (Fin n)) ({k}ᶜ)]
-  · rw [wVal_model, wVal_model, ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩, hS₁,
+  · rw [wVal_model, wVal_model, ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩,
+      hS₁,
       hS₁c, hS₂, hS₂c, modelInn_two, modelOut_of_ne c (by omega), modelInn_of_ne c (by omega),
       modelOut_two, show n - 2 + 1 = n - 1 by omega, Finset.prod_pair hij,
       prod_compl_pair hik hjk, prod_compl_singleton hij hik hjk, compl_compl,

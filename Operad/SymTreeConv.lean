@@ -185,7 +185,8 @@ theorem leafPath_graft : ∀ (t : BTree E) (a : ℕ) (s : BTree E), a < t.arity 
     simp only [arity_node] at h
     by_cases ha : a < l.arity
     · obtain ⟨h1, h2, h3, h4⟩ := leafPath_graft l a s ha
-      simp only [leafPath, ite_eq_left ha, graft_node_of_lt r s ha, cons_false_mem_paths, subAt_false,
+      simp only [leafPath, ite_eq_left ha, graft_node_of_lt r s ha, cons_false_mem_paths,
+          subAt_false,
         cutAt_false, posAt_false]
       exact ⟨h1, h2, by rw [h3], h4⟩
     · obtain ⟨h1, h2, h3, h4⟩ := leafPath_graft r (a - l.arity) s (by omega)
@@ -334,7 +335,8 @@ theorem swapPath_swapPath : ∀ (q p : List Bool), swapPath q (swapPath q p) = p
   | _ :: _, [] => rfl
   | c :: q, b :: p => by
     by_cases h : b = c
-    · rw [swapPath_cons_cons, ite_eq_left h, swapPath_cons_cons, ite_eq_left h, swapPath_swapPath q p]
+    · rw [swapPath_cons_cons, ite_eq_left h, swapPath_cons_cons, ite_eq_left h,
+        swapPath_swapPath q p]
     · rw [swapPath_cons_cons, ite_eq_right h, swapPath_cons_cons, ite_eq_right h]
 
 /-- A swap at a vertex below the end of a path does not move the path. -/
@@ -622,13 +624,15 @@ theorem swapPos_cut_of_not_prefix : ∀ (t : BTree E) (q p : List Bool), p ∈ t
     simp only [subAt_true, cutAt_true, posAt_true, arity_node]
     refine ⟨fun k hk hka => ?_, fun j hj => ?_⟩
     · by_cases hkl : k < l.arity
-      · simp only [shiftPos, swapPos, ite_eq_left hkl, ite_eq_right (show ¬ l.arity + r.posAt p < l.arity
+      · simp only [shiftPos, swapPos, ite_eq_left hkl,
+          ite_eq_right (show ¬ l.arity + r.posAt p < l.arity
           by omega)]
         split_ifs <;> omega
       · have e1 := ih1 (k - l.arity) (by omega) (by omega)
         have h5 := swapPos_lt (r.cutAt p) q (k := k - l.arity) (by omega)
         simp only [shiftPos] at e1 ⊢
-        simp only [swapPos, ite_eq_right hkl, ite_eq_right (show ¬ l.arity + r.posAt p < l.arity by omega),
+        simp only [swapPos, ite_eq_right hkl,
+            ite_eq_right (show ¬ l.arity + r.posAt p < l.arity by omega),
           show l.arity + r.posAt p - l.arity = r.posAt p by omega]
         split_ifs at e1 ⊢ with c1 c2 c3 c4 <;> first
           | omega
@@ -670,10 +674,12 @@ theorem swapPos_cut_of_not_prefix : ∀ (t : BTree E) (q p : List Bool), p ∈ t
     refine ⟨fun k hk hka => ?_, fun j hj => ?_⟩
     · by_cases hkl : k < l.arity
       · have h5 := swapPos_lt l q hkl
-        simp only [shiftPos, swapPos, ite_eq_left hkl, ite_eq_right (show ¬ l.arity + r.posAt p < l.arity
+        simp only [shiftPos, swapPos, ite_eq_left hkl,
+            ite_eq_right (show ¬ l.arity + r.posAt p < l.arity
           by omega)]
         split_ifs <;> omega
-      · simp only [shiftPos, swapPos, ite_eq_right hkl, ite_eq_right (show ¬ l.arity + r.posAt p < l.arity
+      · simp only [shiftPos, swapPos, ite_eq_right hkl,
+          ite_eq_right (show ¬ l.arity + r.posAt p < l.arity
           by omega)]
         split_ifs <;> omega
     · simp only [swapPos, ite_eq_right (show ¬ l.arity + r.posAt p + j < l.arity by omega),
@@ -870,7 +876,7 @@ end BTree
 
 namespace SymOperad
 
-open Sym
+open Operad.Sym
 
 variable {R : Type u} [CommRing R]
   {P : (A : Type) → [Fintype A] → [DecidableEq A] → Type w}
@@ -1030,7 +1036,8 @@ noncomputable def pathTerm (f : TConv R E (toNS P) (j + 1)) (g : TConv R E (toNS
   else 0
 
 lemma pathTerm_of_not {f : TConv R E (toNS P) (j + 1)} {g : TConv R E (toNS P) (k + 1)}
-    (h : ¬ (p ∈ t.1.paths ∧ (t.1.subAt p).arity = k + 1)) : pathTerm R f g t p = 0 := dite_eq_right h
+    (h : ¬ (p ∈ t.1.paths ∧ (t.1.subAt p).arity = k + 1)) : pathTerm R f g t p = 0 :=
+  dite_eq_right h
 
 /-- A term at a path, at any slot with the position of the subtree. -/
 lemma pathTerm_eq_slot {f : TConv R E (toNS P) (j + 1)} {g : TConv R E (toNS P) (k + 1)}

@@ -20,7 +20,7 @@ universe u v w
 
 namespace Operad
 
-open NSSetOperad Sym
+open NSSetOperad Operad.Sym
 
 namespace BTree
 

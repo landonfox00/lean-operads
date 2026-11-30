@@ -327,7 +327,7 @@ end Tree
 
 namespace FreeReg
 
-open TreeOfArity FreeGr Sym
+open TreeOfArity FreeGr Operad.Sym
 
 variable {T T' : ℕ → Type v} (f : ∀ k, T k → T' k)
 variable {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -457,7 +457,7 @@ include hmap hone hcomp in
 corollas and the unit and stable under relabelling and composition holds for all operations. -/
 theorem induction (hgen : ∀ k (e : T k), P (Fin k) (Reg.std (corolla e)))
     (x : Reg (TreeOfArity T) A) : P A x := by
-  letI : SetOperad (SubR P) :=
+  let : SetOperad (SubR P) :=
     { map := fun e x => ⟨SetOperad.map e x.1, hmap e x.1 x.2⟩
       map_refl := fun x => Subtype.ext (SetOperad.map_refl x.1)
       map_trans := fun e e' x => Subtype.ext (SetOperad.map_trans e e' x.1)

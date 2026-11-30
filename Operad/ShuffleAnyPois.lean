@@ -883,7 +883,7 @@ theorem eq_zero_of_evL {A : Finset ℕ} {v : SMono PoisShGen A →₀ K}
     simp only [N, S]
     rw [(rules K).irr_eq]
   let φ := evL K A ∘ₗ N.subtype
-  haveI : FiniteDimensional K N :=
+  have : FiniteDimensional K N :=
     Module.Finite.equiv (Finsupp.supportedEquivFinsupp S.Irr).symm
   have hNr : Module.finrank K N = Nat.card S.Irr := by
     rw [(Finsupp.supportedEquivFinsupp S.Irr).finrank_eq, Module.finrank_finsupp_self,
@@ -899,7 +899,7 @@ theorem eq_zero_of_evL {A : Finset ℕ} {v : SMono PoisShGen A →₀ K}
     refine ⟨⟨n, hn⟩, ?_⟩
     simp only [φ, LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype, map_add,
       LinearMap.mem_ker.1 (ideal_le_ker A hi), add_zero]
-  haveI : FiniteDimensional K (Tsp K A) := by
+  have : FiniteDimensional K (Tsp K A) := by
     rw [← hrange]
     infer_instance
   have hle := factorial_le_finrank (K := K) hA
@@ -977,9 +977,9 @@ theorem finrank_eq_factorial {A : Finset ℕ} (hA : A.Nonempty) :
   rw [range_evL] at e
   obtain ⟨hfin, hcard⟩ := card_irr_le (K := K) A
   have hb := basis K A
-  haveI : Module.Finite K ((SMono PoisShGen A →₀ K) ⧸ ((rules K).rw A).ideal) :=
+  have : Module.Finite K ((SMono PoisShGen A →₀ K) ⧸ ((rules K).rw A).ideal) :=
     Module.Finite.of_basis hb
-  haveI : FiniteDimensional K (Tsp K A) := Module.Finite.equiv e
+  have : FiniteDimensional K (Tsp K A) := Module.Finite.equiv e
   refine le_antisymm ?_ ?_
   · rw [Module.finrank_eq_nat_card_basis hb]
     exact hcard

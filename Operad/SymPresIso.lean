@@ -66,7 +66,7 @@ universe u
 
 namespace Operad
 
-open Sym SymPresB
+open Operad.Sym SymPresB
 
 namespace SymPresIso
 

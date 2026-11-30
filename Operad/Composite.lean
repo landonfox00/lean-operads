@@ -615,7 +615,7 @@ theorem leftUnitorInvApp_leftUnitorApp (z : Composite R (UnitSp R) M S) :
 /-- **The left unitor** `I ∘ M ≅ M`, as a linear equivalence in each arity. -/
 noncomputable def leftUnitorEquiv (S : Type) [Fintype S] [DecidableEq S] :
     Composite R (UnitSp R) M S ≃ₗ[R] M S :=
-  LinearEquiv.ofLinear (leftUnitorApp S) (leftUnitorInvApp S)
+  LinearEquiv.ofLinearMap (leftUnitorApp S) (leftUnitorInvApp S)
     (LinearMap.ext leftUnitorApp_inv) (LinearMap.ext leftUnitorInvApp_leftUnitorApp)
 
 /-! ### The right unitor -/
@@ -679,7 +679,7 @@ lemma rightUnitorFun_respects :
     congr 1
     · refine Finset.prod_congr rfl fun a _ => ?_
       show Finsupp.mapDomain (fun v => v.trans (τ a)) (g.y a) ((u a).trans (τ a)) = g.y a (u a)
-      exact Finsupp.mapDomain_apply (fun v w h => Equiv.ext fun x =>
+      exact Finsupp.mapDomain_apply_of_injective (fun v w h => Equiv.ext fun x =>
         (τ a).injective (Equiv.congr_fun h x)) _ _
     · apply map_congr_equiv
       intro a
@@ -787,7 +787,7 @@ theorem rightUnitorInvApp_rightUnitorApp (z : Composite R M (UnitSp R) S) :
 /-- **The right unitor** `M ∘ I ≅ M`, as a linear equivalence in each arity. -/
 noncomputable def rightUnitorEquiv (S : Type) [Fintype S] [DecidableEq S] :
     Composite R M (UnitSp R) S ≃ₗ[R] M S :=
-  LinearEquiv.ofLinear (rightUnitorApp S) (rightUnitorInvApp S)
+  LinearEquiv.ofLinearMap (rightUnitorApp S) (rightUnitorInvApp S)
     (LinearMap.ext rightUnitorApp_inv) (LinearMap.ext rightUnitorInvApp_rightUnitorApp)
 
 end Composite
@@ -969,9 +969,9 @@ lemma assocFun_respects : CompGen.Respects R (assocFun R M N L (S := S)) where
     show assocLin h.B h.e (SymSpecies.map (R := R) σ x) h.y
       = assocLin (fun t => h.B (σ t)) ((Equiv.sigmaCongrLeft σ).trans h.e) x fun t => h.y (σ t)
     induction x using induction_on with
-    | h0 => simp only [map_zero, MultilinearMap.zero_apply]
-    | hadd x y hx hy => simp only [map_add, MultilinearMap.add_apply, hx, hy]
-    | hsmul c x hx => simp only [map_smul, MultilinearMap.smul_apply, hx]
+    | h0 => simp only [map_zero, zero_apply]
+    | hadd x y hx hy => simp only [map_add, add_apply, hx, hy]
+    | hsmul c x hx => simp only [map_smul, smul_apply, hx]
     | hmk k =>
       rw [symSpecies_map_mk, assocLin_mk, assocLin_mk]
       exact mk_congr_e _ _ fun ⟨_, _, _⟩ => rfl
@@ -979,9 +979,9 @@ lemma assocFun_respects : CompGen.Respects R (assocFun R M N L (S := S)) where
     show assocLin D' ((Equiv.sigmaCongrRight τ).symm.trans h.e) h.m
       (fun t => SymSpecies.map (R := R) (τ t) (h.y t)) = assocLin h.B h.e h.m h.y
     induction h.m using induction_on with
-    | h0 => simp only [map_zero, MultilinearMap.zero_apply]
-    | hadd x y hx hy => simp only [map_add, MultilinearMap.add_apply, hx, hy]
-    | hsmul c x hx => simp only [map_smul, MultilinearMap.smul_apply, hx]
+    | h0 => simp only [map_zero, zero_apply]
+    | hadd x y hx hy => simp only [map_add, add_apply, hx, hy]
+    | hsmul c x hx => simp only [map_smul, smul_apply, hx]
     | hmk k =>
       rw [assocLin_mk, assocLin_mk]
       let Ξ : ∀ a, (Σ b, h.B (k.e ⟨a, b⟩)) ≃ Σ b, D' (k.e ⟨a, b⟩) := fun a =>
@@ -1029,9 +1029,9 @@ noncomputable def assoc :
         show assocLin h.B (h.e.trans f) h.m h.y
           = SymSpecies.map (R := R) f (assocLin h.B h.e h.m h.y)
         induction h.m using induction_on with
-        | h0 => simp only [map_zero, MultilinearMap.zero_apply]
-        | hadd x y hx hy => simp only [map_add, MultilinearMap.add_apply, hx, hy]
-        | hsmul c x hx => simp only [map_smul, MultilinearMap.smul_apply, hx]
+        | h0 => simp only [map_zero, zero_apply]
+        | hadd x y hx hy => simp only [map_add, add_apply, hx, hy]
+        | hsmul c x hx => simp only [map_smul, smul_apply, hx]
         | hmk k =>
           rw [assocLin_mk, assocLin_mk, symSpecies_map_mk]
           rfl

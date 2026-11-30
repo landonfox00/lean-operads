@@ -33,7 +33,7 @@ universe u v
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 namespace FreeBin
 
@@ -215,7 +215,7 @@ lemma ideal23_comp_right (hW : ideal3Of R r₂ ≤ W) {A B : Type} [Fintype A] [
     · obtain ⟨u⟩ : Nonempty (Unit ≃ A) :=
         ⟨Fintype.equivOfCardEq (by rw [Fintype.card_unit, ha1])⟩
       have hi : u () = i := by
-        haveI : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 ha1.le
+        have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 ha1.le
         exact Subsingleton.elim _ _
       rw [freeBin_eq_smul_single R ha1 (SetOperad.map u SetOperad.one) x, map_smul,
         LinearMap.smul_apply, comp_unit_single R u hi, mem_ideal23Sub_two (by omega)]
@@ -358,15 +358,15 @@ theorem mono2_independent : LinearIndependent R fun m : Mono2 G => bin2 (R := R)
   intro s c hc m hm
   have := congrArg (fun x => (binHom (fun g => bilinOp (graftL R g))).app (Fin 2) x
     (fun k => Finsupp.single (.leaf k) 1)) hc
-  simp only [map_sum, map_smul, MultilinearMap.coe_sum, MultilinearMap.smul_apply,
-    Finset.sum_apply, binHom_bin2_word, map_zero, MultilinearMap.zero_apply] at this
+  simp only [map_sum, map_smul, FunLike.coe_sum, smul_apply,
+    Finset.sum_apply, binHom_bin2_word, map_zero, zero_apply] at this
   have h2 := congrArg (fun f : Words G R => f (word2 m)) this
   simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
     smul_eq_mul, Finsupp.coe_zero, Pi.zero_apply] at h2
   rw [Finset.sum_eq_single m] at h2
   · simpa using h2
   · intro b _ hb
-    rw [Finsupp.single_apply, if_neg (fun h => hb (word2_injective h)), mul_zero]
+    rw [Finsupp.single_apply, ite_eq_right (fun h => hb (word2_injective h)), mul_zero]
   · intro hm'
     exact absurd hm hm'
 
@@ -409,8 +409,8 @@ theorem mono2Set_bijective : Function.Bijective (mono2Set (G := G)) := by
     (mono2_independent (G := G) ℤ).injective (by
       show Finsupp.single (mono2Set m) (1 : ℤ) = Finsupp.single (mono2Set m') 1
       rw [h])
-  haveI := finite_reg (BTree.OfArity G) (Fin 2)
-  haveI : Finite (FreeSet (BinGen G) (Fin 2)) := Finite.of_equiv _ (regIso.equiv (Fin 2)).symm
+  have := finite_reg (BTree.OfArity G) (Fin 2)
+  have : Finite (FreeSet (BinGen G) (Fin 2)) := Finite.of_equiv _ (regIso.equiv (Fin 2)).symm
   refine hinj.bijective_of_nat_card_le ?_
   rw [natCard_freeSet_two, Nat.card_eq_fintype_card]
   simp only [Fintype.card_prod, Fintype.card_perm, Fintype.card_fin]
@@ -461,8 +461,8 @@ section Composites
 noncomputable def evalW : FreeBin R G (Fin 3) →ₗ[R] Words G R where
   toFun x := (binHom (fun g => bilinOp (graftL R g))).app (Fin 3) x
     (fun k => Finsupp.single (.leaf k) 1)
-  map_add' x y := by simp only [map_add, MultilinearMap.add_apply]
-  map_smul' c x := by simp only [map_smul, MultilinearMap.smul_apply, RingHom.id_apply]
+  map_add' x y := by simp only [map_add, add_apply]
+  map_smul' c x := by simp only [map_smul, smul_apply, RingHom.id_apply]
 
 lemma evalW_mono3 (m : Mono3 G) : evalW R (mono3 R m) = Finsupp.single (word m) 1 :=
   binHom_mono3_word R m
@@ -879,7 +879,8 @@ lemma mem_lie_g1 (ρ : Equiv.Perm (Fin 3)) :
     ⟨0, e0, bin2 () 1, BinRel.antisymm K (), Or.inr rfl, rfl⟩ :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (bin2 () 1) (BinRel.antisymm K ()))
         ∈ ideal3Of K {BinRel.antisymm K ()})
-  rw [BinRel.antisymm, map_add, map_add, comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl, ite_eq_left rfl,
+  rw [BinRel.antisymm, map_add, map_add, comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl,
+      ite_eq_left rfl,
     ite_eq_left rfl, ite_eq_right (by decide), map_add, map_binL, map_binL, mul_one] at h
   exact h
 
@@ -890,7 +891,8 @@ lemma mem_lie_g3 (ρ : Equiv.Perm (Fin 3)) :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (BinRel.antisymm K ()) (bin2 () 1))
         ∈ ideal3Of K {BinRel.antisymm K ()})
   rw [BinRel.antisymm, map_add, LinearMap.add_apply, map_add, comp_e0_bin2, comp_e0_bin2,
-    ite_eq_left rfl, ite_eq_left rfl, ite_eq_right (by decide), ite_eq_left rfl, map_add, map_binL, map_binR,
+    ite_eq_left rfl, ite_eq_left rfl, ite_eq_right (by decide), ite_eq_left rfl,
+    map_add, map_binL, map_binR,
     mul_one] at h
   exact h
 

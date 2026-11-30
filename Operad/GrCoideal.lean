@@ -16,7 +16,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Naturality of the parity projections of tensor products and of the super swap -/
@@ -256,7 +256,7 @@ lemma decompQ_counit_right (i : A) :
       = LinearMap.id := by
   refine J.hom_ext (LinearMap.ext fun x => ?_)
   have h := LinearMap.congr_fun (GrCooperad.counit_right (R := R) (C := C) i) x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h ⊢
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h ⊢
   rw [map_proj, decompQ_proj]
   conv_rhs => rw [← h]
   induction GrCooperad.decomp (R := R) (C := C) (B := Unit) i
@@ -272,7 +272,7 @@ lemma decompQ_counit_left :
       = LinearMap.id := by
   refine J.hom_ext (LinearMap.ext fun x => ?_)
   have h := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := C) (B := B)) x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h ⊢
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h ⊢
   rw [map_proj, decompQ_proj]
   conv_rhs => rw [← h]
   induction GrCooperad.decomp (R := R) (C := C) (B := B) ()
@@ -291,7 +291,7 @@ lemma decompQ_assoc_seq (i : A) (j : B) :
   have h := LinearMap.congr_fun (GrCooperad.decomp_assoc_seq (R := R) (C := C) (D := D) i j) x
   have ha := LinearMap.congr_fun (TensorProduct.map_map_comp_assoc_eq (R := R) (J.proj A)
     (J.proj B) (J.proj D))
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h ha ⊢
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h ha ⊢
   rw [decompQ_proj, lTensor_decompQ_map, h, map_proj, decompQ_proj, rTensor_decompQ_map, ha]
 
 /-- **Parallel coassociativity**, on the quotient. -/

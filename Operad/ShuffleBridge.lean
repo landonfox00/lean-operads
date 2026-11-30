@@ -730,7 +730,7 @@ theorem disjoint_range {rk : F 2 → ℕ} {L : Set (LTree (F 2))}
     have h : (vecEquiv F K n v) (monoEquiv F n x) = 0 := by
       by_contra h
       have hN := (Finsupp.mem_supported K _).1 hw₁ (Finsupp.mem_support_iff.2 h)
-      rw [Set.mem_setOf_eq, normal_iff G hsrc hL, monoEquiv_val, ofS_toS] at hN
+      rw [Set.mem_ofPred_eq, normal_iff G hsrc hL, monoEquiv_val, ofS_toS] at hN
       exact hx hN
     rwa [vecEquiv_apply, Equiv.symm_apply_apply] at h
   rw [hv0, map_zero]
@@ -882,7 +882,7 @@ lemma map_rel :
   congr 1
   ext v
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_range, Bool.exists_bool, ← hl,
-    ← ht, LinearEquiv.coe_coe]
+    ← ht, LinearEquiv.coe_toLinearMap]
   exact ⟨fun h => h.elim (fun h => Or.inr h.symm) fun h => Or.inl h.symm,
     fun h => h.elim (fun h => Or.inr h.symm) fun h => Or.inl h.symm⟩
 

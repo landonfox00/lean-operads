@@ -26,7 +26,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV Finset
+open Operad.Sym GerBV Finset
 
 /-! ## Regrouping sums over antidiagonals -/
 

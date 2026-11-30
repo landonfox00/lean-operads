@@ -26,7 +26,7 @@ set_option synthInstance.maxSize 1024
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 namespace NonemptySubset
 
@@ -296,7 +296,7 @@ theorem psi_comp (i : A) (s : NonemptySubset A) (t : NonemptySubset B) :
                 hsi] using b.2
           · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv, binRightEquiv,
               hsi] using n.2
-        · haveI : IsEmpty (Without A i) := not_nonempty_iff.mp hA'
+        · have : IsEmpty (Without A i) := not_nonempty_iff.mp hA'
           rw [comp_prod_of_isEmpty D ⟨i⟩ i, map_map]
           refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)
           · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv, binRightEquiv,
@@ -331,7 +331,7 @@ theorem psi_comp (i : A) (s : NonemptySubset A) (t : NonemptySubset B) :
                   binRightEquiv, hsi] using n.2
               · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
                   binRightEquiv] using n.2
-          · haveI : IsEmpty (Without {a // s.1 a = true} ⟨i, hsi⟩) := not_nonempty_iff.mp hT'
+          · have : IsEmpty (Without {a // s.1 a = true} ⟨i, hsi⟩) := not_nonempty_iff.mp hT'
             rw [comp_prod_of_isEmpty D _ _]
             simp only [map_map, bin_map_left]
             rw [D.lassoc_eq, ← D.lmid_eq, bin_prod']
@@ -357,7 +357,7 @@ theorem psi_comp (i : A) (s : NonemptySubset A) (t : NonemptySubset B) :
           · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
               binRightEquiv] using f.1.2
           · exact (by simp [hsi] : (s.1 i && t.1 b) = false)
-      · haveI : IsEmpty (Without {a // ¬ s.1 a = true} ⟨i, hsi⟩) := not_nonempty_iff.mp hF'
+      · have : IsEmpty (Without {a // ¬ s.1 a = true} ⟨i, hsi⟩) := not_nonempty_iff.mp hF'
         rw [comp_prod_of_isEmpty D _ _, bin_map_right, bin_left_psi D _ t hB]
         simp only [map_map]
         refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)

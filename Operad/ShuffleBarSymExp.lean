@@ -45,7 +45,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree
+open Function Operad.Sym GerBV GrComposite STree
 
 /-! ## Composing operations whose inputs are named by natural numbers -/
 

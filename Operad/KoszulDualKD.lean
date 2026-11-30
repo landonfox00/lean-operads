@@ -29,7 +29,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV STree
+open Function Operad.Sym GerBV STree
 open scoped TensorProduct
 
 namespace ShuffleBarSym
@@ -148,7 +148,7 @@ theorem finrank_dual_le (hr3 : ∀ n ≠ 3, r n = ∅)
     ⟨(dualKD c hc r n).codRestrict _ (dualKD_mem c hc r hr3 hrS hn), fun _ => rfl⟩
   have hinj : Function.Injective f := fun x y h =>
     dualKD_injective c hc r hr2 n ((hf x).symm.trans ((congrArg Subtype.val h).trans (hf y)))
-  haveI : IsNoetherian K (ShuffleBar.KD K (Rsh c hc r) n) :=
+  have : IsNoetherian K (ShuffleBar.KD K (Rsh c hc r) n) :=
     isNoetherian_of_isNoetherianRing_of_finite K (ShuffleBar.KD K (Rsh c hc r) n)
   exact ⟨Module.Finite.of_injective f hinj, LinearMap.finrank_le_finrank_of_injective hinj⟩
 

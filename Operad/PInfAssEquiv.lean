@@ -34,7 +34,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV GrEnd
+open Operad.Sym GerBV GrEnd
 open scoped TensorProduct
 
 namespace PInfAss

@@ -14,7 +14,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 namespace FreeGr
@@ -87,7 +87,8 @@ lemma unitCoeffL_comp (i : A) (X : FreeGrL R V A) (Y : FreeGrL R V B) :
 
 lemma unitCoeffL_tw (e : Bool) (X : FreeGrL R V A) :
     unitCoeffL R V A (GrOperad.tw (R := R) e X) = unitCoeffL R V A X := by
-  rw [GrOperad.tw_apply, map_add, map_smul, unitCoeffL_par, unitCoeffL_par, ite_eq_right (by decide),
+  rw [GrOperad.tw_apply, map_add, map_smul, unitCoeffL_par, unitCoeffL_par,
+      ite_eq_right (by decide),
     ite_eq_left rfl, smul_zero, add_zero]
 
 /-- **A composite with a factor without unit component** has none. -/

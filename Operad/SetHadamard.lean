@@ -52,7 +52,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## The Hadamard product -/
 

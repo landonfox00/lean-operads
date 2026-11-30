@@ -772,7 +772,8 @@ lemma fwd_bwd (hA : A ≤ n) {a : Σ _ : Composition A × Composition (n - A), F
     rw [length_subComp] at hk
     rw [cb_subComp]
     unfold sub
-    rw [dite_eq_left hk, cb_ofWord, ite_eq_left (Finset.mem_range.1 (hJ (Finset.orderEmbOfFin_mem _ _ _))),
+    rw [dite_eq_left hk, cb_ofWord,
+        ite_eq_left (Finset.mem_range.1 (hJ (Finset.orderEmbOfFin_mem _ _ _))),
       mergeA_emb]
   · refine comp_eq_of_cb (by rw [length_subComp]; exact hK) fun k hk => ?_
     rw [length_subComp] at hk

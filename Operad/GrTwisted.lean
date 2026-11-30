@@ -35,7 +35,7 @@ universe u v w x
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 /-! ## Relabelling the inner operations along a morphism of operads -/
 

@@ -81,7 +81,7 @@ namespace Operad
 
 section Orbits
 
-open Function Sym GerBV GrComposite STree
+open Function Operad.Sym GerBV GrComposite STree
 
 /-! ### A representation of `𝔖₂` as a species concentrated in arity two -/
 
@@ -185,7 +185,7 @@ lemma map_swap_ofV (hρ : ∀ v, ρ (ρ v) = v) (v : V) :
 
 /-- `BinSp K V ρ` vanishes outside arity two. -/
 lemma subsingleton_of_ne {k : ℕ} (hk : k ≠ 2) : Subsingleton (BinSp K V ρ (Fin k)) := by
-  haveI : IsEmpty (Fin k ≃ Fin 2) := ⟨fun e => hk (by simpa using Fintype.card_congr e)⟩
+  have : IsEmpty (Fin k ≃ Fin 2) := ⟨fun e => hk (by simpa using Fintype.card_congr e)⟩
   exact ⟨fun f f' => Subtype.ext (funext isEmptyElim)⟩
 
 lemma isEmpty_binGen {G : Type} {k : ℕ} (hk : k ≠ 2) : IsEmpty (BinGen G k) :=
@@ -698,7 +698,7 @@ end Orbits
 
 section Models
 
-open Function Sym GerBV STree
+open Function Operad.Sym GerBV STree
 
 namespace SymPresB
 
@@ -1007,7 +1007,7 @@ theorem app_tBasis {n : ℕ} (t : {t // t ∈ LTree.monomials (E := G) (Fintype.
       conv_lhs => rw [← (FreeGrL.posEquiv (Fin n)).apply_symm_apply s]
       rw [FreeGrL.posEquiv_apply, opos_fin]
     have hlt : s.1 < n := hs ▸ Fin.is_lt _
-    simp only [comp_apply, dif_pos hlt]
+    simp only [comp_apply, dite_eq_left hlt]
     congr 1
     exact Fin.ext hs.symm
   rw [hw]
@@ -1163,7 +1163,7 @@ lemma Reg2.par_false {A : Type} [Fintype A] [DecidableEq A] (f : Reg2 K A) :
 omit [CommRing K] in
 /-- `Reg2 K (Fin k)` vanishes for `k ≠ 2`. -/
 lemma Reg2.subsingleton {k : ℕ} (hk : k ≠ 2) : Subsingleton (Reg2 K (Fin k)) := by
-  haveI : IsEmpty (Fin 2 ≃ Fin k) :=
+  have : IsEmpty (Fin 2 ≃ Fin k) :=
     ⟨fun e => hk (by simpa using (Fintype.card_congr e).symm)⟩
   exact inferInstanceAs (Subsingleton ((Fin 2 ≃ Fin k) → K))
 

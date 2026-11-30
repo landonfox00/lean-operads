@@ -37,7 +37,7 @@ universe u v
 
 namespace Operad
 
-open Function Sym GerBV STree
+open Function Operad.Sym GerBV STree
 
 /-! ## Naming the inputs of a composite by values -/
 
@@ -606,7 +606,7 @@ theorem map_mem_ShIT_three {Y : Finset ℕ} (θ : Fin 3 ≃ Lab Y) (hθ : Strict
     {y : FreeGrL K E (Fin 3)} (hy : coord3 c hc y ∈ Rsh c hc r) :
     GrOperad.map (R := K) θ y ∈ ShIT c hc r Y := by
   rcases isEmpty_or_nonempty G with hG | hG
-  · haveI := isEmpty_mono3 hG
+  · have := isEmpty_mono3 hG
     rw [map_tBasis3 c hc θ (fun a => LTree.leaf (if h : a < 3 then (θ ⟨a, h⟩).1 else 0))
       (fun j => by simp only [dite_eq_left j.2]) isEmptyElim (fun σ => isEmptyElim σ) y]
     simp only [Finset.univ_eq_empty, Finset.sum_empty]

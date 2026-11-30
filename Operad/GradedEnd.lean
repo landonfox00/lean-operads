@@ -31,7 +31,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 /-- **A super module**: a module with complementary idempotent parity projections. -/
 class SuperMod (R : Type u) [CommRing R] (V : Type v) [AddCommGroup V] [Module R V] where
@@ -97,7 +97,7 @@ lemma inp_apply (c : A → Bool) (f : EndOp R V A) (x : A → V) :
 /-- **Every multilinear map is the sum of its restrictions.** -/
 lemma sum_inp (f : EndOp R V A) : ∑ c, inp R V c f = f := by
   refine MultilinearMap.ext fun x => ?_
-  rw [MultilinearMap.sum_apply]
+  rw [sum_apply]
   simp only [inp_apply]
   conv_rhs => rw [show x = fun a => ∑ b, 𝔭 b (x a) from funext fun a => (sum_pr (x a)).symm]
   rw [MultilinearMap.map_sum]
@@ -110,11 +110,11 @@ lemma inp_inp (c c' : A → Bool) (f : EndOp R V A) :
   · subst h
     simp only [inp_apply, pr_self]
   · obtain ⟨a, ha⟩ := Function.ne_iff.1 h
-    rw [MultilinearMap.zero_apply]
+    rw [zero_apply]
     exact f.map_coord_zero a (pr_ne (Ne.symm ha) _)
 
 lemma inp_inp_self (c : A → Bool) (f : EndOp R V A) : inp R V c (inp R V c f) = inp R V c f := by
-  rw [inp_inp, if_pos rfl]
+  rw [inp_inp, ite_eq_left rfl]
 
 /-- **Multilinear maps agree when their restrictions do.** -/
 lemma ext_inp {f g : EndOp R V A} (h : ∀ c, inp R V c f = inp R V c g) : f = g := by
@@ -156,7 +156,7 @@ lemma inp_parML (c : A → Bool) (b : Bool) (f : EndOp R V A) :
   rw [LinearMap.sum_apply, map_sum, Finset.sum_eq_single c]
   · rw [LinearMap.comp_apply, inp_out, inp_inp_self]
   · intro c' _ hc'
-    rw [LinearMap.comp_apply, inp_out, inp_inp, if_neg (Ne.symm hc'), map_zero]
+    rw [LinearMap.comp_apply, inp_out, inp_inp, ite_eq_right (Ne.symm hc'), map_zero]
   · intro h
     exact absurd (Finset.mem_univ c) h
 
@@ -179,7 +179,7 @@ lemma parML_parML (b b' : Bool) (f : EndOp R V A) :
 
 lemma parML_out (b : Bool) (c : A → Bool) (f : EndOp R V A) :
     out R V (xor b (tot c)) (inp R V c (parML R V b f)) = inp R V c (parML R V b f) := by
-  rw [inp_parML, out_out, if_pos rfl]
+  rw [inp_parML, out_out, ite_eq_left rfl]
 
 /-! ## Twisting by signs depending on the parities of the inputs -/
 
@@ -194,7 +194,7 @@ lemma inp_twist (φ : (A → Bool) → R) (c : A → Bool) (f : EndOp R V A) :
   rw [LinearMap.sum_apply, map_sum, Finset.sum_eq_single c]
   · rw [LinearMap.smul_apply, map_smul, inp_inp_self]
   · intro c' _ hc'
-    rw [LinearMap.smul_apply, map_smul, inp_inp, if_neg (Ne.symm hc'), smul_zero]
+    rw [LinearMap.smul_apply, map_smul, inp_inp, ite_eq_right (Ne.symm hc'), smul_zero]
   · intro h
     exact absurd (Finset.mem_univ c) h
 
@@ -301,7 +301,7 @@ lemma parML_compL (i : A) (p q : Bool) (f : EndOp R V A) (g : EndOp R V B) :
     parML R V (xor p q) (EndOp.compL R V i (parML R V p f) (parML R V q g))
       = EndOp.compL R V i (parML R V p f) (parML R V q g) :=
   ext_inp fun e => by
-    rw [inp_parML, inp_compL, out_compL, inp_parML, out_out, tot_slot, if_pos (by
+    rw [inp_parML, inp_compL, out_compL, inp_parML, out_out, tot_slot, ite_eq_left (by
       cases p <;> cases q <;> cases tot e <;> rfl)]
 
 /-- The component of parity `b` of a composite with a homogeneous inner operation. -/
@@ -314,8 +314,8 @@ lemma parML_compL_right (i : A) (b q : Bool) (f : EndOp R V A) (g : EndOp R V B)
     intro p
     rw [← parML_compL i p q f g, parML_parML]
     by_cases hp : p = xor b q
-    · rw [if_pos (by subst hp; cases b <;> cases q <;> rfl), if_pos hp, parML_compL]
-    · rw [if_neg (fun h => hp (by subst h; cases p <;> cases q <;> rfl)), if_neg hp]
+    · rw [ite_eq_left (by subst hp; cases b <;> cases q <;> rfl), ite_eq_left hp, parML_compL]
+    · rw [ite_eq_right (fun h => hp (by subst h; cases p <;> cases q <;> rfl)), ite_eq_right hp]
   rw [h, h]
   cases hb : xor b q <;> simp
 
@@ -658,9 +658,9 @@ lemma kcomp_parML (L : LinOrd A) (i : A) (f : EndOp R V A) (q : Bool) (g : EndOp
     kcomp R V L i f (parML R V q g)
       = EndOp.compL R V i (twist R V (bsg R L i q) f) (parML R V q g) := by
   rw [kcomp_apply, Finset.sum_eq_single q]
-  · rw [parML_parML, if_pos rfl]
+  · rw [parML_parML, ite_eq_left rfl]
   · intro r _ hr
-    rw [parML_parML, if_neg hr, map_zero]
+    rw [parML_parML, ite_eq_right hr, map_zero]
   · intro h
     exact absurd (Finset.mem_univ q) h
 
@@ -691,7 +691,7 @@ lemma mapL_kcomp {A' B' : Type} [Fintype A'] [DecidableEq A'] [Fintype B'] [Deci
 lemma kcomp_one (L : LinOrd A) (i : A) (f : EndOp R V A) :
     EndOp.mapL R V (rightUnitEquiv i) (kcomp R V L i f (EndOp.one R V)) = f := by
   have h1 : EndOp.one R V = parML R V false (EndOp.one R V) := by
-    rw [parML_one, if_pos rfl]
+    rw [parML_one, ite_eq_left rfl]
   rw [h1, kcomp_parML, ← h1]
   rw [twist_congr (fun c => bsg_false L i c), twist_one]
   exact SymOperad.comp_one (R := R) (P := EndOp R V) i f
@@ -776,8 +776,8 @@ lemma kcomp_assoc_par {i k : A} (hik : i ≠ k) (L : LinOrd A) (M : LinOrd B) (N
   rw [hpar]
   congr 1
   by_cases hl : L.lt i k
-  · rw [if_pos hl, if_neg (lt_asymm L hl), mul_one, Bool.and_comm]
-  · rw [if_neg hl, if_pos ((L.total i k hik).resolve_left hl)]
+  · rw [ite_eq_left hl, ite_eq_right (lt_asymm L hl), mul_one, Bool.and_comm]
+  · rw [ite_eq_right hl, ite_eq_left ((L.total i k hik).resolve_left hl)]
     exact (σ_mul_self' _).symm
 
 /-! ## The graded endomorphism operad -/
@@ -788,12 +788,12 @@ differing by the Koszul sign of the reordering. -/
 def compat (A : Type) [Fintype A] [DecidableEq A] : Submodule R (LinOrd A → EndOp R V A) where
   carrier := {F | ∀ L L', F L' = twist R V (rsg R L L') (F L)}
   add_mem' {F G} hF hG L L' := by
-    simp only [Set.mem_setOf_eq] at hF hG ⊢
+    simp only [Set.mem_ofPred_eq] at hF hG ⊢
     rw [Pi.add_apply, Pi.add_apply, hF L L', hG L L', map_add]
   zero_mem' L L' := by
     simp only [Pi.zero_apply, map_zero]
   smul_mem' c F hF L L' := by
-    simp only [Set.mem_setOf_eq] at hF ⊢
+    simp only [Set.mem_ofPred_eq] at hF ⊢
     rw [Pi.smul_apply, Pi.smul_apply, hF L L', map_smul]
 
 end GrEnd
@@ -990,7 +990,7 @@ noncomputable instance instGrOperad : GrOperad R (EndGr R V) where
   map_par {A B} _ _ _ _ e b F := ext (dord B) (by
     rw [mapE_fam, parE_fam, parE_fam, mapE_fam, parML_mapL])
   one := oneE
-  par_one := ext (dord Unit) (by rw [parE_fam, oneE_fam, parML_one, if_pos rfl])
+  par_one := ext (dord Unit) (by rw [parE_fam, oneE_fam, parML_one, ite_eq_left rfl])
   comp i := compE i
   comp_par {A B} _ _ _ _ i p q F G := ext (dord _) (by
     simp only [parE_fam, compE_fam, compFam, parML_twist, parML_kcomp])
@@ -1065,13 +1065,13 @@ lemma inp_apply_hom {c : A → Bool} {x : A → V} (hx : IsHom (R := R) c x) (c'
 
 lemma twist_apply_hom {c : A → Bool} {x : A → V} (hx : IsHom (R := R) c x)
     (φ : (A → Bool) → R) (f : EndOp R V A) : twist R V φ f x = φ c • f x := by
-  rw [show twist R V φ f x = inp R V c (twist R V φ f) x by rw [inp_apply_hom hx, if_pos rfl],
-    inp_twist, MultilinearMap.smul_apply, inp_apply_hom hx, if_pos rfl]
+  rw [show twist R V φ f x = inp R V c (twist R V φ f) x by rw [inp_apply_hom hx, ite_eq_left rfl],
+    inp_twist, smul_apply, inp_apply_hom hx, ite_eq_left rfl]
 
 lemma parML_apply_hom {c : A → Bool} {x : A → V} (hx : IsHom (R := R) c x) (b : Bool)
     (f : EndOp R V A) : parML R V b f x = SuperMod.pr (R := R) (xor b (tot c)) (f x) := by
-  rw [show parML R V b f x = inp R V c (parML R V b f) x by rw [inp_apply_hom hx, if_pos rfl],
-    inp_parML, out_apply, inp_apply_hom hx, if_pos rfl]
+  rw [show parML R V b f x = inp R V c (parML R V b f) x by rw [inp_apply_hom hx, ite_eq_left rfl],
+    inp_parML, out_apply, inp_apply_hom hx, ite_eq_left rfl]
 
 /-- **A homogeneous operation of parity `q`** sends homogeneous inputs of parities `c` to the
 parity `q + |c|`. -/

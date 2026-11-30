@@ -39,7 +39,7 @@ universe u v
 
 namespace Operad
 
-open Sym SetOperad FreeBin
+open Operad.Sym SetOperad FreeBin
 
 /-! ## The generators and the relators -/
 

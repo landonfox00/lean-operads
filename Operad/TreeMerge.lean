@@ -479,7 +479,8 @@ theorem _root_.Operad.Forest.mgraftF_graftF_outer : ∀ {k : ℕ} (f : Forest E 
         omega
       rw [Forest.mgraftF, ite_eq_left hp, Forest.mgraftF, ite_eq_left hp, graftF_cons_of_lt _ this,
         mgraft_graft_outer t p u q b hp hq hu]
-    · rw [Forest.mgraftF, ite_eq_right hp, Forest.mgraftF, ite_eq_right hp, graftF_cons_of_ge _ (by omega),
+    · rw [Forest.mgraftF, ite_eq_right hp, Forest.mgraftF, ite_eq_right hp,
+        graftF_cons_of_ge _ (by omega),
         show p + q - t.arity = (p - t.arity) + q by omega,
         Forest.mgraftF_graftF_outer f (p - t.arity) u q b (by omega) hq hu]
 
@@ -679,7 +680,8 @@ theorem _root_.Operad.Forest.graftF_mgraftF_before : ∀ {k : ℕ} (f : Forest E
           graftF_cons_of_lt _ hq', graft_mgraft_before t q b p u hqp hp]
       · have hp' : ¬ p - 1 + b.arity < (t.graft q b).arity := by
           rw [arity_graft t q b hq]; omega
-        rw [graftF_cons_of_lt _ hq, Forest.mgraftF, ite_eq_right hp', Forest.mgraftF, ite_eq_right hp,
+        rw [graftF_cons_of_lt _ hq, Forest.mgraftF, ite_eq_right hp', Forest.mgraftF,
+            ite_eq_right hp,
           graftF_cons_of_lt _ hq, arity_graft t q b hq,
           show p - 1 + b.arity - (t.arity - 1 + b.arity) = p - t.arity by omega]
     · have hp : ¬ p < t.arity := by omega

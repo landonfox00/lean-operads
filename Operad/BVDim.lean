@@ -16,7 +16,7 @@ namespace Operad
 
 namespace BVGer
 
-open Sym GerBV GrOperad
+open Operad.Sym GerBV GrOperad
 
 /-! ## Reordering the operators at the inputs -/
 
@@ -96,10 +96,10 @@ theorem spanMap_surjective : Function.Surjective (spanMap K A) := by
 theorem finite_finrank_le [Nonempty A] :
     Module.Finite K (BVOp K A) ∧
       Module.finrank K (BVOp K A) ≤ 2 ^ Fintype.card A * (Fintype.card A).factorial := by
-  haveI : Module.Finite K (GerOp K A) := Module.finite_of_finrank_pos (by
+  have : Module.Finite K (GerOp K A) := Module.finite_of_finrank_pos (by
     rw [GerDim.finrank_ger_eq K A]
     exact Nat.factorial_pos _)
-  haveI : Module.Finite K (BVOp K A) := Module.Finite.of_surjective _ (spanMap_surjective K A)
+  have : Module.Finite K (BVOp K A) := Module.Finite.of_surjective _ (spanMap_surjective K A)
   refine ⟨inferInstance, ?_⟩
   have h := LinearMap.finrank_range_le (spanMap K A)
   rw [LinearMap.range_eq_top.2 (spanMap_surjective K A), finrank_top,

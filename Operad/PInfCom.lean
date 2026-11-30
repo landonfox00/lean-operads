@@ -37,7 +37,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV GrEnd
+open Operad.Sym GerBV GrEnd
 open scoped TensorProduct
 
 namespace PInfCom
@@ -196,7 +196,7 @@ theorem dec_sv_shStd (γ : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V))) (n k
     refine (LinearMap.map_smul (ConvOp.toLin (γ.1 (Fin (n + 1)))) _ _).trans ?_
     rw [Equiv.Perm.sign_inv]
     exact congrArg _ (toLin_bs_map γ (unsh S.1)⁻¹)
-  rw [h1, sv_sum, map_sum, MultilinearMap.sum_apply]
+  rw [h1, sv_sum, map_sum, sum_apply]
   refine Finset.sum_congr rfl fun S _ => ?_
   rw [dec_sv_map (unsh S.1)⁻¹ (famOf γ n) hz, ks_inv, ks_unsh]
   rfl

@@ -14,7 +14,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 variable {R : Type u} [Field R] [CharZero R]
   {V : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}

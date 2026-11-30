@@ -25,7 +25,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Parities on tensor products -/
@@ -56,7 +56,8 @@ lemma sswapLast_tmul (pY : Bool → Y →ₗ[R] Y) (pZ : Bool → Z →ₗ[R] Z)
     sswapLast R pY pZ ((x ⊗ₜ y) ⊗ₜ z)
       = ∑ q : Bool, ∑ r : Bool, σ R (q && r) • ((x ⊗ₜ pZ r z) ⊗ₜ pY q y) := by
   simp only [sswapLast, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smul_apply,
-    LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.lTensor_tmul, LinearEquiv.coe_coe]
+    LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.lTensor_tmul,
+    LinearEquiv.coe_toLinearMap]
   rfl
 
 end Tensor

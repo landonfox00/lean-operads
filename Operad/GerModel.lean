@@ -33,7 +33,7 @@ namespace Operad
 
 namespace GerDim
 
-open Sym GrEnd EndGr
+open Operad.Sym GrEnd EndGr
 
 /-! ## Filling the two inputs of a binary operation -/
 
@@ -584,7 +584,7 @@ theorem finrank_ger {n : ℕ} (hn : 0 < n) :
 /-- **Relabelling the inputs**, a linear equivalence. -/
 noncomputable def mapEquiv {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     (e : A ≃ B) : GerOp K A ≃ₗ[K] GerOp K B :=
-  LinearEquiv.ofLinear (GrOperad.map (R := K) e) (GrOperad.map (R := K) e.symm)
+  LinearEquiv.ofLinearMap (GrOperad.map (R := K) e) (GrOperad.map (R := K) e.symm)
     (LinearMap.ext fun x => by
       rw [LinearMap.comp_apply, ← GrOperad.map_trans, Equiv.symm_trans_self, GrOperad.map_refl]
       rfl)

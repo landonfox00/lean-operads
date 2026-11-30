@@ -34,7 +34,7 @@ universe u v w w'
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 /-! ## Composing after an operation with one input -/

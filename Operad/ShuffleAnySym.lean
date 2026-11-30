@@ -41,7 +41,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV FreeGr Bar
+open Operad.Sym GerBV FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -84,7 +84,7 @@ lemma labels_ne_zero : ∀ t : STree T, t.IsShuffle → t.labels ≠ 0
 include hc in
 /-- **The free graded operad vanishes in arity zero.** -/
 lemma free_zero (y : FreeGrL K E (Fin 0)) : y = 0 := by
-  haveI : IsEmpty (STree.SMono T (Finset.range (Fintype.card (Fin 0)))) :=
+  have : IsEmpty (STree.SMono T (Finset.range (Fintype.card (Fin 0)))) :=
     ⟨fun ⟨t, ht⟩ => labels_ne_zero t ht.1 (by rw [ht.2]; simp)⟩
   exact (tBasis c hc (Fin 0)).repr.injective (Subsingleton.elim _ _)
 
@@ -284,7 +284,7 @@ lemma strictMonoOn_kids {k : ℕ} (m : VMono T k) {ch : Fin k → STree (VMono T
     (hmono : StrictMono fun j => (ch j).first) :
     StrictMonoOn (fun a => (kids ch a).first) {a | a ∈ (fl false m.1.1).labels} := by
   intro a ha b hb hab
-  rw [Set.mem_setOf_eq, labels_fl] at ha hb
+  rw [Set.mem_ofPred_eq, labels_fl] at ha hb
   have ha' := m.lt ha
   have hb' := m.lt hb
   show (kids ch a).first < (kids ch b).first
@@ -897,7 +897,7 @@ lemma ΦL_range (n : ℕ) : LinearMap.range (ΦL c hc n) = Finsupp.supported K K
 lemma ΦL_signedBasis (n : ℕ) (t : SMono (VMono T) (Finset.range n)) :
     ΦL c hc n (signedBasis c hc n t) = Finsupp.single (treeEquiv n t : barSet T n).1 1 := by
   classical
-  simp only [ΦL, Φ, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [ΦL, Φ, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.trans_apply, Module.Basis.repr_self, Finsupp.domLCongr_single,
     Submodule.coe_subtype]
   rw [Finsupp.supportedEquivFinsupp_symm_apply_coe, Finsupp.extendDomain_single]

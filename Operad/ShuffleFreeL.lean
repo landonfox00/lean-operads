@@ -43,7 +43,7 @@ universe u v w
 
 namespace Operad
 
-open Sym STree
+open Operad.Sym STree
 
 /-! ## Kernels of morphisms of shuffle operads -/
 
@@ -479,7 +479,7 @@ theorem ofFreeSh_comp_toFreeSh : (ofFreeSh b).comp (toFreeSh b) = ShuffleOperadH
 generators**, on every finite linear order. -/
 noncomputable def shuffleEquiv (A : Type) [Fintype A] [LinearOrder A] :
     FreeL R V A ≃ₗ[R] FreeSh R B A :=
-  LinearEquiv.ofLinear ((toFreeSh b).app A) ((ofFreeSh b).app A)
+  LinearEquiv.ofLinearMap ((toFreeSh b).app A) ((ofFreeSh b).app A)
     (LinearMap.ext fun x => congrArg (fun φ : ShuffleOperadHom R (FreeSh R B) (FreeSh R B) =>
       φ.app A x) (toFreeSh_comp_ofFreeSh b))
     (LinearMap.ext fun x => congrArg (fun φ : ShuffleOperadHom R (Shuf (FreeL R V))

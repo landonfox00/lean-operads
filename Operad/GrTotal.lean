@@ -17,7 +17,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV May
+open Function Operad.Sym GerBV May
 
 /-! ## Set operad morphisms commute with filling -/
 
@@ -488,7 +488,7 @@ theorem comp_total (x : S A) (y : (a : A) → S (B a)) (j : Σ a, B a) (Z : S Y)
     SetOperad.comp j (SetOperad.total x y) Z
       = SetOperad.map ((Equiv.sigmaAssoc fun a b => Pad j Y ⟨a, b⟩).symm.trans (padEquiv j Y))
         (SetOperad.total x fun a => SetOperad.total (y a) fun b => padS j Z ⟨a, b⟩) := by
-  letI := SetOperad.toMaySetOperad S
+  let := SetOperad.toMaySetOperad S
   rw [← MaySetOperad.comp_toMaySetOperad, MaySetOperad.comp_def,
     ← SetOperad.total_assoc x y fun a b => padS j Z ⟨a, b⟩, ← SetOperad.map_trans,
     ← Equiv.trans_assoc, Equiv.self_trans_symm, Equiv.refl_trans]
@@ -535,7 +535,7 @@ lemma padS_rel {X J : Type} [DecidableEq X] [DecidableEq J] {j₀ : X} {j : J} (
 /-- **A partial composite is a total composite with a padded family.** -/
 lemma comp_eq_total_padS {X : Type} [Fintype X] [DecidableEq X] (j₀ : X) (u : S X) (Z : S Y) :
     SetOperad.comp j₀ u Z = SetOperad.map (padEquiv j₀ Y) (SetOperad.total u (padS j₀ Z)) := by
-  letI := SetOperad.toMaySetOperad S
+  let := SetOperad.toMaySetOperad S
   rw [← MaySetOperad.comp_toMaySetOperad, MaySetOperad.comp_def]
   rfl
 
@@ -594,7 +594,8 @@ lemma total_padS_ne (f : S → A) (i : S) {a : A} (h : f i ≠ a) (v : T (Fib f 
       = SetOperad.map (actNe f i a h) v := by
   have hb : ∀ b : Fib f a, (⟨a, b⟩ : Σ a, Fib f a) ≠ ⟨f i, ⟨i, rfl⟩⟩ :=
     fun b e => h (congrArg Sigma.fst e).symm
-  rw [total_units v _ (fun b => padOut (hb b)) (fun b => dite_eq_right (hb b)), ← SetOperad.map_trans]
+  rw [total_units v _ (fun b => padOut (hb b)) (fun b => dite_eq_right (hb b)),
+      ← SetOperad.map_trans]
   refine May.map_congr ?_ v
   intro b
   rfl

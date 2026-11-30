@@ -528,8 +528,8 @@ theorem UniversalEnvelopingAlgebra.ι_injective_of_free (R : Type*) [CommRing R]
     Function.Injective (UniversalEnvelopingAlgebra.ι R : g → UniversalEnvelopingAlgebra R g) := by
   classical
   let b := Module.Free.chooseBasis R g
-  letI : LinearOrder (Module.Free.ChooseBasisIndex R g) := linearOrderOfSTO WellOrderingRel
-  haveI : WellFoundedLT (Module.Free.ChooseBasisIndex R g) := ⟨WellOrderingRel.isWellOrder.wf⟩
+  let : LinearOrder (Module.Free.ChooseBasisIndex R g) := linearOrderOfSTO WellOrderingRel
+  have : WellFoundedLT (Module.Free.ChooseBasisIndex R g) := ⟨WellOrderingRel.isWellOrder.wf⟩
   exact PBW.ι_injective_of_basis R b
 
 end Operad

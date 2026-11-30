@@ -19,7 +19,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace Twisting

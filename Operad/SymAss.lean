@@ -112,7 +112,7 @@ def comp (i : A) (x : LinOrd A) (y : LinOrd B) : LinOrd (Without A i ⊕ B) wher
 
 end LinOrd
 
-open LinOrd in
+open Operad.Sym.LinOrd in
 /-- **The set operad of linear orders.** -/
 instance instSetOperadLinOrd : SetOperad (fun A _ _ => LinOrd A) where
   map e x := LinOrd.map e x

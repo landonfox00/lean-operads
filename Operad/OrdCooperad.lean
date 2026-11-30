@@ -20,7 +20,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## The set operad of nonempty linear orders -/
@@ -65,7 +65,7 @@ instance instFiniteFact : SetOperad.FiniteFact NOrd where
 
 instance instUnitFact : SetOperad.UnitFact NOrd where
   fact {A B} _ _ _ _ i e p q _ := by
-    haveI : Subsingleton (Without A i ⊕ B) := e.symm.subsingleton
+    have : Subsingleton (Without A i ⊕ B) := e.symm.subsingleton
     obtain ⟨b₀⟩ := q.2
     have hA : ∀ a : A, a = i := fun a => by
       by_contra ha

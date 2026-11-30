@@ -20,7 +20,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-- The colors of the inputs of a composite. -/
 abbrev compColor {C : Type w} {A B : Type} [DecidableEq A] (cA : A → C) (i : A) (cB : B → C) :

@@ -32,7 +32,7 @@ set_option synthInstance.maxSize 2048
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 namespace GrOperad
 

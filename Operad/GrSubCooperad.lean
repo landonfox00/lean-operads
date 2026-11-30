@@ -23,7 +23,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Subcooperads and their sums -/
@@ -256,7 +256,7 @@ noncomputable def decompS (i : A) : K.Sub (Without A i ⊕ B) →ₗ[R] K.Sub A 
 @[simp] lemma map_incl_decompS (i : A) (x : K.Sub (Without A i ⊕ B)) :
     TensorProduct.map (K.incl A) (K.incl B) (K.decompS i x)
       = GrCooperad.decomp (R := R) i (K.incl _ x) := by
-  simp only [decompS, LinearEquiv.coe_coe, LinearEquiv.ofInjective_symm_apply,
+  simp only [decompS, LinearEquiv.coe_toLinearMap, LinearEquiv.ofInjective_symm_apply,
     LinearMap.codRestrict_apply, LinearMap.comp_apply]
 
 /-- The counit, restricted to the subcooperad. -/
@@ -330,7 +330,7 @@ lemma decompS_counit_right (i : A) :
       = LinearMap.id := by
   refine LinearMap.ext fun x => K.incl_injective A ?_
   have h := LinearMap.congr_fun (GrCooperad.counit_right (R := R) (C := C) i) (K.incl A x)
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h ⊢
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h ⊢
   conv_rhs => rw [← h]
   rw [← incl_map, ← map_incl_decompS]
   induction K.decompS (B := Unit) i (SymSpecies.map (R := R) (rightUnitEquiv i).symm x)
@@ -346,7 +346,7 @@ lemma decompS_counit_left :
       = LinearMap.id := by
   refine LinearMap.ext fun x => K.incl_injective B ?_
   have h := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := C) (B := B)) (K.incl B x)
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h ⊢
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h ⊢
   conv_rhs => rw [← h]
   rw [← incl_map, ← map_incl_decompS]
   induction K.decompS (B := B) () (SymSpecies.map (R := R) (leftUnitEquiv B).symm x)
@@ -366,7 +366,7 @@ lemma decompS_assoc_seq (i : A) (j : B) :
     (K.incl _ x)
   have ha := LinearMap.congr_fun (TensorProduct.map_map_comp_assoc_eq (R := R) (K.incl A)
     (K.incl B) (K.incl D))
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h ha ⊢
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h ha ⊢
   rw [lTensor_decompS, map_incl_decompS, h, ha, rTensor_decompS, map_incl_decompS, incl_map]
 
 /-- **Parallel coassociativity**, on the subcooperad. -/

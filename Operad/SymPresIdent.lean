@@ -50,7 +50,7 @@ universe u v w
 
 namespace Operad
 
-open Sym SymPresB
+open Operad.Sym SymPresB
 
 /-! ## The commutative operad as a binary quadratic operad, and its algebras -/
 
@@ -766,14 +766,14 @@ noncomputable abbrev poisModel (a : PoisAlg K V) :
 lemma μ_poisModel_mul (a : PoisAlg K V) (x y : V) :
     μ (c K) (poisModel a) mul x y = a.mul ![x, y] := by
   rw [poisModel, μ_model, val_c, val_c, symm_refl, symm_swap]
-  simp only [LinearMap.add_apply, bil_apply, Pi.single_apply, reduceCtorEq, if_true, if_false]
+  simp only [LinearMap.add_apply, bil_apply, Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   rw [a.comm y x, a.antisymm y x]
   match_scalars <;> field_simp <;> ring
 
 lemma μ_poisModel_br (a : PoisAlg K V) (x y : V) :
     μ (c K) (poisModel a) br x y = a.bracket ![x, y] := by
   rw [poisModel, μ_model, val_c, val_c, symm_refl, symm_swap]
-  simp only [LinearMap.add_apply, bil_apply, Pi.single_apply, reduceCtorEq, if_true, if_false]
+  simp only [LinearMap.add_apply, bil_apply, Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   rw [a.comm y x, a.antisymm y x]
   match_scalars <;> field_simp <;> ring
 

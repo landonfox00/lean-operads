@@ -18,7 +18,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV Finset
+open Operad.Sym GerBV Finset
 open scoped TensorProduct
 
 /-- **A system of coefficients up to order `n`** from a graded operad `O` to a graded operad

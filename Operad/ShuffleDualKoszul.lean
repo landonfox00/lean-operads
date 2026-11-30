@@ -86,11 +86,11 @@ theorem exists_dualRel_lead (hG : IsGroebner K rk L R) (w : Mono E 3) (hw : w.1 
       simp only [vecOf]
       rw [ite_eq_right]
       intro h
-      exact hy (by rw [normalSet, Set.mem_setOf_eq, h]; exact (isNormal_three σ.2).2 hσ))
+      exact hy (by rw [normalSet, Set.mem_ofPred_eq, h]; exact (isNormal_three σ.2).2 hσ))
   -- the coordinate of `w` vanishes on the monomials of key at most that of `w`
   have hvan : ∀ σ : Mono E 3, σ ≠ w → pathKey rk 3 σ.1 ≤ pathKey rk 3 w.1 →
       π (vecOf K 3 σ.1) w = 0 := by
-    letI := keyOrder rk 3
+    let := keyOrder rk 3
     intro σ
     induction σ using WellFoundedLT.induction with
     | _ σ ih =>
@@ -191,7 +191,7 @@ of the Koszul dual relators.** -/
 theorem isLeading_dual (hG : IsGroebner K rk L R) {n : ℕ} (y : Mono E n)
     (hy : ¬ IsNormal {w | w ∉ L} y.1) :
     letI := keyOrderRev rk n; IsLeading (idealOf K (dualRel K R) n : Set (Mono E n → K)) y := by
-  letI := keyOrderRev rk n
+  let := keyOrderRev rk n
   obtain ⟨p, s, he, hw⟩ := not_isNormal_iff.1 hy
   obtain ⟨x, hx, w, hww, hxw, hlt⟩ := exists_dualRel_lead_at hG y.2 he hw
   have hm := (mem_monomials n y.1).1 y.2
@@ -229,7 +229,7 @@ omit [Fintype E] [DecidableEq E] in
 lemma isNormal_compl_iff (m : LTree E) : IsNormal {w | w ∉ L} m ↔ IsFull L m := by
   unfold IsNormal IsFull
   rw [← edgeWins_map_snd]
-  simp only [List.mem_map, Set.mem_setOf_eq, not_not]
+  simp only [List.mem_map, Set.mem_ofPred_eq, not_not]
   constructor
   · intro h kw hkw
     exact h kw.2 ⟨kw, hkw, rfl⟩
@@ -255,7 +255,7 @@ theorem isCompl_dual (hG : IsGroebner K rk L R) (n : ℕ) :
   set I := idealOf K (dualRel K R) n with hI
   set S := supportedOn K (normalSet {w | w ∉ L} n) with hS
   have hsup : I ⊔ S = ⊤ := by
-    letI := keyOrderRev rk n
+    let := keyOrderRev rk n
     rw [eq_top_iff]
     intro v _
     obtain ⟨u, hu, hvu, -⟩ := exists_reduction I (normalSet {w | w ∉ L} n)
@@ -296,7 +296,7 @@ theorem isCompl_dual (hG : IsGroebner K rk L R) (n : ℕ) :
     rw [← Set.ncard_coe_finset, ← Set.ncard_image_of_injective _ Subtype.val_injective]
     congr 1
     ext m
-    simp only [Set.mem_setOf_eq, Set.mem_image, Finset.mem_coe, hN, Finset.mem_filter,
+    simp only [Set.mem_ofPred_eq, Set.mem_image, Finset.mem_coe, hN, Finset.mem_filter,
       Finset.mem_univ, true_and, normalSet, isNormal_compl_iff]
     constructor
     · rintro ⟨hm, hfull⟩

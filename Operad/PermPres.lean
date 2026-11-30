@@ -30,7 +30,7 @@ universe u w
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 /-! ## A permutative binary element, and adjoining inputs through it -/
 

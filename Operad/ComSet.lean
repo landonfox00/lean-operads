@@ -31,7 +31,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-- **The commutative set operad**: one operation on each nonempty finite set of inputs. -/
 @[nolint unusedArguments]

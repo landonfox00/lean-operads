@@ -23,7 +23,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity
+open Operad.Sym GerBV TreeOfArity
 open scoped TensorProduct
 
 /-- Splitting the vertices of a graft, numbered from zero: those of the outer tree, the outer

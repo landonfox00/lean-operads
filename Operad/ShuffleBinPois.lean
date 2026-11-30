@@ -161,7 +161,7 @@ lemma ruleVec_lead (r r' : Rule) :
     fun a b h => Subtype.ext (congrArg Subtype.val h)
   have hc : SMono.cast (src_rules K r) r.lead = SMono.cast (src_rules K r') r.lead :=
     Subtype.ext rfl
-  rw [ruleVec, hc, Finsupp.mapDomain_apply hinj, Finsupp.sub_apply]
+  rw [ruleVec, hc, Finsupp.mapDomain_apply_of_injective hinj, Finsupp.sub_apply]
   have ht : (PoisShGen.rules K).tail r' r.lead = 0 := by
     by_contra h0
     exact tail_ne_lead (Finsupp.mem_support_iff.2 h0) r rfl

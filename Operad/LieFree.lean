@@ -27,7 +27,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Morphisms of algebras over a presented operad -/
 
@@ -94,15 +94,15 @@ def SymOperadIdeal.algHomOfGen (I : SymOperadIdeal R (Lin R (Pres T ρ)))
     show f (SymAlgebra.act (α.comp I.projHom) y s) =
       SymAlgebra.act (β.comp I.projHom) y fun a => f (s a)
     induction y using Finsupp.induction_linear with
-    | zero => simp only [SymAlgebra.act, map_zero, MultilinearMap.zero_apply]
+    | zero => simp only [SymAlgebra.act, map_zero, zero_apply]
     | add y z hy hz =>
-      simp only [SymAlgebra.act, map_add, MultilinearMap.add_apply] at hy hz ⊢
+      simp only [SymAlgebra.act, map_add, add_apply] at hy hz ⊢
       rw [hy, hz]
     | single y c =>
       obtain ⟨x, rfl⟩ := Pres.mk_surjective y
       rw [show Finsupp.single (Pres.mk x) c = c • Finsupp.single (Pres.mk (ρ := ρ) x) (1 : R) by
         rw [Finsupp.smul_single, smul_eq_mul, mul_one]]
-      simp only [SymAlgebra.act, map_smul, MultilinearMap.smul_apply]
+      simp only [SymAlgebra.act, map_smul, smul_apply]
       exact congrArg (c • ·) (Pres.act_mk_of_gen (α := α.comp I.projHom)
         (β := β.comp I.projHom) h x s)
 
@@ -230,8 +230,8 @@ theorem ofLieAlgebra_toLieAlgebra [Invertible (2 : R)] :
     letI := a.toLieRing
     letI := a.toLieAlgebra
     ofLieAlgebra R V = a := by
-  letI := a.toLieRing
-  letI := a.toLieAlgebra
+  let := a.toLieRing
+  let := a.toLieAlgebra
   refine ext (MultilinearMap.ext fun v => ?_)
   conv_rhs => rw [EndOp.vec_two v]
   rfl

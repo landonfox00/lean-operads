@@ -16,7 +16,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV ConvOp
+open Function Operad.Sym GerBV ConvOp
 
 namespace GrComposite
 

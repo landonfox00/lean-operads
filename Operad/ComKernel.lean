@@ -28,7 +28,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace ComDual
@@ -227,7 +227,7 @@ theorem rho_injective_first : ∀ (n : ℕ) (A : Type) [Fintype A] [DecidableEq 
   | zero =>
     intro A _ _ hA a₀ w _ hw
     let e₁ : Unit ≃ A := (Equiv.ofUnique Unit (Fin 1)).trans (Fintype.equivFinOfCardEq hA).symm
-    haveI : Subsingleton A := e₁.symm.subsingleton
+    have : Subsingleton A := e₁.symm.subsingleton
     have hc := LinearMap.congr_fun (rho K).counit_app (SymSpecies.map (R := K) e₁.symm w)
     rw [LinearMap.comp_apply, (rho K).app_map, hw, map_zero, map_zero] at hc
     have h1 : Lin.mapL K e₁.symm w (SetOperad.one : NOrd Unit) = 0 := hc.symm
@@ -467,7 +467,7 @@ theorem rho_surjective_fin : ∀ n : ℕ, Function.Surjective ((rho K).app (Fin 
       have hz := rho_injective_first (n + 1) (Fin (n + 2)) (Fintype.card_fin _) 0
         (show OrdCo K (Fin (n + 2)) from Finsupp.mapDomain (firstOrd (n + 1)) c) (fun M hM => by
           by_contra hne
-          refine hM (Finsupp.mapDomain_notin_range _ _ fun hr => ?_)
+          refine hM (Finsupp.mapDomain_of_notMem_range _ _ fun hr => ?_)
           obtain ⟨π, rfl⟩ := hr
           exact hne (rank_firstOrd (n + 1) π)) hc'
       exact Finsupp.mapDomain_injective (firstOrd_injective (n + 1))
@@ -477,7 +477,7 @@ theorem rho_surjective_fin : ∀ n : ℕ, Function.Surjective ((rho K).app (Fin 
       rw [finrank_dual_com K (by omega), Module.finrank_finsupp_self, Fintype.card_perm,
         Fintype.card_fin]
       rfl
-    haveI : Module.Finite K (Koszul.Dual K (ECom K) (rCom K) (Fin (n + 2))) :=
+    have : Module.Finite K (Koszul.Dual K (ECom K) (rCom K) (Fin (n + 2))) :=
       Module.finite_of_finrank_pos (by
         rw [finrank_dual_com K (by omega)]
         exact Nat.factorial_pos _)

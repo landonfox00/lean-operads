@@ -587,7 +587,8 @@ theorem graft_joinF_of_mem {k : ℕ} {r v : A} {U : Fin k → RootedTree A} {W :
       · by_cases haW : a ∈ W.S
         · have hne : a ≠ (U i).root := fun e =>
             Finset.disjoint_left.1 (hiW i) (e ▸ (U i).root_mem) haW
-          rw [ite_eq_right hWr, ite_eq_left haW, ite_eq_right hne, ite_eq_right hWr, ite_eq_left haW]
+          rw [ite_eq_right hWr, ite_eq_left haW, ite_eq_right hne, ite_eq_right hWr,
+              ite_eq_left haW]
         · have haU : a ∈ (U i).S := (Finset.mem_union.1 ha).resolve_right haW
           rw [ite_eq_right hWr, ite_eq_right haW, joinF_par_of_mem h i haU]
           by_cases hr : a = (U i).root

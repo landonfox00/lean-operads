@@ -42,7 +42,7 @@ universe u v w x
 
 namespace Operad
 
-open Function Sym GerBV STree
+open Function Operad.Sym GerBV STree
 
 namespace STree
 
@@ -164,7 +164,8 @@ lemma exists_get?_not_mem : ∀ t : STree (VMono G), nS S t ≠ 0 →
         by_contra hall
         exact h (by
           classical
-          rw [nS_node, ite_eq_left hm, Finset.sum_eq_zero fun j _ => not_not.1 fun hj => hall ⟨j, hj⟩]
+          rw [nS_node, ite_eq_left hm, Finset.sum_eq_zero fun j _ => not_not.1 fun hj => hall ⟨j,
+              hj⟩]
           rfl)
       obtain ⟨q, k', m', ch', hq, hm'⟩ := exists_get?_not_mem (ch j) hj
       exact ⟨j.1 :: q, k', m', ch', by rw [get?_node_cons_fin]; exact hq, hm'⟩
@@ -726,7 +727,7 @@ theorem eq_zero_of_mem_sel {n : ℕ} {x : BarCoop (Ibar K E c hc) (Fin n)}
     (hx : x ∈ Submodule.span K (Set.range fun t : {t : SMono (VMono G) (Finset.range n) //
       nS S t.1 = 0} => barBasisN c hc n t.1))
     (hπ : (FreeGrL.mapSp (barProjGen c hc r)).app (Fin n) x = 0) : x = 0 := by
-  haveI : IsEmpty (S 0) := ⟨fun m => isEmptyElim m.1⟩
+  have : IsEmpty (S 0) := ⟨fun m => isEmptyElim m.1⟩
   let φ : {t : SMono (VMono G) (Finset.range n) // nS S t.1 = 0} →
       SMono (fun k => S k) (Finset.range (Fintype.card (Fin n))) := fun t =>
     ⟨liftS S t.1.1 t.2, (isShuffle_mapV _ _).1 (by rw [mapV_liftS]; exact t.1.2.1), by

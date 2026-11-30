@@ -15,7 +15,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 
 variable {R : Type u} [CommRing R] {V : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
   [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (V A)]
@@ -51,7 +51,8 @@ lemma coefT_corolla {k : ℕ} (g : GrGen R V k) :
     rw [Tree.weight_node, weightF_leaves]
   show (if h : k = k ∧ (Tree.node g (TreeOfArity.leaves k)).weight = 1 then
       SymSpecies.map (R := R) (finCongr h.1) g.1.1 else 0) = g.1.1
-  rw [dite_eq_left ⟨rfl, hw⟩, show finCongr (rfl : k = k) = Equiv.refl _ from Equiv.ext fun _ => rfl,
+  rw [dite_eq_left ⟨rfl, hw⟩,
+      show finCongr (rfl : k = k) = Equiv.refl _ from Equiv.ext fun _ => rfl,
     SymSpecies.map_refl]
 
 variable (R V) in
@@ -165,7 +166,8 @@ lemma genCoefF_par {A : Type} [Fintype A] [DecidableEq A] (b : Bool)
   rcases eq_or_ne (Tree.tpar (grGenPar R V) (treeOf s)) b with hb | hb
   · rw [ite_eq_left (show ((treeSgn (grGenPar R V)).app A s).tot = b from hb), ite_eq_left hb,
       genCoefF_bas]
-  · rw [ite_eq_right (show ¬((treeSgn (grGenPar R V)).app A s).tot = b from hb), ite_eq_right hb, map_zero]
+  · rw [ite_eq_right (show ¬((treeSgn (grGenPar R V)).app A s).tot = b from hb), ite_eq_right hb,
+      map_zero]
 
 /-- **A tree with two vertices has no generator coefficient.** -/
 lemma genCoefF_comp_bas {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]

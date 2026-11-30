@@ -24,7 +24,7 @@ universe u v w x
 
 namespace Operad
 
-open NSSetOperad Sym
+open NSSetOperad Operad.Sym
 
 namespace TreeOfArity
 
@@ -384,12 +384,12 @@ theorem finrank_eq [Nontrivial R] (A : Type) [Fintype A] [DecidableEq A]
     [Finite (TreeOfArity T (Fintype.card A))] :
     Module.finrank R (Lin R (FreeSet T) A)
       = (Fintype.card A).factorial * Nat.card (TreeOfArity T (Fintype.card A)) := by
-  haveI : Finite (Reg (TreeOfArity T) A) := by
+  have : Finite (Reg (TreeOfArity T) A) := by
     unfold Reg
-    haveI : Finite {X : Arr (TreeOfArity T) // X.1 = Fintype.card A} :=
+    have : Finite {X : Arr (TreeOfArity T) // X.1 = Fintype.card A} :=
       Finite.of_equiv _ (FreeBin.arrEquiv (TreeOfArity T) (Fintype.card A)).symm
     infer_instance
-  haveI := Fintype.ofFinite (Reg (TreeOfArity T) A)
+  have := Fintype.ofFinite (Reg (TreeOfArity T) A)
   rw [Module.finrank_eq_nat_card_basis (basis R T A), FreeBin.card_reg]
 
 end FreeReg

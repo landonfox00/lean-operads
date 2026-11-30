@@ -40,7 +40,7 @@ universe u
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## More on the values of trees -/
 
@@ -395,7 +395,8 @@ theorem ins_root_eq {T S : RootedTree A} {k : ℕ} (e : Fin k ≃ ↥(children T
       have hnc : a ∉ childrenOf T T.root := fun hc => hae
         (child_unique hc (e j).2 (self_mem_desc (mem_children.1 hc).1) hd')
       have hnr : a ≠ T.root := fun h' => hOK.not_mem j (by rw [← h']; exact ha)
-      rw [ite_eq_right hae, subtree_par (hcS j), ite_eq_right hnc, ite_eq_right hnr, ite_eq_left ⟨hd', hae⟩]
+      rw [ite_eq_right hae, subtree_par (hcS j), ite_eq_right hnc, ite_eq_right hnr,
+          ite_eq_left ⟨hd', hae⟩]
   · intro a ha
     rw [hpar]
     unfold insPar
@@ -872,8 +873,8 @@ lemma treeAct_eq_mapDomain (p : PreLie R A) :
   by_cases hU : U.S = Finset.univ
   · show treeAct R A p (⟨U, hU⟩ : RTree A).1
       = Finsupp.mapDomain Subtype.val (treeEquiv R A p) (⟨U, hU⟩ : RTree A).1
-    rw [Finsupp.mapDomain_apply Subtype.val_injective, treeEquiv_apply]
-  · rw [Finsupp.mapDomain_notin_range _ _ fun ⟨V, hV⟩ => hU (hV ▸ V.2)]
+    rw [Finsupp.mapDomain_apply_of_injective Subtype.val_injective, treeEquiv_apply]
+  · rw [Finsupp.mapDomain_of_notMem_range _ _ fun ⟨V, hV⟩ => hU (hV ▸ V.2)]
     by_contra h
     exact hU (treeAct_S p (Finsupp.mem_support_iff.2 h))
 

@@ -36,7 +36,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 variable {S : (A : Type) → [Fintype A] → [DecidableEq A] → Type v} [SetOperad S]
 

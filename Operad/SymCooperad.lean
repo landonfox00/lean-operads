@@ -29,7 +29,7 @@ namespace Operad
 
 open scoped TensorProduct
 
-open Sym
+open Operad.Sym
 
 /-- **A symmetric cooperad in `R`-modules**: relabellings, a counit and infinitesimal
 decompositions, with the axioms of an operad reversed. -/
@@ -233,7 +233,7 @@ noncomputable instance instSymOperadDual : SymOperad R (Dual R C) where
     exact congrArg g (LinearMap.congr_fun (counit_left (R := R) (C := C)) c)
   comp_assoc_seq i j f g h := LinearMap.ext fun c => by
     have hseq := LinearMap.congr_fun (decomp_assoc_seq (R := R) (C := C) i j) c
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hseq
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hseq
     show pair (pair f g ∘ₗ decomp (R := R) i) h
         (decomp (R := R) (Sum.inr j) (map (R := R) (seqEquiv i j _).symm c))
       = pair f (pair g h ∘ₗ decomp (R := R) j) (decomp (R := R) i c)
@@ -242,7 +242,7 @@ noncomputable instance instSymOperadDual : SymOperad R (Dual R C) where
     rfl
   comp_assoc_par hik f g h := LinearMap.ext fun c => by
     have hpar := LinearMap.congr_fun (decomp_assoc_par (R := R) (C := C) (B := _) (D := _) hik) c
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hpar
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hpar
     show pair (pair f g ∘ₗ decomp (R := R) _) h
         (decomp (R := R) (Sum.inl ⟨_, Ne.symm hik⟩) (map (R := R) (parEquiv hik _ _).symm c))
       = pair (pair f h ∘ₗ decomp (R := R) _) g (decomp (R := R) (Sum.inl ⟨_, hik⟩) c)

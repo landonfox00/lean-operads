@@ -217,7 +217,7 @@ end Tree
 
 /-! ## Sign data -/
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 /-- **Sign data** on a set of inputs: a linear order of the inputs, a parity after each input, and
 a total parity. A planar tree with its leaves labelled carries the order of its leaves, the parity
@@ -633,7 +633,8 @@ lemma compT_assoc_par {i k : A} (hik : i ≠ k) (x : S A →₀ R) (q r : Bool) 
         rw [parT_single, parT_single]
         by_cases h1 : (δ.app B t).tot = q
         · by_cases h2 : (δ.app D w).tot = r
-          · rw [ite_eq_left h1, ite_eq_left h2, compT_single, compT_single, Lin.mapL_single, compT_single,
+          · rw [ite_eq_left h1, ite_eq_left h2, compT_single, compT_single, Lin.mapL_single,
+              compT_single,
               compT_single, SetOperad.comp_assoc_par, δ.app_comp, δ.app_comp, SgnData.comp_def,
               SgnData.comp_def, Finsupp.smul_single, smul_eq_mul]
             congr 1

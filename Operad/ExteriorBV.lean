@@ -35,7 +35,7 @@ namespace Operad
 namespace ExtBV
 
 open ExteriorAlgebra GrEnd
-open Sym (EndOp)
+open Operad.Sym (EndOp)
 open CliffordAlgebra (evenOdd foldr' foldr'_ι_mul foldr'_algebraMap involute involute_ι
   involute_involutive ι_mem_evenOdd_one)
 
@@ -188,7 +188,7 @@ lemma dStep_apply (f : L →ₗ[R] L) (m : L) (p : E × E) :
 /-- **The even derivation extending `f`**: `D_f (m ∧ x) = f m ∧ x + m ∧ D_f x`. -/
 noncomputable def D (f : L →ₗ[R] L) : E →ₗ[R] E :=
   foldr' Q₀ (dStep f) (fun m x fx => by
-    rw [dStep_apply, dStep_apply, QuadraticMap.zero_apply, zero_smul, mul_add, ι_anti, ι_ι,
+    rw [dStep_apply, dStep_apply, zero_apply, zero_smul, mul_add, ι_anti, ι_ι,
       add_zero, neg_add_cancel]) 0
 
 lemma D_ι_mul (f : L →ₗ[R] L) (m : L) (x : E) :
@@ -294,7 +294,7 @@ variable (R L) in
 /-- **The Chevalley–Eilenberg operator** `Δ (m ∧ x) = -D_m x - m ∧ Δ x`. -/
 noncomputable def Δ : E →ₗ[R] E :=
   foldr' Q₀ δStep (fun m x fx => by
-    rw [δStep_apply, δStep_apply, QuadraticMap.zero_apply, zero_smul, Dm_self, mul_sub, mul_neg,
+    rw [δStep_apply, δStep_apply, zero_apply, zero_smul, Dm_self, mul_sub, mul_neg,
       ι_ι]
     simp) 0
 

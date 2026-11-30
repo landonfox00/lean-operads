@@ -86,11 +86,11 @@ def sumZero : OperadIdeal R (Perm R) where
   carrier n :=
     { carrier := {x | ∑ j, x j = 0}
       add_mem' := fun {x y} hx hy => by
-        simp only [Set.mem_setOf_eq, Pi.add_apply, Finset.sum_add_distrib] at hx hy ⊢
+        simp only [Set.mem_ofPred_eq, Pi.add_apply, Finset.sum_add_distrib] at hx hy ⊢
         rw [hx, hy, add_zero]
       zero_mem' := by simp
       smul_mem' := fun c x hx => by
-        simp only [Set.mem_setOf_eq, Pi.smul_apply, smul_eq_mul] at hx ⊢
+        simp only [Set.mem_ofPred_eq, Pi.smul_apply, smul_eq_mul] at hx ⊢
         rw [← Finset.mul_sum, hx, mul_zero] }
   comp_mem_left a b n x hx y := by
     show ∑ j, permComp a b x y j = 0

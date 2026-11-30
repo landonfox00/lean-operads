@@ -16,7 +16,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 /-! ## The unit component of operations of a free graded operad on a linear species -/
@@ -51,7 +51,7 @@ noncomputable def unitL (A : Type) [Fintype A] [DecidableEq A] : FreeGrL R V A :
 
 lemma unitL_eq (e : Unit ≃ A) :
     unitL R V A = GrOperad.map (R := R) e (GrOperad.one (R := R) (P := FreeGrL R V)) := by
-  haveI : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
+  have : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
     have hA : ∀ a a' : A, a = a' := fun a a' => by
       rw [← e.apply_symm_apply a, ← e.apply_symm_apply a']
     exact hA _ _⟩

@@ -448,7 +448,7 @@ lemma topSgn_mul_tauS (e : E) (l r : LTree E) (hs : (node e l r).IsShuffle)
       · rintro ⟨y, ⟨hy, hyx⟩, rfl⟩
         exact ⟨⟨y, hy, rfl⟩, (lt_iff_vkey (hne y hy)).1 hyx⟩
     · intro a ha b hb hab
-      simp only [Finset.coe_filter, List.mem_toFinset, Set.mem_setOf_eq] at ha hb
+      simp only [Finset.coe_filter, List.mem_toFinset, Set.mem_ofPred_eq] at ha hb
       exact (List.inj_on_of_nodup_map hndk.2) ha.1 hb.1 hab
   rw [tauS, hfin, sgn_rlList_insert _ hxS hrl, topSgn, hcount, ← mul_assoc, ← pow_add,
     ← two_mul, pow_mul]

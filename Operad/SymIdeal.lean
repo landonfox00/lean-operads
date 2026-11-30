@@ -14,7 +14,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-- **An ideal of a symmetric operad.** -/
 structure SymOperadIdeal (R : Type u) [CommRing R]

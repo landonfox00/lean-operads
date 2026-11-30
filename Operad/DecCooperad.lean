@@ -29,7 +29,7 @@ namespace Operad
 
 open scoped TensorProduct
 
-open Sym
+open Operad.Sym
 
 /-! ## Pulling back finitely supported functions -/
 
@@ -196,7 +196,7 @@ variable {R} in
 lemma mapL_apply (e : A ≃ B) (x : S A →₀ R) (y : S B) :
     mapL R e x y = x (SetOperad.map e.symm y) := by
   conv_lhs => rw [← SetOperad.map_map_symm e y]
-  exact Finsupp.mapDomain_apply (SetOperad.map_injective e) x _
+  exact Finsupp.mapDomain_apply_of_injective (SetOperad.map_injective e) x _
 
 variable [SetOperad.FiniteFact S]
 
@@ -230,7 +230,7 @@ lemma decompL_counit_right (i : A) :
           mapL R (rightUnitEquiv i).symm
       = LinearMap.id :=
   LinearMap.ext fun x => Finsupp.ext fun a => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, rid_lTensor_lapply, decompL_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, rid_lTensor_lapply, decompL_apply,
       mapL_apply, Equiv.symm_symm, SetOperad.comp_one, LinearMap.id_apply]
 
 lemma decompL_counit_left :
@@ -239,7 +239,7 @@ lemma decompL_counit_left :
           mapL R (leftUnitEquiv B).symm
       = LinearMap.id :=
   LinearMap.ext fun x => Finsupp.ext fun b => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, lid_rTensor_lapply, decompL_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, lid_rTensor_lapply, decompL_apply,
       mapL_apply, Equiv.symm_symm, SetOperad.one_comp, LinearMap.id_apply]
 
 lemma decompL_assoc_seq (i : A) (j : B) :
@@ -248,7 +248,7 @@ lemma decompL_assoc_seq (i : A) (j : B) :
           LinearMap.rTensor (S D →₀ R) (decompL R i) ∘ₗ decompL R (Sum.inr j) ∘ₗ
             mapL R (seqEquiv i j D).symm :=
   LinearMap.ext fun x => (tens3 R (S A) (S B) (S D)).injective (Finsupp.ext fun ⟨a, b, d⟩ => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [tens3_lTensor _ _ (decompL_apply j), decompL_apply, tens3_assoc,
       tens3'_rTensor _ _ (decompL_apply i), decompL_apply, mapL_apply, Equiv.symm_symm]
     exact congrArg x (SetOperad.comp_assoc_seq i j a b d).symm)
@@ -259,7 +259,7 @@ lemma decompL_assoc_par {i k : A} (hik : i ≠ k) :
           LinearMap.rTensor (S D →₀ R) (decompL R i) ∘ₗ decompL R (Sum.inl ⟨k, Ne.symm hik⟩) ∘ₗ
             mapL R (parEquiv hik B D).symm :=
   LinearMap.ext fun x => (tens3' R (S A) (S D) (S B)).injective (Finsupp.ext fun ⟨⟨a, d⟩, b⟩ => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [tens3'_rTensor _ _ (decompL_apply k), decompL_apply, tens3'_swapLast,
       tens3'_rTensor _ _ (decompL_apply i), decompL_apply, mapL_apply, Equiv.symm_symm]
     exact congrArg x (SetOperad.comp_assoc_par hik a b d).symm)

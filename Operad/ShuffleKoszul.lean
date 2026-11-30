@@ -1405,12 +1405,12 @@ theorem acyclic (n s : ℕ) (hs : s + 2 < n) : ∀ (N : ℕ) (z : BarTree E →�
     have hztm : zt ∈ Finsupp.supported K K {y | y ∈ Nrm L n (s + 1) ∧ G.lev n y = N + 1} := by
       rw [Finsupp.mem_supported, hzt, Finsupp.support_filter]
       intro y hy
-      simp only [Finset.coe_filter, Set.mem_setOf_eq] at hy
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hy
       exact ⟨((Finsupp.mem_supported K z).1 hz hy.1).1, hy.2⟩
     have hzlm : zl ∈ Finsupp.supported K K {y | y ∈ Nrm L n (s + 1) ∧ G.lev n y ≤ N} := by
       rw [Finsupp.mem_supported, hzl, Finsupp.support_filter]
       intro y hy
-      simp only [Finset.coe_filter, Set.mem_setOf_eq] at hy
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hy
       obtain ⟨h1, h2⟩ := (Finsupp.mem_supported K z).1 hz hy.1
       have h3 := hy.2
       exact ⟨h1, by omega⟩

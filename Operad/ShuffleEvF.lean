@@ -25,7 +25,7 @@ universe u v w x
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree
+open Function Operad.Sym GerBV GrComposite STree
 
 /-! ## Morphisms of graded operads on operations with sign data -/
 

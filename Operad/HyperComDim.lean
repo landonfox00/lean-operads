@@ -25,7 +25,7 @@ universe u v
 
 namespace Operad
 
-open Sym Finset
+open Operad.Sym Finset
 
 /-! ## Scalar hypercommutative algebras -/
 
@@ -349,7 +349,7 @@ lemma comp_mem_truncSp (i : A) {x : HyperComOp R A} {y : HyperComOp R B}
     rwa [ite_eq_right (by omega)] at hy
   by_cases hA : 4 ≤ Fintype.card A
   · have hB : Fintype.card B = 0 := by omega
-    haveI := Fintype.card_eq_zero_iff.1 hB
+    have := Fintype.card_eq_zero_iff.1 hB
     have hT : basic R B = ∅ := Set.eq_empty_of_forall_notMem fun z hz =>
       (nonempty_of_basic hz).elim isEmptyElim
     rw [hT, Submodule.span_empty, Submodule.mem_bot] at hyS
@@ -410,7 +410,7 @@ theorem mem_span_basic (hA : Fintype.card A ≤ 3) (x : HyperComOp R A) :
 
 /-- **There are no operations without inputs.** -/
 theorem subsingleton_of_card (hA : Fintype.card A = 0) : Subsingleton (HyperComOp R A) := by
-  haveI := Fintype.card_eq_zero_iff.1 hA
+  have := Fintype.card_eq_zero_iff.1 hA
   have h : ∀ z : HyperComOp R A, z = 0 := fun z => by
     have := mem_span_basic (by omega) z
     rwa [show basic R A = ∅ from Set.eq_empty_of_forall_notMem fun z hz =>
@@ -494,8 +494,8 @@ theorem linearIndependent_three :
     (HCAlg.scal fun n => if n = 2 then 1 else 0)).app (Fin 3) x (fun _ => 1)) hst
   have e₃ := congrArg (fun x => ((HyperComOp.algebraEquiv K K).symm
     (HCAlg.scal fun n => if n = 3 then 1 else 0)).app (Fin 3) x (fun _ => 1)) hst
-  simp only [map_add, map_smul, MultilinearMap.add_apply, MultilinearMap.smul_apply, scal_opGen,
-    scal_t3, map_zero, MultilinearMap.zero_apply, smul_eq_mul] at e₂ e₃
+  simp only [map_add, map_smul, add_apply, smul_apply, scal_opGen,
+    scal_t3, map_zero, zero_apply, smul_eq_mul] at e₂ e₃
   simp at e₂ e₃
   exact ⟨e₃, e₂⟩
 

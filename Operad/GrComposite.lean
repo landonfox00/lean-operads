@@ -31,7 +31,7 @@ universe u v w x
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 /-! ## Generators and relations -/
 
@@ -541,7 +541,8 @@ lemma parFun_hom (b : Bool) (g : GrCompGen M N S) {p : Bool} {c : g.A → Bool}
   · intro p' _ hp'
     refine Finset.sum_eq_zero fun c' _ => ?_
     split_ifs
-    · have h0 : GrSpecies.par (R := R) p' g.m = 0 := by rw [← hm, GrSpecies.par_par, ite_eq_right hp']
+    · have h0 : GrSpecies.par (R := R) p' g.m = 0 := by rw [← hm, GrSpecies.par_par,
+        ite_eq_right hp']
       calc mk R (parGen (R := R) g p' c')
           = mkM (parGen (R := R) g p' c') (GrSpecies.par (R := R) p' g.m) := rfl
         _ = 0 := by rw [h0, map_zero]

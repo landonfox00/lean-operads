@@ -36,7 +36,7 @@ universe u v
 
 namespace Operad
 
-open Sym Finset
+open Operad.Sym Finset
 
 namespace SymOperad
 
@@ -418,7 +418,7 @@ lemma comp_mem_trunc4 (i : A) {x : HyperComOp R A} {y : HyperComOp R B}
     rwa [ite_eq_right (by omega)] at hy
   by_cases hA : 5 ≤ Fintype.card A
   · have hB : Fintype.card B = 0 := by omega
-    haveI := Fintype.card_eq_zero_iff.1 hB
+    have := Fintype.card_eq_zero_iff.1 hB
     have hT : basic R B ∪ basic4 R B = ∅ := Set.eq_empty_of_forall_notMem fun z hz =>
       hz.elim (fun h => (nonempty_of_basic h).elim isEmptyElim)
         (fun h => (nonempty_of_basic4 h).elim isEmptyElim)
@@ -875,9 +875,9 @@ lemma model_bin4_const (c : ℕ → R) (u : R × R) :
 of arity four. -/
 noncomputable def evalFst (c : ℕ → R) (w : Fin 4 → R × R) : HyperComOp R (Fin 4) →ₗ[R] R where
   toFun x := ((modelAlg c).app (Fin 4) x w).1
-  map_add' x y := by rw [map_add, MultilinearMap.add_apply, Prod.fst_add]
+  map_add' x y := by rw [map_add, add_apply, Prod.fst_add]
   map_smul' s x := by
-    rw [map_smul, MultilinearMap.smul_apply, Prod.smul_fst, RingHom.id_apply]
+    rw [map_smul, smul_apply, Prod.smul_fst, RingHom.id_apply]
 
 lemma evalFst_apply (c : ℕ → R) (w : Fin 4 → R × R) (x : HyperComOp R (Fin 4)) :
     evalFst c w x = ((modelAlg c).app (Fin 4) x w).1 := rfl
@@ -931,7 +931,8 @@ lemma evalFst_tOp_wA (a b : Fin 4) :
       if a = b then 1 else 0 := by
   by_cases h : a = b
   · subst h
-    rw [evalFst_tOp, prod_eT_self, ite_eq_left rfl, ite_eq_left rfl, wA, Function.update_self, Prod.fst_one,
+    rw [evalFst_tOp, prod_eT_self, ite_eq_left rfl, ite_eq_left rfl, wA, Function.update_self,
+        Prod.fst_one,
       mul_one, mul_one]
   · rw [evalFst_tOp, prod_eT_ne h, ite_eq_right h, mul_zero, zero_mul]
 

@@ -31,7 +31,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -182,7 +182,7 @@ theorem ΦL_Tq (y : FreeGrL K E (Fin k)) :
   have h : (ΦL c hc n) ∘ₗ (Tq c hc t hq) = (Finsupp.linearCombination K (tqΦ c hc t hq)) ∘ₗ
       ((tBasisN c hc k).repr : FreeGrL K E (Fin k) →ₗ[K] _) :=
     (tBasisN c hc k).ext fun m => by
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, Tq_tBasisN, LinearEquiv.coe_coe,
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, Tq_tBasisN, LinearEquiv.coe_toLinearMap,
         Module.Basis.repr_self, Finsupp.linearCombination_single, one_smul]
       rfl
   exact LinearMap.congr_fun h y

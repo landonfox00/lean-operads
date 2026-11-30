@@ -17,7 +17,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 /-! ## Reordering signs, after an input -/
 
@@ -315,7 +315,8 @@ lemma actY_hom (L : LinOrd A) (f : S → A) (y : ∀ a, C (Fib f a)) (i : S) (z 
   unfold actY
   by_cases h : f i = a
   · subst h
-    rw [actLin_eq _ _ _ _ _ _ rfl, actLin_eq _ _ _ _ _ _ rfl, ltB_self, ite_eq_right Bool.false_ne_true,
+    rw [actLin_eq _ _ _ _ _ _ rfl, actLin_eq _ _ _ _ _ _ rfl, ltB_self,
+        ite_eq_right Bool.false_ne_true,
       one_smul]
   · rw [actLin_ne _ _ _ _ _ _ h, actLin_ne _ _ _ _ _ _ h, Bool.false_and, GrOperad.tw_false,
       GrOperad.tw_hom _ (c := c a) (by rw [← GrOperad.map_par, hy])]

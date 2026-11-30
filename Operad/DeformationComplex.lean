@@ -44,7 +44,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Twisting morphisms and morphisms of dg operads -/

@@ -22,7 +22,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV FreeGrL FreeGr
+open Operad.Sym GerBV FreeGrL FreeGr
 open scoped TensorProduct
 
 namespace FreeGrL

@@ -211,7 +211,7 @@ lemma IsHomog.conj (hε : ∀ x, ε (ε x) = x) {q : ℕ} {n : ℕ} {β : End R 
       simp only [pow_succ', Module.End.mul_apply] at h1 ⊢
       rw [h1, ih, map_smul, smul_smul, mul_add, mul_one, pow_add, mul_comm]
   ext v
-  simp only [LinearMap.compMultilinearMap_apply, twist_apply, MultilinearMap.smul_apply]
+  simp only [LinearMap.compMultilinearMap_apply, twist_apply, smul_apply]
   rw [show (fun t => twistFn ε r n t (v t)) = fun t => (ε ^ r) (v t) from
     funext fun t => by rw [twistFn_of_lt ε _ _ t t.isLt], key, map_smul, pow_pow_apply hε]
 

@@ -53,7 +53,7 @@ universe u v w w'
 
 namespace Operad
 
-open Sym SymPresB
+open Operad.Sym SymPresB
 
 /-! ## Isomorphisms of graded operads -/
 
@@ -101,7 +101,7 @@ def symm (e : GrOperadIso R P Q) : GrOperadIso R Q P :=
 /-- **The components of an isomorphism of graded operads**, as linear equivalences. -/
 def linearEquiv (e : GrOperadIso R P Q) (A : Type) [Fintype A] [DecidableEq A] :
     P A ≃ₗ[R] Q A :=
-  LinearEquiv.ofLinear (e.hom.app A) (e.inv.app A) (LinearMap.ext fun y => e.hom_inv_apply A y)
+  LinearEquiv.ofLinearMap (e.hom.app A) (e.inv.app A) (LinearMap.ext fun y => e.hom_inv_apply A y)
     (LinearMap.ext fun x => e.inv_hom_apply A x)
 
 @[simp] lemma linearEquiv_apply (e : GrOperadIso R P Q) (A : Type) [Fintype A] [DecidableEq A]

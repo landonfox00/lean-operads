@@ -20,7 +20,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-- **The composite of morphisms of graded cooperads.** -/

@@ -238,7 +238,7 @@ end Equivs
 
 end Sym
 
-open Sym
+open Operad.Sym
 
 /-! ## The class -/
 
@@ -318,7 +318,7 @@ lemma map_injective (e : A ≃ B) : Function.Injective (map (R := R) (P := P) e)
 omit [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] in
 /-- Relabelling along a bijection, as a linear equivalence. -/
 def mapEquiv (e : A ≃ B) : P A ≃ₗ[R] P B :=
-  LinearEquiv.ofLinear (map (R := R) e) (map (R := R) e.symm)
+  LinearEquiv.ofLinearMap (map (R := R) e) (map (R := R) e.symm)
     (by ext y; exact map_map_symm (R := R) e y)
     (by ext x; exact map_symm_map (R := R) e x)
 
@@ -436,13 +436,13 @@ noncomputable def invOfBijective (φ : SymOperadHom R P Q)
   app A _ _ := (LinearEquiv.ofBijective (φ.app A) (h A)).symm.toLinearMap
   app_map e y := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_map]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_map]
   app_one := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_one]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_one]
   app_comp i x y := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_comp]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_comp]
 
 lemma app_invOfBijective (φ : SymOperadHom R P Q)
     (h : ∀ (A : Type) [Fintype A] [DecidableEq A], Function.Bijective (φ.app A))

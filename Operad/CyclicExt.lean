@@ -24,7 +24,7 @@ attribute [-instance] Option.decidableEqNone Option.decidableNoneEq
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Rooting bijections -/
 
@@ -430,7 +430,7 @@ theorem ecomp_map (hC : ∀ (X : Type) [Fintype X] [DecidableEq X], IsEmpty X �
       compX_map]
     merge_maps
     exact map_congr (Equiv.ext fun t => by rcases t with _ | (t | t) <;> rfl) _
-  · haveI := hC (Without X' (σ a) ⊕ Without Y' (τ b)) ⟨by
+  · have := hC (Without X' (σ a) ⊕ Without Y' (τ b)) ⟨by
         rintro (⟨x', hx'⟩ | ⟨y', hy'⟩)
         · exact ha ⟨σ.symm x', fun e => hx' (by rw [← e, Equiv.apply_symm_apply])⟩
         · exact hb ⟨τ.symm y', fun e => hy' (by rw [← e, Equiv.apply_symm_apply])⟩⟩
@@ -449,7 +449,7 @@ theorem ecomp_comm (hC : ∀ (X : Type) [Fintype X] [DecidableEq X], IsEmpty X �
     rw [ecomp_eq_compY a b hs, ecomp_eq_compX b a hs, compY, map_map]
     conv_rhs => rw [← SymSpecies.map_refl (R := R) (compX R b a s hs y x)]
     exact map_congr (Equiv.ext fun t => by rcases t with t | t <;> rfl) _
-  · haveI := hC (Without Y b ⊕ Without X a) ⟨by
+  · have := hC (Without Y b ⊕ Without X a) ⟨by
         rintro (⟨y', hy'⟩ | ⟨x', hx'⟩)
         · exact hb ⟨y', hy'⟩
         · exact ha ⟨x', hx'⟩⟩
@@ -572,7 +572,7 @@ theorem ecomp_assoc
     · rfl
     · rfl
   · -- no entries are left
-    haveI := hC (Without X a ⊕ Without (Without Y c.1 ⊕ Without Z d) (Sum.inl ⟨b, Ne.symm c.2⟩))
+    have := hC (Without X a ⊕ Without (Without Y c.1 ⊕ Without Z d) (Sum.inl ⟨b, Ne.symm c.2⟩))
       ⟨by
         rintro (⟨x', hx'⟩ | ⟨(⟨y', hy'⟩ | ⟨z', hz'⟩), h⟩)
         · exact hA ⟨x', hx'⟩
@@ -645,7 +645,7 @@ theorem ecomp_eq_comp [CycOperad R C]
   by_cases hb : ∃ s, s ≠ b
   · obtain ⟨s, hs⟩ := hb
     rw [ecomp_eq_compY a b hs, compY, compX_eq_comp, comp_comm]
-  · haveI := hC (Without X a ⊕ Without Y b) ⟨by
+  · have := hC (Without X a ⊕ Without Y b) ⟨by
       rintro (⟨x', hx'⟩ | ⟨y', hy'⟩)
       · exact ha ⟨x', hx'⟩
       · exact hb ⟨y', hy'⟩⟩

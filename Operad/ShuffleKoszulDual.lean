@@ -250,13 +250,13 @@ variable (K : Type u) [Field K]
 omit [Fintype E] [DecidableEq E] in
 lemma finiteDimensional_supported {S : Set (BarTree E)} (hS : S.Finite) :
     FiniteDimensional K (Finsupp.supported K K S) := by
-  haveI := hS.fintype
+  have := hS.fintype
   exact LinearEquiv.finiteDimensional (Finsupp.supportedEquivFinsupp S).symm
 
 omit [Fintype E] [DecidableEq E] in
 lemma finrank_supported {S : Set (BarTree E)} (hS : S.Finite) :
     finrank K (Finsupp.supported K K S) = S.ncard := by
-  haveI := hS.fintype
+  have := hS.fintype
   rw [(Finsupp.supportedEquivFinsupp S).finrank_eq, Module.finrank_finsupp_self,
     ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
 

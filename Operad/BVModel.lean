@@ -727,7 +727,7 @@ variable (K : Type u) [Field K]
 /-- **The BV operad has exactly `2ⁿ n!` operations of arity `n`.** -/
 theorem finrank_bv {n : ℕ} (hn : 0 < n) :
     Module.finrank K (BVOp K ↥(Finset.range n)) = 2 ^ n * n.factorial := by
-  haveI : Nonempty ↥(Finset.range n) := ⟨⟨0, Finset.mem_range.2 hn⟩⟩
+  have : Nonempty ↥(Finset.range n) := ⟨⟨0, Finset.mem_range.2 hn⟩⟩
   obtain ⟨hfin, hle⟩ := finite_finrank_le K ↥(Finset.range n)
   simp only [Fintype.card_coe, Finset.card_range] at hle
   exact le_antisymm hle (BVDim.le_finrank K hn)
@@ -735,7 +735,7 @@ theorem finrank_bv {n : ℕ} (hn : 0 < n) :
 /-- **Relabelling the inputs**, a linear equivalence. -/
 noncomputable def mapEquiv {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     (e : A ≃ B) : BVOp K A ≃ₗ[K] BVOp K B :=
-  LinearEquiv.ofLinear (GrOperad.map (R := K) e) (GrOperad.map (R := K) e.symm)
+  LinearEquiv.ofLinearMap (GrOperad.map (R := K) e) (GrOperad.map (R := K) e.symm)
     (LinearMap.ext fun x => by
       rw [LinearMap.comp_apply, ← GrOperad.map_trans, Equiv.symm_trans_self, GrOperad.map_refl]
       rfl)

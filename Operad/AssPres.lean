@@ -21,7 +21,7 @@ universe u v w
 
 namespace Operad
 
-open Sym NSSetOperad NSSetOperad.Arr
+open Operad.Sym NSSetOperad NSSetOperad.Arr
 
 /-- The generator of the associative operad. -/
 inductive AssGen : ℕ → Type

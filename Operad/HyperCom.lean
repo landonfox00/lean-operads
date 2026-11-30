@@ -28,7 +28,7 @@ universe u v
 
 namespace Operad
 
-open Sym SetOperad Finset
+open Operad.Sym SetOperad Finset
 
 /-! ## Generators and relators -/
 
@@ -234,8 +234,8 @@ lemma rel_iff (μ : ∀ n, 2 ≤ n → EndOp R V (Fin n)) :
     rw [wdvv, map_sub, sub_eq_zero]
     refine ⟨fun H v => ?_, fun H => MultilinearMap.ext fun v => ?_⟩
     · have := congrArg (fun F : EndOp R V (Fin n) => F v) H
-      simpa only [map_sum, MultilinearMap.sum_apply, hcHom_wTerm] using this
-    · simp only [map_sum, MultilinearMap.sum_apply, hcHom_wTerm]
+      simpa only [map_sum, sum_apply, hcHom_wTerm] using this
+    · simp only [map_sum, sum_apply, hcHom_wTerm]
       exact H v
   constructor
   · intro H

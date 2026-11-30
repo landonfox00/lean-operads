@@ -18,7 +18,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 namespace GrComposite
 
@@ -65,18 +65,21 @@ lemma leafLin_comm_ne (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') {A : Type} [Dec
         GrSpecies.tw_hom q' hgm, smul_smul]
       congr 1
       cases q <;> cases q' <;> cases c <;> simp
-    · rw [ite_eq_right hl, ite_eq_right (show ¬((a = a ∧ ltB L a j = true) ∨ (a = j ∧ ltB L j a = true))
+    · rw [ite_eq_right hl,
+        ite_eq_right (show ¬((a = a ∧ ltB L a j = true) ∨ (a = j ∧ ltB L j a = true))
         from fun h => h.elim (fun h' => hl h'.2) (fun h' => haj h'.1)), one_smul]
       rfl
   · by_cases haj : a = j
     · subst haj
       rw [ite_eq_right hak, ite_eq_left rfl]
       by_cases hl : ltB L a k = true
-      · rw [ite_eq_left hl, ite_eq_left (Or.inr ⟨rfl, hl⟩), GrSpecies.tw_hom q hgn, GrSpecies.tw_hom q hy,
+      · rw [ite_eq_left hl, ite_eq_left (Or.inr ⟨rfl, hl⟩), GrSpecies.tw_hom q hgn,
+          GrSpecies.tw_hom q hy,
           map_smul, smul_smul]
         congr 1
         cases q <;> cases q' <;> cases c <;> simp
-      · rw [ite_eq_right hl, ite_eq_right (show ¬((a = k ∧ ltB L k a = true) ∨ (a = a ∧ ltB L a k = true))
+      · rw [ite_eq_right hl,
+          ite_eq_right (show ¬((a = k ∧ ltB L k a = true) ∨ (a = a ∧ ltB L a k = true))
           from fun h => h.elim (fun h' => hak h'.1) (fun h' => hl h'.2)), one_smul]
         rfl
     · rw [ite_eq_right hak, ite_eq_right haj,

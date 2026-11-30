@@ -30,7 +30,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr FreeReg
+open Operad.Sym GerBV TreeOfArity FreeGr FreeReg
 
 /-! ## Relabelling and contraction -/
 
@@ -453,7 +453,7 @@ lemma kerLiftLin_apply {A : Type} [Fintype A] [DecidableEq A] (v : V A) :
     ((f.app A).quotKerEquivOfSurjective (hf A)).symm_apply_eq.2
       (LinearMap.quotKerEquivOfSurjective_apply_mk _ _ v).symm
   unfold kerLiftLin
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, h, Submodule.liftQ_apply]
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h, Submodule.liftQ_apply]
   rfl
 
 /-- **The morphism of generators `W → T(V)/(ker f)`**, sending `f v` to the class of `v`. -/

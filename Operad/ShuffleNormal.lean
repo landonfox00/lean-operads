@@ -392,7 +392,7 @@ window is in `L`, the relator that window leads. -/
 theorem IsGroebner.isLeading (hG : IsGroebner K rk L R) {n : ℕ} (x : Mono E n)
     (hx : ¬ IsNormal L x.1) :
     letI := keyOrder rk n; IsLeading (idealOf K R n : Set (Mono E n → K)) x := by
-  letI := keyOrder rk n
+  let := keyOrder rk n
   obtain ⟨p, s, he, hw⟩ := not_isNormal_iff.1 hx
   obtain ⟨r, hr, hrw, hlt⟩ := hG.lead _ hw
   have hxm := (mem_monomials n x.1).1 x.2
@@ -432,7 +432,7 @@ theorem IsGroebner.isLeading (hG : IsGroebner K rk L R) {n : ℕ} (x : Mono E n)
 ideal in every arity. -/
 theorem IsGroebner.isCompl (hG : IsGroebner K rk L R) (n : ℕ) :
     IsCompl (idealOf K R n) (supportedOn K (normalSet L n)) := by
-  letI := keyOrder rk n
+  let := keyOrder rk n
   exact isCompl_supportedOn _ _ (fun x hx => hG.isLeading x hx) (hG.indep n)
 
 /-! ### Normal forms
@@ -488,7 +488,7 @@ theorem nfOf_of_isNormal {c : LTree E} (hs : c.IsShuffle) (hnd : c.labels.Nodup)
     simp only [vecOf]
     rw [ite_eq_right]
     intro h
-    exact hy (by rw [normalSet, Set.mem_setOf_eq, h]; exact (isNormal_std L).2 hcn)
+    exact hy (by rw [normalSet, Set.mem_ofPred_eq, h]; exact (isNormal_std L).2 hcn)
   rw [nfOf, nfProj_eq_self hc hv, Finset.sum_eq_single ⟨std c, hmem⟩]
   · simp [vecOf, destd_std]
   · intro m _ hm

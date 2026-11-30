@@ -15,7 +15,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV ConvOp
+open Function Operad.Sym GerBV ConvOp
 
 namespace GrComposite
 
@@ -168,7 +168,7 @@ theorem eq_unitOf_of_mem
       (fun A _ _ c hA => by
         beta_reduce
         have e : Unit ≃ A := (Fintype.equivOfCardEq (by rw [Fintype.card_unit, hA]))
-        haveI := subsingleton_of_unit e
+        have := subsingleton_of_unit e
         have hc := eq_counit_smul (hred A hA.le) e c
         rw [counitE_corolla, counitHom_apply, Fintype.sum_subsingleton _ e, map_smul,
           unitOf_map, unitOf_one, map_corolla]

@@ -31,7 +31,7 @@ universe v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 namespace Sym.LinOrd
 

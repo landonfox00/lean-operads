@@ -29,7 +29,7 @@ universe u
 
 namespace Operad
 
-open Sym Finset
+open Operad.Sym Finset
 
 /-- **The algebra `R[x]/(x³)`**, as triples `a + b x + c x²`. -/
 @[ext] structure Cub (R : Type u) where
@@ -141,22 +141,22 @@ variable {R}
 
 lemma cubOps_two {n : ℕ} (h : 2 ≤ n) (hn : n = 2) (v : Fin n → Cub R) :
     cubOps R n h v = ∏ i, v i := by
-  rw [cubOps, if_pos hn, MultilinearMap.mkPiAlgebra_apply]
+  rw [cubOps, ite_eq_left hn, MultilinearMap.mkPiAlgebra_apply]
 
 lemma cubOps_three {n : ℕ} (h : 2 ≤ n) (hn : n = 3) (v : Fin n → Cub R) :
     cubOps R n h v = sh R (∏ i, sh R (v i)) := by
-  rw [cubOps, if_neg (by omega), if_pos hn, LinearMap.compMultilinearMap_apply,
+  rw [cubOps, ite_eq_right (by omega), ite_eq_left hn, LinearMap.compMultilinearMap_apply,
     MultilinearMap.compLinearMap_apply, MultilinearMap.mkPiAlgebra_apply]
 
 lemma cubOps_four {n : ℕ} (h : 2 ≤ n) (hn : n = 4) (v : Fin n → Cub R) :
     cubOps R n h v = (2 * ∏ i, cL R (v i)) • (1 : Cub R) := by
-  rw [cubOps, if_neg (by omega), if_neg (by omega), if_pos hn, MultilinearMap.smul_apply,
+  rw [cubOps, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hn, smul_apply,
     MultilinearMap.smulRight_apply, MultilinearMap.compLinearMap_apply,
     MultilinearMap.mkPiAlgebra_apply, smul_smul]
 
 lemma cubOps_of_ge {n : ℕ} (h : 2 ≤ n) (hn : 5 ≤ n) (v : Fin n → Cub R) :
     cubOps R n h v = 0 := by
-  rw [cubOps, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rw [cubOps, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   rfl
 
 /-- The inner value of a WDVV composite in the model. -/
@@ -355,7 +355,8 @@ lemma sum_wVal_cub_five {i j k l m : Fin 5} (hij : i ≠ j) (hik : i ≠ k) (hjk
     c3, c4, c5, Finset.card_pair hij, card_three hkl hkm hlm, card_three hij hil hjl,
     Finset.card_pair hkm, card_three hij him hjm, Finset.card_pair hkl,
     card_four hij hil him hjl hjm hlm, Finset.card_singleton, ite_eq_left ⟨by omega, by omega⟩,
-    ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩]
+    ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩,
+    ite_eq_left ⟨by omega, by omega⟩]
   simp only [Finset.prod_pair hij, Finset.prod_pair hkm, Finset.prod_pair hkl,
     Finset.prod_singleton, prod_three hkl hkm hlm, prod_three hij hil hjl,
     prod_three hij him hjm, prod_four hij hil him hjl hjm hlm]

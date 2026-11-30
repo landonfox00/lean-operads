@@ -29,7 +29,7 @@ universe u v w w'
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 variable {R : Type u} [CommRing R]
   {F : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}

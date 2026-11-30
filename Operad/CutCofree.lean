@@ -48,7 +48,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr FreeReg
+open Operad.Sym GerBV TreeOfArity FreeGr FreeReg
 open scoped TensorProduct
 
 /-! ## The scalar operad -/
@@ -249,7 +249,7 @@ lemma val_toLin_compC {α β : Bool} (i : A) {f : ConvOp R C (ScalarOp R) A}
       ← LinearMap.comp_apply (toLin f), toLin_comp_tw hf, LinearMap.smul_apply,
       LinearMap.comp_apply, ScalarOp.tw_apply, Bool.and_comm]
     show σ R (α && β) * ScalarOp.val (toLin f x) * ScalarOp.val (toLin g y) = _
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [mul_assoc]
     rfl
   | add x y hx hy =>
@@ -764,7 +764,7 @@ image of `c` are the corollas `e · g`, with coefficient `L(e⁻¹ c)(g) / k!`, 
 `e · φ(e⁻¹ c) / k! = φ(c) / k!` for each of the `k!` numberings `e` of the inputs. -/
 theorem genCoef_liftOf (ℓ : GenLift₀ φ) (hΨ : FreeGr.CoefFinite (liftOp ℓ)) (c : C A) :
     genCoef R V A ((liftOf ℓ hΨ).app A c) = φ.app A c := by
-  haveI : DecidableEq (Reg (TreeOfArity (GrGen R V)) A) := Classical.decEq _
+  have : DecidableEq (Reg (TreeOfArity (GrGen R V)) A) := Classical.decEq _
   set k := Fintype.card A with hk
   set y : Reg (TreeOfArity (GrGen R V)) A →₀ R :=
     FreeGr.ofCoefL (liftOp ℓ) hΨ A c with hy
@@ -868,8 +868,8 @@ noncomputable def parImg (φ : GrSpeciesHom R X V) (k : ℕ) (b : Bool) :
 lemma mapDomain_val_apply {k : ℕ} {b : Bool} (F : GenOf R V k b →₀ R) (g : GrGen R V k) :
     Finsupp.mapDomain Subtype.val F g = if h : g.1.2 = b then F ⟨g, h⟩ else 0 := by
   split_ifs with h
-  · exact Finsupp.mapDomain_apply Subtype.val_injective F ⟨g, h⟩
-  · exact Finsupp.mapDomain_notin_range F g fun ⟨g', hg'⟩ => h (hg' ▸ g'.2)
+  · exact Finsupp.mapDomain_apply_of_injective Subtype.val_injective F ⟨g, h⟩
+  · exact Finsupp.mapDomain_of_notMem_range F g fun ⟨g', hg'⟩ => h (hg' ▸ g'.2)
 
 /-- **Lifts to the generators of each parity**, through the surjective value maps, when `X (Fin k)`
 or `V (Fin k)` is projective. In the second case the lift factors through `φ`. -/

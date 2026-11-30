@@ -286,15 +286,18 @@ lemma sgn_flip (q : α → Bool) (r : α → α) {S : Finset α} {s : α} (hs : 
       by_cases hx : x = s
       · subst hx
         have hy : y ≠ x := Ne.symm hxy
-        rw [Function.update_self, Function.update_of_ne hy, ite_eq_left hc, ite_eq_left hc, ite_eq_left rfl,
+        rw [Function.update_self, Function.update_of_ne hy, ite_eq_left hc, ite_eq_left hc,
+            ite_eq_left rfl,
           ite_eq_left hc, ite_eq_right hy, mul_one]
         cases q x <;> cases q y <;> simp [σ]
       · by_cases hy : y = s
         · subst hy
-          rw [Function.update_self, Function.update_of_ne hx, ite_eq_left hc, ite_eq_left hc, ite_eq_right hx,
+          rw [Function.update_self, Function.update_of_ne hx, ite_eq_left hc, ite_eq_left hc,
+              ite_eq_right hx,
             ite_eq_left rfl, ite_eq_left hc, one_mul]
           cases q x <;> cases q y <;> simp [σ]
-        · rw [Function.update_of_ne hx, Function.update_of_ne hy, ite_eq_right hx, ite_eq_right hy, ite_eq_left hc,
+        · rw [Function.update_of_ne hx, Function.update_of_ne hy, ite_eq_right hx, ite_eq_right hy,
+            ite_eq_left hc,
             mul_one, mul_one]
     · simp only [ite_eq_right hc, ite_self, mul_one]
   unfold sgn
