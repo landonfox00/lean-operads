@@ -34,7 +34,7 @@ namespace Operad
 open Operad.Sym
 
 /-- **The commutative set operad**: one operation on each nonempty finite set of inputs. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def ComSet : (A : Type) → [Fintype A] → [DecidableEq A] → Type :=
   fun A _ _ => PLift (Nonempty A)
 

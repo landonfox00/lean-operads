@@ -153,7 +153,8 @@ def subst3Equiv (ℓ : Fin 3 ≃ L) (A B C : Type) [DecidableEq A] [DecidableEq 
   invFun x :=
     match x with
     | Sum.inl (Sum.inl a) =>
-        Sum.inl ⟨Sum.inl ⟨Sum.inr a, by simp [subst3Slot₂]⟩, by simp [subst3Slot₃]⟩
+        Sum.inl ⟨Sum.inl ⟨Sum.inr a, by simp [subst3Slot₂]⟩,
+          by simp [subst3Slot₃, Subtype.ext_iff]⟩
     | Sum.inl (Sum.inr b) => Sum.inl ⟨Sum.inr b, by simp [subst3Slot₃]⟩
     | Sum.inr c => Sum.inr c
   left_inv := by
