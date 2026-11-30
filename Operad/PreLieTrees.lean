@@ -51,28 +51,24 @@ noncomputable def EndOp.toBilin {R : Type*} [CommRing R] {V : Type*} [AddCommGro
     (fun x x' y => by
       have e : ∀ z, (![z, y] : Fin 2 → V) = Function.update ![x, y] 0 z := fun z => by
         funext i; fin_cases i <;> rfl
-      beta_reduce
       have h := μ.map_update_add ![x, y] 0 x x'
       rw [← e, ← e, ← e] at h
       exact h)
     (fun c x y => by
       have e : ∀ z, (![z, y] : Fin 2 → V) = Function.update ![x, y] 0 z := fun z => by
         funext i; fin_cases i <;> rfl
-      beta_reduce
       have h := μ.map_update_smul ![x, y] 0 c x
       rw [← e, ← e] at h
       exact h)
     (fun x y y' => by
       have e : ∀ z, (![x, z] : Fin 2 → V) = Function.update ![x, y] 1 z := fun z => by
         funext i; fin_cases i <;> rfl
-      beta_reduce
       have h := μ.map_update_add ![x, y] 1 y y'
       rw [← e, ← e, ← e] at h
       exact h)
     (fun c x y => by
       have e : ∀ z, (![x, z] : Fin 2 → V) = Function.update ![x, y] 1 z := fun z => by
         funext i; fin_cases i <;> rfl
-      beta_reduce
       have h := μ.map_update_smul ![x, y] 1 c y
       rw [← e, ← e] at h
       exact h)
@@ -680,7 +676,7 @@ theorem brace_mem_Im :
       (∀ i, Disjoint S₀ (S i)) → (∀ i j, i ≠ j → Disjoint (S i) (S j)) →
       PreLieBrace.brace (graftMul R) k x Y ∈ Im R (S₀ ∪ Finset.univ.biUnion S)
   | 0, S₀, S, x, Y, hx, _, _, _ => by
-    simpa using hx
+    simpa [PreLieBrace.brace_zero] using hx
   | k + 1, S₀, S, x, Y, hx, hY, h0, hS => by
     rw [PreLieBrace.brace_succ]
     have hU : S₀ ∪ Finset.univ.biUnion S
