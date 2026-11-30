@@ -135,7 +135,7 @@ lemma d_mem_valid {v : BarTree E →₀ K} (hv : v ∈ Finsupp.supported K K {x 
 omit [Fintype E] [DecidableEq E] in
 lemma C_valid {n s : ℕ} {v : BarTree E →₀ K} (hv : v ∈ C K n s) :
     v ∈ Finsupp.supported K K {x | Valid x} :=
-  Finsupp.supported_mono (fun _ hx => hx.1) hv
+  Finsupp.supported_mono (fun _ hx => by exact hx.1) hv
 
 omit [Fintype E] [DecidableEq E] in
 /-- **The cobar differential is the transpose of the bar differential.** -/
@@ -353,7 +353,7 @@ theorem map_δ_cobar_top (R : Submodule K (Mono E 3 → K)) {n : ℕ} (hn : 2 �
       fun x hx => by
         rw [pairL_ofMono]
         have := h (toMono K n x) (by rw [KDmono_eq_map _ hn]; exact ⟨x, hx, rfl⟩)
-        rw [LinearMap.BilinForm.IsOrtho, diagForm_apply] at this
+        rw [diagForm_apply] at this
         simpa only [one_mul] using this
     exact ⟨u, hu, by rw [LinearMap.comp_apply, hδu, toMono_ofMono]⟩
 
@@ -373,7 +373,7 @@ theorem cobar_top_eq (hG : IsGroebner K rk L R) (n : ℕ) :
     Cobar K R n (n - 1) = C K n (n - 1) := by
   refine le_antisymm (fun v hv => hv.1) fun v hv => ⟨hv, fun j hj => ?_⟩
   have hjN : j ∈ Finsupp.supported K K (Nrm {w | w ∉ L} n (n - 1)) :=
-    Finsupp.supported_mono (fun x (hx : Adm n (n - 1) x) =>
+    Finsupp.supported_mono (fun x (hx : x ∈ {x | Adm n (n - 1) x}) =>
       (⟨hx, adm_top_normal _ hx⟩ : x ∈ Nrm {w | w ∉ L} n (n - 1))) hj.2
   have hj0 : j = 0 := by
     rw [← ΦL_normal K (dualData hG) hjN, ΦL_J K (dualData hG) hj.1]

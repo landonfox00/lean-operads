@@ -600,7 +600,7 @@ theorem KDmono_eq_orthogonal (R : Submodule K (Mono E 3 → K)) (n : ℕ) :
         rw [← Int.cast_mul, chi3_sq, Int.cast_one]
       simp only [winVal]
       linear_combination (-(ρ σ * monoVal K x (t.1.substAt p s σ.1))) * h2
-    | zero => exact LinearMap.BilinForm.isOrtho_zero_left x
+    | zero => exact LinearMap.map_zero₂ _ x
     | add v w _ _ hv hw =>
       show diagForm _ (v + w) x = 0
       rw [map_add, LinearMap.add_apply, hv, hw, add_zero]

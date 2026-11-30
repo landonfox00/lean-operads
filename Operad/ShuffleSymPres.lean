@@ -76,7 +76,7 @@ variable (R : Type u) [CommRing R] {T : ℕ → Type v} [IsEmpty (T 0)]
 
 /-- **The shuffle relators of a symmetric presentation**: the sorted relabellings of the
 relators. -/
-def shuffleRel (A : Type) [Fintype A] [LinearOrder A] : Set (FreeSh R (SGen T) A) :=
+noncomputable def shuffleRel (A : Type) [Fintype A] [LinearOrder A] : Set (FreeSh R (SGen T) A) :=
   (toSh R T).app A '' SymOperadIdeal.relabelSet (R := R) r A
 
 lemma span_relabel_le : ShuffleOperadIdeal.span R (SymOperadIdeal.relabelSet (R := R) r) ≤
@@ -149,14 +149,17 @@ theorem presBasis_apply {ρ : Type*} {O : AdmOrder (SGen T)} (G : Rules R ρ O.t
     (m : (G.rw (Finset.range (Fintype.card A))).Irr) :
     presBasis R r G hG hres A m =
       (SymOperadIdeal.span R r).proj A ((fromSh R T).app A (Finsupp.single (m : SMono _ _) 1)) := by
+  have h1 : presEquiv R r A ((SymOperadIdeal.span R r).proj A ((fromSh R T).app A
+      (Finsupp.single (m : SMono _ _) 1))) =
+      (ShuffleOperadIdeal.span R (shuffleRel R r)).proj A (Finsupp.single (m : SMono _ _) 1) := by
+    rw [presEquiv_apply, presToSh_proj, toSh_fromSh]
   have key : ((presEquiv R r A).trans (Submodule.quotEquivOfEq _ _ (by rw [hG])))
       ((SymOperadIdeal.span R r).proj A ((fromSh R T).app A (Finsupp.single (m : SMono _ _) 1))) =
       G.presentedBasis hres A m := by
-    rw [Rules.presentedBasis_apply, LinearEquiv.trans_apply, presEquiv_apply, presToSh_proj,
-      toSh_fromSh]
-    rfl
-  rw [presBasis, Module.Basis.map_apply, ← key]
-  exact LinearEquiv.symm_apply_apply _ _
+    rw [Rules.presentedBasis_apply]
+    exact congrArg (Submodule.quotEquivOfEq _ _ (by rw [hG])) h1
+  rw [presBasis]
+  exact (Module.Basis.map_apply _ _ _).trans ((LinearEquiv.symm_apply_eq _).2 key.symm)
 
 /-- **Normal monomials span** (the spanning half of Dotsenko–Khoroshkin, no resolvability needed):
 when the ideal of a set of rules lies in the shuffle ideal of the sorted relators and has finitely

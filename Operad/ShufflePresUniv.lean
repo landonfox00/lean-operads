@@ -38,7 +38,8 @@ lemma disjoint_lset_of_nodup_bind {s : Multiset ℕ} {xs : ℕ → STree E}
     (h : (s.bind fun a => (xs a).labels).Nodup) {a b : ℕ} (ha : a ∈ s) (hb : b ∈ s)
     (hab : a ≠ b) : Disjoint (lset (xs a)) (lset (xs b)) := by
   obtain ⟨-, l, rfl, hl⟩ := Multiset.nodup_bind.1 h
-  have := hl.forall (fun _ _ h => h.symm) (Multiset.mem_coe.1 ha) (Multiset.mem_coe.1 hb) hab
+  have := @List.Pairwise.forall _ _ _ ⟨fun _ _ h => h.symm⟩ hl _ (Multiset.mem_coe.1 ha) _
+    (Multiset.mem_coe.1 hb) hab
   exact Finset.disjoint_left.2 fun _ hn hn' =>
     Multiset.disjoint_left.1 this (mem_lset.1 hn) (mem_lset.1 hn')
 
