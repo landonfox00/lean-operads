@@ -175,7 +175,6 @@ lemma weight_lt_node {k : ℕ} (e : E k) (c : Fin k → STree E) (i : Fin k) :
   rw [weight_node]
   have := Finset.single_le_sum (f := fun j => (c j).weight) (fun _ _ => Nat.zero_le _)
     (Finset.mem_univ i)
-  simp only at this
   omega
 
 /-- The key of a vertex has a leaf of the tree and at most its number of vertices. -/
@@ -782,6 +781,7 @@ variable {E : ℕ → Type v} {K : Type*} [CommRing K] {ρ : Type*} {O : STree.A
 
 /-- **The flagged rules** of rules on shuffle monomials: each rule with its root flagged either
 way, acting on bar monomials at the uncut edges. -/
+@[implicit_reducible]
 noncomputable def Rules.bar (G : Rules K ρ O.toCtxOrder) : Rules K (ρ × Bool) O.bar.toCtxOrder where
   src r := G.src r.1
   lead r := flM r.2 (G.lead r.1)

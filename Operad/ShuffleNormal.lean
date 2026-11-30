@@ -235,7 +235,7 @@ noncomputable def std (t : LTree E) : LTree E := t.relabel (Nat.count (· ∈ t.
 /-- **Labels `0, …, k - 1` replaced by the elements of `A`**, in increasing order. -/
 noncomputable def destd (A : Finset ℕ) (t : LTree E) : LTree E := t.relabel (Nat.nth (· ∈ A))
 
-lemma finite_mem (A : Finset ℕ) : (setOf (· ∈ A)).Finite := A.finite_toSet
+lemma finite_mem (A : Finset ℕ) : (Set.ofPred (· ∈ A)).Finite := A.finite_toSet
 
 lemma card_finite_mem (A : Finset ℕ) : (finite_mem A).toFinset.card = A.card := by
   congr 1
