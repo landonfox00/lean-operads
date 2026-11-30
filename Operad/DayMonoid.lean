@@ -178,7 +178,7 @@ lemma tensorRight_ext {F G : C ⊛⥤ V} (a : C) (v : V) {W : V}
   have hP := (isPointwiseLeftKanExtensionConvolutionExtensionUnit (C := C) (V := V) F G) a
   have hQ := Limits.isColimitOfPreserves (tensorRight v) hP
   refine hQ.hom_ext fun j => ?_
-  simpa [ηa] using H j.left.1 j.left.2 j.hom
+  exact H j.left.1 j.left.2 j.hom
 
 /-- **Maps out of `(F ⊗ G) ⊗ H` are determined on the double units.** -/
 lemma tensor₂_ext {F G H K : C ⊛⥤ V} {α β : (F ⊗ G) ⊗ H ⟶ K}
@@ -311,15 +311,15 @@ noncomputable def monObjEquivLaxMonoidal (F : C ⊛⥤ V) : MonObj F ≃ F.funct
   toFun M := letI := M; laxMonoidalOfMonObj F
   invFun L := letI := L; monObjOfLaxMonoidal F
   left_inv M := by
-    letI := M
-    letI : F.functor.LaxMonoidal := laxMonoidalOfMonObj F
+    let := M
+    let : F.functor.LaxMonoidal := laxMonoidalOfMonObj F
     refine monObj_ext ?_ ?_
     · show oneL F = MonObj.one
       exact unit_hom_ext (ν_comp_unitDesc _)
     · show mulL F = MonObj.mul
       exact tensor_ext fun x y => ηa_tensorDesc _ x y
   right_inv L := by
-    letI := L
+    let := L
     refine laxMonoidal_ext ?_ fun x y => ?_
     · exact ν_comp_unitDesc _
     · exact ηa_tensorDesc _ x y
@@ -339,8 +339,8 @@ lemma monObjEquivLaxMonoidal_ε (F : C ⊛⥤ V) (M : MonObj F) :
 theorem isMonHom_iff {M N : C ⊛⥤ V} [MonObj M] [MonObj N] (f : M ⟶ N) :
     IsMonHom f ↔ @NatTrans.IsMonoidal _ _ _ _ _ _ M.functor N.functor f.natTrans
       (laxMonoidalOfMonObj M) (laxMonoidalOfMonObj N) := by
-  letI := laxMonoidalOfMonObj M
-  letI := laxMonoidalOfMonObj N
+  let := laxMonoidalOfMonObj M
+  let := laxMonoidalOfMonObj N
   constructor
   · intro hf
     refine ⟨?_, fun x y => ?_⟩
@@ -436,7 +436,7 @@ noncomputable def laxBraidedOfCommDay (F : C ⊛⥤ V) [MonObj F] (h : IsCommDay
 theorem isCommDay_of_laxBraided (F : C ⊛⥤ V) [L : F.functor.LaxBraided] :
     letI := monObjOfLaxMonoidal F
     IsCommDay F := by
-  letI := monObjOfLaxMonoidal F
+  let := monObjOfLaxMonoidal F
   refine (isCommDay_iff F).2 fun x y => ?_
   have h1 : μF F x y = Functor.LaxMonoidal.μ F.functor x y := ηa_tensorDesc _ x y
   have h2 : μF F y x = Functor.LaxMonoidal.μ F.functor y x := ηa_tensorDesc _ y x
