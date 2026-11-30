@@ -79,8 +79,7 @@ def compQ (a b : ℕ) {n : ℕ} : I.Quot (a + 1 + b) →ₗ[R] I.Quot n →ₗ[R
       intro α hα
       refine LinearMap.ext fun x => ?_
       obtain ⟨y, rfl⟩ := I.proj_surjective n x
-      simpa only [compRight_proj, LinearMap.zero_apply, proj_apply] using
-        (Submodule.Quotient.mk_eq_zero _).2 (I.comp_mem_left a b hα y))
+      exact (Submodule.Quotient.mk_eq_zero _).2 (I.comp_mem_left a b hα y))
 
 lemma compQ_proj (a b : ℕ) {n : ℕ} (α : P (a + 1 + b)) (β : P n) :
     I.compQ a b (I.proj (a + 1 + b) α) (I.proj n β) =
