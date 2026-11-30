@@ -36,6 +36,8 @@ with the action of `P` on both components and the unit `(1, 0)` (`Deformed`, `De
   derivation is a multiple of the Euler derivation (`SymOperadIso.forall_eq_smul_euler`).
 -/
 import Operad.SymIso
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 
@@ -43,7 +45,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Two-cochains and the deformed pairs -/
 
