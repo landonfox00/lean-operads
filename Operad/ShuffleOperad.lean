@@ -26,7 +26,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Shuffles -/
 
@@ -312,7 +312,7 @@ end ShuffleOperadIdeal
 /-! ## The forgetful functor from symmetric operads -/
 
 /-- **The ordered species underlying a species**: the same components, on ordered sets. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def Shuf (P : (A : Type) → [Fintype A] → [DecidableEq A] → Type v) :
     (A : Type) → [Fintype A] → [LinearOrder A] → Type v :=
   fun A _ _ => P A

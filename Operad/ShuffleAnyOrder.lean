@@ -333,7 +333,7 @@ theorem pathLex_trans {A : Finset ℕ} {x y z : SMono E A} (h₁ : pathLex ltr x
 theorem pathLex_wf [WellFoundedLT L] (A : Finset ℕ) :
     WellFounded (pathLex ltr (A := A)) :=
   InvImage.wf (fun x : SMono E A => fun a : A => word ltr x.1 a)
-    (Pi.Lex.wellFounded (· < ·) fun _ => degLex_wf)
+    (Pi.Lex.wellFounded (hs := fun _ => degLex_wf) (· < ·))
 
 /-- **Contexts preserve the path-lexicographic order.** -/
 theorem pathLex_ctx {A B : Finset ℕ} {f : SMono E A → SMono E B} (hf : IsSCtx f)

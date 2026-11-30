@@ -20,6 +20,7 @@ universe u v
 namespace Operad
 
 /-- A planar tree together with a proof that it has arity `n`. -/
+@[implicit_reducible]
 def TreeOfArity (E : ℕ → Type v) (n : ℕ) : Type v := {t : Tree E // t.arity = n}
 
 namespace TreeOfArity
