@@ -85,7 +85,7 @@ lemma insertEquiv_inl_val (a b n : ℕ) (k : Without (Fin (a + 1 + b)) ⟨a, by 
 
 end Sym
 
-open Sym
+open Operad.Sym
 
 namespace SymOperad
 
@@ -188,8 +188,8 @@ theorem nsComp_one_left {n : ℕ} (x : P (Fin n)) :
       = map (R := R) (compEquiv unitFinOne (Equiv.refl (Fin n)) ())
           (comp (R := R) () (one R) x) :=
     comp_map_left (R := R) unitFinOne () (one R) x
-  rw [hc, one_comp', map_map, map_map]
-  erw [map_map]
+  rw [hc, one_comp', map_map]
+  erw [map_map, map_map]
   conv_rhs => rw [← map_refl (R := R) x]
   refine map_eq_of_equiv_eq (fun k => Fin.ext ?_) x
   show 0 + (k : ℕ) = k
@@ -227,14 +227,15 @@ theorem nsComp_assoc_seq (a b c d : ℕ) {p : ℕ} (α : P (Fin (a + 1 + b)))
   refine map_eq_of_equiv_eq (fun y => Fin.ext ?_) _
   rcases y with ⟨⟨k, hk⟩, hne⟩ | ⟨⟨l, hl⟩, hne⟩ | q
   · have hka : k ≠ a := fun e => hne (Fin.ext e)
-    simp only [Equiv.trans_apply, seqEquiv_symm_inl, compEquiv, slotEquiv, Equiv.coe_fn_mk,
+    simp -dsimp only [Equiv.trans_apply, seqEquiv_symm_inl, compEquiv, slotEquiv, Equiv.coe_fn_mk,
       Equiv.sumCongr_apply, Sum.map_inl, Equiv.subtypeEquivRight_apply_coe, insertEquiv_inl_val,
       finCongr_apply, Fin.val_cast, Equiv.refl_apply]
     split_ifs <;> omega
   · have hlc : l ≠ c := fun e => hne (Fin.ext e)
-    simp only [Equiv.trans_apply, seqEquiv_symm_inr_inl, compEquiv, slotEquiv, Equiv.coe_fn_mk,
-      Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.subtypeEquivRight_apply_coe,
-      insertEquiv_inl_val, insertEquiv_inr_val, finCongr_apply, Fin.val_cast, Equiv.refl_apply]
+    simp -dsimp only [Equiv.trans_apply, seqEquiv_symm_inr_inl, compEquiv, slotEquiv,
+      Equiv.coe_fn_mk, Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr,
+      Equiv.subtypeEquivRight_apply_coe, insertEquiv_inl_val, insertEquiv_inr_val, finCongr_apply,
+      Fin.val_cast, Equiv.refl_apply]
     split_ifs <;> omega
   · simp only [Equiv.trans_apply, seqEquiv_symm_inr_inr, compEquiv, slotEquiv, Equiv.coe_fn_mk,
       Equiv.sumCongr_apply, Sum.map_inr, insertEquiv_inr_val, finCongr_apply, Fin.val_cast,
@@ -292,15 +293,16 @@ theorem nsComp_assoc_par (a b c : ℕ) {n p : ℕ} (α : P (Fin (a + 1 + b + 1 +
   · have hk₂ : k ≠ a + 1 + b := fun e => hne₂ (Fin.ext e)
     have hk₁ : k ≠ a := fun e => hne₁ (by
       simp only [Sum.inl.injEq, Subtype.mk.injEq]; exact Fin.ext e)
-    simp only [Equiv.trans_apply, parEquiv_symm_inl_inl, compEquiv, slotEquiv, Equiv.coe_fn_mk,
-      Equiv.sumCongr_apply, Sum.map_inl, Equiv.subtypeEquivRight_apply_coe, insertEquiv_inl_val,
-      finCongr_apply, Fin.val_cast, Equiv.refl_apply]
+    simp -dsimp only [Equiv.trans_apply, parEquiv_symm_inl_inl, compEquiv, slotEquiv,
+      Equiv.coe_fn_mk, Equiv.sumCongr_apply, Sum.map_inl, Equiv.subtypeEquivRight_apply_coe,
+      insertEquiv_inl_val, finCongr_apply, Fin.val_cast, Equiv.refl_apply]
     split_ifs <;> omega
-  · simp only [Equiv.trans_apply, parEquiv_symm_inl_inr, compEquiv, slotEquiv, Equiv.coe_fn_mk,
-      Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.subtypeEquivRight_apply_coe,
-      insertEquiv_inl_val, insertEquiv_inr_val, finCongr_apply, Fin.val_cast, Equiv.refl_apply]
+  · simp -dsimp only [Equiv.trans_apply, parEquiv_symm_inl_inr, compEquiv, slotEquiv,
+      Equiv.coe_fn_mk, Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr,
+      Equiv.subtypeEquivRight_apply_coe, insertEquiv_inl_val, insertEquiv_inr_val, finCongr_apply,
+      Fin.val_cast, Equiv.refl_apply]
     split_ifs <;> omega
-  · simp only [Equiv.trans_apply, parEquiv_symm_inr, compEquiv, slotEquiv, Equiv.coe_fn_mk,
+  · simp -dsimp only [Equiv.trans_apply, parEquiv_symm_inr, compEquiv, slotEquiv, Equiv.coe_fn_mk,
       Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.subtypeEquivRight_apply_coe,
       insertEquiv_inl_val, insertEquiv_inr_val, finCongr_apply, Fin.val_cast, Equiv.refl_apply]
     split_ifs <;> omega
@@ -352,7 +354,6 @@ theorem toNS_comp_eq_permComp (a b : ℕ) {n : ℕ} (x : Fin (a + 1 + b) → R) 
     NSOperad.comp (R := R) (P := SymOperad.toNS (Sym.Perm R)) a b x y
       = Operad.Perm.permComp a b x y := by
   funext m
-  rw [SymOperad.toNS_comp]
   show compFun (⟨a, by omega⟩ : Fin (a + 1 + b)) x y ((insertEquiv a b n).symm m) = _
   have hm := m.isLt
   by_cases h1 : (m : ℕ) < a
