@@ -392,8 +392,7 @@ theorem lcomp_unitC (θ : P Unit) (g : ConvOp R C P B) :
       (mu () (TensorProduct.map (toLin (unitC R C θ)) (toLin g) t))
       = GrOperad.lcomp R θ (toLin g ((TensorProduct.lid R (C B)) (LinearMap.rTensor (C B)
           (GrCooperad.counit (R := R) (C := C)) t))) := fun t => by
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul u b =>
       simp only [TensorProduct.map_tmul, unitC_apply, mu_tmul, map_smul, LinearMap.smul_apply,
         LinearMap.rTensor_tmul, TensorProduct.lid_tmul, GrOperad.lcomp_apply]
@@ -424,8 +423,7 @@ theorem rcomp_unitC {p : Bool} {θ : P Unit} (hθ : GrOperad.par (R := R) p θ =
       = GrOperad.rcomp R θ a (toLin f (GrSpecies.tw (R := R) p
           ((TensorProduct.rid R (C A)) (LinearMap.lTensor (C A)
             (GrCooperad.counit (R := R) (C := C)) t)))) := fun t => by
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul y u =>
       simp only [TensorProduct.map_tmul, LinearMap.comp_apply, unitC_apply, mu_tmul, map_smul,
         LinearMap.lTensor_tmul, TensorProduct.rid_tmul, GrOperad.rcomp_apply]
@@ -538,7 +536,7 @@ theorem bracket_ofUnit [CharZero R] (hE0 : ∀ v : E (Fin 0), v = 0) {p : Bool} 
         (GrOperad.Inv.ofUnit_unit (ConvOp.unitC R (Dual R E r) θ))
     refine hb.trans (h1.trans ((ConvOp.adL_unitC hθ _).trans ?_))
     exact ConvOp.ext fun c => rfl
-  · haveI : IsEmpty A := not_nonempty_iff.1 hA
+  · have : IsEmpty A := not_nonempty_iff.1 hA
     refine (GrOperad.Inv.bracket_of_isEmpty hp hq A).trans (ConvOp.ext fun c => ?_).symm
     show GrOperad.adL R p θ (φ.app A (ConvOp.toLin ((kappa R E r).1 A) c)) = 0
     rw [kappa_of_isEmpty hE0 c, map_zero, map_zero]

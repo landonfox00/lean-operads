@@ -178,8 +178,7 @@ noncomputable def postDerAlong {e : Bool} (D : GrDer f e) :
     ext x
     simp only [comp_def, toLin_postL, LinearMap.comp_apply, toLin_compC, toLin_add,
       LinearMap.add_apply]
-    induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.induction_on with
-    | zero => simp
+    induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.inductionOn with
     | tmul a b =>
       have hp : ∀ q : Bool, parC (C := C) q (postL (D.app B₁) h)
           = postL (C := C) (D.app B₁) (parC (xor q e) h) :=
@@ -227,7 +226,7 @@ variable {R : Type u} [Field R] {E : (A : Type) → [Fintype A] → [DecidableEq
 the presented operad, which carries the zero differential. -/
 noncomputable def twistingOf : Twisting R (Dual R E r) Q :=
   (twisting R E r).map φ fun A _ _ y => by
-    rw [hφ]
+    rw [hφ A y]
     exact map_zero (φ.app A)
 
 variable (R E r Q) in

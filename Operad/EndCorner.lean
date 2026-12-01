@@ -161,7 +161,6 @@ variable {R : Type u} [CommRing R] {V H : Type v} [AddCommGroup V] [Module R V] 
 noncomputable def conjE (A : Type) [Fintype A] [DecidableEq A] :
     EndGr R V A →ₗ[R] EndGr R H A where
   toFun F := mk (fun L => conjML r.i r.p A (F.fam L)) fun L L' => by
-    dsimp only
     rw [fam_compat F L L', conjML_twist r.i_even]
   map_add' F G := ext (dord A) (map_add (conjML r.i r.p A) (F.fam _) (G.fam _))
   map_smul' c F := ext (dord A) (map_smul (conjML r.i r.p A) c (F.fam _))
@@ -257,7 +256,7 @@ theorem conjE_d (F : EndGr R V A) :
 
 /-- **The idempotent `e = i ∘ p`**, an operation with one input. -/
 noncomputable def eE : EndGr R V Unit :=
-  ofFam LinOrd.one (MultilinearMap.ofSubsingleton R V V () (r.i ∘ₗ r.p))
+  ofFam LinOrd.one (MultilinearMap.ofSubsingleton (RingHom.id R) V V () (r.i ∘ₗ r.p))
 
 lemma eE_fam_apply (y : Unit → V) : (eE r).fam LinOrd.one y = r.i (r.p (y ())) := by
   rw [eE, ofFam_fam]
@@ -332,7 +331,6 @@ theorem conjE_comp_of_lcomp (j : A) (F : EndGr R V A) {G : EndGr R V B}
 noncomputable def cconjE (A : Type) [Fintype A] [DecidableEq A] :
     EndGr R H A →ₗ[R] EndGr R V A where
   toFun G := mk (fun L => conjML r.p r.i A (G.fam L)) fun L L' => by
-    dsimp only
     rw [fam_compat G L L', conjML_twist r.p_even]
   map_add' F G := ext (dord A) (map_add (conjML r.p r.i A) (F.fam _) (G.fam _))
   map_smul' c F := ext (dord A) (map_smul (conjML r.p r.i A) c (F.fam _))
@@ -410,8 +408,7 @@ lemma conjInv_star (α β : GrOperad.Inv R (ConvOp R C (EndGr R V)))
     = conjE r _ (ConvOp.mu none (ConvOp.kap (α.1 (SOut S)) (β.1 (SIn S))
       (GrCooperad.decomp (R := R) none z)))
   rw [ConvOp.kap_hom _ (isParC_conjInv r (hβ (SIn S))), ConvOp.kap_hom _ (hβ (SIn S))]
-  induction GrCooperad.decomp (R := R) none z using TensorProduct.induction_on with
-  | zero => simp
+  induction GrCooperad.decomp (R := R) none z using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [TensorProduct.map_tmul, ConvOp.mu_tmul, LinearMap.comp_apply, conjInv_apply]
     rw [conjE_comp_of_lcomp r _ _ (hc _ b)]
@@ -444,7 +441,7 @@ section Contraction
 
 /-- A linear map, as an operation with one input. -/
 noncomputable def unE (g : V →ₗ[R] V) : EndGr R V Unit :=
-  ofFam LinOrd.one (MultilinearMap.ofSubsingleton R V V () g)
+  ofFam LinOrd.one (MultilinearMap.ofSubsingleton (RingHom.id R) V V () g)
 
 omit [DGSuperMod R V] in
 lemma unE_fam_apply (g : V →ₗ[R] V) (y : Unit → V) : (unE g).fam LinOrd.one y = g (y ()) := by
@@ -692,7 +689,8 @@ theorem exists_transfer_End [Algebra ℚ R] (hC : GrCooperad.Conilpotent R C)
   obtain ⟨α', g, hg, hgd, hα', hc⟩ := key
   refine ⟨conjTw r (incTw α') fun A _ _ x => congrArg Subtype.val (hc A x), g,
     fun A _ _ x => congrArg Subtype.val (hg A x), hgd, fun A _ _ x => ?_⟩
-  rw [conjTw_apply, ← hα' A x]
+  refine (conjTw_apply r (incTw α') _ x).trans ?_
+  rw [← hα' A x]
   rfl
 
 end Transfer
