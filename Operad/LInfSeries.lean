@@ -31,7 +31,7 @@ variable {R : Type u} [CommRing R]
 /-- **Series**: one multilinear map in each arity. -/
 abbrev Ser (R : Type u) [CommRing R] (V W : Type*) [AddCommGroup V] [Module R V]
     [AddCommGroup W] [Module R W] :=
-  ∀ k : ℕ, MultilinearMap R (fun _ : Fin k => V) W
+  ∀ k : ℕ, MultilinearMap (RingHom.id R) (fun _ : Fin k => V) W
 
 variable {V W X U : Type*} [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
   [AddCommGroup X] [Module R X] [AddCommGroup U] [Module R U]
@@ -110,30 +110,29 @@ lemma ev_sum [DecidableEq α] [Fintype α] {ι : Type*} [DecidableEq ι] (F : Se
     rw [Fintype.mem_piFinset] at hρ ⊢
     intro j
     have := hρ (S.orderEmbOfFin rfl j)
-    rwa [if_pos (Finset.orderEmbOfFin_mem _ _ _)] at this
+    rwa [ite_eq_left (Finset.orderEmbOfFin_mem _ _ _)] at this
   · intro ρ' hρ'
     rw [Fintype.mem_piFinset] at hρ' ⊢
     intro m
-    dsimp only
     by_cases hm : m ∈ S
-    · rw [dif_pos hm, if_pos hm]
+    · rw [dite_eq_left hm, ite_eq_left hm]
       have := hρ' (e.symm ⟨m, hm⟩)
       rwa [← he, OrderIso.apply_symm_apply] at this
-    · rw [dif_neg hm, if_neg hm]
+    · rw [dite_eq_right hm, ite_eq_right hm]
       exact Finset.mem_singleton_self _
   · intro ρ hρ
     rw [Fintype.mem_piFinset] at hρ
     funext m
     by_cases hm : m ∈ S
-    · simp only [dif_pos hm]
+    · simp only [dite_eq_left hm]
       rw [← he, OrderIso.apply_symm_apply]
-    · simp only [dif_neg hm]
+    · simp only [dite_eq_right hm]
       have := hρ m
-      rw [if_neg hm] at this
+      rw [ite_eq_right hm] at this
       exact (Finset.mem_singleton.1 this).symm
   · intro ρ' _
     funext j
-    simp only [dif_pos (Finset.orderEmbOfFin_mem S rfl j)]
+    simp only [dite_eq_left (Finset.orderEmbOfFin_mem S rfl j)]
     congr 1
     rw [OrderIso.symm_apply_eq]
     exact Subtype.ext (he j).symm

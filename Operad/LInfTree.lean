@@ -57,7 +57,7 @@ lemma card_sdiff_lt_of_mem_splits {S T : Finset α} (h : T ∈ splits S) :
 lemma sdiff_mem_splits {S T : Finset α} (h : T ∈ splits S) : S \ T ∈ splits S := by
   obtain ⟨h1, h2, h3⟩ := mem_splits.1 h
   refine mem_splits.2 ⟨Finset.sdiff_subset, ?_, fun e => ?_⟩
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro e
     exact h3 (Finset.Subset.antisymm h1 (Finset.sdiff_eq_empty_iff_subset.1 e))
   · obtain ⟨a, ha⟩ := h2
@@ -310,7 +310,6 @@ lemma sum_trip_eq_zero {N : Type*} [AddCommGroup N] (S : Finset α)
   have e2 := sum_trip_swap S fun A B C => if m ∈ B then F A B C else 0
   have e2' := sum_trip_xz S fun A B C => if m ∈ A then F A B C else 0
   have e3 := sum_trip_cyc S fun A B C => if m ∈ C then F A B C else 0
-  simp only at e2 e2' e3
   rw [e2, e3]
   have e4 : ∑ q ∈ trip S, (if m ∈ q.1 then F q.2 q.1 (S \ (q.1 ∪ q.2)) else 0)
       = ∑ q ∈ trip S, (if m ∈ q.1 then F q.1 q.2 (S \ (q.1 ∪ q.2)) else 0) :=
@@ -318,9 +317,9 @@ lemma sum_trip_eq_zero {N : Type*} [AddCommGroup N] (S : Finset α)
   rw [e4.trans e2', ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_eq_zero fun q hq => ?_
   by_cases h1 : m ∈ q.1
-  · rw [if_pos h1, if_pos h1, if_pos h1]
+  · rw [ite_eq_left h1, ite_eq_left h1, ite_eq_left h1]
     exact hjac q hq
-  · simp only [if_neg h1, add_zero]
+  · simp only [ite_eq_right h1, add_zero]
 
 /-! ## The trees -/
 
@@ -389,7 +388,9 @@ theorem tree_map {β : Type*} [LinearOrder β] (ι : α ↪o β) (q : β → Boo
       congr 1
       rw [splits_map, Finset.sum_map]
       refine Finset.sum_congr rfl fun T hT => ?_
-      simp only [Function.Embedding.coeFn_mk]
+      show _ = ks R q (T.map ι.toEmbedding) (S.map ι.toEmbedding \ T.map ι.toEmbedding) •
+        μ ![tree μ e h q w (T.map ι.toEmbedding),
+          tree μ e h q w (S.map ι.toEmbedding \ T.map ι.toEmbedding)]
       rw [← Finset.map_sdiff, ← ks_map, ih _ (hn ▸ card_lt_of_mem_splits hT) T rfl,
         ih _ (hn ▸ card_sdiff_lt_of_mem_splits hT) (S \ T) rfl]
 
@@ -400,7 +401,9 @@ lemma lam_map {β : Type*} [LinearOrder β] (ι : α ↪o β) (q : β → Bool) 
   congr 1
   rw [splits_map, Finset.sum_map]
   refine Finset.sum_congr rfl fun T _ => ?_
-  simp only [Function.Embedding.coeFn_mk]
+  show _ = ks R q (T.map ι.toEmbedding) (S.map ι.toEmbedding \ T.map ι.toEmbedding) •
+    μ ![tree μ e h q w (T.map ι.toEmbedding),
+      tree μ e h q w (S.map ι.toEmbedding \ T.map ι.toEmbedding)]
   rw [← Finset.map_sdiff, ← ks_map, tree_map μ e h ι q w _ T rfl,
     tree_map μ e h ι q w _ (S \ T) rfl]
 
@@ -712,7 +715,11 @@ theorem tree_swap (haa : a < a') (hadj : ∀ z, ¬ (a < z ∧ z < a')) :
       rw [Finset.smul_sum]
       refine Finset.sum_congr rfl fun T hT => ?_
       have hTS := (mem_splits.1 hT).1
-      simp only [Function.Embedding.coeFn_mk]
+      show _ = cs (R := R) p a a' S • ks R p (T.map (Equiv.swap a a').toEmbedding)
+          (S.map (Equiv.swap a a').toEmbedding \ T.map (Equiv.swap a a').toEmbedding) •
+        μ ![tree μ e h p v (T.map (Equiv.swap a a').toEmbedding),
+          tree μ e h p v (S.map (Equiv.swap a a').toEmbedding \
+            T.map (Equiv.swap a a').toEmbedding)]
       rw [ks_swap haa hadj, ih _ (hn ▸ card_lt_of_mem_splits hT) T rfl,
         ih _ (hn ▸ card_sdiff_lt_of_mem_splits hT) (S \ T) rfl, HTT.mu_smul_left,
         HTT.mu_smul_right, smul_smul, smul_smul, smul_smul, ← Finset.map_sdiff,
@@ -731,7 +738,11 @@ theorem lam_swap (haa : a < a') (hadj : ∀ z, ¬ (a < z ∧ z < a')) (S : Finse
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun T hT => ?_
   have hTS := (mem_splits.1 hT).1
-  simp only [Function.Embedding.coeFn_mk]
+  show _ = cs (R := R) p a a' S • ks R p (T.map (Equiv.swap a a').toEmbedding)
+      (S.map (Equiv.swap a a').toEmbedding \ T.map (Equiv.swap a a').toEmbedding) •
+    μ ![tree μ e h p v (T.map (Equiv.swap a a').toEmbedding),
+      tree μ e h p v (S.map (Equiv.swap a a').toEmbedding \
+        T.map (Equiv.swap a a').toEmbedding)]
   rw [ks_swap haa hadj, tree_swap μ e h p v haa hadj _ T rfl,
     tree_swap μ e h p v haa hadj _ (S \ T) rfl, HTT.mu_smul_left,
     HTT.mu_smul_right, smul_smul, smul_smul, smul_smul, ← Finset.map_sdiff,

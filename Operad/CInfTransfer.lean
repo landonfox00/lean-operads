@@ -197,7 +197,7 @@ lemma ev_BIN (μ : End R V 2) (X Y : Fam R V) (w : α → V) {M : Finset α} {n 
       μ ![ev (toSer X) w (cut M (k + 1)), ev (toSer Y) w (M \ cut M (k + 1))] := by
   rw [ev_eq _ w M hM]
   change HTT.BIN μ X Y n (w ∘ M.orderEmbOfFin hM) = _
-  rw [HTT.BIN_apply, MultilinearMap.sum_apply]
+  rw [HTT.BIN_apply, sum_apply]
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [Finset.mem_range] at hk
   have h1 : k + 1 + (n - 1 - k + 1) = n + 1 := by omega

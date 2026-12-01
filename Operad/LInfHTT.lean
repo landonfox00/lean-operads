@@ -76,7 +76,7 @@ lemma sum_proj (x : V) : ∑ q : Bool, proj ε q x = x := by
 omit hε in
 /-- **A multilinear map is the sum of its values on the homogeneous parts of its inputs.** -/
 lemma eq_sum_proj {W : Type*} [AddCommGroup W] [Module R W] {k : ℕ}
-    (f : MultilinearMap R (fun _ : Fin k => V) W) (v : Fin k → V) :
+    (f : MultilinearMap (RingHom.id R) (fun _ : Fin k => V) W) (v : Fin k → V) :
     f v = ∑ q : Fin k → Bool, f fun i => proj ε (q i) (v i) := by
   conv_lhs => rw [show v = fun i => ∑ q : Bool, proj ε q (v i) from
     funext fun i => (sum_proj (v i)).symm]
@@ -84,7 +84,7 @@ lemma eq_sum_proj {W : Type*} [AddCommGroup W] [Module R W] {k : ℕ}
 
 /-- **Multilinear maps agreeing on homogeneous inputs are equal.** -/
 lemma ext_homog {W : Type*} [AddCommGroup W] [Module R W] {k : ℕ}
-    {f g : MultilinearMap R (fun _ : Fin k => V) W}
+    {f g : MultilinearMap (RingHom.id R) (fun _ : Fin k => V) W}
     (hfg : ∀ (q : Fin k → Bool) (v : Fin k → V), (∀ i, IsPar ε (q i) (v i)) → f v = g v) :
     f = g := by
   ext v
@@ -94,7 +94,7 @@ lemma ext_homog {W : Type*} [AddCommGroup W] [Module R W] {k : ℕ}
 omit hε in
 /-- **On homogeneous inputs of parities `p`, only the projection of parities `p` survives.** -/
 lemma sum_proj_homog {W : Type*} [AddCommGroup W] [Module R W] {k : ℕ}
-    (F : (Fin k → Bool) → MultilinearMap R (fun _ : Fin k => V) W) {p : Fin k → Bool}
+    (F : (Fin k → Bool) → MultilinearMap (RingHom.id R) (fun _ : Fin k => V) W) {p : Fin k → Bool}
     {v : Fin k → V} (hv : ∀ i, IsPar ε (p i) (v i)) :
     ∑ q : Fin k → Bool, F q (fun i => proj ε (q i) (v i)) = F p v := by
   rw [Finset.sum_eq_single p]
@@ -325,7 +325,7 @@ lemma lp_bset_eq {n : ℕ} (p : Fin n → Bool) (v : Fin n → V) {T S : Finset 
       map_zero, zero_add]
     rfl
   · have hne : (S \ T).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       intro e'
       exact hT (Finset.Subset.antisymm hTS (Finset.sdiff_eq_empty_iff_subset.1 e'))
     rw [ite_eq_right (by have := hne.card_pos; omega), ite_eq_right hT, add_zero]
@@ -369,10 +369,12 @@ theorem isLInf_lt : LInf.IsLInf ε (lt ε d e h b) where
     have key : (lt ε d e h b k).compLinearMap (fun _ => ε)
         = (-1 : R) • ε.compMultilinearMap (lt ε d e h b k) := by
       refine ext_homog hε fun q v hv => ?_
-      rw [MultilinearMap.compLinearMap_apply, MultilinearMap.smul_apply,
+      rw [MultilinearMap.compLinearMap_apply, smul_apply,
         LinearMap.compMultilinearMap_apply]
       have e1 : (fun i => ε (v i)) = fun i => σ R (q i) • v i := funext hv
-      rw [e1, MultilinearMap.map_smul_univ, lt_homog hv, ← σ_par]
+      rw [e1, MultilinearMap.map_smul_univ, lt_homog hv]
+      simp only [RingHom.id_apply]
+      rw [← σ_par]
       have := isPar_lp hL hr hv Finset.univ
       unfold IsPar at this
       rw [this, LInf.σ_not, smul_smul]
@@ -564,11 +566,11 @@ theorem morph_transfer (hε : ∀ x, ε (ε x) = x) (H : LInf.IsLInf ε (LInf.tw
 /-- The transferred differential is `e d e`. -/
 theorem lt_one (hε : ∀ x, ε (ε x) = x) (v : Fin 1 → V) : lt ε d e h b 1 v = e (d (e (v 0))) := by
   have key : lt ε d e h b 1 = (e ∘ₗ d ∘ₗ e).compMultilinearMap
-      (MultilinearMap.ofSubsingleton R V V 0 LinearMap.id) := by
+      (MultilinearMap.ofSubsingleton (RingHom.id R) V V 0 LinearMap.id) := by
     refine ext_homog hε fun q w hw => ?_
     rw [lt_homog hw]
     unfold lp
-    rw [if_pos (by simp), Fin.sum_univ_one]
+    rw [ite_eq_left (by simp), Fin.sum_univ_one]
     rfl
   rw [key]
   rfl
@@ -576,7 +578,7 @@ theorem lt_one (hε : ∀ x, ε (ε x) = x) (v : Fin 1 → V) : lt ε d e h b 1 
 /-- The first component of `i∞` is `e`. -/
 theorem ft_one (hε : ∀ x, ε (ε x) = x) (v : Fin 1 → V) : ft ε e h b 1 v = e (v 0) := by
   have key : ft ε e h b 1 = e.compMultilinearMap
-      (MultilinearMap.ofSubsingleton R V V 0 LinearMap.id) := by
+      (MultilinearMap.ofSubsingleton (RingHom.id R) V V 0 LinearMap.id) := by
     refine ext_homog hε fun q w hw => ?_
     rw [ft_homog hw, tree_of_card_le_one b e h q w (by simp), Fin.sum_univ_one]
     rfl
