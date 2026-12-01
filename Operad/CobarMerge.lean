@@ -99,23 +99,19 @@ noncomputable def cobarMerge : MergeSp R (CobarGen R 𝒞) where
     have e : FreeGrL.secR R V (Fin k) (x + x')
         = FreeGrL.secR R V (Fin k) x + FreeGrL.secR R V (Fin k) x' := map_add _ _ _
     rw [e, map_add, LinearMap.add_apply, map_add, map_add, smul_add]
-    rfl
   smul_left {k l} b c x q y m h := by
     unfold cobarVal
     have e : FreeGrL.secR R V (Fin k) (c • x) = c • FreeGrL.secR R V (Fin k) x := map_smul _ _ _
     rw [e, LinearMap.map_smul₂, map_smul, map_smul, smul_comm]
-    rfl
   add_right {k l} b x q y y' m h := by
     unfold cobarVal
     have e : FreeGrL.secR R V (Fin l) (y + y')
         = FreeGrL.secR R V (Fin l) y + FreeGrL.secR R V (Fin l) y' := map_add _ _ _
     rw [e, map_add, map_add, map_add, smul_add]
-    rfl
   smul_right {k l} b c x q y m h := by
     unfold cobarVal
     have e : FreeGrL.secR R V (Fin l) (c • y) = c • FreeGrL.secR R V (Fin l) y := map_smul _ _ _
     rw [e, map_smul, map_smul, map_smul, smul_comm]
-    rfl
   map_right {k l} b x q τ y m h := by
     show σ R b • GrCooperad.Red.proj R 𝒞 (Fin m) (GrOperad.map (R := R) (posEquivF q l m h)
         (GrOperad.comp (R := R) q (FreeGrL.secR R V (Fin k) x)

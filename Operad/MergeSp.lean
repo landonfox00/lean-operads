@@ -19,6 +19,8 @@ namespace Operad
 open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
+attribute [local implicit_reducible] GrGen
+
 /-! ## The unit component of operations of a free graded operad on a linear species -/
 
 namespace FreeGrL

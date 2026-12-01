@@ -356,7 +356,8 @@ lemma exists_lid_counit_decomp (i : A) (hA : ∀ a : A, a = i) (x : C (Without A
         (GrCooperad.decomp (R := R) (C := C) () (SymSpecies.map (R := R) σ.symm x)) := by
     have h := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := C) e (Equiv.refl B) ())
       (SymSpecies.map (R := R) σ.symm x)
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, SymSpecies.map_map_symm] at h
+    rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
+    erw [SymSpecies.map_map_symm] at h
     exact h
   have hcl := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := C) (B := B))
     (SymSpecies.map (R := R) (leftUnitEquiv B) (SymSpecies.map (R := R) σ.symm x))
@@ -387,7 +388,8 @@ lemma exists_rid_counit_decomp (i : A) (j : B) (hB : ∀ b : B, b = j)
         (GrCooperad.decomp (R := R) (C := C) i (SymSpecies.map (R := R) σ.symm x)) := by
     have h := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := C) (Equiv.refl A) e i)
       (SymSpecies.map (R := R) σ.symm x)
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, SymSpecies.map_map_symm] at h
+    rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
+    erw [SymSpecies.map_map_symm] at h
     exact h
   have hcl := LinearMap.congr_fun (GrCooperad.counit_right (R := R) (C := C) i)
     (SymSpecies.map (R := R) (rightUnitEquiv i) (SymSpecies.map (R := R) σ.symm x))

@@ -15,6 +15,8 @@ namespace Operad
 open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
+attribute [local implicit_reducible] GrGen
+
 section Generators
 
 variable {R : Type u} [CommRing R] {V : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}

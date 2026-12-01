@@ -108,7 +108,7 @@ lemma unitCoeffL_eq_zero {A : Type} [Fintype A] [DecidableEq A] (h : IsEmpty (Un
   obtain ⟨x, rfl⟩ := (𝒥).proj_surjective A x
   have h0 := Lin.induction₁ (S := Reg (TreeOfArity (GrGen R W)))
     (FreeGr.unitCoeff (grGenPar R W) R A) 0 (fun t => ?_) x
-  · simpa using h0
+  · exact h0
   show FreeGr.unitCoeff (grGenPar R W) R A (SgnLin.bas (treeSgn (grGenPar R W)) R t) = 0
   rw [FreeGr.unitCoeff_bas, ite_eq_right]
   intro hl

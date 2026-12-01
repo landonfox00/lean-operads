@@ -32,6 +32,8 @@ namespace Operad
 
 open Operad.Sym GerBV TreeOfArity FreeGr FreeReg
 
+attribute [local implicit_reducible] GrGen
+
 /-! ## Relabelling and contraction -/
 
 namespace Tree
@@ -417,7 +419,7 @@ theorem mapSp_surjective (A : Type) [Fintype A] [DecidableEq A] :
 
 variable (R) in
 /-- **The kernel of the generators**, as relators of the free graded operad. -/
-def kerRel (n : ℕ) : Set (FreeGrL R V (Fin n)) :=
+noncomputable def kerRel (n : ℕ) : Set (FreeGrL R V (Fin n)) :=
   (ι R V).app (Fin n) '' (LinearMap.ker (f.app (Fin n)) : Set (V (Fin n)))
 
 variable (R) in

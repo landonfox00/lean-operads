@@ -59,7 +59,7 @@ theorem bijective_iff (F : M →ₗ[R] M') (hF : ∀ v, F (D v) = D' (F v)) :
       rw [Homology.map_mk] at hc
       obtain ⟨v, hv⟩ := (Homology.mk_eq_mk_iff (d := D') _ 0).1 (hc.trans (map_zero _).symm)
       obtain ⟨z, _, hz⟩ := hi x.1 Submodule.mem_top x.2 v Submodule.mem_top
-        (by simpa using hv.symm)
+        (by simpa [Homology.cycleMap] using hv.symm)
       rw [← map_zero (Homology.mk D), Homology.mk_eq_mk_iff]
       exact ⟨z, by simpa using hz⟩
     · obtain ⟨y, rfl⟩ := Homology.mk_surjective D' c

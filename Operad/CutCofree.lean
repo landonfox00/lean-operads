@@ -51,11 +51,13 @@ namespace Operad
 open Operad.Sym GerBV TreeOfArity FreeGr FreeReg
 open scoped TensorProduct
 
+attribute [local implicit_reducible] GrGen SgnLin
+
 /-! ## The scalar operad -/
 
 set_option linter.unusedVariables false in
 /-- **The scalar operad**: the scalars in every arity, even, composed by multiplication. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def ScalarOp (R : Type u) [CommRing R] (A : Type) [Fintype A] [DecidableEq A] : Type u := R
 
 namespace ScalarOp
@@ -176,8 +178,7 @@ lemma tot_eq_bodd (x : Reg (TreeOfArity T) A) :
   · intro A B _ _ _ _ e x hx
     rw [(treeSgn gp).app_map, SgnData.map_def, SgnData.map_tot, oddCnt, cntR_map]
     exact hx
-  · beta_reduce
-    rw [(treeSgn gp).app_one, SgnData.one_def, SgnData.one_tot, oddCnt, cntR_one]
+  · rw [(treeSgn gp).app_one, SgnData.one_def, SgnData.one_tot, oddCnt, cntR_one]
     rfl
   · intro A B _ _ _ _ i x y hx hy
     rw [(treeSgn gp).app_comp, SgnData.comp_def, SgnData.comp_tot, oddCnt, cntR_comp,
@@ -375,7 +376,8 @@ noncomputable def ofCoef (hΨ : CoefFinite Ψ) : GrCooperadHom R C (FreeGr R gp)
         have h := LinearMap.congr_fun (SymCooperad.pair_map (R := R) (Finsupp.lapply p)
           (Finsupp.lapply q) (ofCoefL Ψ hΨ A) (ofCoefL Ψ hΨ B)) (GrCooperad.decomp (R := R) i c)
         rw [LinearMap.comp_apply, lapply_comp_ofCoefL, lapply_comp_ofCoefL] at h
-        rw [SgnLin.decompT_apply, tens_apply_eq_pair]
+        rw [SgnLin.decompT_apply]
+        erw [tens_apply_eq_pair]
         refine Eq.trans ?_ h.symm
         show _ * coefF Ψ (SetOperad.comp i p q) c = _
         rw [coefF_comp, ← mul_assoc, σ_mul_self, one_mul])
@@ -946,8 +948,7 @@ theorem exists_genLift_of
     (φ : GrSpeciesHom R C V) : Nonempty (GenLift φ) := by
   refine ⟨⟨⟨fun k => if h : 2 ≤ k then liftLOf φ k (hproj k h) else 0, fun k x => ?_,
     fun k b x g => ?_⟩, fun k hk => ?_⟩⟩
-  · beta_reduce
-    by_cases hk : 2 ≤ k
+  · by_cases hk : 2 ≤ k
     · rw [dite_eq_left hk]
       exact lc_liftLOf φ _ x
     · rw [dite_eq_right hk]

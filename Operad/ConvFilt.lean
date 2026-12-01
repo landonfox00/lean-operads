@@ -19,6 +19,8 @@ namespace Operad
 open Operad.Sym GerBV
 open scoped TensorProduct
 
+attribute [local implicit_reducible] DualExt
+
 /-! ## Convolution products of filtered families -/
 
 namespace ConvOp

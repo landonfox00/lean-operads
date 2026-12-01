@@ -151,7 +151,7 @@ theorem card_cuts (t : Reg (TreeOfArity T) X) : (cuts t).card = (treeOf t).weigh
     obtain ⟨e, he⟩ := exists_rep t hv.2
     obtain ⟨S, hSdef⟩ : ∃ S : Finset X, S = Finset.univ.map ⟨fun b => e (Sum.inr b),
         fun b b' h => by simpa using e.injective h⟩ := ⟨_, rfl⟩
-    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]
+    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]; rfl
     have hcanon := map_comp_canon_reg e S hS (stdT ((treeOf t).cutV v).1)
       (stdT ((treeOf t).cutV v).2.1)
     rw [he] at hcanon
@@ -272,8 +272,8 @@ lemma map_mem_vxGe (e : A ≃ B) {p : ℕ} {y : 𝒞 A} (hy : y ∈ vxGe R V p A
     GrOperad.map (R := R) e y ∈ vxGe R V p B :=
   Submodule.iSup_induction _ (motive := fun y => GrOperad.map (R := R) e y ∈ vxGe R V p B) hy
     (fun k y hy => Submodule.mem_iSup_of_mem k (map_mem_eig e hy))
-    (by beta_reduce; rw [map_zero]; exact zero_mem _)
-    (fun y y' hy hy' => by beta_reduce at hy hy' ⊢; rw [map_add]; exact add_mem hy hy')
+    (by rw [map_zero]; exact zero_mem _)
+    (fun y y' hy hy' => by rw [map_add]; exact add_mem hy hy')
 
 /-- **The numbers of vertices add under composition.** -/
 lemma comp_mem_vxGe (i : A) {a b : ℕ} {x : 𝒞 A} {y : 𝒞 B} (hx : x ∈ vxGe R V a A)
@@ -290,9 +290,8 @@ lemma wtD_sub_mem_vxGe {p : ℕ} {y : 𝒞 A} (hy : y ∈ vxGe R V p A) :
       show (wtD R V).app A y - y ∈ vxGe R V p A
       rw [Cobar.wtD_eq_derSp, mem_eig.1 hy]
       exact Submodule.mem_iSup_of_mem k (sub_mem (Submodule.smul_mem _ _ hy) hy))
-    (by beta_reduce; rw [map_zero, sub_zero]; exact zero_mem _)
+    (by rw [map_zero, sub_zero]; exact zero_mem _)
     (fun y y' hy hy' => by
-      beta_reduce at hy hy' ⊢
       rw [map_add, add_sub_add_comm]
       exact add_mem hy hy')
 
@@ -320,7 +319,6 @@ lemma unitCoeffL_of_mem_vxGe_one [Algebra ℚ R] {z : 𝒞 A} (hz : z ∈ vxGe R
         Nat.cast_zero, zero_smul]
   refine Submodule.iSup_induction _ (motive := fun z => unitCoeffL R V A z = 0) hz
     (fun k y hy => ?_) (map_zero _) (fun y y' hy hy' => by
-      beta_reduce at hy hy' ⊢
       rw [map_add, hy, hy', add_zero])
   have h := key y
   rw [Cobar.wtD_eq_derSp, mem_eig.1 hy, map_smul] at h

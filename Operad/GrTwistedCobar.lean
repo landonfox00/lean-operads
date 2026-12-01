@@ -999,8 +999,7 @@ lemma u_cobarE_cobarD (w : GrComposite R C Ω S) :
   · beta_reduce at hx ⊢
     rw [cobarD_act, map_add, cobarE_act, cobarE_act, map_add, (εΩ).u_comp, (εΩ).u_comp, hx,
       u_d, zero_mul, mul_zero, add_zero]
-  · beta_reduce
-    by_cases hA : Nonempty A
+  · by_cases hA : Nonempty A
     · rw [cobarE_cobarD_corolla, u_ιL]
     · exact (εΩ).u_eq_zero ⟨fun e => hA ⟨e ()⟩⟩ _
 
