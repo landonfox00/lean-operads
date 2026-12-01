@@ -249,7 +249,7 @@ lemma reroot_twice {r r' : X} (h : r' ≠ r) (x : C X) :
             ((rootEquiv (some (⟨r', h⟩ : Without X r))).trans (rootEquiv r)) rfl)
           (SymSpecies.map (R := R) (V := C) (rootEquiv (some (⟨r', h⟩ : Without X r))).symm
             (SymSpecies.map (R := R) (V := C) (rootEquiv r).symm x)) := by
-  rw [← reroot_map]
+  erw [← reroot_map]
   merge_maps
   exact map_congr (Equiv.ext fun t => by simp) x
 
@@ -259,7 +259,7 @@ lemma reroot_relabel (σ : X ≃ X') (r : X) (x : C X) :
     SymSpecies.map (R := R) (V := C) (rootEquiv (σ r)).symm (SymSpecies.map (R := R) (V := C) σ x)
       = SymOperad.map (R := R) (P := Und C) (restrictRoot (p := σ r) ((rootEquiv r).trans σ) rfl)
           (SymSpecies.map (R := R) (V := C) (rootEquiv r).symm x) := by
-  rw [← reroot_map]
+  erw [← reroot_map]
   merge_maps
   exact map_congr (Equiv.ext fun t => by simp) x
 

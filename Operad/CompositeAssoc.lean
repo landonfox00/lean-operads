@@ -215,10 +215,10 @@ theorem phi_rel (m : M A) (e : (Σ a, B a) ≃ S) (t : ∀ a, CompGen N L (B a))
     cases j with
     | none =>
       show { h with m := v } = { h with m := update (fun j => (slotFam t a h j).m) none v none }
-      rw [update_self]
+      erw [update_self]
     | some j' =>
       show t j'.1 = { t j'.1 with m := update (fun j => (slotFam t a h j).m) none v (some j') }
-      rw [update_of_ne (Option.some_ne_none j')]
+      erw [update_of_ne (Option.some_ne_none j')]
       rfl
   have hfamY : ∀ (h : CompGen N L (B a)) (Y : ∀ c, L (h.B c)), slotFam t a { h with y := Y } =
       fun j => { slotFam t a h j with y := update (fun j => (slotFam t a h j).y) none Y j } := by
@@ -227,10 +227,10 @@ theorem phi_rel (m : M A) (e : (Σ a, B a) ≃ S) (t : ∀ a, CompGen N L (B a))
     cases j with
     | none =>
       show { h with y := Y } = { h with y := update (fun j => (slotFam t a h j).y) none Y none }
-      rw [update_self]
+      erw [update_self]
     | some j' =>
       show t j'.1 = { t j'.1 with y := update (fun j => (slotFam t a h j).y) none Y (some j') }
-      rw [update_of_ne (Option.some_ne_none j')]
+      erw [update_of_ne (Option.some_ne_none j')]
       rfl
   cases hx with
   | add_m h n' =>
@@ -299,7 +299,7 @@ theorem phi_rel (m : M A) (e : (Σ a, B a) ≃ S) (t : ∀ a, CompGen N L (B a))
     · cases j with
       | none =>
         show h.e ⟨c, d⟩ = h.e ⟨c, (τ c).symm (τ c d)⟩
-        rw [Equiv.symm_apply_apply]
+        erw [Equiv.symm_apply_apply]
       | some j' => rfl
 
 /-! ### The multilinear map on the composites of the slots -/
@@ -309,7 +309,8 @@ variable [∀ a, Fintype (B a)] [∀ a, DecidableEq (B a)]
 variable (R) in
 /-- **The inverse associator, multilinear in the classes in the slots.** -/
 noncomputable def phiML (m : M A) (e : (Σ a, B a) ≃ S) :
-    MultilinearMap R (fun a => Composite R N L (B a)) (Composite R (Composite R M N) L S) :=
+    MultilinearMap (RingHom.id R) (fun a => Composite R N L (B a))
+      (Composite R (Composite R M N) L S) :=
   ML.liftQ' (fun a => Submodule.span R {x | CompRel R N L (B a) x})
     (ML.finsuppLift' (R := R) fun t => mk R (phiGen R m e t))
     fun x a hx => ML.finsuppLift'_eq_zero _ (fun a => {x | CompRel R N L (B a) x})
@@ -325,21 +326,22 @@ lemma phiML_mk (m : M A) (e : (Σ a, B a) ≃ S) (t : ∀ a, CompGen N L (B a)) 
 /-- **Multilinear maps on the composites of the slots agree when they agree on tuples of
 generators.** -/
 theorem slots_ext {W : Type*} [AddCommGroup W] [Module R W]
-    {f g : MultilinearMap R (fun a => Composite R N L (B a)) W}
+    {f g : MultilinearMap (RingHom.id R) (fun a => Composite R N L (B a)) W}
     (h : ∀ t : ∀ a, CompGen N L (B a), f (fun a => mk R (t a)) = g (fun a => mk R (t a))) :
     f = g := by
   have h1 : f.compLinearMap (fun a => (Submodule.span R {x | CompRel R N L (B a) x}).mkQ)
       = g.compLinearMap (fun a => (Submodule.span R {x | CompRel R N L (B a) x}).mkQ) :=
     ML.finsupp_ext' fun t => h t
   exact ML.quot_ext' (fun a => Submodule.span R {x | CompRel R N L (B a) x}) fun x =>
-    congrArg (fun F : MultilinearMap R (fun a => CompGen N L (B a) →₀ R) W => F x) h1
+    congrArg (fun F : MultilinearMap (RingHom.id R) (fun a => CompGen N L (B a) →₀ R) W => F x) h1
 
 end PhiGen
 
 /-- **A multilinear map reindexed** along a bijection of its arguments. -/
 def ML.reindex {ι ι' : Type*} [DecidableEq ι] [DecidableEq ι'] {X : ι → Type*}
     [∀ i, AddCommGroup (X i)] [∀ i, Module R (X i)] {W : Type*} [AddCommGroup W] [Module R W]
-    (σ : ι' ≃ ι) (f : MultilinearMap R (fun i' => X (σ i')) W) : MultilinearMap R X W :=
+    (σ : ι' ≃ ι) (f : MultilinearMap (RingHom.id R) (fun i' => X (σ i')) W) :
+    MultilinearMap (RingHom.id R) X W :=
   MultilinearMap.mk' (fun w => f fun i' => w (σ i'))
     (fun w i v v' => by
       obtain ⟨i', rfl⟩ := σ.surjective i
@@ -353,7 +355,7 @@ def ML.reindex {ι ι' : Type*} [DecidableEq ι] [DecidableEq ι'] {X : ι → T
 omit [Fintype S] [DecidableEq S] in
 lemma ML.reindex_apply {ι ι' : Type*} [DecidableEq ι] [DecidableEq ι'] {X : ι → Type*}
     [∀ i, AddCommGroup (X i)] [∀ i, Module R (X i)] {W : Type*} [AddCommGroup W] [Module R W]
-    (σ : ι' ≃ ι) (f : MultilinearMap R (fun i' => X (σ i')) W) (w : ∀ i, X i) :
+    (σ : ι' ≃ ι) (f : MultilinearMap (RingHom.id R) (fun i' => X (σ i')) W) (w : ∀ i, X i) :
     ML.reindex σ f w = f fun i' => w (σ i') :=
   rfl
 
@@ -367,7 +369,7 @@ lemma assocInvFun_respects : CompGen.Respects R (assocInvFun R M N L (S := S)) w
   add_m g m' := by
     have h : phiML R (N := N) (L := L) (g.m + m') g.e = phiML R g.m g.e + phiML R m' g.e :=
       slots_ext fun t => by
-      rw [MultilinearMap.add_apply, phiML_mk, phiML_mk, phiML_mk]
+      rw [add_apply, phiML_mk, phiML_mk, phiML_mk]
       have hx : (mk R ⟨g.A, fun a => (t a).A, g.m + m', fun a => (t a).m, Equiv.refl _⟩ :
           Composite R M N _) = mk R ⟨g.A, fun a => (t a).A, g.m, fun a => (t a).m, Equiv.refl _⟩
             + mk R ⟨g.A, fun a => (t a).A, m', fun a => (t a).m, Equiv.refl _⟩ :=
@@ -377,11 +379,11 @@ lemma assocInvFun_respects : CompGen.Respects R (assocInvFun R M N L (S := S)) w
         Equiv.refl _⟩, _, _⟩ = _
       rw [hx]
       exact mk_add_m (phiGen R g.m g.e t) _
-    exact congrArg (fun F : MultilinearMap R _ _ => F g.y) h
+    exact DFunLike.congr_fun h g.y
   smul_m g c := by
     have h : phiML R (N := N) (L := L) (c • g.m) g.e = c • phiML R g.m g.e :=
       slots_ext fun t => by
-      rw [MultilinearMap.smul_apply, phiML_mk, phiML_mk]
+      rw [smul_apply, phiML_mk, phiML_mk]
       have hx : (mk R ⟨g.A, fun a => (t a).A, c • g.m, fun a => (t a).m, Equiv.refl _⟩ :
           Composite R M N _)
             = c • mk R ⟨g.A, fun a => (t a).A, g.m, fun a => (t a).m, Equiv.refl _⟩ :=
@@ -391,7 +393,7 @@ lemma assocInvFun_respects : CompGen.Respects R (assocInvFun R M N L (S := S)) w
         Equiv.refl _⟩, _, _⟩ = _
       rw [hx]
       exact mk_smul_m (phiGen R g.m g.e t) c
-    exact congrArg (fun F : MultilinearMap R _ _ => F g.y) h
+    exact DFunLike.congr_fun h g.y
   add_y g a z z' := (phiML R g.m g.e).map_update_add g.y a z z'
   smul_y g a c z := (phiML R g.m g.e).map_update_smul g.y a c z
   outer := @fun g A' _ _ σ m' => by
@@ -400,7 +402,7 @@ lemma assocInvFun_respects : CompGen.Respects R (assocInvFun R M N L (S := S)) w
           ((Equiv.sigmaCongrLeft σ).trans g.e)) := slots_ext fun t => by
       rw [ML.reindex_apply, phiML_mk, phiML_mk (B := fun a' => g.B (σ a'))]
       exact phi_reindex σ m' g.e t
-    exact congrArg (fun F : MultilinearMap R _ _ => F g.y) h
+    exact DFunLike.congr_fun h g.y
   inner := @fun g B' _ _ τ => by
     have h : (phiML R (N := N) (L := L) (B := B') g.m
         ((Equiv.sigmaCongrRight τ).symm.trans g.e)).compLinearMap
@@ -413,7 +415,7 @@ lemma assocInvFun_respects : CompGen.Respects R (assocInvFun R M N L (S := S)) w
           show g.e ((Equiv.sigmaCongrRight τ).symm ⟨a, τ a ((t a).e ⟨c, d⟩)⟩)
             = g.e ⟨a, (t a).e ⟨c, d⟩⟩
           rw [Equiv.sigmaCongrRight_symm, Equiv.sigmaCongrRight_apply, Equiv.symm_apply_apply])
-    exact congrArg (fun F : MultilinearMap R _ _ => F g.y) h
+    exact DFunLike.congr_fun h g.y
 
 /-- The components of the inverse associator. -/
 noncomputable def assocInvApp (S : Type) [Fintype S] [DecidableEq S] :
@@ -462,7 +464,7 @@ theorem assocApp_assocInvApp (z : Composite R M (Composite R N L) S) :
       have ht : (fun a => mk R (t a)) = fun a => SymSpecies.map (R := R) (V := Composite R N L)
           (t a).e (mk R (assocInner k₀ (fun p => (t p.1).B p.2) (fun p => (t p.1).y p.2) a)) :=
         funext fun a => by
-          rw [symSpecies_map_mk]
+          erw [symSpecies_map_mk]
           rfl
       rw [ht]
       have h3 := mk_inner (R := R) (assocGen R k₀ (fun p => (t p.1).B p.2)

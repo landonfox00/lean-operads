@@ -22,6 +22,8 @@ namespace Operad
 
 open Operad.Sym
 
+attribute [local implicit_reducible] Sum.elim
+
 /-- The colors of the inputs of a composite. -/
 abbrev compColor {C : Type w} {A B : Type} [DecidableEq A] (cA : A → C) (i : A) (cB : B → C) :
     Without A i ⊕ B → C :=
@@ -205,7 +207,7 @@ variable (R V) in
 `∏ₐ V (c a) → V d`. -/
 @[nolint unusedArguments]
 abbrev ColEnd (A : Type) [Fintype A] [DecidableEq A] (c : A → C) (d : C) : Type _ :=
-  MultilinearMap R (fun a => V (c a)) (V d)
+  MultilinearMap (RingHom.id R) (fun a => V (c a)) (V d)
 
 section Feed
 
@@ -325,8 +327,7 @@ def ColEnd.compML {cA : A → C} {cB : B → C} {d d' : C} (i : A) (h : d' = cA 
         exact f.map_update_add _ _ _ _
       · simp only [inr_update_inr', cfeed_update_inr]
         erw [g.map_update_add]
-        rw [cfeed_eq_update, map_add, f.map_update_add, ← cfeed_eq_update, ← cfeed_eq_update]
-        rfl)
+        rw [cfeed_eq_update, map_add, f.map_update_add, ← cfeed_eq_update, ← cfeed_eq_update])
     (fun v z r x => by
       rcases z with a | b
       · simp only [inr_update_inl', cfeed_update_inl]
@@ -351,16 +352,16 @@ def ColEnd.compL {cA : A → C} {cB : B → C} {d d' : C} (i : A) (h : d' = cA i
     (fun _ _ _ => MultilinearMap.ext fun _ => rfl)
     (fun _ _ _ => MultilinearMap.ext fun _ => rfl)
     (fun f g g' => MultilinearMap.ext fun v => by
-      simp only [ColEnd.compML_apply, MultilinearMap.add_apply]
+      simp only [ColEnd.compML_apply, add_apply]
       rw [cfeed_eq_update, map_add, f.map_update_add, ← cfeed_eq_update, ← cfeed_eq_update])
     (fun r f g => MultilinearMap.ext fun v => by
-      simp only [ColEnd.compML_apply, MultilinearMap.smul_apply]
-      rw [cfeed_eq_update, map_smul, f.map_update_smul, ← cfeed_eq_update])
+      simp only [ColEnd.compML_apply, smul_apply]
+      rw [cfeed_eq_update, map_smul, f.map_update_smul, ← cfeed_eq_update, RingHom.id_apply])
 
 variable (R V) in
 /-- The unit of each color: the identity. -/
 def ColEnd.one (c : C) : ColEnd R V Unit (fun _ => c) c :=
-  MultilinearMap.ofSubsingleton R (V c) (V c) () LinearMap.id
+  MultilinearMap.ofSubsingleton (RingHom.id R) (V c) (V c) () LinearMap.id
 
 @[simp] lemma ColEnd.one_apply (c : C) (v : Unit → V c) : ColEnd.one R V c v = v () := rfl
 

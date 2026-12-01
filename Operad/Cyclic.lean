@@ -327,7 +327,7 @@ end Basic
 
 /-- **The underlying species of a cyclic operad**: the operations with inputs `A` are those with
 entries `Option A`, the entry `none` being the output. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def Und (C : (X : Type) → [Fintype X] → [DecidableEq X] → Type v) :
     (A : Type) → [Fintype A] → [DecidableEq A] → Type v :=
   fun A _ _ => C (Option A)

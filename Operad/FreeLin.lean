@@ -41,6 +41,7 @@ open Operad.Sym
 /-- **The linearization of a set species**: the free modules on its values. It is a definition
 and not an abbreviation of `Lin`: on a set operad `Lin` carries the species structure of an
 operad in modules, and the two would be found by different instance paths. -/
+@[implicit_reducible]
 def LinSp (R : Type u) [CommRing R]
     (X : (A : Type) → [Fintype A] → [DecidableEq A] → Type v) :
     (A : Type) → [Fintype A] → [DecidableEq A] → Type (max u v) :=
@@ -65,12 +66,12 @@ noncomputable instance instSymSpeciesLinSp : SymSpecies R (LinSp R X) where
   map e := Finsupp.lmapDomain R R (SetSpecies.map e)
   map_refl x := by
     show Finsupp.mapDomain (SetSpecies.map (Equiv.refl _)) x = x
-    rw [Finsupp.mapDomain_congr (g := id) (fun s _ => SetSpecies.map_refl s),
+    rw [Finsupp.mapDomain_congr (g := id) rfl (fun s _ => SetSpecies.map_refl s),
       Finsupp.mapDomain_id]
   map_trans e f x := by
     show Finsupp.mapDomain _ x = Finsupp.mapDomain _ (Finsupp.mapDomain _ x)
     rw [← Finsupp.mapDomain_comp]
-    exact Finsupp.mapDomain_congr fun s _ => SetSpecies.map_trans e f s
+    exact Finsupp.mapDomain_congr rfl fun s _ => SetSpecies.map_trans e f s
 
 namespace LinSp
 

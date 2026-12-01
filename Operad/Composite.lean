@@ -174,7 +174,7 @@ lemma mkM_apply (g : CompGen M N S) (m : M g.A) : mkM g m = mk R { g with m := m
 
 /-- **A generator is multilinear in its inner operations.** -/
 noncomputable def mkY (g : CompGen M N S) :
-    MultilinearMap R (fun a => N (g.B a)) (Composite R M N S) where
+    MultilinearMap (RingHom.id R) (fun a => N (g.B a)) (Composite R M N S) where
   toFun y := mk R { g with y := y }
   map_update_add' := by
     intro d y a z z'
@@ -283,7 +283,7 @@ noncomputable def map {S' : Type} [Fintype S'] [DecidableEq S'] (f : S ≃ S') :
       add_y := fun g a z z' => mk_add_y (g.relabel f) a z z'
       smul_y := fun g a c z => mk_smul_y (g.relabel f) a c z
       outer := @fun g _ _ _ σ m => mk_outer (g.relabel f) σ m
-      inner := @fun g _ _ _ τ => mk_inner (g.relabel f) τ }
+      inner := @fun g _ _ _ τ => mk_inner { g with e := g.e.trans f } τ }
 
 @[simp] lemma map_mk {S' : Type} [Fintype S'] [DecidableEq S'] (f : S ≃ S') (g : CompGen M N S) :
     map f (mk R g) = mk R (g.relabel f) :=
@@ -570,7 +570,7 @@ lemma leftUnitorInvApp_apply (x : M S) : leftUnitorInvApp (R := R) S x = mk R (u
 theorem leftUnitorApp_inv (x : M S) : leftUnitorApp S (leftUnitorInvApp (R := R) S x) = x := by
   rw [leftUnitorInvApp_apply, leftUnitorApp_mk, leftUnitorFun]
   show Finsupp.lift (M S) R (Unit ≃ Unit) _ (Finsupp.single (Equiv.refl Unit) 1) = x
-  rw [Finsupp.lift_single', one_smul]
+  erw [Finsupp.lift_single', one_smul]
   refine (map_congr_equiv ?_ x).trans (SymSpecies.map_refl (R := R) (V := M) x)
   intro b
   rfl
@@ -859,7 +859,7 @@ lemma assocInner_update (k : CompGen M N U) (D : U → Type) [∀ t, Fintype (D 
 /-- **The associator is multilinear in the outer operations.** -/
 noncomputable def assocML (k : CompGen M N U) (D : U → Type) [∀ t, Fintype (D t)]
     [∀ t, DecidableEq (D t)] (e : (Σ t, D t) ≃ S) :
-    MultilinearMap R (fun t => L (D t)) (Composite R M (Composite R N L) S) :=
+    MultilinearMap (RingHom.id R) (fun t => L (D t)) (Composite R M (Composite R N L) S) :=
   MultilinearMap.mk' (fun l => mk R (assocGen R k D l e))
     (fun l t w w' => by
       obtain ⟨⟨a, b⟩, rfl⟩ := k.e.surjective t
@@ -901,7 +901,7 @@ lemma assocInner_update_y (k : CompGen M N U) (D : U → Type) [∀ t, Fintype (
 noncomputable def assocLin (D : U → Type) [∀ t, Fintype (D t)] [∀ t, DecidableEq (D t)]
     (e : (Σ t, D t) ≃ S) :
     Composite R M N U →ₗ[R]
-      MultilinearMap R (fun t => L (D t)) (Composite R M (Composite R N L) S) :=
+      MultilinearMap (RingHom.id R) (fun t => L (D t)) (Composite R M (Composite R N L) S) :=
   lift (fun k => assocML k D e)
     { add_m := fun k m' => MultilinearMap.ext fun l => mk_add_m (assocGen R k D l e) m'
       smul_m := fun k c => MultilinearMap.ext fun l => mk_smul_m (assocGen R k D l e) c
