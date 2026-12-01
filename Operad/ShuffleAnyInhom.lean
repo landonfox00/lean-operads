@@ -388,7 +388,6 @@ noncomputable def Rules.filtLT : Submodule K ((SMono E A →₀ K) ⧸ (G.rw A).
 /-- **The associated graded** of the filtered operad presented by the rules, in weight `n`. -/
 abbrev Rules.gr : Type _ := G.filt A n ⧸ (G.filtLT A n).comap (G.filt A n).subtype
 
-set_option maxSynthPendingDepth 2 in
 /-- **The operad presented by the leading part**, in weight `n`. -/
 abbrev Rules.topW : Type _ := Finsupp.supported K K {m : SMono E A | m.1.weight = n} ⧸
   (G.top.rw A).ideal.comap (Finsupp.supported K K {m : SMono E A | m.1.weight = n}).subtype

@@ -867,7 +867,6 @@ lemma isEmpty_smono_empty : IsEmpty (SMono PoisShGen ∅) := ⟨fun t => by
   rw [t.labels_eq] at this
   simp at this⟩
 
-set_option maxSynthPendingDepth 2 in
 /-- **The evaluation is injective on the normal monomials**: there are at most `|A|!` of them,
 they span modulo the ideal, on which the evaluation vanishes, and the values span a space of
 dimension at least `|A|!`. -/
