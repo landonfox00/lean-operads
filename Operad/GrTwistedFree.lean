@@ -121,8 +121,8 @@ theorem eq_of_corolla_hom (h : GrOperadHom R N N')
   induction_act (fun S _ _ w => T S w = T' S w) (fun S _ _ => by simp)
     (fun S _ _ x y hx hy => by simp only [map_add, hx, hy])
     (fun S _ _ r x hx => by simp only [map_smul, hx])
-    (fun S S' _ _ _ _ σ x hx => by beta_reduce at hx ⊢; rw [hT, hT', hx])
-    (fun S Y _ _ _ _ i z x hx => by beta_reduce at hx ⊢; rw [hTa, hTa', hx]) hc w
+    (fun S S' _ _ _ _ σ x hx => by rw [hT, hT', hx])
+    (fun S Y _ _ _ _ i z x hx => by rw [hTa, hTa', hx]) hc w
 
 end ExtHom
 
@@ -170,8 +170,7 @@ theorem map₂_twD_corolla (ε₁ : GrAug R Q₁) (ε₂ : GrAug R Q₂) (h₁ :
     (SymSpecies.map (R := R) (splitEquiv T).symm c) = t
   rw [kap_hom _ (isParC_of_isPar (isPar_liftFam ε₁ hγ₁) (SIn T)),
     kap_hom _ (isParC_of_isPar (isPar_liftFam ε₂ hγ₂) (SIn T))]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
       SqExt.snd_compE]
@@ -292,15 +291,15 @@ lemma factor_mk (ψ : GrSpeciesHom R Q Q)
     _ _ c (fun a => ?_) (fun a => ?_) (fun a ha => absurd (Finset.mem_univ a) ha) (fun a => ?_)
   · show GrOperad.par (R := R) (c a) (GrOperad.map (R := R) _ (GrSpecies.par (R := R) (c a)
       (ψ.app _ (g.y a)))) = _
-    rw [← GrOperad.map_par]
+    erw [← GrOperad.map_par]
     exact congrArg _ (GrOperad.par_par_self (R := R) (c a) _)
   · show GrOperad.par (R := R) (c a) (GrOperad.map (R := R) _ (GrSpecies.par (R := R) (c a)
       (g.y a))) = _
-    rw [← GrOperad.map_par]
+    erw [← GrOperad.map_par]
     exact congrArg _ (GrOperad.par_par_self (R := R) (c a) _)
   · show π.app _ (GrOperad.map (R := R) _ (GrOperad.par (R := R) (c a) (ψ.app _ (g.y a))))
       = π.app _ (GrOperad.map (R := R) _ (GrOperad.par (R := R) (c a) (g.y a)))
-    rw [π.app_map, π.app_map, π.app_par, π.app_par, hψ]
+    erw [π.app_map, π.app_map, π.app_par, π.app_par, hψ]
     rfl
 
 include hTm hTa in

@@ -28,6 +28,8 @@ namespace Operad
 open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
+attribute [local implicit_reducible] GrGen
+
 /-! ## Order isomorphisms onto standard orders -/
 
 /-- **The positions of a composite**, for an input given as an element of `Fin n`. -/
@@ -297,7 +299,7 @@ lemma assoc_seq_pos {kx lg lh m₁ m₂ m : ℕ} (p : Fin kx) (j : Fin lg) (q : 
       (LinOrd.comp p (LinOrd.std kx) (LinOrd.std lg))) (LinOrd.map (Equiv.refl _)
         (LinOrd.std lh))) = _
     rw [map_posEquivF, linOrd_map_refl, map_posEquivF]
-  · rw [linOrd_map_trans]
+  · erw [linOrd_map_trans]
     have e3 := SetOperad.map_comp (S := fun A _ _ => LinOrd A) (Equiv.refl (Fin kx))
       (posEquivF j lh m₁ h₁) p (LinOrd.std kx) (LinOrd.comp j (LinOrd.std lg) (LinOrd.std lh))
     refine (congrArg (LinOrd.map _) e3).trans ?_
@@ -798,8 +800,7 @@ noncomputable instance instDGCooperad : DGCooperad R (BarCoop I) :=
               (TensorProduct.map ((𝒥).proj A) ((𝒥).proj B) (GrCooperad.decomp (R := R) i x)) := by
         rw [decomp_barD barMerge_odd i x]
         generalize GrCooperad.decomp (R := R) (C := FreeGr R (grGenPar R (BarGen I))) i x = z
-        induction z using TensorProduct.induction_on with
-        | zero => simp
+        induction z using TensorProduct.inductionOn with
         | tmul a b =>
           simp only [TensorProduct.map_tmul, map_add, LinearMap.id_apply]
           rw [LinearMap.sub_apply, tw_proj]

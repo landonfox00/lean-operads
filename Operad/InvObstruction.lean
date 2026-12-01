@@ -89,7 +89,7 @@ theorem sum_sq_star (x : ℕ → Inv R Q) (hx : ∀ k, IsPar true (x k)) (N : �
   refine Finset.sum_eq_zero fun p _ => ?_
   rw [← Finset.sum_sub_distrib]
   refine Finset.sum_involution (fun q _ => q.swap) (fun q _ => ?_) (fun q _ hq hs => hq ?_)
-    (fun q hq => Finset.swap_mem_antidiagonal.2 hq) (fun _ _ => rfl)
+    (fun q hq => Finset.HasAntidiagonal.swap_mem_antidiagonal.2 hq) (fun _ _ => rfl)
   · have h := preLie (x p.1) (x q.1) (x q.2) (hx q.1) (hx q.2)
     rw [Bool.and_self, σ_true, neg_one_smul_inv] at h
     rw [h]

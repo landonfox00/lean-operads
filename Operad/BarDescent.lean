@@ -62,7 +62,8 @@ lemma comp_bas_leaf (j : A) (z : FreeGr R gp A) {t : Reg (TreeOfArity T) B}
   rw [GrOperad.map_refl] at h
   rw [← SgnLin.map_bas]
   refine (h.symm.trans ?_)
-  rw [comp_one_eq, GrOperad.map_trans]
+  rw [comp_one_eq]
+  erw [GrOperad.map_trans]
   rfl
 
 /-- Composing into a unit tree is a relabelling. -/

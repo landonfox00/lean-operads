@@ -195,7 +195,7 @@ theorem relabelAt_graft_outer : ∀ (s : Tree E) (p : ℕ) (u : Tree E) (k : ℕ
       = (relabelAt g s k).graft p u
   | .leaf, _, _, _, _, hk => by simp at hk
   | .node e f, p, u, 0, _, _ => by
-    simp only [vb_node, graft_node]
+    rw [vb_node, graft_node]
     rw [ite_eq_right (by omega), Nat.add_zero, relabelAt_node_zero, relabelAt_node_zero, graft_node]
   | .node e f, p, u, k + 1, h, hk => by
     simp only [vb_node, graft_node, weight_node] at hk ⊢
@@ -393,7 +393,6 @@ theorem tpar_relabelAt (hg : ∀ k e, gp k (g k e) = !gp k e) : ∀ (t : Tree E)
     simp only [relabelAt_node_succ, tpar_node, weight_node,
       Forest.tparF_relabelAtF hg f v, Bool.xor_assoc]
     congr 2
-    exact decide_eq_decide.2 (by omega)
 
 /-- The forest half of `tpar_relabelAt`. -/
 theorem _root_.Operad.Forest.tparF_relabelAtF (hg : ∀ k e, gp k (g k e) = !gp k e) :
@@ -453,7 +452,6 @@ theorem apar_relabelAt (hg : ∀ k e, gp k (g k e) = !gp k e) : ∀ (t : Tree E)
     simp only [relabelAt_node_succ, apar_node, vb_node, weight_node]
     rw [Forest.aparF_relabelAtF hg f k p h]
     congr 1
-    exact decide_eq_decide.2 (by omega)
 
 /-- The forest half of `apar_relabelAt`. -/
 theorem _root_.Operad.Forest.aparF_relabelAtF (hg : ∀ k e, gp k (g k e) = !gp k e) :

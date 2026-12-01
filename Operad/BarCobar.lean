@@ -34,6 +34,8 @@ namespace Operad
 open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
+attribute [local implicit_reducible] BarCoop
+
 /-! ## Morphisms sending the generators to `ε`-multiples -/
 
 namespace FreeGr
@@ -219,7 +221,6 @@ lemma graft_corolla_data {A' B' : Type} [Fintype A'] [DecidableEq A'] [Fintype B
   rw [hc, (corolla c).2] at hr
   rw [hc', (corolla c').2] at hr'
   have e := congrArg (fun t => t.cutV 1) h
-  simp only at e
   rw [hc, hg, hc', hg', Tree.cutV_graft_corolla c g hr, Tree.cutV_graft_corolla c' g' hr'] at e
   simp only [Prod.mk.injEq] at e
   exact ⟨e.2.2, by rw [hc, hc', e.1], by rw [hg, hg', e.2.1]⟩
@@ -483,10 +484,8 @@ lemma killsUnit_pi : KillsUnit R (BarCoop I) (ZeroDG R P) (pi I) := by
     show piL I A (GrOperad.map (R := R) e (GrOperad.one (R := R))) = 0
     rw [piL_map, piL_one, map_zero]
   · intro x y _ _ hx hy
-    beta_reduce at hx hy ⊢
     rw [map_add, hx, hy, add_zero]
   · intro a x _ hx
-    beta_reduce at hx ⊢
     rw [map_smul, hx, smul_zero]
 
 variable (I) in
@@ -869,8 +868,7 @@ noncomputable def twistingOfHom (hI0 : ∀ x ∈ I.sub (Fin 0), x = 0)
       beta_reduce
       rw [f.app_map, hf]
       exact GrCooperad.map_one_mem e
-    · beta_reduce
-      rw [map_zero]
+    · rw [map_zero]
       exact Submodule.zero_mem _
     · intro x y _ _ hx hy
       beta_reduce at hx hy ⊢

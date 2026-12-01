@@ -103,8 +103,7 @@ theorem star_eq_zero_of_wtEqL {f g : GrOperad.Inv R (ConvOp R (FreeGrL R V) Q)} 
       ≤ LinearMap.ker (ConvOp.kap (f.1 (SOut S)) (g.1 (SIn S))) := by
     refine iSup_le fun a => iSup_le fun b => iSup_le fun hab => ?_
     rintro _ ⟨t, rfl⟩
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul p q =>
       rw [LinearMap.mem_ker, TensorProduct.map_tmul]
       simp only [ConvOp.kap, LinearMap.coe_sum, Finset.sum_apply, TensorProduct.map_tmul]
@@ -259,8 +258,7 @@ lemma eq_tmul_of_mem_range_left {u : M} {ε : M →ₗ[R] R} (hu : ε u = 1) {P 
     TensorProduct.lid R N (LinearMap.rTensor N ε s) ∈ Q ∧
       s = u ⊗ₜ TensorProduct.lid R N (LinearMap.rTensor N ε s) := by
   obtain ⟨t, rfl⟩ := hs
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul p q =>
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (hP p.2)
     simp only [TensorProduct.map_tmul, LinearMap.rTensor_tmul, TensorProduct.lid_tmul,
@@ -278,8 +276,7 @@ lemma eq_tmul_of_mem_range_right {u : N} {ε : N →ₗ[R] R} (hu : ε u = 1) {Q
     TensorProduct.rid R M (LinearMap.lTensor M ε s) ∈ P ∧
       s = TensorProduct.rid R M (LinearMap.lTensor M ε s) ⊗ₜ u := by
   obtain ⟨t, rfl⟩ := hs
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul p q =>
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (hQ q.2)
     simp only [TensorProduct.map_tmul, LinearMap.lTensor_tmul, TensorProduct.rid_tmul,
@@ -294,8 +291,7 @@ lemma rTensor_eq_zero_of_le_ker {ε : M →ₗ[R] R} {P : Submodule R M} (hP : P
     (hs : s ∈ LinearMap.range (TensorProduct.map P.subtype Q.subtype)) :
     LinearMap.rTensor N ε s = 0 := by
   obtain ⟨t, rfl⟩ := hs
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul p q =>
     rw [TensorProduct.map_tmul, LinearMap.rTensor_tmul, Submodule.subtype_apply,
       LinearMap.mem_ker.1 (hP p.2), TensorProduct.zero_tmul]
@@ -306,8 +302,7 @@ lemma lTensor_eq_zero_of_le_ker {ε : N →ₗ[R] R} {Q : Submodule R N} (hQ : Q
     (hs : s ∈ LinearMap.range (TensorProduct.map P.subtype Q.subtype)) :
     LinearMap.lTensor M ε s = 0 := by
   obtain ⟨t, rfl⟩ := hs
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul p q =>
     rw [TensorProduct.map_tmul, LinearMap.lTensor_tmul, Submodule.subtype_apply,
       Submodule.subtype_apply, LinearMap.mem_ker.1 (hQ q.2), TensorProduct.tmul_zero]
@@ -316,8 +311,7 @@ lemma lTensor_eq_zero_of_le_ker {ε : N →ₗ[R] R} {Q : Submodule R N} (hQ : Q
 lemma eq_zero_of_mem_range_bot_left {P : Submodule R M} (hP : P = ⊥) {Q : Submodule R N}
     {s : M ⊗[R] N} (hs : s ∈ LinearMap.range (TensorProduct.map P.subtype Q.subtype)) : s = 0 := by
   obtain ⟨t, rfl⟩ := hs
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul p q =>
     have hp : (p : M) = 0 := (Submodule.mem_bot R).1 (hP ▸ p.2)
     rw [TensorProduct.map_tmul, Submodule.subtype_apply, hp, TensorProduct.zero_tmul]
@@ -326,8 +320,7 @@ lemma eq_zero_of_mem_range_bot_left {P : Submodule R M} (hP : P = ⊥) {Q : Subm
 lemma eq_zero_of_mem_range_bot_right {Q : Submodule R N} (hQ : Q = ⊥) {P : Submodule R M}
     {s : M ⊗[R] N} (hs : s ∈ LinearMap.range (TensorProduct.map P.subtype Q.subtype)) : s = 0 := by
   obtain ⟨t, rfl⟩ := hs
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul p q =>
     have hq : (q : N) = 0 := (Submodule.mem_bot R).1 (hQ ▸ q.2)
     rw [TensorProduct.map_tmul, Submodule.subtype_apply (p := Q), hq, TensorProduct.tmul_zero]
@@ -363,7 +356,8 @@ lemma exists_lid_counit_decomp (i : A) (hA : ∀ a : A, a = i) (x : C (Without A
         (GrCooperad.decomp (R := R) (C := C) () (SymSpecies.map (R := R) σ.symm x)) := by
     have h := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := C) e (Equiv.refl B) ())
       (SymSpecies.map (R := R) σ.symm x)
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, SymSpecies.map_map_symm] at h
+    rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
+    erw [SymSpecies.map_map_symm] at h
     exact h
   have hcl := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := C) (B := B))
     (SymSpecies.map (R := R) (leftUnitEquiv B) (SymSpecies.map (R := R) σ.symm x))
@@ -373,8 +367,7 @@ lemma exists_lid_counit_decomp (i : A) (hA : ∀ a : A, a = i) (x : C (Without A
     hcl.symm).symm
   rw [hnat]
   generalize GrCooperad.decomp (R := R) (C := C) () (SymSpecies.map (R := R) σ.symm x) = s
-  induction s using TensorProduct.induction_on with
-  | zero => simp
+  induction s using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [TensorProduct.map_tmul, LinearMap.rTensor_tmul, LinearMap.comp_apply,
       TensorProduct.lid_tmul, SymSpecies.map_symm_map, SymSpecies.map_refl]
@@ -395,7 +388,8 @@ lemma exists_rid_counit_decomp (i : A) (j : B) (hB : ∀ b : B, b = j)
         (GrCooperad.decomp (R := R) (C := C) i (SymSpecies.map (R := R) σ.symm x)) := by
     have h := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := C) (Equiv.refl A) e i)
       (SymSpecies.map (R := R) σ.symm x)
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, SymSpecies.map_map_symm] at h
+    rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
+    erw [SymSpecies.map_map_symm] at h
     exact h
   have hcl := LinearMap.congr_fun (GrCooperad.counit_right (R := R) (C := C) i)
     (SymSpecies.map (R := R) (rightUnitEquiv i) (SymSpecies.map (R := R) σ.symm x))
@@ -405,8 +399,7 @@ lemma exists_rid_counit_decomp (i : A) (j : B) (hB : ∀ b : B, b = j)
     hcl.symm).symm
   rw [hnat]
   generalize GrCooperad.decomp (R := R) (C := C) i (SymSpecies.map (R := R) σ.symm x) = s
-  induction s using TensorProduct.induction_on with
-  | zero => simp
+  induction s using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [TensorProduct.map_tmul, LinearMap.lTensor_tmul, LinearMap.comp_apply,
       TensorProduct.rid_tmul, SymSpecies.map_symm_map, SymSpecies.map_refl]

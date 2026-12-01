@@ -529,7 +529,7 @@ theorem star_bas (hg : ∀ (B : Type) [Fintype B] [DecidableEq B], ConvOp.IsParC
     obtain ⟨e, he⟩ := exists_rep t hv1.2
     obtain ⟨S, hSdef⟩ : ∃ S : Finset X, S = Finset.univ.map ⟨fun b => e (Sum.inr b),
         fun b b' h => by simpa using e.injective h⟩ := ⟨_, rfl⟩
-    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]
+    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]; rfl
     have hcanon := map_comp_canon_reg e S hS (stdT ((treeOf t).cutV v).1)
       (stdT ((treeOf t).cutV v).2.1)
     rw [he] at hcanon

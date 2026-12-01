@@ -227,7 +227,9 @@ lemma map_seqRel (j : A) {A₂ B₂ : Type} [Fintype A₂] [DecidableEq A₂] [F
     (e₂ : Without A₂ r₂ ⊕ B₂ ≃ B) :
     SetOperad.map (seqRel j r₂ e₂) (SetOperad.comp (Sum.inr r₂) (SetOperad.comp j t₁ p₂) q₂)
       = SetOperad.comp j t₁ (SetOperad.map e₂ (SetOperad.comp r₂ p₂ q₂)) := by
-  rw [seqRel, SetOperad.map_trans, SetOperad.comp_assoc_seq]
+  rw [seqRel]
+  erw [SetOperad.map_trans]
+  rw [SetOperad.comp_assoc_seq]
   refine (SetOperad.map_comp (Equiv.refl A) e₂ j t₁ (SetOperad.comp r₂ p₂ q₂)).trans ?_
   rw [SetOperad.map_refl]
   rfl

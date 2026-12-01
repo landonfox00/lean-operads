@@ -151,7 +151,7 @@ theorem card_cuts (t : Reg (TreeOfArity T) X) : (cuts t).card = (treeOf t).weigh
     obtain ⟨e, he⟩ := exists_rep t hv.2
     obtain ⟨S, hSdef⟩ : ∃ S : Finset X, S = Finset.univ.map ⟨fun b => e (Sum.inr b),
         fun b b' h => by simpa using e.injective h⟩ := ⟨_, rfl⟩
-    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]
+    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]; rfl
     have hcanon := map_comp_canon_reg e S hS (stdT ((treeOf t).cutV v).1)
       (stdT ((treeOf t).cutV v).2.1)
     rw [he] at hcanon
@@ -272,8 +272,8 @@ lemma map_mem_vxGe (e : A ≃ B) {p : ℕ} {y : 𝒞 A} (hy : y ∈ vxGe R V p A
     GrOperad.map (R := R) e y ∈ vxGe R V p B :=
   Submodule.iSup_induction _ (motive := fun y => GrOperad.map (R := R) e y ∈ vxGe R V p B) hy
     (fun k y hy => Submodule.mem_iSup_of_mem k (map_mem_eig e hy))
-    (by beta_reduce; rw [map_zero]; exact zero_mem _)
-    (fun y y' hy hy' => by beta_reduce at hy hy' ⊢; rw [map_add]; exact add_mem hy hy')
+    (by rw [map_zero]; exact zero_mem _)
+    (fun y y' hy hy' => by rw [map_add]; exact add_mem hy hy')
 
 /-- **The numbers of vertices add under composition.** -/
 lemma comp_mem_vxGe (i : A) {a b : ℕ} {x : 𝒞 A} {y : 𝒞 B} (hx : x ∈ vxGe R V a A)
@@ -290,9 +290,8 @@ lemma wtD_sub_mem_vxGe {p : ℕ} {y : 𝒞 A} (hy : y ∈ vxGe R V p A) :
       show (wtD R V).app A y - y ∈ vxGe R V p A
       rw [Cobar.wtD_eq_derSp, mem_eig.1 hy]
       exact Submodule.mem_iSup_of_mem k (sub_mem (Submodule.smul_mem _ _ hy) hy))
-    (by beta_reduce; rw [map_zero, sub_zero]; exact zero_mem _)
+    (by rw [map_zero, sub_zero]; exact zero_mem _)
     (fun y y' hy hy' => by
-      beta_reduce at hy hy' ⊢
       rw [map_add, add_sub_add_comm]
       exact add_mem hy hy')
 
@@ -320,7 +319,6 @@ lemma unitCoeffL_of_mem_vxGe_one [Algebra ℚ R] {z : 𝒞 A} (hz : z ∈ vxGe R
         Nat.cast_zero, zero_smul]
   refine Submodule.iSup_induction _ (motive := fun z => unitCoeffL R V A z = 0) hz
     (fun k y hy => ?_) (map_zero _) (fun y y' hy hy' => by
-      beta_reduce at hy hy' ⊢
       rw [map_add, hy, hy', add_zero])
   have h := key y
   rw [Cobar.wtD_eq_derSp, mem_eig.1 hy, map_smul] at h
@@ -366,8 +364,7 @@ lemma map_sub_map {M N P Q : Type*} [AddCommGroup M] [Module R M] [AddCommGroup 
     (b b' : N →ₗ[R] Q) (t : M ⊗[R] N) :
     TensorProduct.map a b t - TensorProduct.map a' b' t
       = TensorProduct.map (a - a') b t + TensorProduct.map a' (b - b') t := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero, sub_zero, add_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, LinearMap.sub_apply, TensorProduct.sub_tmul,
       TensorProduct.tmul_sub]
@@ -382,10 +379,7 @@ omit [GrCooperad R C] in
 lemma mu_map_mem_vxGe (i : A) {m n : ℕ} (u : C A →ₗ[R] 𝒞 A) (v : C B →ₗ[R] 𝒞 B)
     (hu : ∀ a, u a ∈ vxGe R V m A) (hv : ∀ b, v b ∈ vxGe R V n B) (t : C A ⊗[R] C B) :
     ConvOp.mu (R := R) (P := FreeGrL R V) i (TensorProduct.map u v t) ∈ vxGe R V (m + n) _ := by
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    rw [map_zero, map_zero]
-    exact zero_mem _
+  induction t using TensorProduct.inductionOn with
   | tmul a b =>
     rw [TensorProduct.map_tmul, ConvOp.mu_tmul]
     exact comp_mem_vxGe i (hu a) (hv b)

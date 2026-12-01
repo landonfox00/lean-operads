@@ -203,7 +203,7 @@ theorem mcomp_map {A' B' : Type} [Fintype A'] [DecidableEq A'] [Fintype B'] [Dec
       = GrOperad.map (R := R) (compEquiv σ' τ i)
           (mcomp μ gp R i (SgnLin.bas (treeSgn gp) R s) (SgnLin.bas (treeSgn gp) R t))
     rw [SgnLin.map_bas, SgnLin.map_bas, mcomp_bas, mcomp_bas]
-    simp only [treeOf_map]
+    rw [treeOf_map, treeOf_map]
     split_ifs
     · rw [map_smul, SgnLin.map_bas, mcompR_map, mcompSgn_map]
     · rw [map_zero]
@@ -358,7 +358,7 @@ lemma unitCoeff_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (x 
   have h := Lin.induction₁ (S := Reg (TreeOfArity T))
     (unitCoeff gp R A' ∘ₗ GrOperad.map (R := R) (P := FreeGr R gp) e) (unitCoeff gp R A)
     (fun s => ?_) x
-  · simpa using h
+  · exact h
   show unitCoeff gp R A' (GrOperad.map (R := R) e (SgnLin.bas (treeSgn gp) R s))
     = unitCoeff gp R A (SgnLin.bas (treeSgn gp) R s)
   rw [SgnLin.map_bas, unitCoeff_bas, unitCoeff_bas, treeOf_map]
@@ -368,7 +368,7 @@ lemma unitCoeff_par (b : Bool) (x : FreeGr R gp A) :
   have h := Lin.induction₁ (S := Reg (TreeOfArity T))
     (unitCoeff gp R A ∘ₗ GrOperad.par (R := R) (P := FreeGr R gp) b)
     (if b then 0 else unitCoeff gp R A) (fun s => ?_) x
-  · exact h.trans (by split_ifs <;> rfl)
+  · exact h.trans (by cases b <;> rfl)
   show unitCoeff gp R A (GrOperad.par (R := R) b (SgnLin.bas (treeSgn gp) R s))
     = (if b then 0 else unitCoeff gp R A) (SgnLin.bas (treeSgn gp) R s)
   rw [par_bas_eq]
