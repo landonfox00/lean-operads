@@ -337,7 +337,7 @@ lemma mkM_apply (g : GrCompGen M N S) (m : M g.A) : mkM g m = mk R { g with m :=
 
 /-- **A generator is multilinear in its inner operations.** -/
 noncomputable def mkY (g : GrCompGen M N S) :
-    MultilinearMap R (fun a => N (g.B a)) (GrComposite R M N S) where
+    MultilinearMap (RingHom.id R) (fun a => N (g.B a)) (GrComposite R M N S) where
   toFun y := mk R { g with y := y }
   map_update_add' := by
     intro d y a z z'
@@ -446,7 +446,7 @@ noncomputable def map {S' : Type} [Fintype S'] [DecidableEq S'] (f : S ≃ S') :
       add_y := fun g a z z' => mk_add_y (g.relabel f) a z z'
       smul_y := fun g a c z => mk_smul_y (g.relabel f) a c z
       outer := @fun g _ _ _ σ m => mk_outer (g.relabel f) σ m
-      inner := @fun g _ _ _ τ => mk_inner (g.relabel f) τ
+      inner := @fun g _ _ _ τ => mk_inner { g with e := g.e.trans f } τ
       reorder := fun g L' c hy => mk_reorder (g.relabel f) L' c hy }
 
 @[simp] lemma map_mk {S' : Type} [Fintype S'] [DecidableEq S'] (f : S ≃ S')
@@ -623,7 +623,7 @@ lemma parFun_respects (b : Bool) :
         = x • mkY { g with m := GrSpecies.par (R := R) p g.m }
             (fun a' => GrSpecies.par (R := R) (c a') (update g.y a z a'))
       rw [par_update (R := R) b, par_update (R := R) b, map_smul,
-        MultilinearMap.map_update_smul]
+        MultilinearMap.map_update_smul, RingHom.id_apply]
     · rfl
   outer := @fun g A _ _ σ m => by
     unfold parFun
@@ -854,7 +854,7 @@ lemma leafFun_respects (gm : GrSpEnd R N q) :
     refine Finset.sum_congr rfl fun j _ => ?_
     show mkY (leafGen gm g j) (fun a' => leafLin gm g.L j a' (update g.y a (x • z) a'))
       = x • mkY (leafGen gm g j) (fun a' => leafLin gm g.L j a' (update g.y a z a'))
-    rw [leafLin_update, leafLin_update, map_smul, MultilinearMap.map_update_smul]
+    rw [leafLin_update, leafLin_update, map_smul, MultilinearMap.map_update_smul, RingHom.id_apply]
   outer := @fun g A _ _ σ' m => by
     unfold leafFun
     refine (Fintype.sum_equiv σ'.symm _ _ fun j => ?_)
@@ -904,7 +904,7 @@ lemma leafFun_respects (gm : GrSpEnd R N q) :
       := fun L₀ => by
       have := (mkY (R := R) ⟨g.A, g.B, L₀, GrSpecies.tw (R := R) q g.m, g.y, g.e⟩).map_smul_univ
         (fun a => if ltB L₀ a j then σ R (q && c a) else 1) (update g.y j (gm.app _ (g.y j)))
-      simp only [mkY_apply] at this
+      simp only [mkY_apply, RingHom.id_apply] at this
       rw [← this]
       congr 2
       funext a

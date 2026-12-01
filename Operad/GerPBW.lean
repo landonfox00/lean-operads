@@ -32,6 +32,8 @@ namespace GerDim
 open STree PoisDim GerBV
 open Operad.Sym (insertEquiv)
 
+attribute [local implicit_reducible] SgnLin
+
 /-! ## Planar trees of shuffle trees -/
 
 /-- The Gerstenhaber generator of a Poisson generator. -/
@@ -1073,14 +1075,17 @@ lemma assoc_mem : b3 R (tLp .mul .mul) rfl 1 - b3 R (tRp .mul .mul) rfl 1 ∈ (J
 lemma leib_mem : b3 R (tRp .br .mul) rfl 1 - b3 R (tLp .mul .br) rfl 1 -
     b3 R (tRp .mul .br) rfl c102 ∈ (JG R).sub (Fin 3) := by
   have := relOf_mem R Ger.Rel.leibniz
-  rwa [Ger.relOf, μ_eq, β_eq, nsc01_b2, nsc10_b2, nsc10_b2, s01_one _ _,
-    s10_one _ _, s10_one _ _ , map_b3, swap_eq] at this
+  rw [Ger.relOf, μ_eq, β_eq, nsc01_b2, nsc10_b2, nsc10_b2, s01_one _ _,
+    s10_one _ _, s10_one _ _] at this
+  erw [map_b3] at this
+  rwa [swap_eq] at this
 
 lemma jac_mem : b3 R (tLp .br .br) rfl 1 + b3 R (tRp .br .br) rfl 1 +
     b3 R (tRp .br .br) rfl c102 ∈ (JG R).sub (Fin 3) := by
   have := relOf_mem R Ger.Rel.jacobi
-  rwa [Ger.relOf, β_eq, nsc01_b2, nsc10_b2, s01_one _ _,
-    s10_one _ _ , map_b3, swap_eq] at this
+  rw [Ger.relOf, β_eq, nsc01_b2, nsc10_b2, s01_one _ _, s10_one _ _] at this
+  erw [map_b3] at this
+  rwa [swap_eq] at this
 
 /-! ### The certificates -/
 
@@ -1097,7 +1102,7 @@ lemma mapJ {x : FreeGr R gerPar (Fin 3)} (π : Equiv.Perm (Fin 3)) (hx : x ∈ (
 lemma cert_jac : b3 R (tLp .br .br) rfl 1 + b3 R (tLp .br .br) rfl c021 +
     b3 R (tRp .br .br) rfl 1 ∈ (JG R).sub (Fin 3) := by
   have h2 := mapJ R c021 (outer_mem R .br .br)
-  rw [map_sub, map_b3, map_b3, mul_one, pm1] at h2
+  erw [map_sub, map_b3, map_b3, mul_one, pm1] at h2
   convert sub_mem (jac_mem R) h2 using 1
   abel
 
@@ -1105,7 +1110,7 @@ lemma cert_jac : b3 R (tLp .br .br) rfl 1 + b3 R (tLp .br .br) rfl c021 +
 lemma cert_leib₁ : b3 R (tRp .br .mul) rfl 1 - b3 R (tLp .mul .br) rfl 1 -
     b3 R (tLp .mul .br) rfl c021 ∈ (JG R).sub (Fin 3) := by
   have h2 := mapJ R c021 (outer_mem R .mul .br)
-  rw [map_sub, map_b3, map_b3, mul_one, pm1] at h2
+  erw [map_sub, map_b3, map_b3, mul_one, pm1] at h2
   convert add_mem (leib_mem R) h2 using 1
   abel
 
@@ -1113,9 +1118,9 @@ lemma cert_leib₁ : b3 R (tRp .br .mul) rfl 1 - b3 R (tLp .mul .br) rfl 1 -
 lemma cert_leib₂ : b3 R (tLp .br .mul) rfl c021 - b3 R (tLp .mul .br) rfl 1 -
     b3 R (tRp .mul .br) rfl 1 ∈ (JG R).sub (Fin 3) := by
   have h1 := mapJ R c021 (outer_mem R .br .mul)
-  rw [map_sub, map_b3, map_b3, mul_one, pm1] at h1
+  erw [map_sub, map_b3, map_b3, mul_one, pm1] at h1
   have h2 := mapJ R c102 (leib_mem R)
-  rw [map_sub, map_sub, map_b3, map_b3, map_b3, mul_one, pm2] at h2
+  erw [map_sub, map_sub, map_b3, map_b3, map_b3, mul_one, pm2] at h2
   convert add_mem (sub_mem h2 h1) (innerL_mem R .mul .br) using 1
   abel
 
@@ -1123,9 +1128,9 @@ lemma cert_leib₂ : b3 R (tLp .br .mul) rfl c021 - b3 R (tLp .mul .br) rfl 1 -
 lemma cert_leib₃ : b3 R (tLp .br .mul) rfl 1 - b3 R (tLp .mul .br) rfl c021 -
     b3 R (tRp .mul .br) rfl 1 ∈ (JG R).sub (Fin 3) := by
   have h2 := mapJ R c201 (leib_mem R)
-  rw [map_sub, map_sub, map_b3, map_b3, map_b3, mul_one, pm3] at h2
+  erw [map_sub, map_sub, map_b3, map_b3, map_b3, mul_one, pm3] at h2
   have h3 := mapJ R c021 (innerL_mem R .mul .br)
-  rw [map_sub, map_b3, map_b3, mul_one, pm4] at h3
+  erw [map_sub, map_b3, map_b3, mul_one, pm4] at h3
   convert add_mem (add_mem (sub_mem h2 (outer_mem R .br .mul)) h3) (innerR_mem R .mul .br)
     using 1
   abel
@@ -1139,7 +1144,7 @@ lemma cert_as₁ : b3 R (tRp .mul .mul) rfl 1 - b3 R (tLp .mul .mul) rfl 1 ∈ (
 lemma cert_as₂ : b3 R (tLp .mul .mul) rfl c021 - b3 R (tLp .mul .mul) rfl 1 ∈
     (JG R).sub (Fin 3) := by
   have h1 := mapJ R c021 (assoc_mem R)
-  rw [map_sub, map_b3, map_b3, mul_one] at h1
+  erw [map_sub, map_b3, map_b3, mul_one] at h1
   convert sub_mem (add_mem h1 (innerR_mem R .mul .mul)) (assoc_mem R) using 1
   abel
 
@@ -1224,15 +1229,15 @@ lemma uv_cor_swap (g : PoisOp) (hh) :
 
 lemma bs_mL₁ (g h : PoisOp) :
     bs R (mL₁ g h) = GrOperad.map (R := R) e3 (b3 R (tLp (gg g) (gg h)) rfl 1) := by
-  rw [bs, uv_mL₁, b3, SgnLin.map_def, Lin.mapL_single]
+  rw [bs, uv_mL₁, SgnLin.map_def, Lin.mapL_single]
 
 lemma bs_mL₂ (g h : PoisOp) :
     bs R (mL₂ g h) = GrOperad.map (R := R) e3 (b3 R (tLp (gg g) (gg h)) rfl c021) := by
-  rw [bs, uv_mL₂, b3, SgnLin.map_def, Lin.mapL_single]
+  rw [bs, uv_mL₂, SgnLin.map_def, Lin.mapL_single]
 
 lemma bs_mR (g h : PoisOp) :
     bs R (mR g h) = GrOperad.map (R := R) e3 (b3 R (tRp (gg g) (gg h)) rfl 1) := by
-  rw [bs, uv_mR, b3, SgnLin.map_def, Lin.mapL_single]
+  rw [bs, uv_mR, SgnLin.map_def, Lin.mapL_single]
 
 lemma bs_cor_one (g : PoisOp) : bs R (cor g 1) = GrOperad.map (R := R) e2 (b2 R (gg g) 1) := by
   rw [bs, uv_cor_one, b2, SgnLin.map_def, Lin.mapL_single]

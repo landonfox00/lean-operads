@@ -853,7 +853,6 @@ noncomputable def dord (A : Type) [Fintype A] : LinOrd A := LinOrd.ofRank (Finty
 /-- The parity projections, order by order. -/
 noncomputable def parE (b : Bool) : EndGr R V A →ₗ[R] EndGr R V A where
   toFun F := mk (fun L => parML R V b (F.fam L)) fun L L' => by
-    dsimp only
     rw [fam_compat F L L', parML_twist]
   map_add' F G := ext (dord A) (map_add (parML R V b) (F.fam _) (G.fam _))
   map_smul' c F := ext (dord A) (map_smul (parML R V b) c (F.fam _))
@@ -864,7 +863,6 @@ noncomputable def parE (b : Bool) : EndGr R V A →ₗ[R] EndGr R V A where
 /-- Relabelling, the orders transported. -/
 noncomputable def mapE (e : A ≃ B) : EndGr R V A →ₗ[R] EndGr R V B where
   toFun F := mk (fun L => EndOp.mapL R V e (F.fam (LinOrd.map e.symm L))) fun L L' => by
-    dsimp only
     rw [fam_compat F (LinOrd.map e.symm L) (LinOrd.map e.symm L'), twist_mapL]
     congr 1
     exact twist_congr (fun c => rsg_map e.symm L L' c) _
@@ -877,7 +875,6 @@ noncomputable def mapE (e : A ≃ B) : EndGr R V A →ₗ[R] EndGr R V B where
 /-- The identity of `V`. -/
 noncomputable def oneE : EndGr R V Unit :=
   mk (fun _ => EndOp.one R V) fun L L' => by
-    dsimp only
     rw [LinOrd.eq_of_subsingleton L L', twist_congr (fun c => rsg_self L' c), twist_one]
 
 @[simp] lemma oneE_fam (L : LinOrd Unit) : (oneE : EndGr R V Unit).fam L = EndOp.one R V := rfl
@@ -1025,7 +1022,6 @@ noncomputable instance instGrOperad : GrOperad R (EndGr R V) where
 /-- **The compatible family of a multilinear map at an order.** -/
 noncomputable def ofFam (L : LinOrd A) (f : EndOp R V A) : EndGr R V A :=
   mk (fun L' => twist R V (rsg R L L') f) fun L' L'' => by
-    dsimp only
     rw [twist_twist]
     exact twist_congr (fun c => by rw [mul_comm, rsg_trans]) _
 

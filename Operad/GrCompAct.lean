@@ -216,7 +216,7 @@ lemma actOwn_update_smul (L : LinOrd A) (m : V A) (f : S → A) (y : ∀ a, C (F
       (actY (R := R) L f (update y b (c • w)) i (GrOperad.par (R := R) q z) q)
     = c • mkY (actGen (R := R) L m f y i (GrOperad.par (R := R) q z) q)
         (actY (R := R) L f (update y b w) i (GrOperad.par (R := R) q z) q)
-  rw [actY_update, actY_update, map_smul, MultilinearMap.map_update_smul]
+  rw [actY_update, actY_update, map_smul, MultilinearMap.map_update_smul, RingHom.id_apply]
 
 end Lin
 
@@ -522,7 +522,7 @@ lemma map_act (σ : S ≃ S') (τ : Y ≃ Y') (i : S) (z : C Y) (x : GrComposite
     rw [map_actOwn]
     congr 1
     funext a
-    show _ = GrOperad.map (R := R) (fibEquiv (g.relabel σ) a) (g.y a)
+    show _ = GrOperad.map (R := R) (fibEquiv { g with e := g.e.trans σ } a) (g.y a)
     simp only [ownY]
     apply gmap_comp_congr
     intro b
@@ -729,7 +729,7 @@ lemma actOwn_smul_z (L : LinOrd A) (m : V A) (f : S → A) (y : ∀ a, C (Fib f 
     = c • mkY (actGen (R := R) L m f y i 0 q) (actY (R := R) L f y i _ q)
   rw [actY_eq_update L f y i _ 0, actY_eq_update L f y i (GrOperad.par (R := R) q z) 0, map_smul,
     actLin_eq _ _ _ _ _ _ rfl, actLin_eq _ _ _ _ _ _ rfl, map_smul, map_smul,
-    MultilinearMap.map_update_smul]
+    MultilinearMap.map_update_smul, RingHom.id_apply]
 
 end Bilin
 
@@ -795,6 +795,7 @@ lemma map_actOwn_seq (L : LinOrd A) (m : V A) (f : S → A) (yy : ∀ a, C (Fib 
     have hs := GrOperad.comp_assoc_seq (R := R) (⟨i, h⟩ : Fib f a) j (yy a) y z
     rw [hc', ← hs]
     simp only [← GrOperad.map_trans]
+    erw [← GrOperad.map_trans]
     refine gmap_comp_congr _ _ _ ?_ _
     rintro (⟨(⟨⟨t, ht⟩, hne⟩ | t), hne'⟩ | d) <;> rfl
   · have h1 : actOwner (Y := Y) f i (Sum.inr j) ≠ a := h
@@ -890,6 +891,7 @@ lemma map_actOwn_par (L : LinOrd A) (m : V A) (f : S → A) (yy : ∀ a, C (Fib 
   set a₀ := if ltB L (f k) (f i) then f i else f k with ha₀
   have hS := (mkY (R := R) (ownGen L m (actOwner (Y := Y) (actOwner (Y := D) f k)
     (Sum.inl ⟨i, hik⟩)) U)).map_smul_univ (fun a => if a = a₀ then σ R (q && r) else 1) U
+  simp only [RingHom.id_apply] at hS
   rw [Finset.prod_ite_eq' Finset.univ a₀, ite_eq_left (Finset.mem_univ _)] at hS
   refine Eq.trans ?_ hS
   show mk R (ownGen L m _ _) = mk R (ownGen L m _ fun a =>

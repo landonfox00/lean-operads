@@ -413,7 +413,8 @@ noncomputable def μ : FreeGr R gerPar (Fin 2) := FreeGr.gen GerGen.mul
 noncomputable def β : FreeGr R gerPar (Fin 2) := FreeGr.gen GerGen.br
 
 /-- **The relators of `Ger`.** -/
-def rel (n : ℕ) : Set (FreeGr R gerPar (Fin n)) := Set.range (relOf R (μ R) (β R) (n := n))
+noncomputable def rel (n : ℕ) : Set (FreeGr R gerPar (Fin n)) :=
+  Set.range (relOf R (μ R) (β R) (n := n))
 
 end Ger
 
@@ -751,7 +752,8 @@ noncomputable def μ : FreeGr R bvPar (Fin 2) := FreeGr.gen BVGen.mul
 noncomputable def Δ : FreeGr R bvPar (Fin 1) := FreeGr.gen BVGen.op
 
 /-- **The relators of `BV`.** -/
-def rel (n : ℕ) : Set (FreeGr R bvPar (Fin n)) := Set.range (relOf R (μ R) (Δ R) (n := n))
+noncomputable def rel (n : ℕ) : Set (FreeGr R bvPar (Fin n)) :=
+  Set.range (relOf R (μ R) (Δ R) (n := n))
 
 end BV
 

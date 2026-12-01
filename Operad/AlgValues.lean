@@ -72,6 +72,7 @@ lemma unary_mem_Tsp {g : (GrOperadIdeal.span K r).Quot (Fin 1)} {b : Bool}
   rw [GrOperadHom.app_map, map_fam_apply] at h
   rw [← hβ]
   convert h using 2
+  · rfl
   funext i
   fin_cases i
   rfl
@@ -116,6 +117,7 @@ theorem binop_mem_Tsp {g : (GrOperadIdeal.span K r).Quot (Fin 2)} {b₀ : Bool}
   rw [hv] at hval
   have := Submodule.smul_mem _ c hval
   rw [smul_smul, hc, one_smul] at this
+  show β _ _ ∈ Tsp φ w (s ∪ t)
   convert this using 1
   exact (hβ _ _).symm
 
