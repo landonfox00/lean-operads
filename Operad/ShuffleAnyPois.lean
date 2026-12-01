@@ -277,7 +277,7 @@ theorem pathLexBy_PW_wf (A : Finset ℕ) :
     fun x a => ⟨STree.word letter x.1 a, length_word_le x a⟩
   have hwf : WellFounded (Pi.Lex (· < ·) (fun {_} => PoisDim.bwRel A.card) :
       (A → PoisDim.BW A.card) → _ → Prop) :=
-    Pi.Lex.wellFounded _ fun _ => Finite.wellFounded_of_trans_of_irrefl _
+    Pi.Lex.wellFounded (hs := fun _ => Finite.wellFounded_of_trans_of_irrefl _) _
   refine Subrelation.wf (fun {x y} h => ?_) (InvImage.wf F hwf)
   obtain ⟨i, hi, hlt⟩ := h
   exact ⟨i, fun j hj => Subtype.ext (hi j hj), hlt⟩
@@ -445,6 +445,7 @@ theorem Rule.tail_lt : ∀ r : Rule, ∀ m ∈ (r.tail K).support, order.lt m r.
 
 variable (K) in
 /-- **The rewriting rules of the shuffle Poisson operad.** -/
+@[implicit_reducible]
 noncomputable def rules : Rules K Rule order.toCtxOrder where
   src _ := three
   lead := Rule.lead
@@ -866,6 +867,7 @@ lemma isEmpty_smono_empty : IsEmpty (SMono PoisShGen ∅) := ⟨fun t => by
   rw [t.labels_eq] at this
   simp at this⟩
 
+set_option maxSynthPendingDepth 2 in
 /-- **The evaluation is injective on the normal monomials**: there are at most `|A|!` of them,
 they span modulo the ideal, on which the evaluation vanishes, and the values span a space of
 dimension at least `|A|!`. -/
