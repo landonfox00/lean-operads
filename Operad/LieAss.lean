@@ -42,6 +42,8 @@ namespace Operad
 
 open Operad.Sym
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 /-! ## Morphisms out of `Lie` -/
 
 section Hom

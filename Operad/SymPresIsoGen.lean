@@ -316,8 +316,8 @@ noncomputable def regApp (q₀ : Q (Fin 2)) (A : Type) [Fintype A] [DecidableEq 
     simp only [Reg2.val_add, add_smul]
     exact Finset.sum_add_distrib
   map_smul' a f := by
-    simp only [Reg2.val_smul, mul_smul, RingHom.id_apply, Finset.smul_sum]
-    rfl
+    simp only [Reg2.val_smul, mul_smul, RingHom.id_apply]
+    exact Finset.smul_sum.symm
 
 lemma regApp_apply (q₀ : Q (Fin 2)) {A : Type} [Fintype A] [DecidableEq A] (f : Reg2 K A) :
     regApp q₀ A f = ∑ τ : Fin 2 ≃ A, f.val τ • SymOperad.map (R := K) τ q₀ := rfl

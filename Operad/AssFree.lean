@@ -662,7 +662,8 @@ noncomputable def tensorAlgebraEquiv : TensorAlgebra R V ≃ₐ[R] Schur R (Sym.
 
 lemma tensorAlgebraEquiv_ι (v : V) :
     tensorAlgebraEquiv (TensorAlgebra.ι R v) = ι R (Sym.Ass R) V v :=
-  TensorAlgebra.lift_ι_apply _ _
+  show TensorAlgebra.lift R (ι R (Sym.Ass R) V) (TensorAlgebra.ι R v) = _ from
+    TensorAlgebra.lift_ι_apply _ _
 
 end Schur
 

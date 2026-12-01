@@ -624,11 +624,9 @@ lemma sum_attachMaps_children {M : Type*} [AddCommMonoid M] (T : RootedTree A) (
   · intro f _
     rw [mem_attachMaps]
     refine ⟨fun c hc => ?_, fun c hc => ?_⟩
-    · dsimp only
-      rw [dif_pos hc]
+    · rw [dite_eq_left hc]
       exact (f _).2
-    · dsimp only
-      rw [dif_neg hc]
+    · rw [dite_eq_right hc]
   · intro g hg
     funext a
     dsimp only

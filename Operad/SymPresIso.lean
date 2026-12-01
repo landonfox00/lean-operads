@@ -104,6 +104,7 @@ lemma assF_mu : (assF K).app (Fin 2) (c K 2 (.op mu)) = assGen K := by
   show regApp _ (Fin 2) _ = _
   rw [regApp_two, val_c, val_c]
   simp [genEquiv]
+  rfl
 
 lemma assF_op : (assF K).app (Fin 2) (c K 2 (.op op))
     = SymOperad.map (R := K) (Equiv.swap (0 : Fin 2) 1) (assGen K) := by
@@ -111,6 +112,7 @@ lemma assF_op : (assF K).app (Fin 2) (c K 2 (.op op))
   show regApp _ (Fin 2) _ = _
   rw [regApp_two, val_c, val_c]
   simp [genEquiv, hne]
+  rfl
 
 lemma ass_h₂ (g : AssShGen 2) :
     ((ofBin isEven_reg2 (fun _ : Unit => c K 2 (.op mu)) (ass_hq K)).app (Fin 2)

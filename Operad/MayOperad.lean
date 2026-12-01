@@ -290,14 +290,15 @@ theorem fill_map (σ : A ≃ A') (τ : ∀ a, B a ≃ B' (σ a)) (x : S A) (y : 
       = fill (SetOperad.map σ x) y' (l.map σ) (hl.map σ.injective) := by
   induction l with
   | nil =>
-    dsimp only [List.map_nil]
+    change _ = fill (SetOperad.map σ x) y' [] List.nodup_nil
     rw [fill_nil, fill_nil, map_map, map_map]
     refine map_congr (fun _ => ?_) x
     rfl
   | cons a l ih =>
     obtain ⟨ha, hl'⟩ := List.nodup_cons.1 hl
     have hσa : σ a ∉ l.map σ := fun h => ha ((List.mem_map_of_injective σ.injective).1 h)
-    dsimp only [List.map_cons]
+    change _ = fill (SetOperad.map σ x) y' (σ a :: l.map σ)
+      (List.nodup_cons.2 ⟨hσa, hl'.map σ.injective⟩)
     rw [fill_cons, fill_cons, ← ih hl', hy,
       comp_map_left (stageCongr σ τ l) (Sum.inl ⟨a, ha⟩) (Sum.inl ⟨σ a, hσa⟩) rfl,
       comp_map_right]
@@ -951,7 +952,8 @@ theorem total_update_smul (x : Q A) (y : (a : A) → Q (B a)) (a : A) (c : R) (v
 
 variable (R) in
 /-- **Total composition as a multilinear map** of the inserted operations. -/
-noncomputable def totalML (x : Q A) : MultilinearMap R (fun a => Q (B a)) (Q (Σ a, B a)) where
+noncomputable def totalML (x : Q A) :
+    MultilinearMap (RingHom.id R) (fun a => Q (B a)) (Q (Σ a, B a)) where
   toFun y := total R x y
   map_update_add' := by
     intro d y a v v'
@@ -964,7 +966,8 @@ noncomputable def totalML (x : Q A) : MultilinearMap R (fun a => Q (B a)) (Q (Σ
 
 variable (R) in
 /-- **Total composition**, linear in the outer operation and multilinear in the inserted ones. -/
-noncomputable def totalL : Q A →ₗ[R] MultilinearMap R (fun a => Q (B a)) (Q (Σ a, B a)) where
+noncomputable def totalL :
+    Q A →ₗ[R] MultilinearMap (RingHom.id R) (fun a => Q (B a)) (Q (Σ a, B a)) where
   toFun := totalML R
   map_add' x x' := MultilinearMap.ext fun y => total_add x x' y
   map_smul' c x := MultilinearMap.ext fun y => total_smul c x y

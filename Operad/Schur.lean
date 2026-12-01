@@ -43,7 +43,7 @@ noncomputable abbrev SchurPre := ⨁ n : ℕ, (SchurGen P V n →₀ R)
 
 -- Declared directly: the search for the quotient does not find them through the direct sum.
 noncomputable instance SchurPre.instAddCommGroup : AddCommGroup (SchurPre R P V) :=
-  DirectSum.instAddCommGroup _
+  DirectSum.instAddCommGroup
 
 noncomputable instance SchurPre.instModule : Module R (SchurPre R P V) :=
   DirectSum.instModule
@@ -121,7 +121,7 @@ lemma mk_map (n : ℕ) (σ : Fin n ≃ Fin n) (p : P (Fin n)) (v : Fin n → V) 
 variable (R) in
 /-- The class of a generator, multilinear in the elements. -/
 noncomputable def mkML (n : ℕ) (p : P (Fin n)) :
-    MultilinearMap R (fun _ : Fin n => V) (Schur R P V)
+    MultilinearMap (RingHom.id R) (fun _ : Fin n => V) (Schur R P V)
     where
   toFun := mk R n p
   map_update_add' v i a b := by
@@ -204,24 +204,28 @@ variable {W : Type x} [AddCommGroup W] [Module R W]
 
 /-- The condition on a family of maps to define a linear map out of the Schur functor:
 compatibility with the permutations. -/
-def Compatible (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap R (fun _ : Fin n => V) W) : Prop :=
+def Compatible
+    (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap (RingHom.id R) (fun _ : Fin n => V) W) : Prop :=
   ∀ (n : ℕ) (σ : Fin n ≃ Fin n) (p : P (Fin n)) (v : Fin n → V),
     f n (SymSpecies.map (R := R) σ p) v = f n p (v ∘ σ)
 
 /-- The linear map on the free module of generators. -/
-noncomputable def liftPre (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap R (fun _ : Fin n => V) W) :
+noncomputable def liftPre
+    (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap (RingHom.id R) (fun _ : Fin n => V) W) :
     SchurPre R P V →ₗ[R] W :=
   toModule R ℕ W fun n => Finsupp.lift W R (SchurGen P V n) fun g => f n g.1 g.2
 
 omit [SymSpecies R P] in
-lemma liftPre_gen (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap R (fun _ : Fin n => V) W)
+lemma liftPre_gen
+    (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap (RingHom.id R) (fun _ : Fin n => V) W)
     (n : ℕ) (p : P (Fin n)) (v : Fin n → V) (c : R) :
     liftPre f (lof R ℕ (fun n => SchurGen P V n →₀ R) n (Finsupp.single (p, v) c))
       = c • f n p v := by
   simp [liftPre]
 
 /-- **The linear map out of the Schur functor** defined by a compatible family. -/
-noncomputable def lift (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap R (fun _ : Fin n => V) W)
+noncomputable def lift
+    (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap (RingHom.id R) (fun _ : Fin n => V) W)
     (hf : Compatible f) : Schur R P V →ₗ[R] W :=
   (schurRel R P V).liftQ (liftPre f) <| (Submodule.span_le).2 fun x hx => by
     obtain ⟨n, hn⟩ := Set.mem_iUnion.1 hx
@@ -229,16 +233,17 @@ noncomputable def lift (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap R (f
     rw [SetLike.mem_coe, LinearMap.mem_ker]
     rcases hy with ((((⟨p, p', v, rfl⟩ | ⟨c, p, v, rfl⟩) | ⟨p, v, i, a, b, rfl⟩) |
       ⟨p, v, i, c, a, rfl⟩) | ⟨σ, p, v, rfl⟩)
-    · simp only [map_sub, liftPre_gen, one_smul, map_add, MultilinearMap.add_apply]
+    · simp only [map_sub, liftPre_gen, one_smul, map_add, _root_.add_apply]
       abel
-    · simp only [map_sub, map_smul, liftPre_gen, one_smul, MultilinearMap.smul_apply, sub_self]
+    · simp only [map_sub, map_smul, liftPre_gen, one_smul, _root_.smul_apply, sub_self]
     · simp only [map_sub, liftPre_gen, one_smul, MultilinearMap.map_update_add]
       abel
     · simp only [map_sub, map_smul, liftPre_gen, one_smul, MultilinearMap.map_update_smul,
-        sub_self]
+        RingHom.id_apply, sub_self]
     · simp only [map_sub, liftPre_gen, one_smul, hf n σ p v, sub_self]
 
-@[simp] lemma lift_mk (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap R (fun _ : Fin n => V) W)
+@[simp] lemma lift_mk
+    (f : ∀ n : ℕ, P (Fin n) →ₗ[R] MultilinearMap (RingHom.id R) (fun _ : Fin n => V) W)
     (hf : Compatible f) (n : ℕ) (p : P (Fin n)) (v : Fin n → V) :
     lift f hf (mk R n p v) = f n p v := by
   simp [lift, mk, liftPre]
