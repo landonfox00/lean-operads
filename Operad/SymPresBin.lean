@@ -700,8 +700,6 @@ section Models
 
 open Function Operad.Sym GerBV STree
 
-attribute [local implicit_reducible] SymGr
-
 namespace SymPresB
 
 /-! ### Evaluating operations of the endomorphism operad -/
@@ -1185,13 +1183,13 @@ noncomputable def modelApp (A : Type) [Fintype A] [DecidableEq A] :
     simp only [Reg2.val_add, add_smul]
     exact Finset.sum_add_distrib
   map_smul' a f := by
-    simp only [Reg2.val_smul, mul_smul, RingHom.id_apply, Finset.smul_sum]
-    rfl
+    simp only [Reg2.val_smul, mul_smul, RingHom.id_apply]
+    exact Finset.smul_sum.symm
 
 lemma sgEv_modelApp {A : Type} [Fintype A] [DecidableEq A] (f : Reg2 K A) (w : A → V) :
     sgEv (modelApp m A f) w = ∑ τ, f.val τ • m (w (τ 0)) (w (τ 1)) := by
   show sgEv (∑ τ, f.val τ • EndOp.mapL K V τ (FreeBin.bilinOp m)) w = _
-  rw [sgEv_sum]
+  refine (sgEv_sum _ _ w).trans ?_
   rfl
 
 /-- **The model morphism of graded linear species** `Reg2 K → SymGr (EndOp K V)`. -/

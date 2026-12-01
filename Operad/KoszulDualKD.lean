@@ -36,8 +36,6 @@ namespace ShuffleBarSym
 
 open LTree ShuffleBar
 
-attribute [local implicit_reducible] GrSpecies.Shift BarCoop
-
 variable {K : Type u} [Field K] {E : (A : Type) → [Fintype A] → [DecidableEq A] → Type u}
   [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (E A)]
   [∀ (A : Type) [Fintype A] [DecidableEq A], Module K (E A)] [GrSpecies K E]
@@ -63,11 +61,11 @@ lemma ι_mem_Ibar (A : Type) [Fintype A] [DecidableEq A] (v : E A) :
 operad. -/
 noncomputable def freeGen : GrSpeciesHom K (GrSpecies.Shift E K) (BarGen (Ibar K E c hc)) where
   app A _ _ := ((FreeGrL.ι K E).app A).codRestrict ((Ibar K E c hc).sub A) (ι_mem_Ibar c hc A)
-  app_map {A B} _ _ _ _ σ' w := IdealSp.ext _ (by
+  app_map {A B} _ _ _ _ σ' (w : E A) := IdealSp.ext _ (by
     show (FreeGrL.ι K E).app B (SymSpecies.map (R := K) (V := E) σ' w)
       = GrOperad.map (R := K) σ' ((FreeGrL.ι K E).app A w)
     rw [(FreeGrL.ι K E).app_map, FreeGrL.symMap_eq])
-  app_par {A} _ _ b w := IdealSp.ext _ (by
+  app_par {A} _ _ b (w : E A) := IdealSp.ext _ (by
     show (FreeGrL.ι K E).app A (GrSpecies.par (R := K) (V := E) (!b) w)
       = GrOperad.par (R := K) (!b) ((FreeGrL.ι K E).app A w)
     rw [(FreeGrL.ι K E).app_par, FreeGrL.grPar_eq])
@@ -201,7 +199,7 @@ theorem dualKD_surjective (hr3 : ∀ n ≠ 3, r n = ∅)
     rwa [← ΦL_injective c hc n hk']
   have hyy : (FreeGrL.mapSp (freeGen c hc)).app (Fin n)
       ((FreeGrL.mapSp ((barRet c hc r hr2).comp (barProjGen c hc r))).app (Fin n) y) = y := by
-    rw [FreeGrL.mapSp_comp]
+    refine (FreeGrL.mapSp_comp _ _ _).trans ?_
     exact (FreeGrL.mapSp_eq_of_top (freeGen_red c hc)
       (g' := (GrSpEnd.id K (BarGen (Ibar K E c hc))).toHom)
       (fun B _ _ hB w => freeGen_ret c hc r hr2 hB w)

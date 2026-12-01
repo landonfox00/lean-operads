@@ -881,8 +881,8 @@ theorem d_barBasisN_of_weight_one {n : ℕ} (t : SMono (VMono G) (Finset.range n
   have e2 := Bar.d_map (I := Ibar K E c hc) (FreeGrL.posEquiv (Fin n)).symm
     (FreeGrL.shEv (genBasis c hc) (STree.node m ch) _ h₁)
   refine (congrArg (Bar.d (Ibar K E c hc) (Fin n)) e1).trans (e2.trans ?_)
-  rw [hev, Bar.d_map_ι, map_zero]
-  rfl
+  rw [hev, Bar.d_map_ι]
+  exact map_zero _
 
 /-- **`Φ` intertwines the differentials on the corollas**: both vanish. -/
 theorem ΦL_d_barBasisN_of_weight_one {n : ℕ} (t : SMono (VMono G) (Finset.range n))

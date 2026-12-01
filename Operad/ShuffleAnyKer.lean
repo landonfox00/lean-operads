@@ -195,8 +195,7 @@ theorem Tq_mem_Krel {y : FreeGrL K E (Fin k)} (hy : y ∈ (𝒥).sub (Fin k)) :
       = 0 := by
     simp only [← map_smul, ← map_sum]
     rw [barProjGen_eq_zero_iff]
-    convert hy using 1
-    exact hz
+    exact Eq.mpr (congrArg (· ∈ _) hz) hy
   exact (congrArg ((FreeGrL.mapSp (barProjGen c hc r)).app (Fin n)) hsum).trans
     (FreeGrL.mapSp_sum_shEv_replace (genBasis c hc) (barProjGen c hc r) s a βs ch hv q
       t.1 m₀ hq _ hlab)

@@ -31,7 +31,7 @@ namespace Operad
 open Operad.Sym GerBV
 open scoped TensorProduct
 
-attribute [local implicit_reducible] SgnLin GrSpecies.Shift
+attribute [local implicit_reducible] SgnLin
 
 namespace ComDual
 
@@ -204,7 +204,6 @@ noncomputable def psi2 : Koszul.Dual K (ECom K) (rCom K) (Fin 2) →ₗ[K] K whe
 lemma psi2_rho : psi2 K ((rho K).app (Fin 2) (SgnLin.bas NOrd.sgnD K (sd 1))) = 1 := by
   have h := genCoef_rho K (SgnLin.bas NOrd.sgnD K (sd 1) : OrdCo K (Fin 2))
   refine (congrArg (fun f : ECom K (Fin 2) => f.1 (Equiv.refl _)) h).trans ?_
-  rw [jCom_val]
   show (show NOrd (Fin 2) →₀ K from SgnLin.bas NOrd.sgnD K (sd 1)) (OrdCo.ord2 (Equiv.refl _).symm)
     + (show NOrd (Fin 2) →₀ K from SgnLin.bas NOrd.sgnD K (sd 1))
       (OrdCo.ord2 ((Equiv.refl (Fin 2)).trans (Equiv.swap 0 1)).symm) = 1
