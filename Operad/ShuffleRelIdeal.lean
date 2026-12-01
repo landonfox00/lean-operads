@@ -719,7 +719,7 @@ lemma graftOff_labels {u' C : LTree G} {a : ℕ} (hCa : a ∈ C.labels) (ha : a 
     · rw [update_of_ne hz]
       simp
   obtain ⟨hnd1, hpw⟩ := List.nodup_flatMap.1 hnd
-  have hdis := hpw.forall (fun x y h => List.Disjoint.symm h)
+  have hdis := @List.Pairwise.forall _ _ _ ⟨fun _ _ h => List.Disjoint.symm h⟩ hpw
   refine ⟨hpw.imp_of_mem fun {x y} _ _ hd hxy => ?_, by simpa using hnd1 a ha, ?_, fun x => ?_⟩
   · subst hxy
     exact hd (hF x) (hF x)

@@ -936,7 +936,7 @@ theorem toBar_injective : ∀ {t t' : STree (VMono G)}, t.IsShuffle → t'.IsShu
       · rintro ⟨a, ha, rfl⟩
         exact ⟨⟨a, mm.lt ha⟩, (firstOf_lt c hc ⟨a, mm.lt ha⟩).symm⟩
     have hf : (fun j => (ch j).first) = fun j => (ch' j).first :=
-      (StrictMono.range_inj ht.mono ht'.mono).1 (Set.ext fun x => by
+      (StrictMono.range_inj_of_wellFoundedLT ht.mono ht'.mono).1 (Set.ext fun x => by
         rw [key ch m ht.child, key ch' m' ht'.child, hlab])
     have hF : ∀ a < k, firstOf ch a = firstOf ch' a := fun a ha => by
       have h1 := firstOf_lt ch ht.child ⟨a, ha⟩
@@ -1345,7 +1345,7 @@ theorem barBasisN_mem_vx (n : ℕ) (t : SMono (VMono G) (Finset.range n)) :
     le_rfl t.2.1 _ _)
 
 lemma deg_le_vx (n s : ℕ) : deg c hc n s ≤ FreeGrL.vx K (BarGen (Ibar K E c hc)) s (Fin n) := by
-  rw [deg, Submodule.span_le]
+  refine Submodule.span_le.2 ?_
   rintro _ ⟨t, ht, rfl⟩
   have := barBasisN_mem_vx c hc n t
   rw [ht] at this

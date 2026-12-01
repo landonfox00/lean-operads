@@ -532,7 +532,7 @@ theorem Tq_mem_Krel {y : FreeGrL K E (Fin k)} (hy : y ∈ (𝒥).sub (Fin k)) :
       = 0 := by
     simp only [← map_smul, ← map_sum]
     rw [barProjGen_eq_zero_iff]
-    convert hy using 1
+    exact Eq.mpr (congrArg (· ∈ _) hz) hy
   exact (congrArg ((FreeGrL.mapSp (barProjGen c hc r)).app (Fin n)) hsum).trans
     (FreeGrL.mapSp_sum_shEv_replace (genBasis c hc) (barProjGen c hc r) Finset.univ a βs ch hv q
       t.1 m₀ hq _ hlab)
@@ -860,7 +860,7 @@ theorem map_ΦL_Krel (hr3 : ∀ n ≠ 3, r n = ∅)
       exact barBasisN_mem_sup c hc r S hli hsp _ t le_rfl
     obtain ⟨q₁, hq₁, s₁, hs₁, hqs⟩ := Submodule.mem_sup.1 (htop Submodule.mem_top (x := x))
     have hQK : Submodule.span K (relTrees c hc r n) ≤ (Krel K E c hc r).sub (Fin n) := by
-      rw [Submodule.span_le]
+      refine Submodule.span_le.2 ?_
       rintro _ ⟨t, q, k, m₀, ch, hq, y, hy, rfl⟩
       exact Tq_mem_Krel c hc r t hq hy
     have hQJ : Submodule.span K (relTrees c hc r n) ≤

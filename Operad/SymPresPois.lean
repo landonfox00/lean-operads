@@ -134,7 +134,7 @@ noncomputable def φ : GrOperadHom K (FreeGrL K (Reg2 K)) (SymGr (EndOp K (PoisD
 
 /-- **The relators of `Pois`**: the operations of arity three vanishing in the Poisson algebra of
 polynomials in words, and none in the other arities. -/
-def rel : ∀ n : ℕ, Set (FreeGrL K (Reg2 K) (Fin n)) := kerRel (φ K)
+noncomputable def rel : ∀ n : ℕ, Set (FreeGrL K (Reg2 K) (Fin n)) := kerRel (φ K)
 
 variable {K}
 

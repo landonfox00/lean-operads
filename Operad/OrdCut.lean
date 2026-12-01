@@ -32,6 +32,8 @@ namespace Operad
 open Operad.Sym GerBV
 open scoped TensorProduct
 
+attribute [local implicit_reducible] SgnLin
+
 /-- **The cooperad of signed linear orders**: the twisted linearization of the nonempty linear
 orders, with the sign data of the planar binary trees. -/
 abbrev OrdCo (K : Type u) [CommRing K] : (A : Type) → [Fintype A] → [DecidableEq A] → Type u :=

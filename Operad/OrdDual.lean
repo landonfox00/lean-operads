@@ -35,6 +35,8 @@ namespace Operad
 open Operad.Sym GerBV
 open scoped TensorProduct
 
+attribute [local implicit_reducible] SgnLin
+
 namespace OrdCo
 
 variable (K : Type u) [Field K] [CharZero K] {A A' B : Type} [Fintype A] [DecidableEq A]

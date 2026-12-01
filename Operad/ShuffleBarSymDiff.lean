@@ -70,7 +70,8 @@ theorem shEv_relabel (f : ℕ → ℕ) : ∀ (t : STree B) (Y : Finset ℕ) (h :
     (_ : ∀ x, (e x).1 = f x.1),
     shEv b (t.relabel f) Y' h' = GrOperad.map (R := R) e (shEv b t Y h)
   | .leaf a, Y, h, Y', h', e, _ => by
-    show shEv b (.leaf (f a)) Y' h' = _
+    have h'' : (STree.leaf (f a) : STree B).labels = Y'.val := h'
+    show shEv b (.leaf (f a)) Y' h'' = _
     rw [shEv_leaf, shEv_leaf, map_unitL]
   | .node (k := k) β c, Y, h, Y', h', e, he => by
     have h'' : (STree.node β fun j => (c j).relabel f).labels = Y'.val := h'
@@ -212,6 +213,8 @@ end FreeGrL
 namespace Bar
 
 open FreeGr
+
+attribute [local implicit_reducible] GrGen
 
 variable {R : Type u} [CommRing R] {P : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
   [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (P A)]
@@ -750,8 +753,7 @@ theorem twoMono_mem (hl₁ : ∀ j, j ≠ j₀ → ∃ a, ch j = .leaf a) {n : �
     · beta_reduce
       rw [hmin a ha, hmin b hb]
       exact strictOn_firstFn m₁ ht.2.2 a ha b hb hab
-    · beta_reduce
-      split_ifs
+    · split_ifs
       · exact isShuffle_plug_of_strictOn _ m₂.isShuffle hs₂ fun _ _ => trivial
       · trivial
   have hlabs : ((twoMono m₁ ch j₀ m₂ c₂).labels : Multiset ℕ) = (STree.node m₁ ch).labels := by
@@ -879,8 +881,8 @@ theorem d_barBasisN_of_weight_one {n : ℕ} (t : SMono (VMono G) (Finset.range n
   have e2 := Bar.d_map (I := Ibar K E c hc) (FreeGrL.posEquiv (Fin n)).symm
     (FreeGrL.shEv (genBasis c hc) (STree.node m ch) _ h₁)
   refine (congrArg (Bar.d (Ibar K E c hc) (Fin n)) e1).trans (e2.trans ?_)
-  rw [hev, Bar.d_map_ι, map_zero]
-  rfl
+  rw [hev, Bar.d_map_ι]
+  exact map_zero _
 
 /-- **`Φ` intertwines the differentials on the corollas**: both vanish. -/
 theorem ΦL_d_barBasisN_of_weight_one {n : ℕ} (t : SMono (VMono G) (Finset.range n))

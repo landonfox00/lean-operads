@@ -428,8 +428,7 @@ theorem linearCombination_tqΦ_mem {n : ℕ} (t : SMono (VMono T) (Finset.range 
       (fun h hh => hFf h (not_leaf_of_weight hh (hlead i))) (hom i)]
     exact Submodule.smul_mem _ _
       ((G.bar.rw (Finset.range n)).sub_mem_ideal ⟨(i, β), F, hF, rfl, rfl⟩)
-  · beta_reduce
-    rw [map_zero]
+  · rw [map_zero]
     exact zero_mem _
   · intro x y _ _ hx hy
     beta_reduce at hx hy ⊢
@@ -451,8 +450,7 @@ theorem ΦL_mem_ideal_of_mem_krel {n : ℕ} {x : BarCoop (Ibar K E c hc) (Fin n)
   · rintro _ ⟨t, q, k, m₀, ch, hq, y, hy, rfl⟩
     rw [ΦL_Tq]
     exact linearCombination_tqΦ_mem c hc G hlead hom t hq ((hR k y).1 hy)
-  · beta_reduce
-    rw [map_zero]
+  · rw [map_zero]
     exact zero_mem _
   · intro x y _ _ hx hy
     beta_reduce at hx hy ⊢
@@ -509,7 +507,7 @@ theorem prS_rule_mem {n : ℕ} (i : ρ) (b : Bool)
         - Finsupp.mapDomain F (Finsupp.mapDomain (flM b) (G.tail i)))
         = Finsupp.single (F (flM b (G.lead i))) (1 : K)
           - Finsupp.mapDomain F (Finsupp.mapDomain (flM b) (G.tail i)) :=
-      prS_of_mem (Finsupp.supported_mono (fun X hX => hX.1.trans hr0) hsupp)
+      prS_of_mem (Finsupp.supported_mono (fun X hX => by exact hX.1.trans hr0) hsupp)
     rw [hg]
     obtain ⟨t, q, k, m₀, ch, hq, f, hf, hFf⟩ :=
       exists_ctx_of_barCtx hF b (G.lead i) (hlead i) hr0
@@ -543,8 +541,7 @@ theorem mem_krel_of_ΦL_mem {n : ℕ} {x : BarCoop (Ibar K E c hc) (Fin n)}
         ?_ ?_ ?_ ?_ hv
       · rintro _ ⟨m, -, v', ⟨⟨i, b⟩, F, hF, rfl, rfl⟩, rfl⟩
         exact prS_rule_mem c hc r G hlead hom hR i b hF
-      · beta_reduce
-        rw [map_zero]
+      · rw [map_zero]
         exact zero_mem _
       · intro x y _ _ hx hy
         beta_reduce at hx hy ⊢
@@ -577,8 +574,8 @@ theorem prS_mem_ideal {A : Finset ℕ} (w s : ℕ) {v : SMono (BE T) A →₀ K}
           - Finsupp.mapDomain F (Finsupp.mapDomain (flM b) (G.tail i)))
           = Finsupp.single (F (flM b (G.lead i))) (1 : K)
             - Finsupp.mapDomain F (Finsupp.mapDomain (flM b) (G.tail i)) :=
-        prS_of_mem (Finsupp.supported_mono (show _ ⊆ Bar.P A w s from fun X hX =>
-          ⟨hX.1.trans hP.1, hX.2.1.trans hP.2.1,
+        prS_of_mem (Finsupp.supported_mono (show _ ⊆ Bar.P A w s from fun X hX => by
+          exact ⟨hX.1.trans hP.1, hX.2.1.trans hP.2.1,
             (congrArg (fun S : Finset (ℕ ×ₗ ℕ) => S.card + 1) hX.2.2).trans hP.2.2⟩) hsupp)
       rw [hg]
       exact (G.bar.rw A).sub_mem_ideal ⟨(i, b), F, hF, rfl, rfl⟩
@@ -589,8 +586,7 @@ theorem prS_mem_ideal {A : Finset ℕ} (w s : ℕ) {v : SMono (BE T) A →₀ K}
           (congrArg (fun S : Finset (ℕ ×ₗ ℕ) => S.card + 1) hX.2.2).symm.trans hX'.2.2⟩
       rw [hg]
       exact zero_mem _
-  · beta_reduce
-    rw [map_zero]
+  · rw [map_zero]
     exact zero_mem _
   · intro x y _ _ hx hy
     beta_reduce at hx hy ⊢
