@@ -33,6 +33,8 @@ namespace Operad
 open Operad.Sym GerBV
 open scoped TensorProduct
 
+attribute [local implicit_reducible] SgnLin
+
 namespace ComDual
 
 open SymPresComLie OrdCo LieDual
@@ -264,8 +266,7 @@ lemma decomp_shGen_mem (i : A) {y : OrdCo K (Without A i ⊕ B)}
   obtain ⟨z, side, Φ, hv, rfl⟩ := hy
   rcases isEmpty_or_nonempty B with hB | hB
   · have h0 : ∀ t : OrdCo K A ⊗[K] OrdCo K B, t = 0 := fun t => by
-      induction t using TensorProduct.induction_on with
-      | zero => rfl
+      induction t using TensorProduct.inductionOn with
       | tmul x w =>
         have hw : w = 0 := (Finsupp.ext fun L => (IsEmpty.false (Classical.choice L.2)).elim :
           (show NOrd B →₀ K from w) = 0)

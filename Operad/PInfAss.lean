@@ -339,7 +339,9 @@ theorem term_eq {n l : ℕ} (i : Fin n) (h : (n - 1 + l) + 1 = n + l) (F : EndOp
     rw [Equiv.apply_symm_apply]
   rw [hce] at hsign
   rw [End.kcompFin, End.compFin_apply, End.twist_apply, hy, MultilinearMap.map_smul_univ,
-    dec_apply_hom hy₀, hprod, smul_smul, feed_eq_cfTuple i h G x, ← he, hsign]
+    dec_apply_hom hy₀]
+  simp only [RingHom.id_apply]
+  rw [hprod, smul_smul, feed_eq_cfTuple i h G x, ← he, hsign]
   congr 1
   ring
 

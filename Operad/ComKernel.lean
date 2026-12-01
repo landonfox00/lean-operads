@@ -31,6 +31,8 @@ namespace Operad
 open Operad.Sym GerBV
 open scoped TensorProduct
 
+attribute [local implicit_reducible] SgnLin GrSpecies.Shift
+
 namespace ComDual
 
 open SymPresComLie OrdCo LieDual
