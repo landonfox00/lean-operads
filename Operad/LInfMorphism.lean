@@ -143,7 +143,7 @@ variable [Invertible (2 : R)] (εV : V →ₗ[R] V) (εW : W →ₗ[R] W)
 
 /-- The composite on inputs of parities `q`, as a multilinear map. -/
 noncomputable def cmpML (G : Ser R W X) (F : Ser R V W) {k : ℕ} (q : Fin k → Bool) :
-    MultilinearMap R (fun _ : Fin k => V) X where
+    MultilinearMap (RingHom.id R) (fun _ : Fin k => V) X where
   toFun v := cmp G (ev F v) q Finset.univ
   map_update_add' v i x y := by
     convert (cmp_update G F q v (Finset.mem_univ i) x y 1).1
@@ -160,7 +160,7 @@ variable {εV εW}
 lemma comp_homog (G : Ser R W X) (F : Ser R V W) {k : ℕ} {p : Fin k → Bool} {v : Fin k → V}
     (hv : ∀ i, IsPar εV (p i) (v i)) : comp εV G F k v = cmp G (ev F v) p Finset.univ := by
   unfold comp
-  rw [MultilinearMap.sum_apply]
+  rw [sum_apply]
   exact sum_proj_homog (fun q => cmpML G F q) hv
 
 /-- **A composite evaluated on homogeneous inputs** is the composite along the partitions of
@@ -238,7 +238,7 @@ lemma ev_hat (F : Ser R V W) (w : α → V × V) (M : Finset α) :
     rw [Finset.map_orderEmbOfFin_univ] at h
     rw [h]
     unfold ev hat
-    simp only [MultilinearMap.prod_apply, MultilinearMap.sum_apply,
+    simp only [MultilinearMap.prod_apply, sum_apply,
       MultilinearMap.compLinearMap_apply]
     refine Finset.sum_congr rfl fun s _ => congrArg (F M.card) (funext fun i => ?_)
     simp only [Function.comp_apply]
@@ -431,13 +431,13 @@ theorem hat_comp_homog (G : Ser R W X) (F : Ser R V W) (hF : IsEven εV εW F) {
         rw [tw_apply εW]
         simp only [ev_hat]
         by_cases h1 : m' < m
-        · rw [if_pos h1, if_pos h1, Function.update_of_ne h1.ne]
+        · rw [ite_eq_left h1, ite_eq_left h1, Function.update_of_ne h1.ne]
           exact hbase_par m'
-        · rw [if_neg h1, if_neg h1, one_smul]
+        · rw [ite_eq_right h1, ite_eq_right h1, one_smul]
           by_cases h2 : m' = m
           · subst h2
-            rw [if_pos rfl, Function.update_self]
-          · rw [if_neg h2, Function.update_of_ne h2]
+            rw [ite_eq_left rfl, Function.update_self]
+          · rw [ite_eq_right h2, Function.update_of_ne h2]
       rw [ev_congr G e1, ev_smul, ev_update_sum G _ hm, Finset.smul_sum]
     rw [ev_hat, Finset.sum_congr rfl hR]
     simp only [Finset.smul_sum]
@@ -451,16 +451,16 @@ theorem hat_comp_homog (G : Ser R W X) (F : Ser R V W) (hF : IsEven εV εW F) {
       intro m _
       by_cases hm : m = r s
       · subst hm
-        rw [if_pos rfl, one_smul, Function.update_self]
-      · rw [if_neg hm, Function.update_of_ne hm, hbase, ← ev_smul]
+        rw [ite_eq_left rfl, one_smul, Function.update_self]
+      · rw [ite_eq_right hm, Function.update_of_ne hm, hbase, ← ev_smul]
         refine ev_congr F fun a ha => ?_
         have has : a ≠ s := fun e => hm (by rw [← (mem_blk.1 ha).2, e])
         unfold tw
-        rw [if_neg has]
+        rw [ite_eq_right has]
         by_cases h1 : a < s
-        · rw [if_pos h1, if_pos h1]
+        · rw [ite_eq_left h1, ite_eq_left h1]
           exact hw1 a
-        · rw [if_neg h1, if_neg h1, one_smul]
+        · rw [ite_eq_right h1, ite_eq_right h1, one_smul]
     rw [ev_congr G hL, ev_smul, smul_smul, smul_smul]
     congr 1
     -- the signs
@@ -471,9 +471,9 @@ theorem hat_comp_homog (G : Ser R W X) (F : Ser R V W) (hF : IsEven εV εW F) {
       rw [← prod_fix_blk hr' fun m a => if m = r s then 1 else if a < s then σ R (q a) else 1]
       refine Finset.prod_congr rfl fun m _ => ?_
       by_cases hm : m = r s
-      · rw [if_pos hm]
+      · rw [ite_eq_left hm]
         simp [hm]
-      · rw [if_neg hm]
+      · rw [ite_eq_right hm]
         simp [hm]
     have e3 : ∏ m' ∈ fix r Finset.univ,
         (if m' < r s then σ R (par q (blk r Finset.univ m')) else 1)
@@ -481,9 +481,9 @@ theorem hat_comp_homog (G : Ser R W X) (F : Ser R V W) (hF : IsEven εV εW F) {
       rw [← prod_fix_blk hr' fun m' a => if m' < r s then σ R (q a) else 1]
       refine Finset.prod_congr rfl fun m' _ => ?_
       by_cases hm : m' < r s
-      · rw [if_pos hm, σ_par]
+      · rw [ite_eq_left hm, σ_par]
         simp [hm]
-      · rw [if_neg hm]
+      · rw [ite_eq_right hm]
         simp [hm]
     rw [e2, e3, mul_assoc, ← Finset.prod_mul_distrib]
     congr 1
@@ -529,7 +529,7 @@ variable (εV) in
 /-- **The identity series**: the identity in arity one, zero elsewhere. -/
 noncomputable def idSer : Ser R V V := fun k =>
   match k with
-  | 1 => MultilinearMap.ofSubsingleton R V V 0 LinearMap.id
+  | 1 => MultilinearMap.ofSubsingleton (RingHom.id R) V V 0 LinearMap.id
   | _ => 0
 
 /-- **The series of an L∞[1]-structure**, `β_ℓ = (id, ℓ) : V ⇝ V ⊕ θV`. -/
@@ -572,11 +572,12 @@ lemma comp_even (hεV : ∀ x, εV (εV x) = x) {G : Ser R W X} {F : Ser R V W}
     rw [MultilinearMap.compLinearMap_apply, LinearMap.compMultilinearMap_apply]
     have e1 : (fun i => εV (w i)) = fun i => σ R (q i) • w i := funext hw
     rw [e1, MultilinearMap.map_smul_univ, comp_homog G F hw]
+    simp only [RingHom.id_apply]
     have h2 := isPar_cmp hG (Φ := ev F w) (p := q) (S := Finset.univ)
       fun B _ => isPar_ev hF fun a _ => hw a
     unfold IsPar at h2
     rw [h2, ← σ_par]
-  exact congrArg (fun f : MultilinearMap R (fun _ : Fin k => V) X => f v) key
+  exact congrArg (fun f : MultilinearMap (RingHom.id R) (fun _ : Fin k => V) X => f v) key
 
 omit [Invertible (2 : R)] in
 lemma hatε_invol (hεV : ∀ x, εV (εV x) = x) (z : V × V) : hatε εV (hatε εV z) = z := by
@@ -878,7 +879,7 @@ lemma idSer_apply_ne {k : ℕ} (hk : k ≠ 1) : (idSer : Ser R V V) k = 0 := by
 lemma ev_idSer_of_card_ne (v : α → V) {B : Finset α} (hB : B.card ≠ 1) :
     ev (idSer : Ser R V V) v B = 0 := by
   unfold ev
-  rw [idSer_apply_ne hB, MultilinearMap.zero_apply]
+  rw [idSer_apply_ne hB, zero_apply]
 
 lemma ev_idSer_singleton (v : α → V) (a : α) : ev (idSer : Ser R V V) v {a} = v a := by
   rw [ev_eq _ v {a} (Finset.card_singleton a)]
@@ -1004,7 +1005,7 @@ theorem hat_beta_snd {F : Ser R V W} {ℓ : Ser R V V} (hFs : IsGSymm εV F) (h�
   swap
   · rintro r - m - ⟨m', hm', hne, hc⟩
     rw [ev_coord_zero F hm', smul_zero]
-    rw [tw_apply, ev_beta, ev_idSer_of_card_ne v hc, if_neg hne]
+    rw [tw_apply, ev_beta, ev_idSer_of_card_ne v hc, ite_eq_right hne]
     split_ifs <;> simp
   rw [Finset.sum_sigma']
   refine Finset.sum_bij' (fun x _ => x.2)
@@ -1039,15 +1040,15 @@ theorem hat_beta_snd {F : Ser R V W} {ℓ : Ser R V V} (hFs : IsGSymm εV F) (h�
       rw [tw_apply]
       by_cases he : m' = m
       · subst he
-        rw [if_neg (lt_irrefl _), if_pos rfl, if_neg (lt_irrefl _), one_smul, Function.update_self,
-          ev_beta, blk_oneRoot hT]
+        rw [ite_eq_right (lt_irrefl _), ite_eq_left rfl, ite_eq_right (lt_irrefl _), one_smul,
+          Function.update_self, ev_beta, blk_oneRoot hT]
       · have hm'U : m' ∈ U := (Finset.mem_insert.1 hm').resolve_left he
-        rw [if_neg he, Function.update_of_ne he, ev_beta, blk_oneRoot_ne hT hm'U,
+        rw [ite_eq_right he, Function.update_of_ne he, ev_beta, blk_oneRoot_ne hT hm'U,
           ev_idSer_singleton]
         by_cases hlt : m' < m
-        · rw [if_pos hlt, if_pos hlt]
+        · rw [ite_eq_left hlt, ite_eq_left hlt]
           exact hv m'
-        · rw [if_neg hlt, if_neg hlt, one_smul]
+        · rw [ite_eq_right hlt, ite_eq_right hlt, one_smul]
     rw [fix_oneRoot hT, ev_congr F hval, ev_smul]
     obtain ⟨j, hj1, hj2⟩ := ev_insert F v hmU (ev ℓ v T)
     rw [hj1]
@@ -1072,7 +1073,7 @@ theorem hat_beta_snd {F : Ser R V W} {ℓ : Ser R V V} (hFs : IsGSymm εV F) (h�
       simp only [this]
     have e2 : ∏ a ∈ insert m U, (if a < m then σ R (p a) else 1)
         = ∏ y ∈ U, if y < m then σ R (p y) else 1 := by
-      rw [Finset.prod_insert hmU, if_neg (lt_irrefl _), one_mul]
+      rw [Finset.prod_insert hmU, ite_eq_right (lt_irrefl _), one_mul]
     have e3 := sgn_oneRoot (R := R) p hT
     have e4 : LInf.usgn (R := R) p T
         = ∏ x ∈ T, ∏ y ∈ U, if y < x then σ R (p x && p y) else 1 := by
@@ -1088,11 +1089,12 @@ theorem hat_beta_snd {F : Ser R V W} {ℓ : Ser R V V} (hFs : IsGSymm εV F) (h�
     have hym : y ≠ m := fun e => hyT (e ▸ h3)
     by_cases hlt : y < m
     · have hall : ∀ x ∈ T, y < x := fun x hx => lt_of_lt_of_le hlt (h2 x hx)
-      rw [if_pos hlt, if_pos hlt, Finset.prod_eq_one (fun x _ => if_neg (fun h => absurd
+      rw [ite_eq_left hlt, ite_eq_left hlt,
+        Finset.prod_eq_one (fun x _ => ite_eq_right (fun h => absurd
         (h.1.trans hlt) (lt_irrefl _))), one_mul,
-        Finset.prod_congr rfl fun x hx => if_pos (hall x hx), ← σ_par_and, σ_and_not]
+        Finset.prod_congr rfl fun x hx => ite_eq_left (hall x hx), ← σ_par_and, σ_and_not]
     · have hgt : m < y := lt_of_le_of_ne (not_lt.1 hlt) (Ne.symm hym)
-      rw [if_neg hlt, if_neg hlt, mul_one, mul_one]
+      rw [ite_eq_right hlt, ite_eq_right hlt, mul_one, mul_one]
       refine Finset.prod_congr rfl fun x _ => ?_
       simp only [hgt, true_and]
 
@@ -1118,7 +1120,7 @@ theorem hat_beta_fst (F : Ser R V W) (ℓ : Ser R V V) {n : ℕ} {p : Fin n → 
   · have hsgn : sgn R p id Finset.univ = 1 := by
       unfold sgn
       exact Finset.prod_eq_one fun x _ => Finset.prod_eq_one fun y _ =>
-        if_neg fun h => lt_asymm h.1 h.2
+        ite_eq_right fun h => lt_asymm h.1 h.2
     have hfix : fix id (Finset.univ : Finset (Fin n)) = Finset.univ := by
       ext x
       simp [mem_fix]
@@ -1164,7 +1166,7 @@ theorem beta_comp_fst (F : Ser R V W) (ℓ' : Ser R W W) {n : ℕ} (hn : 0 < n)
   · have hsgn : sgn R p (fun _ => z) Finset.univ = 1 := by
       unfold sgn
       exact Finset.prod_eq_one fun x _ => Finset.prod_eq_one fun y _ =>
-        if_neg fun h => lt_irrefl _ h.2
+        ite_eq_right fun h => lt_irrefl _ h.2
     have hfix : fix (fun _ => z) (Finset.univ : Finset (Fin n)) = {z} := by
       ext x
       simp only [mem_fix, Finset.mem_univ, true_and, Finset.mem_singleton]
@@ -1466,13 +1468,11 @@ lemma sum_splits_brackets {b : End R W 2}
   symm
   refine Finset.sum_nbij' (fun S => Sᶜ) (fun S => Sᶜ) ?_ ?_ ?_ ?_ ?_
   · intro S hS
-    dsimp only
     rw [Finset.mem_filter] at hS ⊢
     refine ⟨?_, by simpa using hS.2⟩
     rw [Finset.compl_eq_univ_sdiff]
     exact sdiff_mem_splits hS.1
   · intro S hS
-    dsimp only
     rw [Finset.mem_filter] at hS ⊢
     refine ⟨?_, by simpa using hS.2⟩
     rw [Finset.compl_eq_univ_sdiff]
@@ -1482,7 +1482,6 @@ lemma sum_splits_brackets {b : End R W 2}
   · intro S _
     exact compl_compl S
   · intro S _
-    dsimp only
     rw [compl_compl]
     have hS := isPar_ev hF (p := p) (v := v) (S := S) fun a _ => hv a
     have hSc := isPar_ev hF (p := p) (v := v) (S := Sᶜ) fun a _ => hv a
@@ -1534,7 +1533,7 @@ theorem cmp_two {d : W →ₗ[R] W} {b : End R W 2}
       have hsgn : sgn R p (fun _ => z) Finset.univ = 1 := by
         unfold sgn
         exact Finset.prod_eq_one fun x _ => Finset.prod_eq_one fun y _ =>
-          if_neg fun h => lt_irrefl _ h.2
+          ite_eq_right fun h => lt_irrefl _ h.2
       have hb : blk (fun _ => z) (Finset.univ : Finset (Fin n)) z = Finset.univ := by
         ext x
         simp [mem_blk]
@@ -1577,12 +1576,12 @@ theorem cmp_two {d : W →ₗ[R] W} {b : End R W 2}
         LInf.usgn (R := R) p S • b ![ev F v S, ev F v Sᶜ] else 0)]
     refine Finset.sum_congr rfl fun S _ => ?_
     by_cases hzS : z ∈ S.1
-    · rw [if_pos hzS, if_pos hzS]
+    · rw [ite_eq_left hzS, ite_eq_left hzS]
       have hc := compl_nonempty_of_mem_splits S.2
       obtain ⟨hzm, hfix, hbz, hbm⟩ := twoRoot_facts hz hzS hc
       show sgn R p (twoRoot z S.1 hc) Finset.univ • _ = _
       rw [sgn_twoRoot p hz hzS hc, hfix, ev_two_pair d b _ hzm, hbz, hbm]
-    · rw [if_neg hzS, if_neg hzS]
+    · rw [ite_eq_right hzS, ite_eq_right hzS]
   rw [hone, htwo, hrest, add_zero, sum_splits_brackets hbs hF z hv, smul_smul,
     invOf_mul_self, one_smul]
 
@@ -1621,10 +1620,11 @@ lemma ft_even (hε : ∀ x, εV (εV x) = x) (hL : LInfT.ShLie εV d b) (hr : HT
     rw [MultilinearMap.compLinearMap_apply, LinearMap.compMultilinearMap_apply]
     have e1 : (fun i => εV (w i)) = fun i => σ R (q i) • w i := funext hw
     rw [e1, MultilinearMap.map_smul_univ, LInfT.ft_homog hw]
+    simp only [RingHom.id_apply]
     have h2 := (LInfT.isPar_tree hL.b_odd hr q w hw _ Finset.univ rfl).1
     unfold IsPar at h2
     rw [h2, ← σ_par]
-  exact congrArg (fun f : MultilinearMap R (fun _ : Fin k => V) V => f v) key
+  exact congrArg (fun f : MultilinearMap (RingHom.id R) (fun _ : Fin k => V) V => f v) key
 
 /-- **The trees are graded symmetric.** -/
 lemma ft_gsymm : IsGSymm εV (LInfT.ft εV e h b) := by
@@ -1639,7 +1639,7 @@ lemma ft_gsymm : IsGSymm εV (LInfT.ft εV e h b) := by
     (v := v ∘ Equiv.swap ⟨i, by omega⟩ ⟨i + 1, hik⟩) fun a => hv _, LInfT.ft_homog hv,
     LInfT.tree_swap b e h p v haa hadj _ Finset.univ rfl, Finset.map_univ_equiv]
   unfold LInfT.cs
-  rw [if_pos ⟨Finset.mem_univ _, Finset.mem_univ _⟩]
+  rw [ite_eq_left ⟨Finset.mem_univ _, Finset.mem_univ _⟩]
 
 /-- **The transferred structure is odd.** -/
 lemma lt_odd (hε : ∀ x, εV (εV x) = x) (hL : LInfT.ShLie εV d b) (hr : HTT.Retract εV d e h) :
@@ -1691,7 +1691,7 @@ variable [Invertible (2 : R)] {εV : V →ₗ[R] V}
 omit [Invertible (2 : R)] in
 lemma idSer_gsymm : IsGSymm εV (idSer : Ser R V V) := by
   intro k p v _ i hik
-  rw [idSer_apply_ne (by omega), MultilinearMap.zero_apply, MultilinearMap.zero_apply, smul_zero]
+  rw [idSer_apply_ne (by omega), zero_apply, zero_apply, smul_zero]
 
 /-- **The identity is an ∞-morphism** of an L∞[1]-structure without operation of arity zero. -/
 theorem isInfMorph_id (hε : ∀ x, εV (εV x) = x) {ℓ : Ser R V V} (hℓ : IsOdd εV ℓ)
@@ -1714,7 +1714,7 @@ theorem isInfMorph_id (hε : ∀ x, εV (εV x) = x) {ℓ : Ser R V V} (hℓ : I
     · have hsgn : sgn R q id Finset.univ = 1 := by
         unfold sgn
         exact Finset.prod_eq_one fun x _ => Finset.prod_eq_one fun y _ =>
-          if_neg fun h => lt_asymm h.1 h.2
+          ite_eq_right fun h => lt_asymm h.1 h.2
       have hfix : fix id (Finset.univ : Finset (Fin k)) = Finset.univ := by
         ext x
         simp [mem_fix]
@@ -1742,7 +1742,7 @@ theorem isInfMorph_id (hε : ∀ x, εV (εV x) = x) {ℓ : Ser R V V} (hℓ : I
           have hc : Tᶜ.card ≠ 0 := by
             intro h0
             exact hne (by rw [Finset.card_eq_zero, Finset.compl_eq_empty_iff] at h0; exact h0)
-          rw [idSer_apply_ne (by omega), MultilinearMap.zero_apply, smul_zero]
+          rw [idSer_apply_ne (by omega), zero_apply, smul_zero]
         · intro h
           exact absurd (Finset.mem_filter.2 ⟨Finset.mem_univ _, Finset.univ_nonempty_iff.2
             ⟨⟨0, hk⟩⟩⟩) h
