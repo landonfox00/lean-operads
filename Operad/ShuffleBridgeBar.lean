@@ -620,8 +620,8 @@ theorem shuffleBar_isKoszul_of_isKoszul (hK : G.IsKoszul) : ShuffleBar.IsKoszul 
   refine ⟨barMap K _ u, map_C_le K n (n - 1) (s + 1) ⟨u, hu, rfl⟩, ?_⟩
   rw [← barMap_d, ← map_sub]
   refine barMap_mem_J G hsrc hR hvu (Submodule.sub_mem _ ?_ ?_)
-  · exact Finsupp.supported_mono (fun X hX => hX.1) hv
-  · exact Finsupp.supported_mono (fun X hX => hX.1) (d_mem_C hu)
+  · exact Finsupp.supported_mono (fun X hX => by exact hX.1) hv
+  · exact Finsupp.supported_mono (fun X hX => by exact hX.1) (d_mem_C hu)
 
 end Ideals
 
@@ -782,7 +782,7 @@ theorem exact_range (hK : ShuffleBar.IsKoszul K R) {n w s : ℕ} (hsw : s < w)
     have hdx : ShuffleBar.d K (barMap K _ v) ∈ ShuffleBar.J K R := by
       rw [← barMap_d]
       exact barMap_mem_J G hsrc hR hdv
-        (Finsupp.supported_mono (fun X hX => hX.1) (d_mem_C hv))
+        (Finsupp.supported_mono (fun X hX => by exact hX.1) (d_mem_C hv))
     obtain ⟨y, hy, hxy⟩ := hK n (s' + 1) (by omega) _ hx hdx
     obtain ⟨u, hu, rfl⟩ := C_le_map (F := F) K n (s' + 1 + 1) hy
     refine ⟨u, by rwa [show w = n - 1 by omega], mem_ideal_of_barMap G hsrc hR ?_⟩

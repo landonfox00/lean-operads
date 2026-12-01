@@ -111,7 +111,7 @@ theorem schreyer {β : Type*} [LinearOrder β] (key : X → β) (Q : Submodule K
         simp at this
       simpa [S, hempty] using hv
     -- the largest key below `b`
-    have hFne : (F.image key).Nonempty := (Finset.nonempty_iff_ne_empty.2 hFe).image key
+    have hFne : (F.image key).Nonempty := (Finset.ne_empty_iff_nonempty.1 hFe).image key
     set κ := (F.image key).max' hFne with hκ
     obtain ⟨x₀, hx₀F, hx₀κ⟩ : ∃ x ∈ F, key x = κ :=
       Finset.mem_image.1 ((F.image key).max'_mem hFne)
@@ -1043,10 +1043,12 @@ theorem killsSyz_iff_exists_ext {n : ℕ} : KillsSyz D n ↔
         have := congrArg₂ (· + ·) hx hy
         simp only [← map_add] at this
         convert this using 1
+        rfl
       | smul a x hx' hx =>
         have := congrArg (a • ·) hx
         simp only [← map_smul] at this
         convert this using 1
+        rfl
     have h0 : c ⟨((0 : Mono E n → K), w).1, fst_mem_of_mem_syzSpan D hw⟩ = 0 := map_zero c
     rw [key _ hw] at h0
     exact (Submodule.Quotient.mk_eq_zero _).1 h0
