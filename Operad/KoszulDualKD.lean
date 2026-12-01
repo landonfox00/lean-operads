@@ -36,6 +36,8 @@ namespace ShuffleBarSym
 
 open LTree ShuffleBar
 
+attribute [local implicit_reducible] GrSpecies.Shift BarCoop
+
 variable {K : Type u} [Field K] {E : (A : Type) → [Fintype A] → [DecidableEq A] → Type u}
   [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (E A)]
   [∀ (A : Type) [Fintype A] [DecidableEq A], Module K (E A)] [GrSpecies K E]

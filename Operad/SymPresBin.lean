@@ -700,6 +700,8 @@ section Models
 
 open Function Operad.Sym GerBV STree
 
+attribute [local implicit_reducible] SymGr
+
 namespace SymPresB
 
 /-! ### Evaluating operations of the endomorphism operad -/

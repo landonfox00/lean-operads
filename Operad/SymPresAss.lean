@@ -72,7 +72,7 @@ noncomputable def φ : GrOperadHom K (FreeGrL K (Reg2 K)) (SymGr (EndOp K (V K))
 
 /-- **The relators of `Ass`**: the operations of arity three vanishing in the free associative
 algebra, and none in the other arities. -/
-def rel : ∀ n : ℕ, Set (FreeGrL K (Reg2 K) (Fin n)) := kerRel (φ K)
+noncomputable def rel : ∀ n : ℕ, Set (FreeGrL K (Reg2 K) (Fin n)) := kerRel (φ K)
 
 variable {K}
 
@@ -132,7 +132,10 @@ theorem Rsh_eq : ShuffleBarSym.Rsh (c K) (hc K) (rel K) = AssBin.rel K := by
       simp [ext3, ha3]
     simp only [lev_eq, hX] at h0
     have h0' : (∑ σ : LTree.Mono (AssShGen 2) 3, v σ • Finsupp.single
-        (FreeMonoid.ofList (AssBin.ev σ.1)) (1 : K) : FreeMonoid ℕ →₀ K) = 0 := h0
+        (FreeMonoid.ofList (AssBin.ev σ.1)) (1 : K) : FreeMonoid ℕ →₀ K) = 0 := by
+      have h := congrArg MonoidAlgebra.coeff h0
+      rw [MonoidAlgebra.coeff_sum] at h
+      exact h
     have h1 := congrArg (Finsupp.lmapDomain K K FreeMonoid.toList) h0'
     rw [map_zero, map_sum] at h1
     rw [← h1]
