@@ -80,7 +80,8 @@ lemma map_mk_ownGen {S' : Type} [Fintype S'] [DecidableEq S'] (e : S ≃ S') {A 
     map e (mk R (ownGen L m f y))
       = mk R (ownGen L m (f ∘ e.symm) fun a => SymSpecies.map (R := R) (fibMap e f a) (y a)) := by
   rw [map_mk]
-  refine (mk_inner (GrCompGen.relabel (ownGen L m f y) e) (fibMap e f)).symm.trans ?_
+  refine (mk_inner ⟨A, Fib f, L, m, y, (Equiv.sigmaFiberEquiv f).trans e⟩
+    (fibMap e f)).symm.trans ?_
   congr 2
   ext ⟨a, s, hs⟩
   subst hs

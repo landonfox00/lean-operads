@@ -32,6 +32,8 @@ universe u
 
 namespace Operad
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace ExtBV
 
 open ExteriorAlgebra
@@ -637,6 +639,7 @@ lemma F_leadZ (x : Ix n) : ∃ c : K, c * c = 1 ∧
       rwa [flatMap_mvs] at hy), F_blocks _ hB, ← vprod_append, ← List.map_append, ← js, vprod,
     List.map_map, ← smul_smul]
   convert congrArg (s • ·) e' using 4
+  · rfl
   congr 1
   exact Subsingleton.elim _ _
 
