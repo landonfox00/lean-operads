@@ -37,6 +37,8 @@ namespace Operad
 open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
+attribute [local implicit_reducible] GrGen
+
 /-! ## Composing after an operation with one input -/
 
 namespace GrOperad
@@ -332,7 +334,7 @@ lemma nH_map (e : A ≃ B) (x : FreeGr R (grGenPar R (BarGen I)) A) :
   have h := Lin.induction₁ (S := Reg (TreeOfArity (BarT I)))
     (nH I B ∘ₗ GrOperad.map (R := R) (P := FreeGr R (grGenPar R (BarGen I))) e)
     (GrOperad.map (R := R) (P := FreeGr R (mpar (I := I))) e ∘ₗ nH I A) (fun s => ?_) x
-  · simpa using h
+  · exact h
   show nH I B (GrOperad.map (R := R) e (𝔟 s)) = GrOperad.map (R := R) e (nH I A (𝔟 s))
   rw [SgnLin.map_bas, nH_bas, nH_bas, SgnLin.map_bas, relabelR_map]
 
@@ -341,7 +343,7 @@ lemma mR_map (r : ∀ k, MT I k → MT I k) (e : A ≃ B) (x : FreeGr R (grGenPa
   have h := Lin.induction₁ (S := Reg (TreeOfArity (BarT I)))
     (mR I r B ∘ₗ GrOperad.map (R := R) (P := FreeGr R (grGenPar R (BarGen I))) e)
     (GrOperad.map (R := R) (P := FreeGr R (mpar (I := I))) e ∘ₗ mR I r A) (fun s => ?_) x
-  · simpa using h
+  · exact h
   show mR I r B (GrOperad.map (R := R) e (𝔟 s)) = GrOperad.map (R := R) e (mR I r A (𝔟 s))
   rw [SgnLin.map_bas]
   by_cases hs : (treeOf s).isLeaf = true
@@ -354,7 +356,7 @@ lemma nH_par (b : Bool) (x : FreeGr R (grGenPar R (BarGen I)) A) :
   have h := Lin.induction₁ (S := Reg (TreeOfArity (BarT I)))
     (nH I A ∘ₗ GrOperad.par (R := R) (P := FreeGr R (grGenPar R (BarGen I))) (A := A) b)
     (GrOperad.par (R := R) (P := FreeGr R (mpar (I := I))) (A := A) b ∘ₗ nH I A) (fun s => ?_) x
-  · simpa using h
+  · exact h
   show nH I A (GrOperad.par (R := R) b (𝔟 s)) = GrOperad.par (R := R) b (nH I A (𝔟 s))
   rw [par_bas_eq, nH_bas, par_bas_eq, tot_treeSgn, tot_treeSgn, tpar_relabelR]
   split_ifs
@@ -369,7 +371,7 @@ lemma mR_par {r : ∀ k, MT I k → MT I k} (hr : ∀ k u, mpar k (r k u) = !mpa
     (mR I r A ∘ₗ GrOperad.par (R := R) (P := FreeGr R (grGenPar R (BarGen I))) (A := A) (!b))
     (GrOperad.par (R := R) (P := FreeGr R (mpar (I := I))) (A := A) b ∘ₗ mR I r A)
     (fun s => ?_) x
-  · simpa using h
+  · exact h
   show mR I r A (GrOperad.par (R := R) (!b) (𝔟 s)) = GrOperad.par (R := R) b (mR I r A (𝔟 s))
   rw [par_bas_eq, tot_treeSgn]
   by_cases hs : (treeOf s).isLeaf = true
@@ -1461,10 +1463,8 @@ lemma killsUnit_vdL : KillsUnit R (BarCoop I) P (vdL I ρ) := by
     show vdLL I ρ A (GrOperad.map (R := R) e (GrOperad.one (R := R))) = 0
     rw [vdLL_map, vdLL_one, map_zero]
   · intro x y _ _ hx hy
-    beta_reduce at hx hy ⊢
     rw [map_add, hx, hy, add_zero]
   · intro a x _ hx
-    beta_reduce at hx ⊢
     rw [map_smul, hx, smul_zero]
 
 lemma appHom_vdL : GrOperad.Inv.appHom (ConvOp.preHom (P := P) (projB I)) (vdL I ρ) = vF I ρ :=

@@ -105,7 +105,7 @@ theorem exists_transfer [Algebra ℚ R] (hI0 : ∀ x ∈ I.sub (Fin 0), x = 0)
   have hpar : GrOperad.Inv.IsPar true (vdLAfter ρ g) := by
     intro A _ _
     show GrOperad.par (R := R) true ((ConvOp.preHom (P := P) g).app A ((vdL I ρ).1 A)) = _
-    rw [← (ConvOp.preHom (P := P) g).app_par]
+    refine ((ConvOp.preHom (P := P) g).app_par true _).symm.trans ?_
     exact congrArg ((ConvOp.preHom (P := P) g).app A) (isPar_vdL ρ A)
   have hk : KillsUnit R C P (vdLAfter ρ g) := by
     intro A _ _ x hx
@@ -117,14 +117,13 @@ theorem exists_transfer [Algebra ℚ R] (hI0 : ∀ x ∈ I.sub (Fin 0), x = 0)
       rw [g.app_map, hg1]
       exact (vdLL_map ρ e (GrOperad.one (R := R))).trans (by rw [vdLL_one, map_zero])
     · intro x y _ _ hx hy
-      beta_reduce at hx hy ⊢
       rw [map_add, map_add, hx, hy, add_zero]
     · intro a x _ hx
-      beta_reduce at hx ⊢
       rw [map_smul, map_smul, hx, smul_zero]
   refine ⟨TwistingDG.ofApply (vdLAfter ρ g) hpar hk fun A _ _ x => ?_, g, hg, hgd,
     fun A _ _ x => vdLAfter_apply ρ g x, fun A _ _ x => lcomp_vdLL ρ (g.app A x)⟩
-  rw [vdLAfter_apply, vdLAfter_apply, hgd, vdLAfter, ← GrOperad.Inv.appHom_star,
+  rw [vdLAfter_apply, vdLAfter_apply, hgd, vdLAfter,
+    ← GrOperad.Inv.appHom_star (ConvOp.preHom (P := P) g) (vdL I ρ) (vdL I ρ),
     GrOperad.Inv.appHom_apply, ConvOp.preHom_app, LinearMap.comp_apply]
   exact vdL_mc ρ hI hI0 (g.app A x)
 
