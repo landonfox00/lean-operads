@@ -47,6 +47,8 @@ namespace Operad
 open Operad.Sym GerBV FreeGrL FreeGr
 open scoped TensorProduct
 
+attribute [local implicit_reducible] BarCoop
+
 namespace ConvOp
 
 variable {R : Type u} [CommRing R] {C : (A : Type) → [Fintype A] → [DecidableEq A] → Type*}

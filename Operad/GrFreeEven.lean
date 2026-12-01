@@ -38,8 +38,9 @@ variable (Q : (A : Type) → [Fintype A] → [DecidableEq A] → Type w)
   [∀ (A : Type) [Fintype A] [DecidableEq A], Module R (Q A)]
 
 /-- **A symmetric operad as a graded operad**, every operation being even. -/
-@[implicit_reducible]
 def SymGr (A : Type) [Fintype A] [DecidableEq A] : Type w := Q A
+
+attribute [local implicit_reducible] SymGr
 
 instance (A : Type) [Fintype A] [DecidableEq A] : AddCommGroup (SymGr Q A) :=
   inferInstanceAs (AddCommGroup (Q A))
@@ -94,6 +95,8 @@ instance SymGr.instGrOperad : GrOperad R (SymGr Q) where
     GrOperad.par (R := R) b x = SymGr.par (R := R) Q b x := rfl
 
 end SymGr
+
+attribute [local implicit_reducible] SymGr
 
 section Transfer
 

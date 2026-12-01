@@ -34,6 +34,8 @@ namespace Operad
 open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
+attribute [local implicit_reducible] BarCoop
+
 /-! ## Morphisms sending the generators to `ε`-multiples -/
 
 namespace FreeGr

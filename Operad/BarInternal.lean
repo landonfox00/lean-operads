@@ -25,7 +25,7 @@ namespace Operad
 open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
-attribute [local implicit_reducible] GrGen
+attribute [local implicit_reducible] GrGen BarCoop
 
 /-! ## The vertex derivation as a derivation -/
 

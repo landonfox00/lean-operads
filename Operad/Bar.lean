@@ -734,7 +734,6 @@ local notation "𝒥" => GrOperadIdeal.span R (grLinRel R (BarGen I))
 
 /-- **The bar construction** of a graded operad relative to an ideal: the cut cooperad on the
 suspension of the ideal, with the bar differential. -/
-@[implicit_reducible]
 def BarCoop (A : Type) [Fintype A] [DecidableEq A] : Type (max u v) := FreeGrL R (BarGen I) A
 
 noncomputable instance (A : Type) [Fintype A] [DecidableEq A] : AddCommGroup (BarCoop I A) :=
