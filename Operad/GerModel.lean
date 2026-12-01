@@ -156,7 +156,7 @@ noncomputable abbrev alg : GrAlgebra K (Ew K) (GerOp K) := ExtBV.gerAlg K (Gw K)
 
 variable {K}
 
-lemma isHom_gv {A : Type} [Fintype A] [DecidableEq A] (f : A → ℕ) :
+lemma isHom_gv {A : Type} (f : A → ℕ) :
     IsHom (R := K) (fun _ => true) fun a => gv K (f a) :=
   fun _ => (ExtBV.isP_iff true _).2 (ExtBV.ι_mem _)
 

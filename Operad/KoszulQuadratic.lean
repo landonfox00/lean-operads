@@ -279,7 +279,7 @@ lemma mem_unitSpan_sup (y : FreeGrL R E A) :
 variable (R E r) in
 /-- The relations plus the trees with at least three vertices: for quadratic relators, an ideal
 containing the relators. -/
-noncomputable def quadIdeal [CharZero R] (hq : IsQuadratic R E r) :
+noncomputable def quadIdeal (hq : IsQuadratic R E r) :
     GrOperadIdeal R (FreeGrL R E) where
   sub A _ _ := relSp R E r A ⊔ vxGe R E 3 A
   par_mem := by

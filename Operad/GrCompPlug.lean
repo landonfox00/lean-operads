@@ -715,7 +715,7 @@ lemma plug_smul_family (L : LinOrd A) (m : P A) (f : S → A) (yy : ∀ a, C (Fi
   exact LinearMap.congr_fun h Z
 
 omit [Fintype A] in
-lemma plugY_update_left {A' : Type} [Fintype A'] [DecidableEq A'] (L : LinOrd A) (f : S → A)
+lemma plugY_update_left {A' : Type} [DecidableEq A'] (L : LinOrd A) (f : S → A)
     (yy : ∀ a, C (Fib f a)) (a₀ : A)
     (f' : Fib f a₀ → A') (yy' : ∀ a', C (Fib f' a')) (q : Bool) (a : A) (ha : a ≠ a₀)
     (w : C (Fib f a)) :
@@ -739,7 +739,7 @@ lemma plugY_update_left {A' : Type} [Fintype A'] [DecidableEq A'] (L : LinOrd A)
     rfl
 
 omit [Fintype A] in
-lemma plugY_update_self {A' : Type} [Fintype A'] [DecidableEq A'] (L : LinOrd A) (f : S → A)
+lemma plugY_update_self {A' : Type} [DecidableEq A'] (L : LinOrd A) (f : S → A)
     (yy : ∀ a, C (Fib f a)) (a₀ : A)
     (f' : Fib f a₀ → A') (yy' : ∀ a', C (Fib f' a')) (q : Bool) (w : C (Fib f a₀)) :
     plugY (R := R) L f (update yy a₀ w) a₀ f' yy' q = plugY (R := R) L f yy a₀ f' yy' q := by
@@ -846,7 +846,7 @@ lemma plugOwner_compEquiv {A' : Type} (σ : A₂ ≃ A) (f : S → A) (a₂ : A�
     rfl
 
 omit [Fintype A] [Fintype A₂] in
-lemma map_compEquiv_linOrd {A' : Type} [DecidableEq A'] (σ : A₂ ≃ A) (L : LinOrd A) (a₂ : A₂)
+lemma map_compEquiv_linOrd {A' : Type} (σ : A₂ ≃ A) (L : LinOrd A) (a₂ : A₂)
     (L' : LinOrd A') :
     LinOrd.map (compEquiv σ (Equiv.refl A') a₂).symm (LinOrd.comp (σ a₂) L L')
       = LinOrd.comp a₂ (LinOrd.map σ.symm L) L' := by

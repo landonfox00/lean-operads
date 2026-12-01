@@ -117,7 +117,7 @@ lemma exists_sort {A D : Type} [Fintype A] [LinearOrder D] (key : A → D)
   exact (s.orderIsoOfFin hs).strictMono hkl
 
 /-- **Every bijection onto an ordered set is a shuffle once the inputs are numbered suitably.** -/
-lemma exists_shuffle {A B D : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+lemma exists_shuffle {A B D : Type} [Fintype A] [DecidableEq A] [Fintype B]
     [LinearOrder D] (i : A) (h : Without A i ⊕ B ≃ D) :
     ∃ (α : A ≃ Fin (Fintype.card A)) (β : B ≃ Fin (Fintype.card B)),
       IsShuffle (α i) ((compEquiv α β i).symm.trans h) := by

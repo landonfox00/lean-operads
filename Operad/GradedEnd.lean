@@ -391,7 +391,7 @@ lemma bsg_congr (L : LinOrd A) (i : A) (q : Bool) {c c' : A → Bool} (h : ∀ a
   · rfl
 
 omit [SuperMod R V] [DecidableEq A] in
-lemma bsg_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (L : LinOrd A) (i : A)
+lemma bsg_map {A' : Type} [Fintype A'] (e : A ≃ A') (L : LinOrd A) (i : A)
     (q : Bool) (c : A' → Bool) :
     bsg R (LinOrd.map e L) (e i) q c = bsg R L i q fun a => c (e a) := by
   classical
@@ -524,7 +524,7 @@ lemma rsg_trans (L L' L'' : LinOrd A) (c : A → Bool) :
 
 omit [SuperMod R V] [DecidableEq A] in
 /-- **Relabelling the orders relabels the parities.** -/
-lemma rsg_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (L L' : LinOrd A)
+lemma rsg_map {A' : Type} [Fintype A'] (e : A ≃ A') (L L' : LinOrd A)
     (c : A' → Bool) :
     rsg R (LinOrd.map e L) (LinOrd.map e L') c = rsg R L L' fun a => c (e a) := by
   classical

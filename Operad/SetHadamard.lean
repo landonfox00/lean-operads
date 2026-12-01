@@ -417,7 +417,7 @@ noncomputable def equivRank : LinOrd A ≃ (A ≃ Fin (Fintype.card A)) where
   left_inv x := LinOrd.ext fun a b => (x.lt_iff_rank_lt a b).symm
   right_inv e := Equiv.ext fun a => Fin.ext (rank_ofRank e a)
 
-instance [DecidableEq A] : Finite (LinOrd A) := Finite.of_equiv _ equivRank.symm
+instance : Finite (LinOrd A) := Finite.of_equiv _ equivRank.symm
 
 /-- **There are `n!` linear orders on `n` inputs.** -/
 theorem card [DecidableEq A] : Nat.card (LinOrd A) = (Fintype.card A).factorial := by

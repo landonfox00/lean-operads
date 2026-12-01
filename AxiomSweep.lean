@@ -11,9 +11,9 @@ open Lean Elab Command
 run_cmd do
   let env ← getEnv
   let std : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
-  let mut n := 0
+  let mut n : Nat := 0
   let mut bad : Array (Name × Array Name) := #[]
-  for (nm, _) in env.constants.map₁.toList do
+  for (nm, _) in env.constants.toList do
     let some idx := env.getModuleIdxFor? nm | continue
     unless (`Operad).isPrefixOf env.header.moduleNames[idx.toNat]! do continue
     n := n + 1

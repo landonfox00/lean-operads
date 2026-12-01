@@ -45,7 +45,7 @@ lemma val_mem_Tsp {s : Finset ℕ} {q : (GrOperadIdeal.span K r).Quot ↥s} {b :
 variable (hw : ∀ a, SuperMod.pr (R := K) true (w a) = w a)
 include hw
 
-lemma isHom_w {A : Type} [Fintype A] [DecidableEq A] (f : A → ℕ) :
+lemma isHom_w {A : Type} (f : A → ℕ) :
     IsHom (R := K) (fun _ => true) fun a => w (f a) :=
   fun a => hw (f a)
 

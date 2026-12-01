@@ -273,7 +273,7 @@ lemma nonempty_of_basic {x : HyperComOp R A} (hx : x ∈ basic R A) : Nonempty A
   rcases hx with ⟨f, -⟩ | ⟨f, -⟩ | ⟨f, -⟩ | ⟨f, -⟩
   exacts [⟨f ()⟩, ⟨f 0⟩, ⟨f 0⟩, ⟨f (Sum.inr 0)⟩]
 
-lemma card_comp {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] (j : X) :
+lemma card_comp {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] (j : X) :
     Fintype.card (Without X j ⊕ Y) + 1 = Fintype.card X + Fintype.card Y := by
   rw [Fintype.card_sum, Fintype.card_subtype_compl, Fintype.card_subtype_eq]
   have := Fintype.card_pos_iff.2 ⟨j⟩

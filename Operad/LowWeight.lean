@@ -358,8 +358,7 @@ lemma sum_ofArity_two {M : Type*} [AddCommMonoid M] (F : OfArity E 2 → M) :
 
 section Named
 
--- The instances are needed by `sliceIn` and `sliceOut` in the statements, not by the proofs.
-set_option linter.unusedSectionVars false
+omit [CommRing R] [Fintype E] [DecidableEq E]
 
 variable (x : Chain R E 4) (e p q : E)
 

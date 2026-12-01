@@ -9,7 +9,8 @@ This library is not part of Mathlib, so it is free to make a definite choice and
 
 ## Build
 
-Toolchain `leanprover/lean4:v4.30.0`, pinned in `lean-toolchain`.
+Toolchain `leanprover/lean4:v4.37.0-rc1`, pinned in `lean-toolchain`; Mathlib is pinned to a commit
+of its master branch (2026-11-30) in `lakefile.toml`.
 
 ```bash
 lake exe cache get

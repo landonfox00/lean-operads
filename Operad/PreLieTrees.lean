@@ -333,7 +333,7 @@ lemma biUnion_comp_equiv {A B : Type} [Fintype A] [Fintype B] (e : A ≃ B) (S :
   simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
   exact ⟨fun ⟨a, ha⟩ => ⟨e a, ha⟩, fun ⟨b, hb⟩ => ⟨e.symm b, by rw [e.apply_symm_apply]; exact hb⟩⟩
 
-lemma biUnion_feed {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] (i : A)
+lemma biUnion_feed {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] (i : A)
     (S : Without A i ⊕ B → Finset Λ) :
     (Finset.univ.biUnion (feed i S (Finset.univ.biUnion fun b => S (Sum.inr b))))
       = Finset.univ.biUnion S := by
@@ -787,10 +787,10 @@ lemma RootedTree.injective_data {A : Type} : Function.Injective
   · rw [h.2.1]
   · rw [h.2.2]
 
-instance (A : Type) [Fintype A] [DecidableEq A] : Finite (RootedTree A) :=
+instance (A : Type) [Fintype A] : Finite (RootedTree A) :=
   Finite.of_injective _ RootedTree.injective_data
 
-noncomputable instance (A : Type) [Fintype A] [DecidableEq A] : Fintype (RTree A) :=
+noncomputable instance (A : Type) [Fintype A] : Fintype (RTree A) :=
   Fintype.ofFinite _
 
 namespace PreLie

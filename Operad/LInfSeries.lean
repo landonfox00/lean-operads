@@ -90,7 +90,7 @@ lemma ev_smul (F : Ser R V W) (c : α → R) (v : α → V) (S : Finset α) :
 
 /-- **Sums on each input expand into the sum over the choices**, the labels outside `S` taking
 a fixed value. -/
-lemma ev_sum [DecidableEq α] [Fintype α] {ι : Type*} [DecidableEq ι] (F : Ser R V W)
+lemma ev_sum [DecidableEq α] [Fintype α] {ι : Type*} (F : Ser R V W)
     (S : Finset α) (A : α → Finset ι) (i₀ : ι) (g : α → ι → V) :
     ev F (fun m => ∑ i ∈ A m, g m i) S
       = ∑ ρ ∈ Fintype.piFinset (fun m => if m ∈ S then A m else {i₀}),

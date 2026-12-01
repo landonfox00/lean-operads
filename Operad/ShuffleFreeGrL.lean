@@ -1214,8 +1214,7 @@ theorem par_shuffleBasis (A : Type) [Fintype A] [LinearOrder A]
 
 /-- **The dimension of the free graded operad** is the number of shuffle trees, when there are
 finitely many. -/
-theorem finrank_eq_card [Nontrivial R] (A : Type) [Fintype A] [LinearOrder A]
-    [Finite (SMono B (Finset.range (Fintype.card A)))] :
+theorem finrank_eq_card [Nontrivial R] (A : Type) [Fintype A] [LinearOrder A] :
     Module.finrank R (FreeGrL R W A) = Nat.card (SMono B (Finset.range (Fintype.card A))) :=
   Module.finrank_eq_nat_card_basis (shuffleBasis b hb A)
 

@@ -281,7 +281,7 @@ theorem map_twoOp {x : P (Fin p)} {y : P (Fin q)}
     rw [twoOp, dite_eq_right h, map_zero, twoOp, dite_eq_right h']
 
 omit [SymOperad R P] in
-lemma card_image_inr {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
+lemma card_image_inr {X Y : Type} [DecidableEq X] [Fintype Y]
     {i : X} (E : Without X i ⊕ Y ≃ Fin n) :
     (Finset.univ.image fun b => E (Sum.inr b)).card = Fintype.card Y := by
   rw [Finset.card_image_of_injective _ (fun a b h => Sum.inr_injective (E.injective h)),

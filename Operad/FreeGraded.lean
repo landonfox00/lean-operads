@@ -419,7 +419,7 @@ lemma sgn_seq (i : A) (j : B) (x : SgnData A) (y : SgnData B) (z : SgnData D) :
 
 omit [DecidableEq B] in
 /-- **The sign cocycle, in parallel**: the two orders differ by the exchange of `y` and `z`. -/
-lemma sgn_par [DecidableEq D] {i k : A} (hik : i ≠ k) (x : SgnData A) (y : SgnData B)
+lemma sgn_par {i k : A} (hik : i ≠ k) (x : SgnData A) (y : SgnData B)
     (z : SgnData D) :
     xor (sgn i x y) (sgn (Sum.inl ⟨k, Ne.symm hik⟩) (comp i x y) z)
       = xor (y.tot && z.tot) (xor (sgn k x z) (sgn (Sum.inl ⟨i, hik⟩) (comp k x z) y)) := by

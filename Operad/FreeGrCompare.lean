@@ -117,7 +117,7 @@ lemma vxGe_eq (p : ℕ) : vxGe R X p A = vx R X p A ⊔ vxGe R X (p + 1) A := by
     exact le_sup_left
   · exact le_sup_of_le_right (le_iSup (fun k : {k : ℕ // p + 1 ≤ k} => vx R X k.1 A) ⟨k.1, h⟩)
 
-lemma vxGe_zero [Algebra ℚ R] : vxGe R X 0 A = ⊤ := by
+lemma vxGe_zero : vxGe R X 0 A = ⊤ := by
   refine eq_top_iff.2 ((iSup_eig_eq_top (a := GrSpEnd.id R X) (fun A _ _ v =>
     Submodule.mem_iSup_of_mem 1 (by
       rw [Module.End.mem_eigenspace_iff, Nat.cast_one, one_smul]

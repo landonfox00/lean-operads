@@ -346,7 +346,7 @@ omit [GrOperad R P'] in
 /-- Composing the convolution with a linear map. -/
 lemma postL_bilC {P'' : (A : Type) → [Fintype A] → [DecidableEq A] → Type*}
     [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (P'' A)]
-    [∀ (A : Type) [Fintype A] [DecidableEq A], Module R (P'' A)] [GrOperad R P''] (i : A)
+    [∀ (A : Type) [Fintype A] [DecidableEq A], Module R (P'' A)] (i : A)
     (N : P' (Without A i ⊕ B) →ₗ[R] P'' (Without A i ⊕ B))
     (β : P A →ₗ[R] P B →ₗ[R] P' (Without A i ⊕ B)) (f : ConvOp R C P A)
     (g : ConvOp R C P B) : postL N (bilC i β f g) = bilC i (β.compr₂ N) f g := by
@@ -358,7 +358,7 @@ lemma postL_bilC {P'' : (A : Type) → [Fintype A] → [DecidableEq A] → Type*
 composes the two linear maps with them. -/
 theorem bilC_compl₁₂ {P'' : (A : Type) → [Fintype A] → [DecidableEq A] → Type*}
     [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (P'' A)]
-    [∀ (A : Type) [Fintype A] [DecidableEq A], Module R (P'' A)] [GrOperad R P'']
+    [∀ (A : Type) [Fintype A] [DecidableEq A], Module R (P'' A)]
     (L₁ L₂ : GrSpeciesHom R P P') (i : A)
     (β : P' A →ₗ[R] P' B →ₗ[R] P'' (Without A i ⊕ B)) (f : ConvOp R C P A)
     (g : ConvOp R C P B) :

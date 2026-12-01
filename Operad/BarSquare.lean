@@ -85,7 +85,7 @@ noncomputable def posEquiv (n a l m : ℕ) (h : a < n ∧ m + 1 = n + l) :
     rw [Fintype.card_sum, Reg.card_without, Fintype.card_fin, Fintype.card_fin]
     omega))
 
-lemma map_toRank {X : Type} [Fintype X] [DecidableEq X] (L : LinOrd X) {m : ℕ}
+lemma map_toRank {X : Type} [Fintype X] (L : LinOrd X) {m : ℕ}
     (h : Fintype.card X = m) : LinOrd.map (L.toRank.trans (finCongr h)) L = LinOrd.std m := by
   ext a b
   simp only [LinOrd.map_lt, LinOrd.std_lt, Fin.lt_def]

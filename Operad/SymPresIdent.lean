@@ -179,7 +179,7 @@ noncomputable def op2 (φ : GrOperadHom K (FreeGrL K E) (SymGr (EndOp K V))) (g 
     EndOp K V (Fin 2) :=
   φ.app (Fin 2) ((FreeGrL.ι K E).app (Fin 2) (c 2 (.op g)))
 
-lemma μ_eq [Fintype G] [DecidableEq G] (φ : GrOperadHom K (FreeGrL K E) (SymGr (EndOp K V)))
+lemma μ_eq (φ : GrOperadHom K (FreeGrL K E) (SymGr (EndOp K V)))
     (g : G) (x y : V) : SymPresB.μ c φ g x y = op2 c φ g ![x, y] := rfl
 
 /-- **Reversing the inputs of a basis vector reverses those of its operation.** -/
@@ -283,7 +283,7 @@ noncomputable def modelB (m : V →ₗ[K] V →ₗ[K] V) :
   FreeGrL.homEquiv.symm (modelBHom ρ m)
 
 /-- **The operation of a generator in the model**, on two inputs. -/
-lemma μ_modelB {G : Type} [Fintype G] [DecidableEq G]
+lemma μ_modelB {G : Type}
     (c : ∀ k, Module.Basis (BinGen G k) K (BinSp K K ρ (Fin k))) (m : V →ₗ[K] V →ₗ[K] V)
     (g : G) (x y : V) :
     μ c (modelB ρ m) g x y = (c 2 (BinGen.op g)).1 (Equiv.refl _) • m x y

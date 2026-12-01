@@ -67,7 +67,7 @@ lemma coefReg_of_weight_ne {A : Type} [Fintype A] [DecidableEq A]
   rw [coefReg, coefT_of_weight_ne hx, map_zero]
 
 /-- The ranking of a relabelled order. -/
-lemma toRank_map {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+lemma toRank_map {A B : Type} [Fintype A] [Fintype B]
     (σ' : A ≃ B) (L : LinOrd A) :
     (LinOrd.map σ' L).toRank = σ'.symm.trans (L.toRank.trans (finCongr (Fintype.card_congr σ'))) :=
   Equiv.ext fun b => Fin.ext (by

@@ -124,6 +124,7 @@ namespace Sym.LinOrd
 
 variable {A A' : Type} [Fintype A] [DecidableEq A] [Fintype A'] [DecidableEq A']
 
+omit [DecidableEq A] [DecidableEq A'] in
 /-- **Two linear orders on sets of the same size are isomorphic.** -/
 lemma exists_map_eq (x : LinOrd A) (y : LinOrd A') (h : Fintype.card A = Fintype.card A') :
     ∃ α : A ≃ A', LinOrd.map α x = y := by

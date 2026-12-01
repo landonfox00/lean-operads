@@ -49,7 +49,7 @@ lemma map_posEquivF {n l m : ℕ} (q : Fin n) (h : m + 1 = n + l) :
   map_toRank _ _
 
 /-- **Order isomorphisms onto a standard order are unique.** -/
-lemma equiv_eq_of_map {X : Type} [Fintype X] [DecidableEq X] {m : ℕ} (L : LinOrd X)
+lemma equiv_eq_of_map {X : Type} [Fintype X] {m : ℕ} (L : LinOrd X)
     {e₁ e₂ : X ≃ Fin m} (h₁ : LinOrd.map e₁ L = LinOrd.std m)
     (h₂ : LinOrd.map e₂ L = LinOrd.std m) : e₁ = e₂ := by
   have key : ∀ e : X ≃ Fin m, LinOrd.map e L = LinOrd.std m → ∀ x, (e x : ℕ) = L.rank x := by

@@ -228,11 +228,11 @@ theorem d_relabelBar (π : E ≃ F) (v : BarTree E →₀ K) :
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [map_smul, relabelBar_single, mergeK_mapDec, sgn, sgn, cutKeys_mapDec]
 
-lemma adm_mapDec [Fintype E] [DecidableEq E] [Fintype F] [DecidableEq F] (π : E ≃ F)
+lemma adm_mapDec (π : E ≃ F)
     {n s : ℕ} {x : BarTree E} (hx : Adm n s x) : Adm n s (x.mapDec (relDec π)) :=
   ⟨valid_mapDec π hx.1, by rw [labels_mapDec]; exact hx.2.1, by rw [cutKeys_mapDec]; exact hx.2.2⟩
 
-lemma relabelBar_mem_C [Fintype E] [DecidableEq E] [Fintype F] [DecidableEq F] (π : E ≃ F)
+lemma relabelBar_mem_C [DecidableEq F] (π : E ≃ F)
     {n s : ℕ} {v : BarTree E →₀ K} (hv : v ∈ C K n s) : relabelBar K π v ∈ C K n s := by
   rw [C, Finsupp.mem_supported] at hv ⊢
   intro y hy

@@ -500,8 +500,7 @@ theorem shuffleBasis_apply (A : Type) [Fintype A] [LinearOrder A]
 include b in
 /-- **The dimension of the free operad on a linear species** is the number of shuffle
 monomials on the basis, when there are finitely many. -/
-theorem finrank_eq_card [Nontrivial R] (A : Type) [Fintype A] [LinearOrder A]
-    [Finite (SMono B (Finset.range (Fintype.card A)))] :
+theorem finrank_eq_card [Nontrivial R] (A : Type) [Fintype A] [LinearOrder A] :
     Module.finrank R (FreeL R V A) = Nat.card (SMono B (Finset.range (Fintype.card A))) :=
   Module.finrank_eq_nat_card_basis (shuffleBasis b A)
 
