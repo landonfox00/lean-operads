@@ -76,15 +76,16 @@ noncomputable def lmap (f : M →ₗ[R] N) : PolynomialModule R M →ₗ[R[X]] P
 /-- **The convolution of a bilinear map**: `(x ħᵖ, y ħ^q) ↦ β x y ħ^(p + q)`. -/
 noncomputable def conv (β : M →ₗ[R] N →ₗ[R] L) :
     PolynomialModule R M →ₗ[R] PolynomialModule R N →ₗ[R] PolynomialModule R L :=
-  Finsupp.lsum R fun p : ℕ =>
+  (Finsupp.lsum R fun p : ℕ =>
     (Finsupp.lsum R (M := N) (N := PolynomialModule R L) (α := ℕ)).toLinearMap ∘ₗ
-      LinearMap.pi fun q : ℕ => β.compr₂ (lsingle R (p + q))
+      LinearMap.pi fun q : ℕ => β.compr₂ (lsingle R (p + q))).compl₁₂
+    (coeffLinearEquiv R R).toLinearMap (coeffLinearEquiv R R).toLinearMap
 
 @[simp] lemma conv_single (β : M →ₗ[R] N →ₗ[R] L) (p q : ℕ) (m : M) (n : N) :
     conv β (single R p m) (single R q n) = single R (p + q) (β m n) := by
   unfold conv
-  rw [show single R p m = Finsupp.single p m from rfl,
-    show single R q n = Finsupp.single q n from rfl]
+  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, coeffLinearEquiv_apply,
+    coeff_single]
   erw [Finsupp.lsum_single (S := R)]
   exact Finsupp.lsum_single (S := R) _ q n
 
@@ -142,7 +143,7 @@ variable (R : Type u) [CommRing R]
 
 /-- **Polynomials with coefficients in `P`**: `PolyOp R P A` is the module of polynomials
 `∑ xₚ ħᵖ` with `xₚ` in `P A`, a module over `R[X]`. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def PolyOp : (A : Type) → [Fintype A] → [DecidableEq A] → Type v :=
   fun A _ _ => PolynomialModule R (P A)
 
@@ -286,7 +287,7 @@ variable {R : Type u} [CommRing R]
 
 /-- **The coefficient of `ħᵖ`.** -/
 def coeff {A : Type} [Fintype A] [DecidableEq A] (f : PolyOp R P A) (p : ℕ) : P A :=
-  (show ℕ →₀ P A from f) p
+  PolynomialModule.coeff (R := R) (M := P A) f p
 
 @[simp] lemma coeff_zero {A : Type} [Fintype A] [DecidableEq A] (p : ℕ) :
     coeff (0 : PolyOp R P A) p = 0 := rfl
@@ -296,7 +297,7 @@ def coeff {A : Type} [Fintype A] [DecidableEq A] (f : PolyOp R P A) (p : ℕ) : 
 
 lemma coeff_single {A : Type} [Fintype A] [DecidableEq A] (p : ℕ) (x : P A) (n : ℕ) :
     coeff (single (R := R) p x) n = if p = n then x else 0 :=
-  PolynomialModule.single_apply R p x n
+  Finsupp.single_apply
 
 lemma coeff_monomial_smul {A : Type} [Fintype A] [DecidableEq A] (k : ℕ) (a : R)
     (f : PolyOp R P A) (n : ℕ) :
@@ -305,12 +306,14 @@ lemma coeff_monomial_smul {A : Type} [Fintype A] [DecidableEq A] (k : ℕ) (a : 
 
 @[ext] lemma ext {A : Type} [Fintype A] [DecidableEq A] {f g : PolyOp R P A}
     (h : ∀ p, coeff f p = coeff g p) : f = g :=
-  Finsupp.ext h
+  PolynomialModule.ext (Finsupp.ext h)
 
 /-- **A polynomial is the sum of its monomials.** -/
 lemma sum_single {A : Type} [Fintype A] [DecidableEq A] (f : PolyOp R P A) :
     ∃ s : Finset ℕ, f = ∑ p ∈ s, single p (coeff f p) :=
-  ⟨(show ℕ →₀ P A from f).support, (Finsupp.sum_single (show ℕ →₀ P A from f)).symm⟩
+  ⟨(PolynomialModule.coeff (R := R) (M := P A) f).support, PolynomialModule.ext (by
+    rw [PolynomialModule.coeff_sum]
+    exact (Finsupp.sum_single (PolynomialModule.coeff (R := R) (M := P A) f)).symm)⟩
 
 variable [SymOperad R P]
 
