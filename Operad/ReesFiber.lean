@@ -52,30 +52,28 @@ lemma eval_conv (c : R) (β : M →ₗ[R] N →ₗ[R] L) (f : PolynomialModule R
 
 /-- The coefficient of `ħⁿ` in a sum of monomials. -/
 lemma sum_single_apply (N : ℕ) (a : ℕ → M) (n : ℕ) :
-    (∑ k ∈ Finset.range N, single R k (a k)) n = if n < N then a n else 0 := by
-  rw [show (∑ k ∈ Finset.range N, single R k (a k)) n =
-    (∑ k ∈ Finset.range N, (Finsupp.single k (a k) : ℕ →₀ M)) n from rfl,
-    Finsupp.finsetSum_apply]
-  simp only [Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_range]
+    (∑ k ∈ Finset.range N, single R k (a k)).coeff n = if n < N then a n else 0 := by
+  rw [coeff_sum, Finsupp.finsetSum_apply]
+  simp only [coeff_single, Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_range]
 
 /-- The coefficients of `X • f`. -/
 lemma X_smul_apply (f : PolynomialModule R M) (n : ℕ) :
-    ((X : R[X]) • f) n = if 1 ≤ n then f (n - 1) else 0 := by
+    ((X : R[X]) • f).coeff n = if 1 ≤ n then f.coeff (n - 1) else 0 := by
   rw [← Polynomial.monomial_one_one_eq_X, monomial_smul_apply, one_smul]
 
 /-- A polynomial vanishes above some degree, and its value at `1` is the sum of its
 coefficients. -/
 lemma exists_bound (f : PolynomialModule R M) :
-    ∃ N : ℕ, (∀ n, N ≤ n → f n = 0) ∧ eval 1 f = ∑ p ∈ Finset.range N, f p := by
-  refine ⟨(show ℕ →₀ M from f).support.sup id + 1, fun n hn => ?_, ?_⟩
+    ∃ N : ℕ, (∀ n, N ≤ n → f.coeff n = 0) ∧ eval 1 f = ∑ p ∈ Finset.range N, f.coeff p := by
+  refine ⟨f.coeff.support.sup id + 1, fun n hn => ?_, ?_⟩
   · by_contra h
-    have h1 : n ≤ (show ℕ →₀ M from f).support.sup id :=
+    have h1 : n ≤ f.coeff.support.sup id :=
       Finset.le_sup (f := id) (Finsupp.mem_support_iff.2 h)
     exact absurd (Nat.lt_of_lt_of_le (Nat.lt_succ_of_le h1) hn) (lt_irrefl _)
-  · have hs : (show ℕ →₀ M from f).support ⊆
-        Finset.range ((show ℕ →₀ M from f).support.sup id + 1) := fun p hp =>
+  · have hs : f.coeff.support ⊆
+        Finset.range (f.coeff.support.sup id + 1) := fun p hp =>
       Finset.mem_range.2 (Nat.lt_succ_of_le (Finset.le_sup (f := id) hp))
-    show (show ℕ →₀ M from f).sum (fun i m => (1 : R) ^ i • m) = _
+    show f.coeff.sum (fun i m => (1 : R) ^ i • m) = _
     rw [Finsupp.sum_of_support_subset _ hs _ (fun i _ => smul_zero _)]
     exact Finset.sum_congr rfl fun i _ => by rw [one_pow, one_smul]
 
@@ -157,7 +155,7 @@ theorem exists_eq_X_sub_one_smul {A : Type} [Fintype A] [DecidableEq A] {f : Pol
       fun p _ hp => hN p (not_lt.1 fun h => hp (Finset.mem_range.2 h))).symm
   set g : PolyOp R P A := ∑ k ∈ Finset.range N, PolynomialModule.single R k (-σ k) with hg
   have hcoeff : ∀ n, PolyOp.coeff g n = -σ n := fun n => by
-    show (∑ k ∈ Finset.range N, PolynomialModule.single R k (-σ k)) n = _
+    show (∑ k ∈ Finset.range N, PolynomialModule.single R k (-σ k)).coeff n = _
     rw [PolynomialModule.sum_single_apply]
     split_ifs with h
     · rfl
@@ -167,14 +165,14 @@ theorem exists_eq_X_sub_one_smul {A : Type} [Fintype A] [DecidableEq A] {f : Pol
     exact (Φ.F n A).neg_mem ((Φ.F n A).sum_mem fun p hp =>
       Φ.mono (Nat.lt_succ_iff.1 (Finset.mem_range.1 hp)) A (hf p))
   · refine PolyOp.ext fun n => ?_
-    show PolyOp.coeff f n = (((X : R[X]) - 1) • (show PolynomialModule R (P A) from g)) n
+    show PolyOp.coeff f n = (((X : R[X]) - 1) • (show PolynomialModule R (P A) from g)).coeff n
     rw [sub_smul, one_smul]
-    show _ = ((X : R[X]) • (show PolynomialModule R (P A) from g)) n - PolyOp.coeff g n
+    show _ = ((X : R[X]) • (show PolynomialModule R (P A) from g)).coeff n - PolyOp.coeff g n
     rw [PolynomialModule.X_smul_apply, hcoeff]
     rcases n with _ | n
-    · rw [if_neg (by norm_num), zero_sub, neg_neg, hσ]
+    · rw [ite_eq_right (by norm_num), zero_sub, neg_neg, hσ]
       simp only [zero_add, Finset.range_one, Finset.sum_singleton]
-    · rw [if_pos (Nat.succ_le_succ (Nat.zero_le n)), Nat.add_sub_cancel]
+    · rw [ite_eq_left (Nat.succ_le_succ (Nat.zero_le n)), Nat.add_sub_cancel]
       show _ = PolyOp.coeff g n - -σ (n + 1)
       rw [hcoeff, hσ]
       simp only
@@ -245,24 +243,25 @@ theorem mem_reesIdeal_X_iff {A : Type} [Fintype A] [DecidableEq A] (f : Φ.Rees 
   · intro h
     obtain ⟨g, rfl⟩ := Φ.mem_reesIdeal.1 h
     refine ⟨?_, fun p => ?_⟩
-    · show ((X : R[X]) • (show PolynomialModule R (P A) from g.1)) 0 = 0
-      rw [PolynomialModule.X_smul_apply, if_neg (by norm_num)]
-    · show ((X : R[X]) • (show PolynomialModule R (P A) from g.1)) (p + 1) ∈ _
-      rw [PolynomialModule.X_smul_apply, if_pos (Nat.succ_le_succ (Nat.zero_le p)),
+    · show ((X : R[X]) • (show PolynomialModule R (P A) from g.1)).coeff 0 = 0
+      rw [PolynomialModule.X_smul_apply, ite_eq_right (by norm_num)]
+    · show ((X : R[X]) • (show PolynomialModule R (P A) from g.1)).coeff (p + 1) ∈ _
+      rw [PolynomialModule.X_smul_apply, ite_eq_left (Nat.succ_le_succ (Nat.zero_le p)),
         Nat.add_sub_cancel]
       exact g.2 p
   · rintro ⟨h0, h1⟩
-    set g : PolyOp R P A :=
-      Finsupp.comapDomain Nat.succ (show ℕ →₀ P A from f.1) Nat.succ_injective.injOn with hg
+    set g : PolyOp R P A := PolynomialModule.ofCoeff R
+      (Finsupp.comapDomain Nat.succ (PolynomialModule.coeff (R := R) (M := P A) f.1)
+        Nat.succ_injective.injOn) with hg
     have hcoeff : ∀ p, PolyOp.coeff g p = PolyOp.coeff f.1 (p + 1) := fun p =>
       Finsupp.comapDomain_apply _ _ _ p
     refine Φ.mem_reesIdeal.2 ⟨⟨g, fun p => by rw [hcoeff]; exact h1 p⟩, Subtype.ext ?_⟩
     refine PolyOp.ext fun n => ?_
-    show PolyOp.coeff f.1 n = ((X : R[X]) • (show PolynomialModule R (P A) from g)) n
+    show PolyOp.coeff f.1 n = ((X : R[X]) • (show PolynomialModule R (P A) from g)).coeff n
     rw [PolynomialModule.X_smul_apply]
     rcases n with _ | n
-    · rw [if_neg (by norm_num), h0]
-    · rw [if_pos (Nat.succ_le_succ (Nat.zero_le n)), Nat.add_sub_cancel]
+    · rw [ite_eq_right (by norm_num), h0]
+    · rw [ite_eq_left (Nat.succ_le_succ (Nat.zero_le n)), Nat.add_sub_cancel]
       exact (hcoeff n).symm
 
 /-- The monomial `x ħᵖ` of the Rees operad, for `x` of filtration degree at most `p`. -/
@@ -275,10 +274,11 @@ associated graded operad. -/
 noncomputable def symb (p : ℕ) (A : Type) [Fintype A] [DecidableEq A] : Φ.F p A →ₗ[R] Φ.Gr A where
   toFun x := (Φ.reesIdeal X).proj A (Φ.reesSingle p x)
   map_add' x y := by
-    rw [← map_add]
-    exact congrArg _ (Subtype.ext (map_add (PolynomialModule.single R p) x.1 y.1))
+    erw [← map_add]
+    exact congrArg _ (Subtype.ext (PolynomialModule.single_add p x.1 y.1))
   map_smul' r x := by
-    rw [RingHom.id_apply, ← map_smul]
+    rw [RingHom.id_apply]
+    erw [← map_smul]
     refine congrArg _ (Subtype.ext ?_)
     show PolynomialModule.single R p (r • x.1) =
       algebraMap R R[X] r • PolynomialModule.single R p x.1
@@ -295,7 +295,7 @@ theorem symb_comp {p q : ℕ} {A B : Type} [Fintype A] [DecidableEq A] [Fintype 
     SymOperad.comp (R := R) i (Φ.symb p A x) (Φ.symb q B y) =
       Φ.symb (p + q) _ ⟨SymOperad.comp (R := R) i x.1 y.1, Φ.comp_mem i x.2 y.2⟩ := by
   show (Φ.reesIdeal X).compQ i ((Φ.reesIdeal X).proj A _) ((Φ.reesIdeal X).proj B _) = _
-  rw [SymOperadIdeal.compQ_proj]
+  erw [SymOperadIdeal.compQ_proj]
   exact congrArg _ (Subtype.ext (PolyOp.comp_single i p q x.1 y.1))
 
 /-- **The symbol of degree zero is injective.** -/
@@ -356,9 +356,9 @@ theorem symb_eq_zero_of_sum {A : Type} [Fintype A] [DecidableEq A] (s : Finset �
   have hc : ∀ n, PolyOp.coeff (∑ p ∈ s, Φ.reesSingle p (x p)).1 n =
       if n ∈ s then (x n).1 else 0 := fun n => by
     rw [Submodule.coe_sum]
-    show (∑ p ∈ s, (Finsupp.single p (x p).1 : ℕ →₀ P A)) n = _
-    rw [Finsupp.finsetSum_apply]
-    simp only [Finsupp.single_apply, Finset.sum_ite_eq']
+    show (∑ p ∈ s, PolynomialModule.single R p (x p).1).coeff n = _
+    rw [PolynomialModule.coeff_sum, Finsupp.finsetSum_apply]
+    simp only [PolynomialModule.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq']
   intro p hp
   rcases p with _ | p
   · refine (Φ.symb_zero_eq_zero_iff _).2 (Subtype.ext ?_)

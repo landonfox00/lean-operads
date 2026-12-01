@@ -577,16 +577,12 @@ theorem ideal3Of_le {r : Set (FreeBin R G (Fin 2))} {S : Submodule R (FreeBin R 
     rcases hab with ha | hb
     · refine hspan (fun y => SymOperad.map (R := R) e0 (SymOperad.comp (R := R) 0 a y) ∈ S)
         (by simp) (fun x y hx hy => ?_) (fun c x hx => ?_) (fun g σ => (h a ha g σ).1) b
-      · dsimp only at hx hy ⊢
-        rw [map_add, map_add]; exact add_mem hx hy
-      · dsimp only at hx ⊢
-        rw [map_smul, map_smul]; exact Submodule.smul_mem _ c hx
+      · rw [map_add, map_add]; exact add_mem hx hy
+      · rw [map_smul, map_smul]; exact Submodule.smul_mem _ c hx
     · refine hspan (fun x => SymOperad.map (R := R) e0 (SymOperad.comp (R := R) 0 x b) ∈ S)
         (by simp) (fun x y hx hy => ?_) (fun c x hx => ?_) (fun g σ => (h b hb g σ).2.2.1) a
-      · dsimp only at hx hy ⊢
-        rw [map_add, LinearMap.add_apply, map_add]; exact add_mem hx hy
-      · dsimp only at hx ⊢
-        rw [map_smul, LinearMap.smul_apply, map_smul]; exact Submodule.smul_mem _ c hx
+      · rw [map_add, LinearMap.add_apply, map_add]; exact add_mem hx hy
+      · rw [map_smul, LinearMap.smul_apply, map_smul]; exact Submodule.smul_mem _ c hx
   · rw [show SymOperad.map (R := R) f (SymOperad.comp (R := R) 1 a b) =
         SymOperad.map (R := R) (e1.symm.trans f)
           (SymOperad.map (R := R) e1 (SymOperad.comp (R := R) 1 a b)) by
@@ -595,16 +591,12 @@ theorem ideal3Of_le {r : Set (FreeBin R G (Fin 2))} {S : Submodule R (FreeBin R 
     rcases hab with ha | hb
     · refine hspan (fun y => SymOperad.map (R := R) e1 (SymOperad.comp (R := R) 1 a y) ∈ S)
         (by simp) (fun x y hx hy => ?_) (fun c x hx => ?_) (fun g σ => (h a ha g σ).2.1) b
-      · dsimp only at hx hy ⊢
-        rw [map_add, map_add]; exact add_mem hx hy
-      · dsimp only at hx ⊢
-        rw [map_smul, map_smul]; exact Submodule.smul_mem _ c hx
+      · rw [map_add, map_add]; exact add_mem hx hy
+      · rw [map_smul, map_smul]; exact Submodule.smul_mem _ c hx
     · refine hspan (fun x => SymOperad.map (R := R) e1 (SymOperad.comp (R := R) 1 x b) ∈ S)
         (by simp) (fun x y hx hy => ?_) (fun c x hx => ?_) (fun g σ => (h b hb g σ).2.2.2) a
-      · dsimp only at hx hy ⊢
-        rw [map_add, LinearMap.add_apply, map_add]; exact add_mem hx hy
-      · dsimp only at hx ⊢
-        rw [map_smul, LinearMap.smul_apply, map_smul]; exact Submodule.smul_mem _ c hx
+      · rw [map_add, LinearMap.add_apply, map_add]; exact add_mem hx hy
+      · rw [map_smul, LinearMap.smul_apply, map_smul]; exact Submodule.smul_mem _ c hx
 
 end Composites
 

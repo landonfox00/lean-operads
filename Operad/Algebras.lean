@@ -66,7 +66,7 @@ lemma vec_two (w : Fin 2 → V) : w = ![w 0, w 1] := by
   fin_cases k <;> rfl
 
 omit [AddCommGroup V] in
-@[simp] lemma vec_swap (x y : V) : (fun a => ![x, y] (Equiv.swap (0 : Fin 2) 1 a)) = ![y, x] := by
+lemma vec_swap (x y : V) : (fun a => ![x, y] (Equiv.swap (0 : Fin 2) 1 a)) = ![y, x] := by
   funext k
   fin_cases k <;> simp [Equiv.swap_apply_left, Equiv.swap_apply_right]
 
@@ -173,7 +173,6 @@ theorem leftComb_eq_rightComb_iff (p q p' q' : toNSSet (Und R (EndOp R V)) 2) :
   · intro h x y z
     have h' := mk_eq_mk_iff.1 h
     have := congrArg (fun t => ap t ![x, y, z]) h'
-    simp only at this
     rw [hl, hr] at this
     exact this
   · intro h

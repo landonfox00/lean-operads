@@ -72,14 +72,12 @@ lemma arr_ext {X Y : Arr (OfArity E)} (h : X.2.1 = Y.2.1) : X = Y := by
 lemma toArr_node (e : E) (l r : BTree E) :
     toArr (.node e l r) = Arr.bin (corolla e) (toArr l) (toArr r) := by
   have h1 : Arr.comp (⟨1 + 1 + 0, corolla e⟩ : Arr (OfArity E)) 1 ⟨r.arity, ⟨r, rfl⟩⟩
-      = ⟨0 + 1 + r.arity, ⟨.node e .leaf r, by simp only [arity_node, arity_leaf]⟩⟩ := by
-    rw [Arr.mk_comp]
-    exact arr_ext rfl
+      = ⟨0 + 1 + r.arity, ⟨.node e .leaf r, by simp only [arity_node, arity_leaf]⟩⟩ :=
+    (Arr.mk_comp 1 0 _ _).trans (arr_ext rfl)
   have h2 : Arr.comp (⟨0 + 1 + r.arity, ⟨.node e .leaf r, by
       simp only [arity_node, arity_leaf]⟩⟩ : Arr (OfArity E)) 0 ⟨l.arity, ⟨l, rfl⟩⟩
-      = toArr (.node e l r) := by
-    rw [Arr.mk_comp]
-    exact arr_ext rfl
+      = toArr (.node e l r) :=
+    (Arr.mk_comp 0 r.arity _ _).trans (arr_ext rfl)
   show _ = Arr.comp (Arr.comp ⟨1 + 1 + 0, corolla e⟩ 1 ⟨r.arity, ⟨r, rfl⟩⟩) 0
     ⟨l.arity, ⟨l, rfl⟩⟩
   rw [h1, h2]
@@ -139,7 +137,6 @@ def lift (f : E → S 2) : NSSetOperadHom (OfArity E) S where
 lemma lift_mk (f : E → S 2) (t : BTree E) :
     Arr.map (lift f) (toArr t) = evalArr f t := by
   unfold toArr lift
-  rw [Arr.map_mk]
   exact Arr.mk_reindexS _ _
 
 @[simp] lemma lift_corolla (f : E → S 2) (e : E) : (lift f).app 2 (corolla e) = f e := by

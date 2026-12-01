@@ -133,8 +133,8 @@ variable (R : Type u) [CommRing R]
 
 /-- **The twisted linearization** of a weighted set operad: the free modules `S A →₀ R`, with the
 composite of two operations scaled by `h` to the power of the weight it drops. -/
-@[nolint unusedArguments]
-def TwLin (_W : SetOperadWeight S) (_h : R) :
+@[nolint unusedArguments, implicit_reducible]
+def TwLin(_W : SetOperadWeight S) (_h : R) :
     (A : Type) → [Fintype A] → [DecidableEq A] → Type (max u v) :=
   fun A _ _ => S A →₀ R
 
@@ -239,7 +239,7 @@ noncomputable instance instSymOperadTwLin (W : SetOperadWeight S) (h : R) :
   map e := mapL W h e
   map_refl x := by
     show Finsupp.mapDomain (SetOperad.map (Equiv.refl _)) x = x
-    rw [Finsupp.mapDomain_congr (g := id) (fun s _ => SetOperad.map_refl s),
+    rw [Finsupp.mapDomain_congr (g := id) rfl (fun s _ => SetOperad.map_refl s),
       Finsupp.mapDomain_id]
   map_trans e f x := by
     show Finsupp.mapDomain _ x = Finsupp.mapDomain _ (Finsupp.mapDomain _ x)
@@ -427,8 +427,8 @@ noncomputable def toLin : SymOperadHom R (TwLin R W 1) (Lin R S) :=
 omit [Fintype B] [DecidableEq B] in
 lemma toLin_app (x : TwLin R W 1 A) : (toLin R W).app A x = x := by
   induction x using TwLin.induction with
-  | h0 => rw [map_zero]; rfl
-  | hadd x y hx hy => rw [map_add, hx, hy]; rfl
+  | h0 => rw [map_zero]
+  | hadd x y hx hy => rw [map_add, hx, hy]
   | hsingle s r =>
     rw [toLin, liftHom_single]
     exact (Finsupp.smul_single r s (1 : R)).trans (by rw [smul_eq_mul, mul_one]; rfl)
@@ -468,10 +468,9 @@ lemma comp_single (i : A) (s : S A) (t : S B) (r r' : R) :
 /-- **The sign automorphism** of the associated graded, `s ↦ (-1)^{w s} s`. -/
 noncomputable def sign : SymOperadHom R (Gr R W) (Gr R W) :=
   TwLin.liftHom W 0 (fun A _ _ s => TwLin.single W 0 s ((-1) ^ W.w A s))
-    (fun e s => by dsimp only; rw [TwLin.map_single, W.w_map])
-    (by dsimp only; rw [W.w_one, pow_zero]; rfl)
+    (fun e s => by rw [TwLin.map_single, W.w_map])
+    (by rw [W.w_one, pow_zero]; rfl)
     (fun i s t => by
-      dsimp only
       rw [comp_single]
       split_ifs with hd
       · have hw := (W.defect_eq_zero_iff i s t).1 hd
@@ -497,8 +496,8 @@ theorem sign_comp_sign : (sign W).comp (sign W) = SymOperadHom.id (R := R) := by
 zero and `0` otherwise. -/
 noncomputable def evZero : SymOperadHom R (Gr R W) (Com R) :=
   TwLin.liftHom W 0 (fun A _ _ s => if W.w A s = 0 then (1 : R) else 0)
-    (fun e s => by dsimp only; rw [W.w_map]; rfl)
-    (by dsimp only; rw [if_pos W.w_one]; rfl)
+    (fun e s => by rw [W.w_map]; rfl)
+    (by rw [ite_eq_left W.w_one]; rfl)
     (fun i s t => by
       show (0 : R) ^ W.defect i s t • (if W.w _ (SetOperad.comp i s t) = 0 then (1 : R) else 0)
         = (if W.w _ s = 0 then (1 : R) else 0) * (if W.w _ t = 0 then (1 : R) else 0)
@@ -572,6 +571,7 @@ noncomputable def specialize :
   app_comp i x y := by
     show specializeL W c _ (SymOperad.comp (R := R[X]) (P := TwLin R[X] W X) i x y)
       = SymOperad.comp (R := R) (P := TwLin R W c) i (specializeL W c _ x) (specializeL W c _ y)
+    change TwLin R[X] W X _ at y
     induction x using TwLin.induction with
     | h0 => simp only [map_zero, LinearMap.zero_apply]
     | hadd x x' hx hx' => simp only [map_add, LinearMap.add_apply, hx, hx']

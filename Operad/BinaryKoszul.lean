@@ -929,10 +929,11 @@ variable (K : Type u) [Field K]
 instance : Fintype DiOp := ⟨{.left, .right}, fun o => by cases o <;> simp⟩
 
 /-- The dendriform relators. -/
-abbrev dendRel : Set (FreeBin K DiOp (Fin 3)) := {BinRel.dend₁ K, BinRel.dend₂ K, BinRel.dend₃ K}
+noncomputable abbrev dendRel : Set (FreeBin K DiOp (Fin 3)) :=
+  {BinRel.dend₁ K, BinRel.dend₂ K, BinRel.dend₃ K}
 
 /-- The diassociative relators. -/
-abbrev diasRel : Set (FreeBin K DiOp (Fin 3)) :=
+noncomputable abbrev diasRel : Set (FreeBin K DiOp (Fin 3)) :=
   {BinRel.dias₁ K, BinRel.dias₂ K, BinRel.dias₃ K, BinRel.dias₄ K, BinRel.dias₅ K}
 
 lemma finrank_dendRel : 18 ≤ Module.finrank K (Submodule.span K (orbit3 K (dendRel K))) :=

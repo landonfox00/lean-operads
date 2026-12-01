@@ -297,7 +297,6 @@ lemma single_nsComp (a b : ℕ) {n : ℕ} (x : toNSSet S (a + 1 + b)) (y : toNSS
     NSOperad.comp (R := R) (P := SymOperad.toNS (Lin R S)) a b
         (Finsupp.single (α := S (Fin _)) x r) (Finsupp.single (α := S (Fin n)) y r')
       = Finsupp.single (α := S (Fin (a + n + b))) (nsCompSet a b x y) (r * r') := by
-  rw [SymOperad.toNS_comp]
   show Lin.mapL R _ (Lin.compL R _ _ _) = _
   rw [Lin.compL_single, Lin.mapL_single]
   rfl

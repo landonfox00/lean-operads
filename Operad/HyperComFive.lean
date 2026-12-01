@@ -277,7 +277,7 @@ theorem map_twoOp {x : P (Fin p)} {y : P (Fin q)}
       refine h ⟨E.trans σ.symm, ?_⟩
       have := congrArg (Finset.image σ.symm) hE
       rw [Finset.image_image, Finset.image_image] at this
-      simpa using this
+      simpa [Function.comp_def] using this
     rw [twoOp, dite_eq_right h, map_zero, twoOp, dite_eq_right h']
 
 omit [SymOperad R P] in
@@ -522,8 +522,9 @@ lemma comp_tOp_m2_mem (a s : Fin 4) (E : Without (Fin 4) s ⊕ Fin 2 ≃ Fin 5) 
       (SymOperad.comp (R := R) (Sum.inl ⟨1, _⟩)
         (SymOperad.comp (R := R) (0 : Fin 2) (opGen 2 le_rfl) (opGen 3 (by norm_num)))
         (opGen 2 le_rfl))) ∈ sp0 R
-    rw [hp, ← SymOperad.map_trans, ← SymOperad.map_trans,
-      map_comp_bin_m3 hc (isBin_m2.comp isBin_m2 1)]
+    rw [hp]
+    erw [← SymOperad.map_trans, ← SymOperad.map_trans]
+    rw [map_comp_bin_m3 hc (isBin_m2.comp isBin_m2 1)]
     exact tt5_mem_sp0 _
   · have hs := SymOperad.comp_seq_eq (R := R) (0 : Fin 2) t (opGen (R := R) 2 le_rfl)
       (opGen (R := R) 3 (by norm_num)) (opGen (R := R) 2 le_rfl)
