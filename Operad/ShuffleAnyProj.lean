@@ -69,7 +69,6 @@ theorem barProjGen_surjective (A : Type) [Fintype A] [DecidableEq A] :
   · obtain ⟨y, hy⟩ := (𝒥).proj_surjective A (IdealSp.val _ w)
     refine ⟨IdealSp.mk _ y (by rw [GrOperadIdeal.atLeastTwo_sub_of_le h]; trivial),
       IdealSp.ext _ ?_⟩
-    rw [val_barProjGen]
     exact hy
   · have hw : IdealSp.val _ w = 0 := by
       have := IdealSp.mem _ w

@@ -904,6 +904,7 @@ theorem dExpansion_of_weight {n : ℕ} (t : SMono (VMono T) (Finset.range n))
       List.eq_nil_of_length_eq_zero (by rw [List.length_tail, length_wKeys, hw])
     rw [htail, d_barBasisN_of_weight_one c hc t hw]
     simp
+    rfl
   · obtain ⟨t, ht, hlab⟩ := t
     obtain ⟨k, m₁, ch, j₀, l, m₂, c₂, rfl, hj₀, hl₁, hl₂⟩ := exists_two hw
     have hnd : (STree.node m₁ ch).labels.Nodup := by

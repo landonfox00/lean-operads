@@ -620,7 +620,6 @@ theorem shCoord_shEv [DecidableEq (STree B)] :
       rw [dite_eq_left hown]
       refine Eq.trans (congrArg₂ (· * ·) e1 (congrArg₂ (· * ·) e2
         (Finset.prod_congr rfl fun j _ => e3 j))) ?_
-      beta_reduce
       by_cases hn : STree.node β c = STree.node β' c'
       · cases hn
         simp

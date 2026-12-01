@@ -985,7 +985,7 @@ theorem barBasisN_mem_vx (n : ℕ) (t : SMono (VMono T) (Finset.range n)) :
 
 omit [IsEmpty (T 1)] in
 lemma deg_le_vx (n s : ℕ) : deg c hc n s ≤ FreeGrL.vx K (BarGen (Ibar K E c hc)) s (Fin n) := by
-  rw [deg, Submodule.span_le]
+  refine Submodule.span_le.2 ?_
   rintro _ ⟨t, ht, rfl⟩
   have := barBasisN_mem_vx c hc n t
   rw [ht] at this
