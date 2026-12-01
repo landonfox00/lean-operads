@@ -93,7 +93,7 @@ lemma twist_twist (q r i : ℕ) {n : ℕ} (α : End R V n) :
   congr 1
   funext t
   by_cases h : (t : ℕ) < i
-  · simp only [twistFn_of_lt ε _ _ t h, pow_add, Module.End.mul_apply]
+  · simp only [twistFn_of_lt ε _ _ t h, pow_add, mul_apply_eq_comp]
   · simp only [twistFn_of_ge ε _ _ t (not_lt.mp h), LinearMap.id_apply]
 
 /-- Twists commute. -/
@@ -104,7 +104,7 @@ lemma twist_comm (q r i i' : ℕ) {n : ℕ} (α : End R V n) :
   congr 1
   funext t
   simp only [twistFn]
-  split_ifs <;> simp only [← Module.End.mul_apply, ← pow_add, add_comm, ← Module.End.one_eq_id,
+  split_ifs <;> simp only [← mul_apply_eq_comp, ← pow_add, add_comm, ← Module.End.one_eq_id,
     one_mul, mul_one]
 
 lemma reindex_twist {m m' : ℕ} (h : m = m') (q i : ℕ) (α : End R V m) :
@@ -162,7 +162,7 @@ variable {ε}
 /-- `ε^r ∘ ε^r = 1` for an involution. -/
 lemma pow_pow_apply (hε : ∀ x, ε (ε x) = x) (r : ℕ) (x : V) : (ε ^ r) ((ε ^ r) x) = x := by
   have h2 : ε * ε = 1 := LinearMap.ext hε
-  rw [← Module.End.mul_apply, ← (Commute.refl ε).mul_pow, h2, one_pow, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← (Commute.refl ε).mul_pow, h2, one_pow, one_apply_eq_self]
 
 variable (ε) in
 /-- **Twisting across a disjoint slot**: twisting the first `i' + n - 1` inputs of `α ∘ᵢ β`, for
@@ -208,7 +208,7 @@ lemma IsHomog.conj (hε : ∀ x, ε (ε x) = x) {q : ℕ} {n : ℕ} {β : End R 
     | succ r ih =>
       intro v
       have h1 := hβ (fun t => (ε ^ r) (v t))
-      simp only [pow_succ', Module.End.mul_apply] at h1 ⊢
+      simp only [pow_succ', mul_apply_eq_comp] at h1 ⊢
       rw [h1, ih, map_smul, smul_smul, mul_add, mul_one, pow_add, mul_comm]
   ext v
   simp only [LinearMap.compMultilinearMap_apply, twist_apply, smul_apply]
@@ -452,7 +452,6 @@ lemma kbefore_eq (q r : ℕ) {j k l : ℕ} (α : End R V (j + 1)) (β : End R V 
   unfold kbefore kafter
   rw [sum_before_eq_k hε q r α β hγ, map_sum, Finset.smul_sum]
   simp only [map_sum, Finset.smul_sum]
-  rfl
 
 /-- **The disjoint part is graded symmetric** in `β` and `γ`. -/
 theorem kdisjointPart_symm (q r : ℕ) {j k l : ℕ} (α : End R V (j + 1)) {β : End R V (k + 1)}

@@ -124,7 +124,6 @@ lemma kstar_smul_left (q : ℕ) {j k : ℕ} (c : R) (α : End R V (j + 1)) (β :
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_smul, compFin_smul_left]
-  rfl
 
 lemma kstar_smul_right (q : ℕ) {j k : ℕ} (c : R) (α : End R V (j + 1)) (β : End R V (k + 1)) :
     kstar ε q α (c • β) = c • kstar ε q α β := by

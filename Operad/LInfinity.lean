@@ -266,7 +266,8 @@ lemma IsHomog.isPar_one {d : End R V 1} (hd : IsHomog ε 1 d) {p : Bool} {x : V}
     exact hx
   rw [e, show ![σ R p • x] = Function.update ![x] 0 (σ R p • x) by
     funext t; fin_cases t; rfl, MultilinearMap.map_update_smul,
-    show Function.update ![x] 0 x = ![x] by funext t; fin_cases t; rfl] at h
+    show Function.update ![x] 0 x = ![x] by funext t; fin_cases t; rfl,
+    RingHom.id_apply] at h
   rw [IsPar, σ_not]
   have h' : ε (d ![x]) = -(σ R p • d ![x]) := by
     rw [h]
