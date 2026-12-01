@@ -169,9 +169,9 @@ lemma ruleVec_lead (r r' : Rule) :
   show Finsupp.single r'.lead (1 : K) r.lead = _
   classical
   by_cases hrr : r' = r
-  · rw [hrr, Finsupp.single_eq_same, if_pos rfl]
-  · rw [Finsupp.single_apply, if_neg (fun h => hrr (lead_inj (congrArg Subtype.val h))),
-      if_neg hrr]
+  · rw [hrr, Finsupp.single_eq_same, ite_eq_left rfl]
+  · rw [Finsupp.single_apply, ite_eq_right (fun h => hrr (lead_inj (congrArg Subtype.val h))),
+      ite_eq_right hrr]
 
 variable (K) in
 /-- **The values on `0, 1, 2` vanish exactly on the span of the rules.** -/

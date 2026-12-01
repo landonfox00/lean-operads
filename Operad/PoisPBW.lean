@@ -299,11 +299,11 @@ theorem toSh_binL_021 (g h : PoisOp) :
 /-! ## The relations of arity three of the Poisson operad -/
 
 /-- The relators of arity two. -/
-abbrev r₂P : Set (FreeBin K PoisOp (Fin 2)) :=
+noncomputable abbrev r₂P : Set (FreeBin K PoisOp (Fin 2)) :=
   {BinRel.comm K PoisOp.mul, BinRel.antisymm K PoisOp.bracket}
 
 /-- The relators of arity three. -/
-abbrev r₃P : Set (FreeBin K PoisOp (Fin 3)) :=
+noncomputable abbrev r₃P : Set (FreeBin K PoisOp (Fin 3)) :=
   {BinRel.assoc K PoisOp.mul, BinRel.jacobi K PoisOp.bracket,
     BinRel.leibnizRule K PoisOp.mul PoisOp.bracket}
 
@@ -533,8 +533,6 @@ def PW (u w : List (Fin 8)) : Prop :=
 lemma length_eq (w : List (Fin 8)) : w.length = nb w + nm w := by
   rw [List.length_eq_countP_add_countP (fun c : Fin 8 => decide (4 ≤ c.val)) (l := w), nb, nm]
   congr 1
-  refine List.countP_congr fun c _ => ?_
-  simp
 
 lemma PW_trans {u v w : List (Fin 8)} (h₁ : PW u v) (h₂ : PW v w) : PW u w := by
   rcases h₁ with h₁ | ⟨e₁, h₁ | ⟨f₁, l₁⟩⟩ <;> rcases h₂ with h₂ | ⟨e₂, h₂ | ⟨f₂, l₂⟩⟩
@@ -621,7 +619,7 @@ theorem pathLexBy_PW_wf (A : Finset ℕ) : WellFounded (pathLexBy ltr PW (A := A
   let F : SMono PE A → (A → BW A.card) := fun x a => ⟨STree.word ltr x.1 a, length_word_le x a⟩
   have hwf : WellFounded (Pi.Lex (· < ·) (fun {_} => bwRel A.card) :
       (A → BW A.card) → _ → Prop) :=
-    Pi.Lex.wellFounded _ fun _ => Finite.wellFounded_of_trans_of_irrefl _
+    Pi.Lex.wellFounded (hs := fun _ => Finite.wellFounded_of_trans_of_irrefl _) _
   refine Subrelation.wf (fun {x y} h => ?_) (InvImage.wf F hwf)
   obtain ⟨i, hi, hlt⟩ := h
   exact ⟨i, fun j hj => Subtype.ext (hi j hj), hlt⟩
@@ -992,6 +990,7 @@ theorem rules_le : (rules K).shuffleIdeal ≤ TP K := by
     rw [Finset.card_range, Finset.card_range, Fintype.card_fin] at this
     exact this.symm
   have := (TP K).map_mem (Fintype.orderIsoFinOfCardEq A hc) hmem
+  show _ ∈ (TP K).sub A
   convert this using 1
   show _ = Finsupp.mapDomain _ (Finsupp.mapDomain _ _)
   rw [← Finsupp.mapDomain_comp]
@@ -1067,7 +1066,8 @@ lemma mono3 {A B C : STree PE} (h₁ : A.first < B.first) (h₂ : B.first < C.fi
   intro a ha b hb hab
   have ha' : a < 3 := by simpa using ha
   have hb' : b < 3 := by simpa using hb
-  interval_cases a <;> interval_cases b <;> first | omega | (simp only [x3]; simp_all; try omega)
+  have h₃ : A.first < C.first := h₁.trans h₂
+  interval_cases a <;> interval_cases b <;> first | omega | (simp only [x3]; simp_all)
 
 lemma mono2 {A B : STree PE} (h : A.first < B.first) :
     StrictMonoOn (fun a => (x2 A B a).first) (p2 : Set ℕ) := by
@@ -1075,7 +1075,7 @@ lemma mono2 {A B : STree PE} (h : A.first < B.first) :
   have ha' : a < 2 := by simpa using ha
   have hb' : b < 2 := by simpa using hb
   interval_cases a <;> interval_cases b
-  all_goals first | omega | simpa [x2] using h
+  first | omega | simpa [x2] using h
 
 lemma subst_L₁ (g h : PoisOp) (A B C : STree PE) :
     (tL₁ g h).subst (x3 A B C) = nd g (nd h A B) C := by
@@ -1518,6 +1518,8 @@ theorem finrank_pois {n : ℕ} (hn : 0 < n) :
     Module.finrank K (Pois K (Finset.range n)) = n.factorial := by
   obtain ⟨hfin, hle⟩ := finite_finrank_le K (Finset.range n)
   rw [Fintype.card_coe, Finset.card_range] at hle
+  rw [Subsingleton.elim (fun a b : Finset.range n => LinearOrder.toDecidableEq a b)
+    Subtype.instDecidableEq] at hfin hle
   exact le_antisymm hle (@factorial_le_finrank K _ n hn hfin)
 
 variable (K) in

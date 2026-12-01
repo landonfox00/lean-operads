@@ -271,8 +271,8 @@ lemma disjoint (hnd : M.labels.Nodup) :
   have h := hc.perm.nodup_iff.1 (nodup_subtreeAt M q hnd)
   rw [List.nodup_flatMap] at h
   intro j hj j' hj' hjj i hi hi'
-  have hd := h.2.forall (fun a b hab => List.Disjoint.symm hab) (List.mem_range.2 hj)
-    (List.mem_range.2 hj') hjj
+  have hd := @List.Pairwise.forall _ _ _ ⟨fun a b hab => List.Disjoint.symm hab⟩ h.2 _
+    (List.mem_range.2 hj) _ (List.mem_range.2 hj') hjj
   exact hd hi hi'
 
 lemma nodup_ins (hnd : M.labels.Nodup) : ∀ j < k, (ins j).labels.Nodup := by

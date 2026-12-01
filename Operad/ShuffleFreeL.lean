@@ -294,7 +294,7 @@ lemma ι_app_fin {n : ℕ} (v : V (Fin n)) :
   rfl
 
 theorem fromBP_comp_toBP : (fromBP b).comp (toBP b) = SymOperadHom.id :=
-  presLin_hom_ext fun n v => by
+  presLin_hom_ext fun n (v : V (Fin n)) => by
     show (fromBP b).app _ ((toBPLin b).app _ (linGen R V v)) = _
     rw [toBPLin_gen]
     show (fromBPLin b).app _ (expSym b n v) = _

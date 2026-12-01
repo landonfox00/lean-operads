@@ -146,10 +146,11 @@ theorem orthogonal_grF {c : α → K} (hc : ∀ a, c a ≠ 0) (U : Submodule K (
         if M + N' = B then c a * x a * x' a else 0 := by
       intro a
       have haB := le_sup_univ (W := W) a
-      simp only [projF_apply, revW]
+      simp only [projF_apply]
+      show c a * (if W a = M then x a else 0) * (if B - W a = N' then x' a else 0) = _
       by_cases h1 : W a = M
       · by_cases h2 : B - W a = N'
-        · rw [ite_eq_left h1, ite_eq_left h2, if_pos (by omega)]
+        · rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left (by omega)]
         · rw [ite_eq_right h2, mul_zero]
           split_ifs with h3
           · exact absurd (by omega) h2

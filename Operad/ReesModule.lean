@@ -133,11 +133,11 @@ lemma coeffVec_homog {N M : ℕ} {v : α → K} (hv : IsBelowF K W N v) :
   have hva : ¬ W a ≤ N → v a = 0 := fun h => hv a (by omega)
   by_cases hMN : M = N
   · subst hMN
-    simp only [coeffVec, homog, coeff_monomial, ite_true]
+    simp only [coeffVec, homog, coeff_monomial_apply, ite_true]
     by_cases h : W a ≤ M
     · simp [h]
     · simp [h, hva h]
-  · simp only [coeffVec, homog, coeff_monomial, ite_eq_right hMN, Pi.zero_apply]
+  · simp only [coeffVec, homog, coeff_monomial_apply, ite_eq_right hMN, Pi.zero_apply]
     by_cases h1 : W a ≤ M
     · rw [ite_eq_left h1]
       by_cases h2 : N - W a = M - W a
@@ -161,7 +161,7 @@ lemma eq_sum_homog (f : α → K[X]) {T : ℕ} (hT : ∀ a, (f a).natDegree + W 
     f = ∑ N ∈ Finset.range (T + 1), homog W N (coeffVec W N f) := by
   funext a
   ext k
-  simp only [Finset.sum_apply, finsetSum_coeff, homog, coeff_monomial, coeffVec]
+  simp only [Finset.sum_apply, finsetSum_coeff, homog, coeff_monomial_apply, coeffVec]
   rw [Finset.sum_eq_single (k + W a)]
   · simp
   · intro N _ hN
@@ -169,7 +169,7 @@ lemma eq_sum_homog (f : α → K[X]) {T : ℕ} (hT : ∀ a, (f a).natDegree + W 
     · rw [ite_eq_left h1]
       by_cases h2 : W a ≤ N
       · omega
-      · rw [if_neg h2]
+      · rw [ite_eq_right h2]
     · rw [ite_eq_right h1]
   · intro hk
     rw [Finset.mem_range, not_lt] at hk

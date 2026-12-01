@@ -144,7 +144,7 @@ lemma isShuffle_canon {S T : Finset ℕ} {a : ℕ} (h : GraftOK S T a) :
   mono_left _ _ hxy := hxy
   mono_right _ _ hxy := hxy
   pointed x b hb := by
-    have hba : b.1 = a := le_antisymm (by simpa using hb (⟨a, h.memT⟩ : NS T)) (h.le b.1 b.2)
+    have hba : b.1 = a := le_antisymm (hb (⟨a, h.memT⟩ : NS T)) (h.le b.1 b.2)
     show x.1.1 < a ↔ x.1.1 < b.1
     rw [hba]
 
@@ -227,12 +227,11 @@ lemma compN_one_right {S : Finset ℕ} {a : ℕ} (ha : a ∈ S) (x : P (NS S)) :
   rw [ShuffleOperad.comp_one _ _ hsh (eqIso (erase_union_singleton ha)) fun s => ?_,
     map_eq_castN]
   apply Subtype.ext
-  show s.1 = (((Sym.compEquiv (OrderIso.refl (NS S)).toEquiv (unitIso a).toEquiv
-    ⟨a, ha⟩).trans (canon h)) (if h' : s = ⟨a, ha⟩ then Sum.inr () else Sum.inl ⟨s, h'⟩)).1
   by_cases hs : s = ⟨a, ha⟩
-  · rw [dif_pos hs, hs]
+  · subst hs
+    erw [@Sym.rightUnitEquiv_symm_self _ LinearOrder.toDecidableEq _]
     rfl
-  · rw [dif_neg hs]
+  · erw [@Sym.rightUnitEquiv_symm_of_ne _ LinearOrder.toDecidableEq _ _ hs]
     rfl
 
 lemma seq_eq {S T U : Finset ℕ} {a b : ℕ} (h₁ : GraftOK S T a) (h₃ : GraftOK T U b) :
@@ -1084,8 +1083,7 @@ lemma opos_ns_range {S : Finset ℕ} {N : ℕ} (hS : S = Finset.range N) (x : NS
         n.2).trans (Finset.mem_range.1 x.2))⟩, fun n n' h => Subtype.ext
           (by simpa using congrArg Subtype.val h)⟩ := by
     ext y
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, Finset.mem_attach,
-      Function.Embedding.coeFn_mk]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, Finset.mem_attach]
     constructor
     · intro hy
       exact ⟨⟨y.1, Finset.mem_range.2 hy⟩, Subtype.ext rfl⟩
@@ -1346,8 +1344,10 @@ lemma liftApp_map {A B : Type} [Fintype A] [LinearOrder A] [Fintype B] [LinearOr
 
 lemma liftApp_one : liftApp R P φ Unit (Finsupp.single oneM 1) = ShuffleOperad.one R := by
   rw [liftApp_single]
-  show ShuffleOperad.map (R := R) (rangeIso Unit) (castN R P _ (castN R P (lset_leaf 0).symm
-    (oneN R P 0))) = _
+  suffices key : ∀ h : lset (leaf 0 : STree E) = Finset.range (Fintype.card Unit),
+      ShuffleOperad.map (R := R) (rangeIso Unit) (castN R P h (castN R P (lset_leaf 0).symm
+        (oneN R P 0))) = ShuffleOperad.one R from key _
+  intro h
   rw [oneN]
   simp only [castN_eq_map, ← ShuffleOperad.map_trans]
   rw [map_eq_map _ (OrderIso.refl Unit), ShuffleOperad.map_refl]
@@ -1427,7 +1427,10 @@ theorem lift_gen {k : ℕ} (hk : 0 < k) (g : E k) :
     rw [Fintype.card_coe, cM, Finset.card_image_of_injective (f := fun j : Fin k => (c j).first) _
         (fun i j h => Fin.ext h),
       Finset.card_univ, Fintype.card_fin]
-  show ShuffleOperad.map (R := R) (rangeIso (Fin k)) (castN R P _ (ev R P φ (node g c))) = _
+  suffices key : ∀ h : lset (node g c) = Finset.range (Fintype.card (Fin k)),
+      ShuffleOperad.map (R := R) (rangeIso (Fin k)) (castN R P h (ev R P φ (node g c))) =
+        φ k g from key _
+  intro h
   rw [ev_node φ hv, stg_units hcL hcM _ _ hy k le_rfl, corVal, dite_eq_left hcard]
   simp only [castN_eq_map, ← ShuffleOperad.map_trans]
   rw [map_eq_map _ (OrderIso.refl _), ShuffleOperad.map_refl]

@@ -360,7 +360,7 @@ lemma sort_comp_strictMonoOn {n : ℕ} (w : Fin n → ℕ) {g : ℕ → ℕ}
     (hg : StrictMonoOn g (Set.range w)) : Tuple.sort (fun j => g (w j)) = Tuple.sort w := by
   refine (Tuple.eq_sort_iff.2 ⟨fun i j hij => ?_, fun i j hij h => ?_⟩).symm
   · exact hg.monotoneOn ⟨_, rfl⟩ ⟨_, rfl⟩ (Tuple.monotone_sort w hij)
-  · exact (Tuple.eq_sort_iff.1 rfl).2 i j hij (hg.injOn ⟨_, rfl⟩ ⟨_, rfl⟩ h)
+  · exact (Tuple.eq_sort_iff.1 rfl).2 hij (hg.injOn ⟨_, rfl⟩ ⟨_, rfl⟩ h)
 
 /-- **Sorting a planar tree**: the children of every vertex sorted by their least leaves, the
 vertex recording the sorting permutation. -/
@@ -515,8 +515,7 @@ lemma sorted_map {A B : Type} [Fintype A] [LinearOrder A] [Fintype B] [LinearOrd
 
 lemma sorted_one : sorted (SetOperad.one : LT T Unit) = oneM := by
   refine Subtype.ext ?_
-  simp only [sorted_val, one_val, PTree.map_leaf, sortTree_leaf, opos_unit]
-  rfl
+  erw [sorted_val, one_val, PTree.map_leaf, sortTree_leaf, opos_unit]
 
 /-- **Sorting a partial composition along a shuffle** is grafting the sorted monomials. -/
 lemma sorted_comp {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [LinearOrder B]
@@ -589,7 +588,7 @@ noncomputable def sortHom : ShuffleOperadHom R (Shuf (Lin R (LT T))) (FreeSh R (
         sorted_map]
   app_one := by
     show Finsupp.mapDomain sorted (Finsupp.single SetOperad.one 1) = Finsupp.single oneM 1
-    rw [Finsupp.mapDomain_single, sorted_one]
+    erw [Finsupp.mapDomain_single, sorted_one]
   app_comp i e he x y := by
     show Finsupp.mapDomain sorted (Lin.mapL R e (Lin.compL R i x y)) =
       bil (graft he) (Finsupp.mapDomain sorted x) (Finsupp.mapDomain sorted y)
@@ -646,7 +645,7 @@ lemma sorted_corolla {k : ℕ} (hk : 0 < k) (σ : Equiv.Perm (Fin k)) (e : T k) 
     · simp only [Function.comp_apply, sortTree_leaf, STree.first_leaf, Equiv.apply_symm_apply]
       exact hij
     · simp only [sortTree_leaf, STree.first_leaf, Equiv.apply_symm_apply] at h
-      exact absurd (Fin.ext h) hij.ne
+      exact (congrArg σ.symm (Fin.ext h)).le
   refine Subtype.ext ?_
   show sortTree (((PTree.node e fun j => PTree.leaf j).map σ).map opos) = STree.node (e, σ.symm) _
   simp only [PTree.map_node, PTree.map_leaf, opos_fin]
