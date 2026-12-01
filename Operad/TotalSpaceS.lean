@@ -26,8 +26,8 @@ namespace Operad
 open NSOperad DirectSum
 
 /-- The degree-`k` piece of the signed total space. -/
-@[nolint unusedArguments]
-def PieceS (R : Type u) [CommRing R] (P : ℕ → Type v) (k : ℕ) : Type v := P (k + 1)
+@[nolint unusedArguments, implicit_reducible]
+def PieceS(R : Type u) [CommRing R] (P : ℕ → Type v) (k : ℕ) : Type v := P (k + 1)
 
 section
 
@@ -138,7 +138,7 @@ private lemma jacobi_regroup (i j k : ℕ) (x y z : TotS R P) :
     ← pow_add]
   match_scalars
   all_goals ring_nf
-  all_goals try simp only [neg_one_mul_two, one_mul]
+  all_goals simp only [neg_one_mul_two, one_mul]
 
 /-- **The graded Jacobi identity.** Each of the three regrouped brackets is one instance of the
 graded pre-Lie identity, so all three vanish. -/
@@ -196,7 +196,7 @@ theorem dsq_eq (m : ℕ) (T : PieceS R P 1) (x : PieceS R P m)
       smul_smul, ← pow_add]
     match_scalars
     all_goals ring_nf
-    all_goals try simp only [neg_one_mul_two]
+    simp only [neg_one_mul_two]
   rw [expand, hA, smul_smul, ← pow_add, show m + m = 2 * m from by ring, neg_one_two_mul,
     one_smul, hMC]
   simp
