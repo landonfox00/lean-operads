@@ -113,8 +113,7 @@ omit [CharZero K] in
 lemma exists_smul_tmul {M N : Type*} [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
     {u : M} {v : N} (hu : ∀ y : M, ∃ a : K, y = a • u) (hv : ∀ y : N, ∃ a : K, y = a • v)
     (t : M ⊗[K] N) : ∃ c : K, t = c • (u ⊗ₜ[K] v) := by
-  induction t using TensorProduct.induction_on with
-  | zero => exact ⟨0, (zero_smul _ _).symm⟩
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     obtain ⟨a, rfl⟩ := hu x
     obtain ⟨b, rfl⟩ := hv y

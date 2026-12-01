@@ -156,17 +156,14 @@ theorem eq_unitOf_of_mem
   · rw [Submodule.mem_bot, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply,
       sub_eq_zero]
     exact induction_card (fun S _ _ w => w = unitOf R C P S (counitE R C P S w))
-      (fun S _ _ => by beta_reduce; simp)
-      (fun S _ _ x y hx hy => by beta_reduce at hx hy ⊢; rw [map_add, map_add, ← hx, ← hy])
-      (fun S _ _ r x hx => by beta_reduce at hx ⊢; rw [map_smul, map_smul, ← hx])
+      (fun S _ _ => by simp)
+      (fun S _ _ x y hx hy => by rw [map_add, map_add, ← hx, ← hy])
+      (fun S _ _ r x hx => by rw [map_smul, map_smul, ← hx])
       (fun S S' _ _ _ _ σ x hx => by
-        beta_reduce at hx ⊢
         rw [counitE_map, unitOf_map, ← hx])
       (fun S Y _ _ _ _ i z x hx => by
-        beta_reduce at hx ⊢
         rw [counitE_act, unitOf_comp, ← hx])
       (fun A _ _ c hA => by
-        beta_reduce
         have e : Unit ≃ A := (Fintype.equivOfCardEq (by rw [Fintype.card_unit, hA]))
         have := subsingleton_of_unit e
         have hc := eq_counit_smul (hred A hA.le) e c

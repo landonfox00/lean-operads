@@ -83,8 +83,7 @@ theorem root_graft_and (ω : GrComposite R W (FreeGrL R W) S) :
     rw [graft_act, root_comp, hx.1, lact_of_u (aug R W) i (by rw [aug_u, hx.2]),
       LinearMap.zero_apply, add_zero, unitCoeffL_comp, hx.2, zero_mul]
     exact ⟨rfl, rfl⟩
-  · beta_reduce
-    rw [graft_corolla, root_ι, unitCoeffL_ι]
+  · rw [graft_corolla, root_ι, unitCoeffL_ι]
     exact ⟨rfl, rfl⟩
 
 /-- **`ρ ∘ G = 1`.** -/

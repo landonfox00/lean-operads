@@ -91,11 +91,9 @@ def sSup (S : Set (GrSubCooperad R C)) : GrSubCooperad R C where
     refine Submodule.iSup_induction (fun K : S => K.1.sub A)
       (motive := fun x => GrSpecies.par (R := R) b x ∈ ⨆ K : S, K.1.sub A) hx ?_ ?_ ?_
     · exact fun K x hx => Submodule.mem_iSup_of_mem K (K.1.par_mem b hx)
-    · beta_reduce
-      rw [map_zero]
+    · rw [map_zero]
       exact zero_mem _
     · intro x y hx hy
-      beta_reduce at hx hy ⊢
       rw [map_add]
       exact add_mem hx hy
   map_mem := by
@@ -103,11 +101,9 @@ def sSup (S : Set (GrSubCooperad R C)) : GrSubCooperad R C where
     refine Submodule.iSup_induction (fun K : S => K.1.sub A)
       (motive := fun x => SymSpecies.map (R := R) e x ∈ ⨆ K : S, K.1.sub B) hx ?_ ?_ ?_
     · exact fun K x hx => Submodule.mem_iSup_of_mem K (K.1.map_mem e hx)
-    · beta_reduce
-      rw [map_zero]
+    · rw [map_zero]
       exact zero_mem _
     · intro x y hx hy
-      beta_reduce at hx hy ⊢
       rw [map_add]
       exact add_mem hx hy
   decomp_mem := by
@@ -118,11 +114,9 @@ def sSup (S : Set (GrSubCooperad R C)) : GrSubCooperad R C where
       hx ?_ ?_ ?_
     · exact fun K x hx => range_map_subtype_mono (le_iSup (fun K : S => K.1.sub A) K)
         (le_iSup (fun K : S => K.1.sub B) K) (K.1.decomp_mem i hx)
-    · beta_reduce
-      rw [map_zero]
+    · rw [map_zero]
       exact zero_mem _
     · intro x y hx hy
-      beta_reduce at hx hy ⊢
       rw [map_add]
       exact add_mem hx hy
 
@@ -158,8 +152,7 @@ lemma map₂_eq_range (p : Submodule R (C A)) (q : Submodule R (C B)) :
     intro a ha b hb
     exact ⟨⟨a, ha⟩ ⊗ₜ ⟨b, hb⟩, rfl⟩
   · rintro _ ⟨z, rfl⟩
-    induction z using TensorProduct.induction_on with
-    | zero => rw [map_zero]; exact zero_mem _
+    induction z using TensorProduct.inductionOn with
     | tmul a b => exact Submodule.apply_mem_map₂ _ a.2 b.2
     | add z z' hz hz' => rw [map_add]; exact add_mem hz hz'
 
@@ -176,8 +169,7 @@ def unitSub : GrSubCooperad R C where
       ?_ ?_ ?_ ?_ hx
     · rintro _ ⟨e, rfl⟩
       exact GrCooperad.Coaug.decomp_mem i e
-    · beta_reduce
-      rw [map_zero]
+    · rw [map_zero]
       exact zero_mem _
     · intro x y _ _ hx hy
       beta_reduce at hx hy ⊢
@@ -277,8 +269,7 @@ lemma lTensor_decompS (j : B) (t : K.Sub A ⊗[R] K.Sub (Without B j ⊕ D)) :
         (LinearMap.lTensor (K.Sub A) (K.decompS j) t)
       = LinearMap.lTensor (C A) (GrCooperad.decomp (R := R) j)
           (TensorProduct.map (K.incl A) (K.incl _) t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul a w => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -287,8 +278,7 @@ lemma rTensor_decompS (i : A) (t : K.Sub (Without A i ⊕ B) ⊗[R] K.Sub D) :
         (LinearMap.rTensor (K.Sub D) (K.decompS i) t)
       = LinearMap.rTensor (C D) (GrCooperad.decomp (R := R) i)
           (TensorProduct.map (K.incl _) (K.incl D) t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul w a => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -316,8 +306,7 @@ lemma decompS_map (σ' : A ≃ A') (τ : B ≃ B') (i : A) :
   have h := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := C) σ' τ i) (K.incl _ x)
   simp only [LinearMap.comp_apply] at h ⊢
   rw [map_incl_decompS, incl_map, h, ← map_incl_decompS]
-  induction K.decompS (B := B) i x using TensorProduct.induction_on with
-  | zero => simp
+  induction K.decompS (B := B) i x using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [TensorProduct.map_tmul]
     rfl
@@ -334,8 +323,7 @@ lemma decompS_counit_right (i : A) :
   conv_rhs => rw [← h]
   rw [← incl_map, ← map_incl_decompS]
   induction K.decompS (B := Unit) i (SymSpecies.map (R := R) (rightUnitEquiv i).symm x)
-    using TensorProduct.induction_on with
-  | zero => simp
+    using TensorProduct.inductionOn with
   | tmul a u => simp [counitS]
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -350,8 +338,7 @@ lemma decompS_counit_left :
   conv_rhs => rw [← h]
   rw [← incl_map, ← map_incl_decompS]
   induction K.decompS (B := B) () (SymSpecies.map (R := R) (leftUnitEquiv B).symm x)
-    using TensorProduct.induction_on with
-  | zero => simp
+    using TensorProduct.inductionOn with
   | tmul u b => simp [counitS]
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -510,8 +497,7 @@ noncomputable def preHom (ψ : GrCooperadHom R C' C) :
     simp only [comp_def, toLin_preL, LinearMap.comp_apply, toLin_compC]
     rw [← LinearMap.comp_apply (GrCooperad.decomp (R := R) (C := C) i), ψ.decomp_app,
       LinearMap.comp_apply]
-    induction GrCooperad.decomp (R := R) (C := C') i x using TensorProduct.induction_on with
-    | zero => simp
+    induction GrCooperad.decomp (R := R) (C := C') i x using TensorProduct.inductionOn with
     | tmul a b =>
       simp only [kap, LinearMap.coe_sum, Finset.sum_apply, TensorProduct.map_tmul,
         LinearMap.comp_apply, map_sum]

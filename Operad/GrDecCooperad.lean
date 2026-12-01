@@ -63,8 +63,7 @@ lemma tens_map_diag {X Y : Type*} (f : (X →₀ R) →ₗ[R] (X →₀ R)) (g :
     (u : X → R) (w : Y → R) (hf : ∀ x a, f x a = u a * x a) (hg : ∀ y b, g y b = w b * y b)
     (t : (X →₀ R) ⊗[R] (Y →₀ R)) (a : X) (b : Y) :
     tens R X Y (TensorProduct.map f g t) (a, b) = u a * w b * tens R X Y t (a, b) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, tens_tmul_apply, hf, hg]
     ring
@@ -95,8 +94,7 @@ lemma tens3_lTensor_s {X Y Y₁ Y₂ : Type*} (g : (Y →₀ R) →ₗ[R] (Y₁ 
     (s : Y₁ × Y₂ → R) (c : Y₁ × Y₂ → Y) (hg : ∀ y p, tens R Y₁ Y₂ (g y) p = s p * y (c p))
     (t : (X →₀ R) ⊗[R] (Y →₀ R)) (a : X) (p : Y₁ × Y₂) :
     tens3 R X Y₁ Y₂ (LinearMap.lTensor (X →₀ R) g t) (a, p) = s p * tens R X Y t (a, c p) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     obtain ⟨b, d⟩ := p
     have h := hg y (b, d)
@@ -110,8 +108,7 @@ lemma tens3'_rTensor_s {X X₁ X₂ Z : Type*} (g : (X →₀ R) →ₗ[R] (X₁
     (s : X₁ × X₂ → R) (c : X₁ × X₂ → X) (hg : ∀ x p, tens R X₁ X₂ (g x) p = s p * x (c p))
     (t : (X →₀ R) ⊗[R] (Z →₀ R)) (p : X₁ × X₂) (d : Z) :
     tens3' R X₁ X₂ Z (LinearMap.rTensor (Z →₀ R) g t) (p, d) = s p * tens R X Z t (c p, d) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x z =>
     obtain ⟨a, b⟩ := p
     have h := hg x (a, b)

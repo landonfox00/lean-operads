@@ -288,8 +288,7 @@ theorem comp_postL (L₁ L₂ : GrSpeciesHom R P P') (i : A)
       = postL M (GrOperad.comp (R := R) i f g) := by
   ext x
   simp only [comp_def, toLin_postL, LinearMap.comp_apply, toLin_compC]
-  induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.induction_on with
-  | zero => simp
+  induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [kap, LinearMap.coe_sum, Finset.sum_apply, map_sum, TensorProduct.map_tmul,
       LinearMap.comp_apply, mu_tmul]
@@ -323,8 +322,7 @@ lemma lift_sum_apply {M N K : Type*} [AddCommGroup M] [Module R M] [AddCommGroup
     [Module R N] [AddCommGroup K] [Module R K] {I : Type} (s : Finset I)
     (β : I → M →ₗ[R] N →ₗ[R] K) (t : M ⊗[R] N) :
     TensorProduct.lift (∑ q ∈ s, β q) t = ∑ q ∈ s, TensorProduct.lift (β q) t := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul a b => simp only [TensorProduct.lift.tmul, LinearMap.coe_sum, Finset.sum_apply]
   | add a b ha hb => simp only [map_add, ha, hb, Finset.sum_add_distrib]
 
@@ -368,8 +366,7 @@ theorem bilC_compl₁₂ {P'' : (A : Type) → [Fintype A] → [DecidableEq A] �
       = bilC i β (postL (C := C) (L₁.app A) f) (postL (C := C) (L₂.app B) g) := by
   ext x
   simp only [toLin_bilC, LinearMap.comp_apply]
-  induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.induction_on with
-  | zero => simp
+  induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [kap, LinearMap.coe_sum, Finset.sum_apply, map_sum, TensorProduct.map_tmul,
       LinearMap.comp_apply, TensorProduct.lift.tmul, LinearMap.compl₁₂_apply, toLin_postL]

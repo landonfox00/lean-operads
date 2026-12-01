@@ -65,8 +65,7 @@ lemma tens_map_neg {M N X Y : Type*} [AddCommGroup M] [Module K M] [AddCommGroup
     (hg : ∀ x, g x q' = -g x q) (t : M ⊗[K] N) {T : (X →₀ K) ⊗[K] (Y →₀ K)}
     (hT : T = TensorProduct.map f g t) : tens K X Y T (p, q') = -tens K X Y T (p, q) := by
   subst hT
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul u x =>
     rw [TensorProduct.map_tmul, tens_tmul_apply, tens_tmul_apply, hg]
     ring

@@ -331,16 +331,13 @@ theorem submodule_eq_top (S : ∀ (A : Type) [Fintype A] [DecidableEq A], Submod
       (𝒥).proj X (𝔟 x) ∈ S X :=
     tree_induction (motive := fun X _ _ x => (𝒥).proj X (𝔟 x) ∈ S X)
       (fun X _ _ x hl => by
-        beta_reduce
         obtain ⟨e, he⟩ := proj_bas_leaf hl
         rw [he]
         exact hunit X e)
       (fun X _ _ k g e => by
-        beta_reduce
         rw [proj_bas_map, proj_bas_corolla]
         exact hmap _ _ e _ (hgen k _))
       (fun X A B _ _ _ _ _ _ r p q e _ _ hp hq => by
-        beta_reduce at hp hq ⊢
         rw [proj_bas_map, proj_bas_comp]
         exact hmap _ _ e _ (Submodule.smul_mem _ _ (hcomp _ _ r _ _ hp hq)))
   refine eq_top_iff.2 fun Y _ => ?_
@@ -417,19 +414,19 @@ lemma comp_mem_of_iSup {ι κ : Type*} {A B : Type} [Fintype A] [DecidableEq A] 
     {y : FreeGrL R V B} (hx : x ∈ ⨆ i, p i) (hy : y ∈ ⨆ k, q k) :
     GrOperad.comp (R := R) r x y ∈ T := by
   refine Submodule.iSup_induction p (motive := fun x => GrOperad.comp (R := R) r x y ∈ T) hx
-    (fun i x hx => ?_) (by beta_reduce; rw [LinearMap.map_zero₂]; exact T.zero_mem)
-    (fun x x' hx hx' => by beta_reduce at hx hx' ⊢; rw [LinearMap.map_add₂]; exact T.add_mem hx hx')
+    (fun i x hx => ?_) (by rw [LinearMap.map_zero₂]; exact T.zero_mem)
+    (fun x x' hx hx' => by rw [LinearMap.map_add₂]; exact T.add_mem hx hx')
   exact Submodule.iSup_induction q (motive := fun y => GrOperad.comp (R := R) r x y ∈ T) hy
-    (fun k y hy => h i k x hx y hy) (by beta_reduce; rw [map_zero]; exact T.zero_mem)
-    (fun y y' hy hy' => by beta_reduce at hy hy' ⊢; rw [map_add]; exact T.add_mem hy hy')
+    (fun k y hy => h i k x hx y hy) (by rw [map_zero]; exact T.zero_mem)
+    (fun y y' hy hy' => by rw [map_add]; exact T.add_mem hy hy')
 
 lemma map_mem_iSup {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     (e : A ≃ B) (f : ℕ → ℕ) {x : FreeGrL R V A} (hx : x ∈ ⨆ j, eig R V a (f j) A) :
     GrOperad.map (R := R) e x ∈ ⨆ j, eig R V a (f j) B :=
   Submodule.iSup_induction _ (motive := fun x => GrOperad.map (R := R) e x ∈ _) hx
     (fun j x hx => Submodule.mem_iSup_of_mem j (map_mem_eig e hx))
-    (by beta_reduce; rw [map_zero]; exact zero_mem _)
-    (fun x x' hx hx' => by beta_reduce at hx hx' ⊢; rw [map_add]; exact add_mem hx hx')
+    (by rw [map_zero]; exact zero_mem _)
+    (fun x x' hx hx' => by rw [map_add]; exact add_mem hx hx')
 
 /-- A generator decomposing into eigenvectors of the endomorphism decomposes into eigenvectors of
 the derivation. -/
@@ -439,8 +436,8 @@ lemma ι_mem_iSup_eig {A : Type} [Fintype A] [DecidableEq A] {v : V A}
   Submodule.iSup_induction _ (motive := fun v => (ι R V).app A v ∈ _) hv
     (fun j v hv => Submodule.mem_iSup_of_mem j (mem_eig.2 (by
       rw [derSp_ι, Module.End.mem_eigenspace_iff.1 hv, map_smul])))
-    (by beta_reduce; rw [map_zero]; exact zero_mem _)
-    (fun x x' hx hx' => by beta_reduce at hx hx' ⊢; rw [map_add]; exact add_mem hx hx')
+    (by rw [map_zero]; exact zero_mem _)
+    (fun x x' hx hx' => by rw [map_add]; exact add_mem hx hx')
 
 /-- **The free graded operad is the sum of the eigenspaces** of the derivation extending an
 endomorphism whose eigenspaces for the natural numbers span the generators. -/

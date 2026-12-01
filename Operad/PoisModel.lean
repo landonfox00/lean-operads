@@ -349,7 +349,7 @@ lemma prod_X_eq_monomial : ∀ bs : List (List ℕ),
   | B :: bs => by
     rw [List.map_cons, List.prod_cons, prod_X_eq_monomial bs, ← Multiset.cons_coe,
       ← Multiset.singleton_add, Multiset.toFinsupp_add, Multiset.toFinsupp_singleton, X,
-      monomial_mul, one_mul]
+      monomial_mul_monomial, one_mul]
 
 lemma killBad_prodB : ∀ bs : List (List ℕ), (∀ B ∈ bs, B.Nodup ∧ B ≠ [] ∧ ∀ x ∈ B, B.headI ≤ x) →
     killBad K (prodB K bs) = (bs.map fun B => (X B : W K)).prod

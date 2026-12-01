@@ -239,8 +239,8 @@ theorem eq_of_corolla
   induction_act (fun S _ _ w => T S w = T' S w) (fun S _ _ => by simp)
     (fun S _ _ x y hx hy => by simp only [map_add, hx, hy])
     (fun S _ _ r x hx => by simp only [map_smul, hx])
-    (fun S S' _ _ _ _ σ x hx => by beta_reduce at hx ⊢; rw [hT, hT', hx])
-    (fun S Y _ _ _ _ i z x hx => by beta_reduce at hx ⊢; rw [hTa, hTa', hx]) hc w
+    (fun S S' _ _ _ _ σ x hx => by rw [hT, hT', hx])
+    (fun S Y _ _ _ _ i z x hx => by rw [hTa, hTa', hx]) hc w
 
 end Ext
 
@@ -293,8 +293,7 @@ lemma fst_star {G : GrOperad.Inv R (ConvOp R C 𝒬)}
     (SymSpecies.map (R := R) (splitEquiv S).symm c) = t
   suffices h : SqExt.fst (mu (R := R) none (kap (G.1 (SOut S)) (H.1 (SIn S)) t)) = 0 by
     rw [h, map_zero]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [kap, LinearMap.coe_sum, Finset.sum_apply, map_sum, TensorProduct.map_tmul,
       mu_tmul, LinearMap.comp_apply]
@@ -322,8 +321,7 @@ theorem twF_snd_star (F : GrOperad.Inv R (ConvOp R C 𝒬))
     (SymSpecies.map (R := R) (splitEquiv S).symm c) = t
   have hβ' := isParC_of_isPar (isPar_liftFam ε hβ) (SIn S)
   rw [kap_hom _ hβ', kap_hom _ hβ']
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
       SqExt.snd_compE, hF]
@@ -421,8 +419,7 @@ lemma snd_star_indep_aug (ε' : GrAug R P) (β : GrOperad.Inv R (ConvOp R C P)) 
   refine congrArg (map (splitEquiv S)) ?_
   generalize GrCooperad.decomp (R := R) (C := C) none
     (SymSpecies.map (R := R) (splitEquiv S).symm c) = t
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [kap, LinearMap.coe_sum, Finset.sum_apply, map_sum, TensorProduct.map_tmul,
       mu_tmul, LinearMap.comp_apply]

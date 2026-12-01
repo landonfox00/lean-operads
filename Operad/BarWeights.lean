@@ -112,8 +112,8 @@ lemma ιL_vx_zero [Algebra ℚ R] {y : 𝒞 A} (hy : y ∈ vx R V 0 A) : ιL R �
   have h := mem_unitsΩ_of_mem_wt (ιL_mem_wt hy)
   rw [← FreeGrL.secC_of_unitCoeff (unitCoeffL_ιL y)]
   refine Submodule.span_induction (p := fun Y _ => FreeGrL.secC R (CobarGen R 𝒞) A Y = 0)
-    ?_ (map_zero _) (fun Y Z _ _ hY hZ => by beta_reduce at hY hZ ⊢; rw [map_add, hY, hZ, add_zero])
-    (fun c Y _ hY => by beta_reduce at hY ⊢; rw [map_smul, hY, smul_zero]) h
+    ?_ (map_zero _) (fun Y Z _ _ hY hZ => by rw [map_add, hY, hZ, add_zero])
+    (fun c Y _ hY => by rw [map_smul, hY, smul_zero]) h
   rintro _ ⟨e, rfl⟩
   exact FreeGrL.secC_unit e
 
@@ -169,8 +169,7 @@ lemma toLin_star_d {A : Type} [Fintype A] [DecidableEq A] (x : C A) :
   have h2 := congrArg (GrOperad.Inv.appHom (preHom (P := Q) f)) h
   rw [map_add, map_smul, GrOperad.Inv.appHom_star, GrOperad.Inv.appHom_star] at h2
   have e := congrArg (fun q : GrOperad.Inv R (ConvOp R C Q) => toLin (q.1 A) x) h2
-  simp only [Submodule.coe_add, Submodule.coe_smul, Pi.add_apply, Pi.neg_apply, Bool.and_self,
-    σ_true, neg_one_smul, ← sub_eq_add_neg] at e
+  simp only [Bool.and_self, σ_true, neg_one_smul, ← sub_eq_add_neg] at e
   have hιι : GrOperad.Inv.IsPar false (GrOperad.Inv.star R _ ι' ι') := by
     have := GrOperad.Inv.isPar_star hι hι
     rwa [Bool.xor_self] at this

@@ -33,7 +33,7 @@ those of `Operad.ShuffleTree` and `Operad.ShuffleSubst`, applied to monomials de
 import Operad.ShuffleNormal
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Prod.Lex
+import Mathlib.Order.Prod.Lex.Basic
 
 universe u v
 

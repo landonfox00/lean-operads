@@ -422,8 +422,8 @@ lemma map_mem_wtTwo {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A')
     {Y : CobarGr R 𝒞 A} (hY : Y ∈ wtTwo R V A) : GrOperad.map (R := R) e Y ∈ wtTwo R V A' :=
   Submodule.iSup_induction _ (motive := fun Y => GrOperad.map (R := R) e Y ∈ wtTwo R V A') hY
     (fun j Y hY => Submodule.mem_iSup_of_mem j (map_mem_wt e hY))
-    (by beta_reduce; rw [map_zero (GrOperad.map (R := R) (P := CobarGr R 𝒞) e)]; exact zero_mem _)
-    (fun Y Y' hY hY' => by beta_reduce at hY hY' ⊢; rw [map_add]; exact add_mem hY hY')
+    (by rw [map_zero (GrOperad.map (R := R) (P := CobarGr R 𝒞) e)]; exact zero_mem _)
+    (fun Y Y' hY hY' => by rw [map_add]; exact add_mem hY hY')
 
 lemma map_mem_low {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A')
     {Y : CobarGr R 𝒞 A} (hY : Y ∈ corGen R V A ⊔ wtTwo R V A) :
@@ -443,18 +443,15 @@ lemma comp_mem_wtTwo (r : A) {P : CobarGr R 𝒞 A} {Q : CobarGr R 𝒞 B}
     · have h := comp_mem_wt r hP hQ
       rw [show i + 1 + (j + 1) = i + j + 2 by omega] at h
       exact Submodule.mem_iSup_of_mem (i + j) h
-    · beta_reduce
-      rw [map_zero (GrOperad.comp (R := R) (P := CobarGr R 𝒞) r P)]
+    · rw [map_zero (GrOperad.comp (R := R) (P := CobarGr R 𝒞) r P)]
       exact zero_mem _
     · intro Q Q' hQ hQ'
       beta_reduce at hQ hQ' ⊢
       rw [map_add]
       exact add_mem hQ hQ'
-  · beta_reduce
-    rw [LinearMap.map_zero₂ (GrOperad.comp (R := R) (P := CobarGr R 𝒞) r) Q]
+  · rw [LinearMap.map_zero₂ (GrOperad.comp (R := R) (P := CobarGr R 𝒞) r) Q]
     exact zero_mem _
   · intro P P' hP hP'
-    beta_reduce at hP hP' ⊢
     rw [map_add, LinearMap.add_apply]
     exact add_mem hP hP'
 

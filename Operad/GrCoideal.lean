@@ -204,8 +204,7 @@ lemma lTensor_decompQ_map {M : Type v} [AddCommGroup M] [Module R M] (f : M →�
     LinearMap.lTensor (J.Quot A) (J.decompQ j) (TensorProduct.map f (J.proj _) t)
       = TensorProduct.map f (TensorProduct.map (J.proj B) (J.proj D))
           (LinearMap.lTensor M (GrCooperad.decomp (R := R) j) t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul a w => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -214,8 +213,7 @@ lemma rTensor_decompQ_map {M : Type v} [AddCommGroup M] [Module R M] (f : M →�
     LinearMap.rTensor (J.Quot D) (J.decompQ i) (TensorProduct.map (J.proj _) f t)
       = TensorProduct.map (TensorProduct.map (J.proj A) (J.proj B)) f
           (LinearMap.rTensor M (GrCooperad.decomp (R := R) i) t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul w a => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -244,8 +242,7 @@ lemma decompQ_map (σ' : A ≃ A') (τ : B ≃ B') (i : A) :
   have h := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := C) σ' τ i) x
   simp only [LinearMap.comp_apply] at h ⊢
   rw [map_proj, decompQ_proj, decompQ_proj, h]
-  induction GrCooperad.decomp (R := R) (C := C) (B := B) i x using TensorProduct.induction_on with
-  | zero => simp
+  induction GrCooperad.decomp (R := R) (C := C) (B := B) i x using TensorProduct.inductionOn with
   | tmul a b => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -260,8 +257,7 @@ lemma decompQ_counit_right (i : A) :
   rw [map_proj, decompQ_proj]
   conv_rhs => rw [← h]
   induction GrCooperad.decomp (R := R) (C := C) (B := Unit) i
-    (SymSpecies.map (R := R) (rightUnitEquiv i).symm x) using TensorProduct.induction_on with
-  | zero => simp
+    (SymSpecies.map (R := R) (rightUnitEquiv i).symm x) using TensorProduct.inductionOn with
   | tmul a u => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -276,8 +272,7 @@ lemma decompQ_counit_left :
   rw [map_proj, decompQ_proj]
   conv_rhs => rw [← h]
   induction GrCooperad.decomp (R := R) (C := C) (B := B) ()
-    (SymSpecies.map (R := R) (leftUnitEquiv B).symm x) using TensorProduct.induction_on with
-  | zero => simp
+    (SymSpecies.map (R := R) (leftUnitEquiv B).symm x) using TensorProduct.inductionOn with
   | tmul u b => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 

@@ -328,11 +328,9 @@ theorem mem_ofArityFinset : ∀ (t : BTree E) (n : ℕ), t ∈ ofArityFinset n �
 
 namespace OfArity
 
-variable [Fintype E] [DecidableEq E] in
 instance instFintype (n : ℕ) : Fintype (OfArity E n) :=
   Fintype.subtype (ofArityFinset n) fun t => mem_ofArityFinset t n
 
-variable [DecidableEq E] in
 instance instDecidableEq (n : ℕ) : DecidableEq (OfArity E n) :=
   inferInstanceAs (DecidableEq {t : BTree E // t.arity = n})
 

@@ -410,8 +410,7 @@ lemma twD_corolla_mem {β : GrOperad.Inv R (ConvOp R C P)} {p : Bool}
   · have h0 : ∀ y : C (SIn T), toLin ((liftFam ε β).1 (SIn T)) y = 0 := fun y => by
       show (inclHom C ε).app _ (toLin (β.1 (SIn T)) y) = 0
       rw [hβ1 _ (by rw [Fintype.card_coe, hcard]) y, map_zero]
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul x y =>
       rw [TensorProduct.map_tmul, h0, TensorProduct.tmul_zero, map_zero, map_zero]
       exact zero_mem _
@@ -421,8 +420,7 @@ lemma twD_corolla_mem {β : GrOperad.Inv R (ConvOp R C P)} {p : Bool}
   · have hlt : Fintype.card (SOut T) < Fintype.card X := by
       rw [card_sOut]
       omega
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul x y =>
       simp only [TensorProduct.map_tmul, mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
         SqExt.snd_compE]
@@ -444,20 +442,17 @@ theorem twD_mem_outerLt {β : GrOperad.Inv R (ConvOp R C P)} {p : Bool}
     twD ε β S x ∈ outerLt R C P S k :=
   map_mem_outerSpanP (twD ε β S) _ (fun g hg =>
     induction_card (fun S _ _ w => twD ε β S w ∈ outerLt R C P S k)
-      (fun S _ _ => by beta_reduce; simp)
-      (fun S _ _ x y hx hy => by beta_reduce at hx hy ⊢; rw [map_add]; exact add_mem hx hy)
+      (fun S _ _ => by simp)
+      (fun S _ _ x y hx hy => by rw [map_add]; exact add_mem hx hy)
       (fun S _ _ r x hx => by
-        beta_reduce at hx ⊢; rw [map_smul]; exact Submodule.smul_mem _ r hx)
+        rw [map_smul]; exact Submodule.smul_mem _ r hx)
       (fun S S' _ _ _ _ σ x hx => by
-        beta_reduce at hx ⊢
         rw [twD, twF_map]
         exact relabel_mem_outerSpanP σ hx)
       (fun S Y _ _ _ _ i z x hx => by
-        beta_reduce at hx ⊢
         rw [twD, twF_act]
         exact act_mem_outerSpanP i z hx)
       (fun A _ _ w hA => by
-        beta_reduce
         rw [← hA]
         exact twD_corolla_mem ε hβ hβ1 w) g hg) hx
 
@@ -526,8 +521,7 @@ theorem map₂_twD {β : GrOperad.Inv R (ConvOp R C P')} {p : Bool} (hβ : GrOpe
   · beta_reduce at hx ⊢
     rw [twD, twF_act, map₂_act, map₂_act, twD, twF_act]
     exact congrArg _ hx
-  · beta_reduce
-    rw [map₂_corolla, twD_corolla, twD_corolla, toLin_star, toLin_star, map_sum, map_sum,
+  · rw [map₂_corolla, twD_corolla, twD_corolla, toLin_star, toLin_star, map_sum, map_sum,
       map_sum]
     refine Finset.sum_congr rfl fun T _ => ?_
     rw [toLin_term, toLin_term, SqExt.map_def, SqExt.map_def, SqExt.snd_mapE, SqExt.snd_mapE,
@@ -539,8 +533,7 @@ theorem map₂_twD {β : GrOperad.Inv R (ConvOp R C P')} {p : Bool} (hβ : GrOpe
       (SymSpecies.map (R := R) (splitEquiv T).symm c) = t
     rw [kap_hom _ (isParC_of_isPar (isPar_liftFam ε' hβ) (SIn T)),
       kap_hom _ (isParC_of_isPar (isPar_liftFam ε (isPar_appHom g hβ)) (SIn T))]
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul x y =>
       simp only [TensorProduct.map_tmul, mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
         SqExt.snd_compE]

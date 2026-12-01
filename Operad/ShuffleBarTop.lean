@@ -139,11 +139,9 @@ theorem mapSp_trunc_of_top {A : Type} [Fintype A] [DecidableEq A] (hA : 1 ≤ Fi
       (fun n hn => by
         by_cases h : n ≤ 2
         · exact ⟨n - 2, by
-            beta_reduce
             rw [ite_eq_left h, Nat.cast_sub hn]
             ring⟩
         · exact ⟨n - 3, by
-            beta_reduce
             rw [ite_eq_right h, Nat.cast_sub (by omega)]
             push_cast
             ring⟩) A

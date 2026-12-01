@@ -329,15 +329,13 @@ noncomputable def twoVertexT (S : Finset X) : W (SOut S) ⊗[R] W (SIn S) →ₗ
 
 theorem cutCoef_twoVertexT_self {S : Finset X} (hS : S.Nonempty)
     (z : W (SOut S) ⊗[R] W (SIn S)) : cutCoef R W S (twoVertexT R W S z) = z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul a b => rw [twoVertexT_tmul, cutCoef_comp_ι_self hS]
   | add z z' hz hz' => rw [map_add, map_add, hz, hz']
 
 theorem cutCoef_twoVertexT_of_ne {S S' : Finset X} (hS : S.Nonempty) (h : S' ≠ S)
     (z : W (SOut S) ⊗[R] W (SIn S)) : cutCoef R W S' (twoVertexT R W S z) = 0 := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul a b => rw [twoVertexT_tmul, cutCoef_comp_ι_of_ne hS h]
   | add z z' hz hz' => rw [map_add, map_add, hz, hz', add_zero]
 

@@ -199,8 +199,7 @@ theorem leafD_snd_star {X : Type} [Fintype X] [DecidableEq X] {α : GrOperad.Inv
   have hdα := isParC_of_isPar (isPar_liftFam ε (GrOperad.Inv.isPar_appDer
     (ConvOp.postDer (C := C) D) hα)) (SIn S)
   rw [kap_hom _ hα', kap_hom _ hdα]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
       SqExt.snd_compE, fst_corFam]

@@ -329,8 +329,7 @@ lemma isParC_compC {p q : Bool} (i : A) {f : ConvOp R C P A} {g : ConvOp R C P B
   simp only [LinearMap.comp_apply] at hd
   rw [toLin_compC, LinearMap.comp_apply, LinearMap.comp_apply, hd, LinearMap.comp_apply,
     LinearMap.comp_apply]
-  induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.induction_on with
-  | zero => simp
+  induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.inductionOn with
   | tmul a b =>
     have hf' : ∀ (c : Bool) (y : C A), toLin f (GrSpecies.par (R := R) c y)
         = GrOperad.par (R := R) (xor c p) (toLin f y) := hf
@@ -359,8 +358,7 @@ lemma mapC_compC {A' B' : Type} [Fintype A'] [DecidableEq A'] [Fintype B'] [Deci
   simp only [LinearMap.comp_apply] at hd
   rw [mapC_apply, SymSpecies.map_symm_map, toLin_compC, toLin_compC, LinearMap.comp_apply,
     LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, hd]
-  induction GrCooperad.decomp (R := R) (C := C) i y using TensorProduct.induction_on with
-  | zero => simp
+  induction GrCooperad.decomp (R := R) (C := C) i y using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [TensorProduct.map_tmul, kap, LinearMap.coe_sum, Finset.sum_apply,
       LinearMap.comp_apply, map_sum, mu_tmul, ← mapC_parC, mapC_apply, GrSpecies.map_tw,
@@ -390,8 +388,7 @@ lemma compC_oneC (i : A) (f : ConvOp R C P A) :
       (mu i (TensorProduct.map (toLin f) (toLin (oneC R C P)) t))
       = toLin f ((TensorProduct.rid R (C A)) (LinearMap.lTensor (C A)
           (GrCooperad.counit (R := R) (C := C)) t)) := fun t => by
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul a u =>
       simp only [TensorProduct.map_tmul, oneC_apply, mu_tmul, map_smul, GrOperad.comp_one,
         LinearMap.lTensor_tmul, TensorProduct.rid_tmul]
@@ -412,8 +409,7 @@ lemma oneC_compC (g : ConvOp R C P B) :
       (mu () (TensorProduct.map (toLin (oneC R C P)) (toLin g) t))
       = toLin g ((TensorProduct.lid R (C B)) (LinearMap.rTensor (C B)
           (GrCooperad.counit (R := R) (C := C)) t)) := fun t => by
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul u b =>
       simp only [TensorProduct.map_tmul, oneC_apply, mu_tmul, map_smul, LinearMap.smul_apply,
         GrOperad.one_comp, LinearMap.rTensor_tmul, TensorProduct.lid_tmul]
@@ -448,9 +444,8 @@ lemma compC_assoc_seq_hom (i : A) (j : B) (f : ConvOp R C P A) {q r : Bool} {g :
     rw [mapC_apply, toLin_compC, kap_hom _ hh, toLin_compC, kap_hom f hg]
     simp only [LinearMap.comp_apply]
     congr 2
-    induction GrCooperad.decomp (R := R) (C := C) (Sum.inr j) w using TensorProduct.induction_on
+    induction GrCooperad.decomp (R := R) (C := C) (Sum.inr j) w using TensorProduct.inductionOn
       with
-    | zero => simp
     | tmul u z =>
       simp only [TensorProduct.map_tmul, LinearMap.comp_apply, LinearMap.rTensor_tmul,
         decomp_tw_apply]
@@ -465,17 +460,14 @@ lemma compC_assoc_seq_hom (i : A) (j : B) (f : ConvOp R C P A) {q r : Bool} {g :
     simp only [LinearMap.comp_apply]
     rw [← hco]
     congr 1
-    induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.induction_on with
-    | zero => simp
+    induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.inductionOn with
     | tmul a v => simp only [TensorProduct.map_tmul, LinearMap.lTensor_tmul, LinearMap.comp_apply]
     | add a b ha hb => simp only [map_add, ha, hb]
   rw [hL, hR]
   induction LinearMap.rTensor (C D) (GrCooperad.decomp (R := R) (C := C) i)
-      (GrCooperad.decomp (R := R) (C := C) (Sum.inr j) w) using TensorProduct.induction_on with
-  | zero => simp
+      (GrCooperad.decomp (R := R) (C := C) (Sum.inr j) w) using TensorProduct.inductionOn with
   | tmul t z =>
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul a b =>
       simp only [TensorProduct.map_tmul, LinearMap.comp_apply, mu_tmul,
         TensorProduct.assoc_tmul, GrOperad.comp_assoc_seq, GrSpecies.tw_tw]
@@ -534,8 +526,7 @@ lemma compC_assoc_par {i k : A} (hik : i ≠ k) (f : ConvOp R C P A) {q r : Bool
     congr 2
     induction GrCooperad.decomp (R := R) (C := C)
               (Sum.inl ⟨k, Ne.symm hik⟩ : Without A i ⊕ B) w
-      using TensorProduct.induction_on with
-    | zero => simp
+      using TensorProduct.inductionOn with
     | tmul u z =>
       simp only [TensorProduct.map_tmul, LinearMap.comp_apply, LinearMap.rTensor_tmul,
         decomp_tw_apply]
@@ -554,8 +545,7 @@ lemma compC_assoc_par {i k : A} (hik : i ≠ k) (f : ConvOp R C P A) {q r : Bool
     congr 2
     induction GrCooperad.decomp (R := R) (C := C)
               (Sum.inl ⟨i, hik⟩ : Without A k ⊕ D) x
-      using TensorProduct.induction_on with
-    | zero => simp
+      using TensorProduct.inductionOn with
     | tmul u z =>
       simp only [TensorProduct.map_tmul, LinearMap.comp_apply, LinearMap.rTensor_tmul,
         decomp_tw_apply]
@@ -681,8 +671,7 @@ noncomputable def postHom (φ : GrOperadHom R P P') :
   app_comp i f g := by
     ext x
     simp only [comp_def, toLin_postL, LinearMap.comp_apply, toLin_compC]
-    induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.induction_on with
-    | zero => simp
+    induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.inductionOn with
     | tmul a b =>
       simp only [kap, LinearMap.coe_sum, Finset.sum_apply, map_sum, TensorProduct.map_tmul,
         LinearMap.comp_apply, mu_tmul, φ.app_comp]
@@ -714,8 +703,7 @@ noncomputable def postDer {e : Bool} (D : GrDer (GrOperadHom.id R P) e) :
     ext x
     simp only [comp_def, toLin_postL, LinearMap.comp_apply, toLin_compC, toLin_add,
       LinearMap.add_apply, GrOperadHom.id_app]
-    induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.induction_on with
-    | zero => simp
+    induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.inductionOn with
     | tmul a b =>
       have hp : ∀ q : Bool, parC (C := C) q (postL (D.app B₁) g)
           = postL (C := C) (D.app B₁) (parC (xor q e) g) :=
