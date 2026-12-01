@@ -122,7 +122,7 @@ variable (μ : FormalDeformation R P)
 /-! ### The deformed operad on power series -/
 
 /-- The power series `P(A)[[t]]`, with the deformed composition of `μ`. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def Series (_μ : FormalDeformation R P) (A : Type) [Fintype A] [DecidableEq A] : Type v :=
   ℕ → P A
 
@@ -792,7 +792,7 @@ theorem trivHomApp_bijective (φ : ℕ → SymEndo R P) (hφ0 : ∀ (A : Type) [
   · intro y
     refine ⟨fun m => μ.pre φ y m, funext fun m => ?_⟩
     rw [trivHomApp_eq μ φ hφ0, hsum, pre]
-    abel
+    exact sub_add_cancel _ _
 
 /-- **Rigidity, as an isomorphism**: if every two-cocycle of `P` is a coboundary, every formal
 deformation of `P` is isomorphic to the trivial one by an isomorphism of operads
