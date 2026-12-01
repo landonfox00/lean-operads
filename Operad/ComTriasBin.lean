@@ -227,7 +227,7 @@ lemma linHom_proj :
   apply Pres.lin_hom_ext
   intro n g
   cases g with
-  | op g => cases g <;> simp [vals, bin2_one_eq_single]
+  | op g => cases g <;> simp [vals, bin2_one_eq_single] <;> rfl
 
 omit [CommRing R] in
 lemma homEquiv_symm_single {R : Type u} [CommRing R]
