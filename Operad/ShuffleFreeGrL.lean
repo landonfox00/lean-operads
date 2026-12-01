@@ -759,7 +759,7 @@ theorem comp_shEv (t' : STree B) (Y₂ : Finset ℕ) (h₂ : t'.labels = Y₂.va
       intro a
       by_cases ha : own h₁ ⟨m, hm⟩ = a
       · subst ha
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         show SymSpecies.map (R := R) _ (actLin (R := R) (LinOrd.std k) (own h₁) ⟨m, hm⟩
           (shEv b t' Y₂ h₂) false _ _) = _
         rw [actLin_eq _ _ _ _ _ _ rfl]
@@ -787,7 +787,7 @@ theorem comp_shEv (t' : STree B) (Y₂ : Finset ℕ) (h₂ : t'.labels = Y₂.va
         intro x
         show Φ (E₀ x) = _
         simp only [E₀, Equiv.trans_apply, Equiv.apply_symm_apply]
-      · rw [if_neg (Ne.symm ha), one_smul]
+      · rw [ite_eq_right (Ne.symm ha), one_smul]
         show SymSpecies.map (R := R) _ (actLin (R := R) (LinOrd.std k) (own h₁) ⟨m, hm⟩
           (shEv b t' Y₂ h₂) false a _) = _
         rw [actLin_ne _ _ _ _ _ _ ha, Bool.false_and, GrOperad.tw_false]
@@ -814,14 +814,14 @@ theorem comp_shEv (t' : STree B) (Y₂ : Finset ℕ) (h₂ : t'.labels = Y₂.va
     refine Finset.prod_congr rfl fun a _ => ?_
     by_cases ha : a = own h₁ ⟨m, hm⟩
     · subst ha
-      rw [if_pos rfl, ltB_self, if_neg Bool.false_ne_true, one_mul, if_pos hmj]
+      rw [ite_eq_left rfl, ltB_self, ite_eq_right Bool.false_ne_true, one_mul, ite_eq_left hmj]
     · have hma : m ∉ (c a).labels := fun hmem => ha (child_eq h₁ hmem hmj)
-      rw [if_neg ha, mul_one, if_neg hma]
+      rw [ite_eq_right ha, mul_one, ite_eq_right hma]
       by_cases hlt : own h₁ ⟨m, hm⟩ < a
-      · rw [if_pos ((ltB_eq_true _ _ _).2 hlt),
-          if_pos (show ∃ j', j' < a ∧ m ∈ (c j').labels from ⟨_, hlt, hmj⟩)]
-      · rw [if_neg (fun hl => hlt ((ltB_eq_true _ _ _).1 hl)),
-          if_neg (show ¬ ∃ j', j' < a ∧ m ∈ (c j').labels from fun ⟨j', hj', hmem⟩ =>
+      · rw [ite_eq_left ((ltB_eq_true _ _ _).2 hlt),
+          ite_eq_left (show ∃ j', j' < a ∧ m ∈ (c j').labels from ⟨_, hlt, hmj⟩)]
+      · rw [ite_eq_right (fun hl => hlt ((ltB_eq_true _ _ _).1 hl)),
+          ite_eq_right (show ¬ ∃ j', j' < a ∧ m ∈ (c j').labels from fun ⟨j', hj', hmem⟩ =>
             hlt (by rw [child_eq h₁ hmj hmem]; exact hj')), Bool.and_false, σ_false]
 
 end Comp

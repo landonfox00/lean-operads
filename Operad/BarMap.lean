@@ -363,7 +363,7 @@ lemma genMap_barMerge {k l : ℕ} (x : BarT I k) (j : ℕ) (y : BarT I l) (m : �
       rw [map_smul, φ.app_map, φ.app_comp]
       rfl
     · unfold barMerge
-      rw [dite_eq_right h, dif_neg h]
+      rw [dite_eq_right h, dite_eq_right h]
       exact map_zero _
   · show (barMerge I k l x j y m).1.2
       = (barMerge I' k l (FreeGrL.genMap (mapGen φ hφ) k x) j

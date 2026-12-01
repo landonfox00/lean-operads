@@ -1339,7 +1339,7 @@ lemma ev_nH_lgen {k : ℕ} (v : BarGen I (Fin k)) (b : Bool)
 lemma unitCoeff_lgen {k : ℕ} (v : BarGen I (Fin k)) (b : Bool)
     (h : GrSpecies.par (R := R) b v = v) : unitCoeff gpB R (Fin k) (lgen v b h) = 0 := by
   rw [lgen, FreeGr.gen, unitCoeff_bas]
-  exact if_neg Bool.false_ne_true
+  exact ite_eq_right Bool.false_ne_true
 
 /-- **The linearity relations are killed.** -/
 lemma rel_mem_kerJ (n : ℕ) : grLinRel R (BarGen I) n ⊆ (kerJ I ρ).sub (Fin n) := by

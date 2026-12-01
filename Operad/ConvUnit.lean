@@ -95,7 +95,7 @@ theorem star_counit_left (G q : Inv R (ConvOp R C Q)) (g₀ : Q Unit)
     have hcl := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := C) (B := SIn U))
       (SymSpecies.map (R := R) (leftUnitEquiv (SIn U)) v₀)
     simp only [LinearMap.comp_apply, ← SymSpecies.map_trans, Equiv.self_trans_symm,
-      SymSpecies.map_refl, LinearEquiv.coe_coe, LinearMap.id_apply] at hcl
+      SymSpecies.map_refl, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at hcl
     -- the composite as a linear map of the tensor
     have key : ∀ t : C Unit ⊗[R] C (SIn U),
         mu (R := R) none (TensorProduct.map (toLin (G.1 (SOut U)) ∘ₗ GrSpecies.tw (R := R) p)

@@ -225,7 +225,7 @@ lemma treeB_of_ne {S T : Finset α} (hT : T ⊆ S) (hne : T ≠ S) :
   refine tree_of_one_lt _ _ _ _ _ ?_
   rw [card_bset]
   have : (S \ T).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro e'
     exact hne (Finset.Subset.antisymm hT (Finset.sdiff_eq_empty_iff_subset.1 e'))
   have := this.card_pos

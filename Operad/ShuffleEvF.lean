@@ -299,10 +299,10 @@ theorem sum_shEvF_replace {ι : Type*} (s : Finset ι) (a : ι → R) {k : ℕ} 
       · subst hl
         rw [update_self]
         congr 1
-        exact shEvF_congr v (if_pos rfl) _ _ _
+        exact shEvF_congr v (ite_eq_left rfl) _ _ _
       · rw [update_of_ne hl]
         congr 1
-        exact shEvF_congr v (if_neg fun h' => hl (Fin.ext h')) _ _ _
+        exact shEvF_congr v (ite_eq_right fun h' => hl (Fin.ext h')) _ _ _
     simp only [hterm, ← map_smul, ← map_sum]
     rw [sum_shEvF_replace s a βs ch hv q' (c jj) β₀ hc (cLab c jj) hjl, map_zero]
 

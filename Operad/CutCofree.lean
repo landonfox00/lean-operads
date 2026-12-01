@@ -938,8 +938,8 @@ lemma liftLOf_par (φ : GrSpeciesHom R X V) {k : ℕ}
     = if c = b then liftParOf φ k c hk (GrSpecies.par (R := R) c x) _ else 0
   by_cases h : c = b
   · subst h
-    rw [GrSpecies.par_par_self, if_pos rfl]
-  · rw [GrSpecies.par_par_ne h, map_zero, if_neg h]
+    rw [GrSpecies.par_par_self, ite_eq_left rfl]
+  · rw [GrSpecies.par_par_ne h, map_zero, ite_eq_right h]
     rfl
 
 /-- **Every morphism into a reduced graded linear species lifts to the homogeneous generators**
@@ -1015,8 +1015,8 @@ theorem exists_genLift
         = if c = b then liftPar φ k c (GrSpecies.par (R := R) c x) _ else 0
       by_cases h : c = b
       · subst h
-        rw [GrSpecies.par_par_self, if_pos rfl]
-      · rw [GrSpecies.par_par_ne h, map_zero, if_neg h]
+        rw [GrSpecies.par_par_self, ite_eq_left rfl]
+      · rw [GrSpecies.par_par_ne h, map_zero, ite_eq_right h]
         rfl
     · rw [liftL, ite_eq_right hk]
       simp

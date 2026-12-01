@@ -114,7 +114,7 @@ lemma map_act_ext (L : LinOrd A) (w : V A) (f : S → A) (yy : ∀ a, C (Fib f a
   by_cases h : a₀ = a
   · subst h
     have h1 := GrOperad.one_comp (R := R) (yy a₀)
-    rw [actLin_eq L (extOwner f a₀) (Sum.inr ()) (yy a₀) (c a₀) a₀ rfl, extY, dif_pos rfl,
+    rw [actLin_eq L (extOwner f a₀) (Sum.inr ()) (yy a₀) (c a₀) a₀ rfl, extY, dite_eq_left rfl,
       GrOperad.comp_map_left (extUnit f a₀ rfl) () ⟨Sum.inr (), rfl⟩ rfl,
       show GrOperad.comp (R := R) () (GrOperad.one (R := R)) (yy a₀)
         = GrOperad.map (R := R) (leftUnitEquiv (Fib f a₀)).symm (yy a₀) by
@@ -130,7 +130,7 @@ lemma map_act_ext (L : LinOrd A) (w : V A) (f : S → A) (yy : ∀ a, C (Fib f a
         = GrOperad.map (R := R) (actNe (Y := Fib f a₀) (extOwner f a₀) (Sum.inr ()) a h)
           (GrOperad.map (R := R) (extIncl f a₀ h) (yy a)) := by
       rw [← GrOperad.map_par, ← GrOperad.map_par, hyy]
-    rw [actLin_ne L (extOwner f a₀) (Sum.inr ()) (yy a₀) (c a₀) a h, extY, dif_neg h,
+    rw [actLin_ne L (extOwner f a₀) (Sum.inr ()) (yy a₀) (c a₀) a h, extY, dite_eq_right h,
       GrOperad.tw_hom _ hv, map_smul, map_smul]
     congr 1
     simp only [← GrOperad.map_trans]
