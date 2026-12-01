@@ -38,6 +38,7 @@ variable (Q : (A : Type) → [Fintype A] → [DecidableEq A] → Type w)
   [∀ (A : Type) [Fintype A] [DecidableEq A], Module R (Q A)]
 
 /-- **A symmetric operad as a graded operad**, every operation being even. -/
+@[implicit_reducible]
 def SymGr (A : Type) [Fintype A] [DecidableEq A] : Type w := Q A
 
 instance (A : Type) [Fintype A] [DecidableEq A] : AddCommGroup (SymGr Q A) :=

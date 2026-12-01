@@ -210,8 +210,7 @@ lemma total_snd_star (F : SymSpeciesHom R C P) {p : Bool} {β : GrOperad.Inv R (
     (SymSpecies.map (R := R) (splitEquiv S).symm c) = t
   have hβ' := isParC_of_isPar (isPar_liftFam ε hβ) (SIn S)
   rw [ConvOp.kap_hom _ hβ', ConvOp.kap_hom _ (isParC_of_isPar hβ (SIn S))]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, ConvOp.mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
       SqExt.snd_compE]
@@ -276,8 +275,7 @@ lemma snd_star_sndHom (Ψ : SymSpeciesHom R C (GrComposite R C P))
     (SymSpecies.map (R := R) (splitEquiv S).symm c) = t
   have hβ' := isParC_of_isPar (isPar_liftFam ε hβ) (SIn S)
   rw [ConvOp.kap_hom _ hβ', ConvOp.kap_hom _ (isParC_of_isPar hβ (SIn S))]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, ConvOp.mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
       SqExt.snd_compE]
@@ -688,8 +686,7 @@ lemma u_star_left {P : (A : Type) → [Fintype A] → [DecidableEq A] → Type*}
   rw [toLin_term, ε.u_map]
   generalize GrCooperad.decomp (R := R) (C := C) none
     (SymSpecies.map (R := R) (splitEquiv S).symm c) = t
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [ConvOp.kap, LinearMap.coe_sum, Finset.sum_apply, TensorProduct.map_tmul, map_sum,
       ConvOp.mu_tmul, LinearMap.comp_apply, ε.u_comp, hG, zero_mul, Finset.sum_const_zero]

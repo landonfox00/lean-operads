@@ -240,10 +240,7 @@ lemma val_toLin_compC {α β : Bool} (i : A) {f : ConvOp R C (ScalarOp R) A}
       = σ R (α && β) * SymCooperad.pair ((ScalarOp.of A).symm.toLinearMap ∘ₗ toLin f)
           ((ScalarOp.of B).symm.toLinearMap ∘ₗ toLin g) (GrCooperad.decomp (R := R) i c) := by
   rw [toLin_compC, LinearMap.comp_apply, LinearMap.comp_apply]
-  induction GrCooperad.decomp (R := R) (C := C) (B := B) i c using TensorProduct.induction_on with
-  | zero =>
-    rw [map_zero, map_zero, map_zero, mul_zero]
-    rfl
+  induction GrCooperad.decomp (R := R) (C := C) (B := B) i c using TensorProduct.inductionOn with
   | tmul x y =>
     rw [kap_tmul f hg, mu_tmul, ScalarOp.comp_apply, SymCooperad.pair_tmul,
       ← LinearMap.comp_apply (toLin f), toLin_comp_tw hf, LinearMap.smul_apply,
@@ -474,8 +471,7 @@ lemma SymCooperad.finite_support_pair_all {R : Type u} [CommRing R] {X Y : Type*
     (hF : ∀ x, (Function.support fun p => F p x).Finite)
     (hG : ∀ y, (Function.support fun q => G q y).Finite) (t : X ⊗[R] Y) :
     (Function.support fun pq : PX × PY => SymCooperad.pair (F pq.1) (G pq.2) t).Finite := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     refine ((hF x).prod (hG y)).subset fun pq hpq => ?_
     simp only [Function.mem_support, SymCooperad.pair_tmul] at hpq

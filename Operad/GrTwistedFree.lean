@@ -170,8 +170,7 @@ theorem map₂_twD_corolla (ε₁ : GrAug R Q₁) (ε₂ : GrAug R Q₂) (h₁ :
     (SymSpecies.map (R := R) (splitEquiv T).symm c) = t
   rw [kap_hom _ (isParC_of_isPar (isPar_liftFam ε₁ hγ₁) (SIn T)),
     kap_hom _ (isParC_of_isPar (isPar_liftFam ε₂ hγ₂) (SIn T))]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
       SqExt.snd_compE]

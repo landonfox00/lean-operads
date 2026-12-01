@@ -387,7 +387,6 @@ theorem decomp_subst_mem (I : GrOperadIdeal R (FreeGr R gp)) (hc : c.val ∈ I.s
             ((c.term R k).app A (SgnLin.bas _ R pq.1) ⊗ₜ[R]
               (c.term R k).app B (SgnLin.bas _ R pq.2)) := fun k => by
     have h := LinearMap.congr_fun (c.term_decomp k (B := B) i) (SgnLin.bas _ R x)
-    rw [LinearMap.comp_apply] at h
     refine h.trans ?_
     show TensorProduct.map ((c.term R k).app A) ((c.term R k).app B)
       (SgnLin.decompT R (treeSgn (MarkGen.par n gp b)) i (Finsupp.single x (1 : R))) = _
@@ -526,12 +525,9 @@ into it. -/
 lemma mem_of_bas {M : Type*} [AddCommGroup M] [Module R M] {A : Type} [Fintype A]
     [DecidableEq A] (f : FreeGr R gp A →ₗ[R] M) (S : Submodule R M)
     (h : ∀ t, f (SgnLin.bas (treeSgn gp) R t) ∈ S) (y : FreeGr R gp A) : f y ∈ S := by
-  have := Lin.induction₁ (S := Reg (TreeOfArity T)) (S.mkQ ∘ₗ f) 0 (fun t => by
-    rw [LinearMap.comp_apply, LinearMap.zero_apply, Submodule.mkQ_apply,
-      Submodule.Quotient.mk_eq_zero]
-    exact h t) y
-  rwa [LinearMap.comp_apply, LinearMap.zero_apply, Submodule.mkQ_apply,
-    Submodule.Quotient.mk_eq_zero] at this
+  have := Lin.induction₁ (S := Reg (TreeOfArity T)) (S.mkQ ∘ₗ f) 0
+    (fun t => (Submodule.Quotient.mk_eq_zero S).2 (h t)) y
+  exact (Submodule.Quotient.mk_eq_zero S).1 this
 
 variable (I : GrOperadIdeal R (FreeGr R gp))
 

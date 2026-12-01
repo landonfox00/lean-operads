@@ -421,8 +421,7 @@ lemma star_wtEqL [CharZero R] {n : ℕ} (hn : n ≠ 2) {x : Cut R E A}
       ≤ LinearMap.ker (ConvOp.kap ((kapT R E).1 (SOut S)) ((kapT R E).1 (SIn S))) := by
     refine iSup_le fun a => iSup_le fun b => iSup_le fun hab => ?_
     rintro _ ⟨t, rfl⟩
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul p q =>
       rw [LinearMap.mem_ker, TensorProduct.map_tmul,
         ConvOp.kap_tmul _ (ConvOp.parC_eq_self_iff.1 (isPar_kapT (SIn S))), kapT_apply,

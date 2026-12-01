@@ -366,8 +366,7 @@ lemma map_sub_map {M N P Q : Type*} [AddCommGroup M] [Module R M] [AddCommGroup 
     (b b' : N →ₗ[R] Q) (t : M ⊗[R] N) :
     TensorProduct.map a b t - TensorProduct.map a' b' t
       = TensorProduct.map (a - a') b t + TensorProduct.map a' (b - b') t := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero, sub_zero, add_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, LinearMap.sub_apply, TensorProduct.sub_tmul,
       TensorProduct.tmul_sub]
@@ -382,10 +381,7 @@ omit [GrCooperad R C] in
 lemma mu_map_mem_vxGe (i : A) {m n : ℕ} (u : C A →ₗ[R] 𝒞 A) (v : C B →ₗ[R] 𝒞 B)
     (hu : ∀ a, u a ∈ vxGe R V m A) (hv : ∀ b, v b ∈ vxGe R V n B) (t : C A ⊗[R] C B) :
     ConvOp.mu (R := R) (P := FreeGrL R V) i (TensorProduct.map u v t) ∈ vxGe R V (m + n) _ := by
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    rw [map_zero, map_zero]
-    exact zero_mem _
+  induction t using TensorProduct.inductionOn with
   | tmul a b =>
     rw [TensorProduct.map_tmul, ConvOp.mu_tmul]
     exact comp_mem_vxGe i (hu a) (hv b)

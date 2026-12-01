@@ -88,8 +88,8 @@ theorem star_counit_left (G q : Inv R (ConvOp R C Q)) (g₀ : Q Unit)
     have hd := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := C) (univOut (X := X))
       (Equiv.refl (SIn U)) ()) (SymSpecies.map (R := R)
         (compEquiv (univOut (X := X)) (Equiv.refl (SIn U)) ()).symm v)
-    simp only [LinearMap.comp_apply, ← SymSpecies.map_trans, Equiv.symm_trans_self,
-      SymSpecies.map_refl] at hd
+    simp only [LinearMap.comp_apply] at hd
+    erw [SymSpecies.map_map_symm] at hd
     erw [hd]
     set v₀ := SymSpecies.map (R := R) (compEquiv (univOut (X := X)) (Equiv.refl (SIn U)) ()).symm v
     have hcl := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := C) (B := SIn U))
@@ -106,10 +106,7 @@ theorem star_counit_left (G q : Inv R (ConvOp R C Q)) (g₀ : Q Unit)
               (TensorProduct.lid R (C (SIn U))
                 (LinearMap.rTensor (C (SIn U)) (GrCooperad.counit (R := R)) t)))) := by
       intro t
-      induction t using TensorProduct.induction_on with
-      | zero =>
-        simp only [map_zero]
-        try rfl
+      induction t using TensorProduct.inductionOn with
       | tmul x y =>
         simp only [TensorProduct.map_tmul, LinearMap.comp_apply, mu_tmul,
           LinearMap.rTensor_tmul, TensorProduct.lid_tmul, map_smul, SymSpecies.map_refl]
@@ -120,7 +117,7 @@ theorem star_counit_left (G q : Inv R (ConvOp R C Q)) (g₀ : Q Unit)
         rfl
       | add a b ha hb =>
         simp only [map_add, ha, hb]
-        try rfl
+        rfl
     rw [key, hcl]
     -- relabel `q`
     have hqmap : ∀ {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -129,8 +126,9 @@ theorem star_counit_left (G q : Inv R (ConvOp R C Q)) (g₀ : Q Unit)
       rw [← map_apply q τ]
       show GrOperad.map (R := R) τ (toLin (q.1 A) (SymSpecies.map (R := R) τ.symm _)) = _
       rw [← SymSpecies.map_trans, Equiv.self_trans_symm, SymSpecies.map_refl]
-    simp only [v₀, v, ← SymSpecies.map_trans]
-    rw [hqmap, comp_map_right]
+    simp only [v₀, v]
+    erw [← SymSpecies.map_trans]
+    erw [hqmap, comp_map_right]
     erw [hqmap (splitEquiv U).symm c]
     erw [comp_map_right]
     simp only [← GrOperad.map_trans]

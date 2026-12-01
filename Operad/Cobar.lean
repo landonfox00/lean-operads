@@ -233,7 +233,7 @@ noncomputable instance instDGOperad : DGOperad R (CobarOp R C) :=
       exact h
     map_d := fun {A B} _ _ _ _ e y => ((d R C).app_map e y).symm
     d_one := (d R C).app_one
-    d_comp := fun {A B} _ _ _ _ i y z => by
+    d_comp := fun {A B} _ _ _ _ i (y : CobarGr R C A) (z : CobarGr R C B) => by
       have h := (d R C).app_comp i y z
       rw [GrOperadHom.id_app, GrOperadHom.id_app, GrOperad.tw_true] at h
       exact h }
