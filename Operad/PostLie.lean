@@ -91,33 +91,33 @@ noncomputable def BinRel.postLieHalf₂ (b p : G) : FreeBin R G (Fin 3) :=
 /-- **The relators of commutative trialgebras** of arity three: `⊥` associative,
 `(x ⊣ y) ⊣ z = x ⊣ (y ⊣ z) = x ⊣ (z ⊣ y)`, `x ⊣ (y ⊥ z) = x ⊣ (y ⊣ z)`,
 `(x ⊥ y) ⊣ z = x ⊥ (y ⊣ z)`. -/
-def comTriasRel : Set (FreeBin R ComTriOp (Fin 3)) :=
+noncomputable def comTriasRel : Set (FreeBin R ComTriOp (Fin 3)) :=
   {BinRel.assoc R .mid, BinRel.assoc R .left, BinRel.perm R .left, BinRel.leftMid R .left .mid,
     BinRel.midLeft R .left .mid}
 
 /-- **The leading forms of the relators of commutative trialgebras**, for the filtration by the
 number of `⊥`: `x ⊣ (y ⊥ z) = 0` in place of `x ⊣ (y ⊥ z) = x ⊣ (y ⊣ z)`. -/
-def comTriasLeadRel : Set (FreeBin R ComTriOp (Fin 3)) :=
+noncomputable def comTriasLeadRel : Set (FreeBin R ComTriOp (Fin 3)) :=
   {BinRel.assoc R .mid, BinRel.assoc R .left, BinRel.perm R .left, binR .left .mid 1,
     BinRel.midLeft R .left .mid}
 
 /-- **The post-Lie relators** of arity three: the Jacobi identity and the two post-Lie
 relations. -/
-def postLieRel : Set (FreeBin R PostLieOp (Fin 3)) :=
+noncomputable def postLieRel : Set (FreeBin R PostLieOp (Fin 3)) :=
   {BinRel.jacobi R .bracket, BinRel.postLie₁ R .bracket .product,
     BinRel.postLie₂ R .bracket .product}
 
 /-- **The leading forms of the post-Lie relators**, for the filtration by the number of brackets:
 the Jacobi identity, the derivation relation and the right pre-Lie relation of the product. -/
-def postLieLeadRel : Set (FreeBin R PostLieOp (Fin 3)) :=
+noncomputable def postLieLeadRel : Set (FreeBin R PostLieOp (Fin 3)) :=
   {BinRel.jacobi R .bracket, BinRel.postLie₁ R .bracket .product, BinRel.preLie R .product}
 
 /-- The post-Lie relators with `mid` half the bracket and `left` the product. -/
-def postLieHalfRel : Set (FreeBin R ComTriOp (Fin 3)) :=
+noncomputable def postLieHalfRel : Set (FreeBin R ComTriOp (Fin 3)) :=
   {BinRel.jacobi R .mid, BinRel.postLie₁ R .mid .left, BinRel.postLieHalf₂ R .mid .left}
 
 /-- The leading forms of the post-Lie relators with `mid` the bracket and `left` the product. -/
-def postLieLeadHalfRel : Set (FreeBin R ComTriOp (Fin 3)) :=
+noncomputable def postLieLeadHalfRel : Set (FreeBin R ComTriOp (Fin 3)) :=
   {BinRel.jacobi R .mid, BinRel.postLie₁ R .mid .left, BinRel.preLie R .left}
 
 end Relators
