@@ -156,6 +156,7 @@ lemma mk_leafGen_leafGen_ne (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') (g : GrCo
     (fun a => if (a = k ∧ ltB g.L k j = true) ∨ (a = j ∧ ltB g.L j k = true)
       then σ R (q && q') else 1)
     (fun a => leafLin gn g.L j a (leafLin gm g.L k a (g.y a)))
+  simp only [RingHom.id_apply] at h
   rw [prod_sign_ne g.L hjk] at h
   show mk R ⟨g.A, g.B, g.L, GrSpecies.tw (R := R) q (GrSpecies.tw (R := R) q' g.m),
       fun a => leafLin gm g.L k a (leafLin gn g.L j a (g.y a)), g.e⟩
@@ -194,7 +195,8 @@ lemma mk_leafGen_leafGen_self (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') (g : Gr
       - σ R (q && q') • gn.app _ (gm.app _ (g.y j)))) := by
     rw [hy3]
     rfl
-  rw [h1, h2, h3, MultilinearMap.map_update_sub, MultilinearMap.map_update_smul]
+  rw [h1, h2, h3, MultilinearMap.map_update_sub, MultilinearMap.map_update_smul,
+    RingHom.id_apply]
   abel
 
 /-- **The graded commutator of two endomorphisms at the inner operations** is the commutator
@@ -405,7 +407,7 @@ theorem sub_map₂_mem (x : GrComposite R M N S) :
       Finset.piecewise_empty, add_sub_cancel_left]
     refine Submodule.sum_mem _ fun T hT => ?_
     have hpos : 0 < T.card := Finset.card_pos.2
-      (Finset.nonempty_iff_ne_empty.2 (Finset.ne_of_mem_erase hT))
+      (Finset.ne_empty_iff_nonempty.1 (Finset.ne_of_mem_erase hT))
     refine Submodule.mem_iSup_of_mem (T.card - 1) (Module.End.mem_eigenspace_iff.2 ?_)
     rw [leafMap_compl_piecewise π hπ, Nat.sub_add_cancel hpos]
 
