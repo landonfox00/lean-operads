@@ -273,7 +273,6 @@ lemma kstar_bin (μ : End R V 2) {j k l : ℕ} (A : End R V (j + 1)) (hA : IsHom
     ← bin_sum_left, ← bin_sum_right,
     acast_of_eq (by omega : j + l + 1 + (k + 1) = j + 1 + k + l + 1),
     acast_of_eq (by omega : j + 1 + (k + l + 1) = j + 1 + k + l + 1)]
-  rfl
 
 /-! ## Reindexing double sums -/
 
@@ -480,7 +479,7 @@ lemma tstar_BIN (μ : End R V 2) (X Y c : Fam R V) (hX : ∀ n, IsHomog ε 0 (X 
 /-! ## Operations of arity one, parities -/
 
 /-- **The operation of arity one** of a linear map. -/
-def op1 (f : V →ₗ[R] V) : End R V 1 := MultilinearMap.ofSubsingleton R V V 0 f
+def op1 (f : V →ₗ[R] V) : End R V 1 := MultilinearMap.ofSubsingleton (RingHom.id R) V V 0 f
 
 omit ε in
 lemma op1_apply (f : V →ₗ[R] V) (v : Fin 1 → V) : op1 f v = f (v 0) := rfl
