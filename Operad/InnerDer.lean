@@ -310,7 +310,7 @@ variable {R : Type u} [CommRing R] {V : Type v} [AddCommGroup V] [Module R V] [S
 variable (R V) in
 /-- The differential of `V`, as a multilinear map with one input. -/
 noncomputable def dML : EndOp R V Unit :=
-  MultilinearMap.ofSubsingleton R V V () (DGSuperMod.d (R := R) (V := V))
+  MultilinearMap.ofSubsingleton (RingHom.id R) V V () (DGSuperMod.d (R := R) (V := V))
 
 lemma dML_apply (x : Unit → V) : dML R V x = DGSuperMod.d (R := R) (x ()) := rfl
 
