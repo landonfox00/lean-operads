@@ -42,7 +42,7 @@ open Operad.Sym
 and not an abbreviation of `Lin`: on a set operad `Lin` carries the species structure of an
 operad in modules, and the two would be found by different instance paths. -/
 @[implicit_reducible]
-def LinSp(R : Type u) [CommRing R]
+def LinSp (R : Type u) [CommRing R]
     (X : (A : Type) → [Fintype A] → [DecidableEq A] → Type v) :
     (A : Type) → [Fintype A] → [DecidableEq A] → Type (max u v) :=
   fun A _ _ => X A →₀ R

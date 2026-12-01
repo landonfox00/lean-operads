@@ -908,7 +908,7 @@ lemma compFin_toNS {m n : ℕ} (i : Fin m) (x : P (Fin m)) (y : P (Fin n)) :
       = map (R := R) (compFinEquiv i n) (comp (R := R) i x y) := by
   have hi := i.isLt
   unfold compFin
-  rw [reindex_toNS, reindex_toNS]
+  erw [reindex_toNS, reindex_toNS]
   show map (R := R) _ (nsComp (R := R) i (m - i - 1) (map (R := R) _ x) y) = _
   rw [nsComp_map_left (R := R) (i : ℕ) (m - i - 1) _ i (Fin.ext rfl), map_map]
   rfl
@@ -1062,7 +1062,8 @@ lemma pathTerm_eq {f : TConv R E (toNS P) (j + 1)} {g : TConv R E (toNS P) (k + 
       compFin (R := R) (P := TConv R E (toNS P)) (⟨t.1.posAt p, posAt_lt_succ h⟩ : Fin (j + 1))
         f g t := by
   rw [pathTerm, dite_eq_left h, compFin_apply_graft _ f g ⟨t.1.cutAt p, arity_cutAt_eq h⟩
-    ⟨t.1.subAt p, h.2⟩ t (graft_cutAt_subAt t.1 p h.1), compFin_toNS]
+    ⟨t.1.subAt p, h.2⟩ t (graft_cutAt_subAt t.1 p h.1)]
+  erw [compFin_toNS]
   rfl
 
 /-- **The convolution product as a sum over paths**: a tree contributes once for each of its
@@ -1140,8 +1141,6 @@ theorem pathTerm_swap (hf : IsSymm tw f) (hg : IsSymm tw g) (t : OfArity E (j + 
       simp only [map_smul]
       rw [map_comp_map_right (τ := swapPerm t q)]
       · rw [smul_comm]
-        congr 1
-        exact (map_smul (map (R := R) (swapPerm t q)) _ _).symm
       · intro k'
         apply Fin.ext
         rw [swapPerm_val, compFinEquiv_inl, Fin.val_mk]
@@ -1162,7 +1161,8 @@ theorem pathTerm_swap (hf : IsSymm tw f) (hg : IsSymm tw g) (t : OfArity E (j + 
         rw [arity_cutAt_eq c] at hlt
         have hm : t.1.posAt p + j' < t.1.arity := by rw [t.2]; omega
         rw [swapPos_cut_of_prefix t.1 q p hp hpq _ hm, ite_eq_left ⟨by omega, by rw [ha]; omega⟩]
-        simp only [Nat.add_sub_cancel_left, swapPerm_val, S]
+        simp only [Nat.add_sub_cancel_left, S]
+        rfl
     · have h1 : ¬ (p ∈ t.1.paths ∧ (t.1.subAt p).arity = k + 1) := fun h => ha h.2
       have h2 : ¬ (p ∈ (swapTree tw t q).1.paths ∧ ((swapTree tw t q).1.subAt p).arity = k + 1) :=
         fun h => ha (by
@@ -1200,8 +1200,6 @@ theorem pathTerm_swap (hf : IsSymm tw f) (hg : IsSymm tw g) (t : OfArity E (j + 
       simp only [map_smul, LinearMap.smul_apply]
       rw [map_comp_map_left (τ := swapPerm t q)]
       · rw [smul_smul, hsgn, mul_smul]
-        congr 1
-        exact (map_smul (map (R := R) (swapPerm t q)) _ _).symm
       · intro k' hk'
         rw [swapPerm_val, compFinEquiv_inl]
         have hne : (k' : ℕ) ≠ t.1.posAt p := fun h => hk' (Fin.ext h)
@@ -1362,7 +1360,7 @@ theorem brT_brT_eq (m : ℕ) (T : PieceS R P 1) (x : PieceS R P m) :
       smul_smul, ← pow_add]
     match_scalars
     all_goals ring_nf
-    all_goals try simp only [neg_one_pow_mul_two']
+    simp only [neg_one_pow_mul_two']
   have h2 := associator_self_one m x T
   rw [expand, hA, smul_smul, ← pow_add, show m + m = 2 * m from by ring, neg_one_pow_two_mul',
     one_smul, h2, brT, show 2 * m = m * 2 by ring, neg_one_pow_mul_two', one_smul]

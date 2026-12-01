@@ -27,7 +27,7 @@ open NSOperad DirectSum
 
 /-- The degree-`k` piece of the signed total space. -/
 @[nolint unusedArguments, implicit_reducible]
-def PieceS(R : Type u) [CommRing R] (P : ℕ → Type v) (k : ℕ) : Type v := P (k + 1)
+def PieceS (R : Type u) [CommRing R] (P : ℕ → Type v) (k : ℕ) : Type v := P (k + 1)
 
 section
 

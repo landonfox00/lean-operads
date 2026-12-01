@@ -32,7 +32,7 @@ open NSOperad DirectSum
 /-- The degree-`k` piece of the total space: operations of arity `k + 1`. Arity `0` is excluded,
 since it carries no degree and the deformation complex does not use it. -/
 @[nolint unusedArguments, implicit_reducible]
-def Piece(R : Type u) [CommRing R] (P : ℕ → Type v) (k : ℕ) : Type v := P (k + 1)
+def Piece (R : Type u) [CommRing R] (P : ℕ → Type v) (k : ℕ) : Type v := P (k + 1)
 
 section
 
