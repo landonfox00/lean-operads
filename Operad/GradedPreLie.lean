@@ -62,7 +62,7 @@ lemma sstar_sstar_left {j k l : ℕ} (α : P (j + 1)) (β : P (k + 1)) (γ : P (
   rw [hinner]
   refine (map_sum (LinearMap.lsmul R (P (j + k + l + 1))
     ((-1 : R) ^ ((i' : ℕ) * l))) _ _).trans ?_
-  exact Finset.sum_congr rfl fun i _ => by rw [LinearMap.lsmul_apply, pow_add, mul_smul]; rfl
+  exact Finset.sum_congr rfl fun i _ => by rw [LinearMap.lsmul_apply, pow_add, mul_smul]
 
 /-- `α ⋆ₛ (β ⋆ₛ γ)` as a signed double sum. -/
 lemma sstar_sstar_right {j k l : ℕ} (α : P (j + 1)) (β : P (k + 1)) (γ : P (l + 1)) :
@@ -81,7 +81,7 @@ lemma sstar_sstar_right {j k l : ℕ} (α : P (j + 1)) (β : P (k + 1)) (γ : P 
   rw [hinner]
   refine (map_sum (LinearMap.lsmul R (P (j + (k + l) + 1))
     ((-1 : R) ^ ((i : ℕ) * (k + l)))) _ _).trans ?_
-  exact Finset.sum_congr rfl fun i'' _ => by rw [LinearMap.lsmul_apply, pow_add, mul_smul]; rfl
+  exact Finset.sum_congr rfl fun i'' _ => by rw [LinearMap.lsmul_apply, pow_add, mul_smul]
 
 /-! ### The nested slots
 
@@ -107,7 +107,7 @@ lemma sum_nested_s {j k l : ℕ} (α : P (j + 1)) (β : P (k + 1)) (γ : P (l + 
   refine Finset.sum_congr rfl fun i'' _ => ?_
   rw [map_smul]
   congr 1
-  · exact congrArg _ (by simp only [nestedEmb, Function.Embedding.coeFn_mk]; ring)
+  · exact congrArg _ (by show ((i : ℕ) + (i'' : ℕ)) * l + (i : ℕ) * k = _; ring)
   · exact compFin_assoc_seq i i'' α β γ
 
 /-- **The signed associator, isolated.** `(α ⋆ₛ β) ⋆ₛ γ` is `α ⋆ₛ (β ⋆ₛ γ)` plus the
