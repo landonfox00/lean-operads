@@ -496,8 +496,7 @@ lemma cntR_hom (w : ∀ k, T k → ℕ) (w' : ∀ k, T' k → ℕ)
   refine induction (P := fun A _ _ x => cntR w' (ψ.app A x) = cntR w x) ?_ ?_ ?_ ?_ x
   · intro A B _ _ _ _ e x hx
     rw [ψ.app_map, cntR_map, cntR_map, hx]
-  · beta_reduce
-    rw [ψ.app_one, cntR_one, cntR_one]
+  · rw [ψ.app_one, cntR_one, cntR_one]
   · intro A B _ _ _ _ i x y hx hy
     rw [ψ.app_comp, cntR_comp, cntR_comp, hx, hy]
   · intro k e
@@ -519,8 +518,7 @@ lemma cntR_mono {w w' : ∀ k, T k → ℕ} (h : ∀ k e, w k e ≤ w' k e) (x :
   refine induction (P := fun A _ _ x => cntR w x ≤ cntR w' x) ?_ ?_ ?_ ?_ x
   · intro A B _ _ _ _ e x hx
     rwa [cntR_map, cntR_map]
-  · beta_reduce
-    rw [cntR_one, cntR_one]
+  · rw [cntR_one, cntR_one]
   · intro A B _ _ _ _ i x y hx hy
     rw [cntR_comp, cntR_comp]
     exact Nat.add_le_add hx hy

@@ -126,7 +126,7 @@ lemma tw_tw (e e' : Bool) (x : V A) :
 variable (V) in
 /-- **The parity shift** of a graded linear species: the same modules and relabellings, with the
 parities exchanged. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def Shift (_R : Type u) [CommRing _R] (A : Type) [Fintype A] [DecidableEq A] : Type v := V A
 
 instance (A : Type) [Fintype A] [DecidableEq A] : AddCommGroup (Shift V R A) :=
@@ -146,7 +146,6 @@ instance instGrSpeciesShift : GrSpecies R (Shift V R) where
     show par (R := R) (V := V) (!b) (par (R := R) (V := V) (!b') x) = _
     rw [par_par]
     simp only [Bool.not_inj_iff]
-    rfl
   map_par e b x := map_par (R := R) (V := V) e (!b) x
 
 /-- An element, in the parity shift. -/
@@ -230,8 +229,7 @@ lemma decomp_tw (e : Bool) (i : A) :
   have e1 := LinearMap.congr_fun h1 x
   simp only [LinearMap.comp_apply] at e0 e1
   rw [LinearMap.comp_apply, GrSpecies.tw_apply, map_add, map_smul, e0, e1, LinearMap.comp_apply]
-  induction decomp (R := R) i x using TensorProduct.induction_on with
-  | zero => simp
+  induction decomp (R := R) i x using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [tpar_tmul, TensorProduct.map_tmul, GrSpecies.tw_apply, Bool.not_false,
       Bool.not_true, TensorProduct.tmul_add, TensorProduct.add_tmul, TensorProduct.tmul_smul,
@@ -297,6 +295,7 @@ lemma unitSpan_le_comap_par (b : Bool) :
 
 variable (R C) in
 /-- **The reduced part** `C̄ = C / R·1` of a coaugmented graded cooperad. -/
+@[implicit_reducible]
 def Red (A : Type) [Fintype A] [DecidableEq A] : Type v := C A ⧸ unitSpan R C A
 
 instance (A : Type) [Fintype A] [DecidableEq A] : AddCommGroup (Red R C A) :=
