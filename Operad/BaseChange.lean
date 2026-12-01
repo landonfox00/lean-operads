@@ -45,8 +45,8 @@ end TensorProduct
 namespace Operad
 
 /-- **The base change** of the modules of an operad over `R` to a commutative `R`-algebra `S`. -/
-@[nolint unusedArguments]
-def BaseOp (R : Type u) (S : Type u') [CommRing R] [CommRing S] [Algebra R S]
+@[nolint unusedArguments, implicit_reducible]
+def BaseOp(R : Type u) (S : Type u') [CommRing R] [CommRing S] [Algebra R S]
     (P : (A : Type) → [Fintype A] → [DecidableEq A] → Type v)
     [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (P A)]
     [∀ (A : Type) [Fintype A] [DecidableEq A], Module R (P A)] :
@@ -75,7 +75,7 @@ noncomputable def tmul {A : Type} [Fintype A] [DecidableEq A] (s : S) (x : P A) 
 theorem induction {A : Type} [Fintype A] [DecidableEq A] {motive : BaseOp R S P A → Prop}
     (z : BaseOp R S P A) (zero : motive 0) (tmul : ∀ s x, motive (tmul s x))
     (add : ∀ x y, motive x → motive y → motive (x + y)) : motive z :=
-  TensorProduct.induction_on z zero tmul add
+  zero_add z ▸ add 0 z zero (TensorProduct.inductionOn z tmul add)
 
 variable [SymOperad R P]
 
@@ -225,8 +225,8 @@ noncomputable def lift (f : SymOperadHom R P (ResOp R S Q)) : SymOperadHom S (Ba
   app A _ _ := (LinearMap.liftBaseChange S (f.app A) : S ⊗[R] P A →ₗ[S] ResOp R S Q A)
   app_map e z := by
     induction z using induction with
-    | zero => simp only [map_zero]
-    | add x y hx hy => simp only [map_add, hx, hy]
+    | zero => erw [map_zero, map_zero]
+    | add x y hx hy => erw [map_add, map_add, hx, hy, map_add, map_add]
     | tmul s x =>
       rw [map_tmul]
       show s • f.app _ (SymOperad.map (R := R) e x) =
@@ -239,12 +239,14 @@ noncomputable def lift (f : SymOperadHom R P (ResOp R S Q)) : SymOperadHom S (Ba
     rfl
   app_comp i x y := by
     induction x using induction with
-    | zero => simp only [map_zero, LinearMap.zero_apply]
-    | add x x' hx hx' => simp only [map_add, LinearMap.add_apply, hx, hx']
+    | zero =>
+      erw [map_zero, map_zero, LinearMap.zero_apply]
+    | add x x' hx hx' =>
+      erw [map_add, LinearMap.add_apply, map_add, hx, hx', map_add, map_add, LinearMap.add_apply]
     | tmul s a =>
       induction y using induction with
-      | zero => simp only [map_zero]
-      | add y y' hy hy' => simp only [map_add, hy, hy']
+      | zero => erw [map_zero, map_zero]
+      | add y y' hy hy' => erw [map_add, map_add, hy, hy', map_add, map_add]
       | tmul t b =>
         rw [comp_tmul]
         show (s * t) • f.app _ (SymOperad.comp (R := R) i a b) =
@@ -296,7 +298,7 @@ variable (R P) in
 noncomputable def const : SymOperadHom R P (ResOp R R[X] (PolyOp R P)) where
   app A _ _ :=
     { toFun := fun x => single (R := R) 0 x
-      map_add' := fun x y => map_add (PolynomialModule.single R 0) x y
+      map_add' := fun x y => PolynomialModule.single_add 0 x y
       map_smul' := fun r x => by
         show PolynomialModule.single R 0 (r • x) =
           algebraMap R R[X] r • PolynomialModule.single R 0 x
