@@ -59,11 +59,12 @@ filtration**: the basis element `s` goes to `X^(w s) s`. -/
 noncomputable def toRees : SymOperadHom R[X] (TwLin R[X] W X) (W.filtration R).Rees :=
   TwLin.liftHom W X (fun A _ _ s => W.reesGen R A s)
     (fun e s => Subtype.ext (by
-      show PolyOp.single (R := R) _ _ = SymOperad.map (R := R[X]) e (PolyOp.single (R := R) _ _)
+      show PolyOp.single (R := R) (P := Lin R S) _ _ =
+        SymOperad.map (R := R[X]) e (PolyOp.single (R := R) (P := Lin R S) _ _)
       rw [PolyOp.map_single, W.w_map]
       exact congrArg _ (Lin.mapL_single (R := R) e s 1).symm))
     (Subtype.ext (by
-      show PolyOp.single (R := R) _ _ = PolyOp.single (R := R) 0 _
+      show PolyOp.single (R := R) (P := Lin R S) _ _ = PolyOp.single (R := R) 0 _
       rw [W.w_one]
       rfl))
     (fun i s t => Subtype.ext (by
@@ -103,7 +104,7 @@ theorem toRees_coeff {A : Type} [Fintype A] [DecidableEq A] (x : TwLin R[X] W X 
   | hsingle s' q =>
     rw [toRees_single]
     show (show S A →₀ R from (q • PolynomialModule.single R (W.w A s')
-      (Finsupp.single s' (1 : R) : Lin R S A)) n) s =
+      (Finsupp.single s' (1 : R) : Lin R S A)).coeff n) s =
       if W.w A s ≤ n then ((Finsupp.single s' q : S A →₀ R[X]) s).coeff (n - W.w A s) else 0
     rw [PolynomialModule.smul_single_apply]
     by_cases hs : s' = s
@@ -123,9 +124,9 @@ theorem toRees_coeff {A : Type} [Fintype A] [DecidableEq A] (x : TwLin R[X] W X 
 theorem toRees_injective (A : Type) [Fintype A] [DecidableEq A] :
     Function.Injective ((W.toRees R).app A) :=
   (injective_iff_map_eq_zero _).2 fun x hx => by
-    refine Finsupp.ext fun s => Polynomial.ext fun k => ?_
+    refine Finsupp.ext fun s => AddMonoidAlgebra.ext (Finsupp.ext fun k => ?_)
     have h := W.toRees_coeff R x (k + W.w A s) s
-    rw [hx, if_pos (Nat.le_add_left _ _), Nat.add_sub_cancel] at h
+    rw [hx, ite_eq_left (Nat.le_add_left _ _), Nat.add_sub_cancel] at h
     exact h.symm
 
 /-- **The comparison is surjective**: `ħⁿ s` with `w s ≤ n` is the image of `X^(n - w s) s`. -/
@@ -169,8 +170,8 @@ theorem toRees_surjective (A : Type) [Fintype A] [DecidableEq A] :
       ∑ s ∈ (show S A →₀ R from PolyOp.coeff f.1 n).support.attach,
         PolynomialModule.single R n
           (Finsupp.single s.1 ((show S A →₀ R from PolyOp.coeff f.1 n) s.1) : Lin R S A)
-    rw [← map_sum (PolynomialModule.single R n : Lin R S A →+ PolynomialModule R (Lin R S A))]
-    refine congrArg _ ?_
+    refine (congrArg (PolynomialModule.single R n) ?_).trans
+      (map_sum (PolynomialModule.lsingle R n) _ _)
     rw [Finset.sum_attach _ (fun s => (Finsupp.single s
       ((show S A →₀ R from PolyOp.coeff f.1 n) s) : S A →₀ R))]
     exact (Finsupp.sum_single (show S A →₀ R from PolyOp.coeff f.1 n)).symm

@@ -45,7 +45,7 @@ universe u
 
 namespace Operad
 
-open Sym Finset SetOperad
+open Operad.Sym Finset SetOperad
 
 namespace HyperCom
 
@@ -100,15 +100,15 @@ lemma comp_mem_dec5 (i : A) {x : HyperComOp R A} {y : HyperComOp R B} (hx : x �
   by_cases h5 : Fintype.card (Without A i ⊕ B) = 5
   swap
   · unfold dec5
-    rw [if_neg h5]
+    rw [ite_eq_right h5]
     exact Submodule.mem_top
   have hA1 := Fintype.card_pos_iff.2 ⟨i⟩
   by_cases hB0 : Fintype.card B = 0
-  · haveI := subsingleton_of_card (R := R) hB0
+  · have := subsingleton_of_card (R := R) hB0
     rw [Subsingleton.elim y 0, map_zero]
     exact zero_mem _
   by_cases hA : Fintype.card A = 1
-  · haveI : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 (by omega)
+  · have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 (by omega)
     have hx' := mem_span_basic (R := R) (by omega) x
     refine (Submodule.span_le.2 ?_ : Submodule.span R (basic R A) ≤
       (dec5 R (Without A i ⊕ B)).comap ((SymOperad.comp (R := R) i).flip y)) hx'
@@ -149,7 +149,7 @@ lemma comp_mem_dec5 (i : A) {x : HyperComOp R A} {y : HyperComOp R B} (hx : x �
     · exact absurd (Fintype.card_congr e) (by simp [hB])
     · exact absurd (Fintype.card_congr e) (by rw [card_W, hB]; norm_num)
   unfold dec5
-  rw [if_pos h5]
+  rw [ite_eq_left h5]
   refine Submodule.subset_span (Or.inr ⟨Fintype.card A, Fintype.card B, Fintype.equivFin A i,
     SymOperad.map (R := R) (Fintype.equivFin A) x, SymOperad.map (R := R) (Fintype.equivFin B) y,
     (compEquiv (Fintype.equivFin A) (Fintype.equivFin B) i).symm, by omega, by omega, ?_⟩)
@@ -162,7 +162,7 @@ noncomputable def dec5Sub : SymSuboperad R (HyperComOp R) where
   map_mem e _ hx := map_mem_dec5 e hx
   one_mem := by
     unfold dec5
-    rw [if_neg (by simp)]
+    rw [ite_eq_right (by simp)]
     exact Submodule.mem_top
   comp_mem i _ _ hx hy := comp_mem_dec5 i hx hy
 
@@ -182,7 +182,7 @@ theorem mem_span_dec (hA : Fintype.card A = 5) (x : HyperComOp R A) :
         (Or.inl ⟨Equiv.refl _, (SymOperad.map_refl (R := R) _).symm⟩)
     · exact Submodule.mem_top
   unfold dec5 at h
-  rwa [if_pos hA] at h
+  rwa [ite_eq_left hA] at h
 
 end HyperCom
 
@@ -238,7 +238,7 @@ theorem map_comp_eq_twoOp {x : P (Fin p)} {y : P (Fin q)}
   have h : ∃ E' : Without (Fin p) i ⊕ Fin q ≃ Fin n,
       Finset.univ.image (fun b => E' (Sum.inr b))
         = Finset.univ.image (fun b => E (Sum.inr b)) := ⟨E, rfl⟩
-  rw [twoOp, dif_pos h]
+  rw [twoOp, dite_eq_left h]
   refine map_comp_eq_of_symm i hx hy E _ fun b => ?_
   have hb : E (Sum.inr b) ∈ Finset.univ.image (fun b => h.choose (Sum.inr b)) := by
     rw [h.choose_spec]
@@ -277,11 +277,11 @@ theorem map_twoOp {x : P (Fin p)} {y : P (Fin q)}
       refine h ⟨E.trans σ.symm, ?_⟩
       have := congrArg (Finset.image σ.symm) hE
       rw [Finset.image_image, Finset.image_image] at this
-      simpa using this
-    rw [twoOp, dif_neg h, map_zero, twoOp, dif_neg h']
+      simpa [Function.comp_def] using this
+    rw [twoOp, dite_eq_right h, map_zero, twoOp, dite_eq_right h']
 
 omit [SymOperad R P] in
-lemma card_image_inr {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
+lemma card_image_inr {X Y : Type} [DecidableEq X] [Fintype Y]
     {i : X} (E : Without X i ⊕ Y ≃ Fin n) :
     (Finset.univ.image fun b => E (Sum.inr b)).card = Fintype.card Y := by
   rw [Finset.card_image_of_injective _ (fun a b h => Sum.inr_injective (E.injective h)),
@@ -290,7 +290,7 @@ lemma card_image_inr {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] [Decid
 /-- The composite with the inner inputs at a set of the wrong size is zero. -/
 lemma twoOp_eq_zero (x : P (Fin p)) (y : P (Fin q)) (i : Fin p) {S : Finset (Fin n)}
     (h : S.card ≠ q) : twoOp (R := R) x y i S = 0 := by
-  rw [twoOp, dif_neg]
+  rw [twoOp, dite_eq_right]
   rintro ⟨E, rfl⟩
   exact h ((card_image_inr E).trans (Fintype.card_fin q))
 
@@ -314,7 +314,7 @@ lemma proj_wTerm_gen {n : ℕ} (S : Finset (Fin n)) (h : 2 ≤ S.card ∧ 1 ≤ 
         (SymOperad.comp (R := R) (0 : Fin (Sᶜ.card + 1)) (opGen (Sᶜ.card + 1) (by omega))
           (opGen S.card h.1)) := by
   unfold wTerm
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   have h0 : (Finsupp.single (Pres.mk (.map (wEquiv S)
       (.comp 0 (gen (Sᶜ.card + 1) (by omega)) (gen S.card h.1)))) (1 : R) : FreeHC R (Fin n))
       = SymOperad.map (R := R) (P := FreeHC R) (wEquiv S)
@@ -522,8 +522,9 @@ lemma comp_tOp_m2_mem (a s : Fin 4) (E : Without (Fin 4) s ⊕ Fin 2 ≃ Fin 5) 
       (SymOperad.comp (R := R) (Sum.inl ⟨1, _⟩)
         (SymOperad.comp (R := R) (0 : Fin 2) (opGen 2 le_rfl) (opGen 3 (by norm_num)))
         (opGen 2 le_rfl))) ∈ sp0 R
-    rw [hp, ← SymOperad.map_trans, ← SymOperad.map_trans,
-      map_comp_bin_m3 hc (isBin_m2.comp isBin_m2 1)]
+    rw [hp]
+    erw [← SymOperad.map_trans, ← SymOperad.map_trans]
+    rw [map_comp_bin_m3 hc (isBin_m2.comp isBin_m2 1)]
     exact tt5_mem_sp0 _
   · have hs := SymOperad.comp_seq_eq (R := R) (0 : Fin 2) t (opGen (R := R) 2 le_rfl)
       (opGen (R := R) 3 (by norm_num)) (opGen (R := R) 2 le_rfl)
@@ -720,9 +721,9 @@ lemma tOp5_mem_sp0 (S : Finset (Fin 5)) : tOp5 R S ∈ sp0 R := by
   unfold tOp5 SymOperad.twoOp
   by_cases h : ∃ E : Without (Fin 2) 0 ⊕ Fin 4 ≃ Fin 5,
       Finset.univ.image (fun b => E (Sum.inr b)) = S
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     exact mset_subset_sp0 ⟨0, _, _, rfl⟩
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
     exact zero_mem _
 
 lemma pOp5_sub_mem {i j k : Fin 5} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
@@ -784,7 +785,7 @@ lemma pOp5_mem (S : Finset (Fin 5)) :
       (Submodule.mem_sup_right (Submodule.mem_span_singleton_self _))
   · have h0 : pOp5 R S = 0 := by
       unfold pOp5 SymOperad.twoOp
-      rw [dif_neg h]
+      rw [dite_eq_right h]
     rw [h0]
     exact zero_mem _
 

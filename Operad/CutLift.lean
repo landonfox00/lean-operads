@@ -43,7 +43,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV FreeGrL FreeGr
+open Operad.Sym GerBV FreeGrL FreeGr
 open scoped TensorProduct
 
 namespace CutLift
@@ -299,7 +299,7 @@ lemma par_par_even {f : GrOperad.Inv R (ConvOp R C 𝒞)} (hf : GrOperad.Inv.IsP
       = ConvOp.toLin (f.1 A) (GrSpecies.par (R := R) b a) := by
   have h := ConvOp.parC_eq_self_iff.1 (show ConvOp.parC false (f.1 A) = f.1 A from hf A) b a
   rw [Bool.xor_false] at h
-  rw [h, GrOperad.par_par, if_pos rfl]
+  rw [h, GrOperad.par_par, ite_eq_left rfl]
 
 omit [Algebra ℚ R] [GrCooperad.Coaug R C] in
 lemma isParC_of_isPar {Q : (A : Type) → [Fintype A] → [DecidableEq A] → Type*}
@@ -337,8 +337,7 @@ lemma hM_star {f g : GrOperad.Inv R (ConvOp R C 𝒞)} (hf : GrOperad.Inv.IsPar 
   rw [ConvOp.kap_hom _ (isParC_of_isPar (isPar_postι hg) (SIn S)),
     ConvOp.kap_hom _ (isParC_of_isPar hg (SIn S))]
   generalize GrCooperad.decomp (R := R) (C := C) (A := SOut S) (B := SIn S) none _ = t
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [TensorProduct.map_tmul, ConvOp.mu_tmul, LinearMap.comp_apply, postι_apply,
       GrSpecies.tw_false]
@@ -989,8 +988,7 @@ lemma star_postι_apply {f g : GrOperad.Inv R (ConvOp R C 𝒞)}
           (SymSpecies.map (R := R) (splitEquiv S).symm x)))) = _
   rw [ConvOp.kap_hom _ (isParC_of_isPar (isPar_postι hg) (SIn S))]
   generalize GrCooperad.decomp (R := R) (C := C) (A := SOut S) (B := SIn S) none _ = t
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul a b =>
     rw [TensorProduct.map_tmul, TensorProduct.map_tmul, ConvOp.mu_tmul, CutCobar.tw2_tmul,
       LinearMap.comp_apply, postι_apply, postι_apply, toLin_tw hf]
@@ -1097,7 +1095,7 @@ noncomputable def cuC (A : Type) [Fintype A] [DecidableEq A] : C A →ₗ[R] R :
 omit [Algebra ℚ R] [GrCooperad.Coaug R C] in
 lemma cuC_eq (e : Unit ≃ A) (x : C A) :
     cuC R C A x = GrCooperad.counit (R := R) (C := C) (SymSpecies.map (R := R) e.symm x) := by
-  haveI : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u =>
+  have : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u =>
     (e₂.apply_symm_apply (e₁ u)).symm.trans (congrArg e₂ (Subsingleton.elim _ _))⟩
   rw [cuC, LinearMap.sum_apply, Fintype.sum_subsingleton _ e]
   rfl
@@ -1346,8 +1344,7 @@ lemma rTensor_unitCoeffL_decomp (i : A) (x : C (Without A i ⊕ B)) :
           (GrCooperad.counit (R := R) (C := C)
             ∘ₗ SymSpecies.map (R := R) (GrCooperad.unitTo i hA).symm) t)) := by
       intro t
-      induction t using TensorProduct.induction_on with
-      | zero => simp only [map_zero]
+      induction t using TensorProduct.inductionOn with
       | tmul a b =>
         simp only [TensorProduct.map_tmul, LinearMap.rTensor_tmul, LinearMap.comp_apply,
           TensorProduct.lid_tmul, map_smul, counit_liftL]
@@ -1383,8 +1380,7 @@ lemma lTensor_unitCoeffL_decomp (i : A) (x : C (Without A i ⊕ B)) :
           (GrCooperad.counit (R := R) (C := C)
             ∘ₗ SymSpecies.map (R := R) (GrCooperad.unitTo (e ()) hB).symm) t)) := by
       intro t
-      induction t using TensorProduct.induction_on with
-      | zero => simp only [map_zero]
+      induction t using TensorProduct.inductionOn with
       | tmul a b =>
         simp only [TensorProduct.map_tmul, LinearMap.lTensor_tmul, LinearMap.comp_apply,
           TensorProduct.rid_tmul, map_smul, counit_liftL]
@@ -1463,10 +1459,9 @@ theorem decomp_liftL_split (hV0 : ∀ v : V (Fin 0), v = 0) (S : Finset A)
       exact h1
     · rw [map_sub, rTensor_unitCoeffL_decomp, sub_self]
     · rw [map_sub, lTensor_unitCoeffL_decomp, sub_self]
-  · haveI : IsEmpty (SIn S) := ⟨fun b => hS ⟨b.1, b.2⟩⟩
+  · have : IsEmpty (SIn S) := ⟨fun b => hS ⟨b.1, b.2⟩⟩
     have hz : ∀ t : 𝒞 (SOut S) ⊗[R] 𝒞 (SIn S), t = 0 := fun t => by
-      induction t using TensorProduct.induction_on with
-      | zero => rfl
+      induction t using TensorProduct.inductionOn with
       | tmul a b => rw [CutCobar.eq_zero_of_isEmpty hV0 b, TensorProduct.tmul_zero]
       | add t t' ht ht' => rw [ht, ht', add_zero]
     rw [hz (GrCooperad.decomp (R := R) (C := 𝒞) none (liftL ψ hC _ x)),

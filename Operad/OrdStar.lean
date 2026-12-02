@@ -23,7 +23,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Convolution on a twisted linearization -/
@@ -124,6 +124,7 @@ namespace Sym.LinOrd
 
 variable {A A' : Type} [Fintype A] [DecidableEq A] [Fintype A'] [DecidableEq A']
 
+omit [DecidableEq A] [DecidableEq A'] in
 /-- **Two linear orders on sets of the same size are isomorphic.** -/
 lemma exists_map_eq (x : LinOrd A) (y : LinOrd A') (h : Fintype.card A = Fintype.card A') :
     ∃ α : A ≃ A', LinOrd.map α x = y := by
@@ -405,7 +406,7 @@ theorem star_std (hg : ∀ (B : Type) [Fintype B] [DecidableEq B], ConvOp.IsParC
     rw [Fintype.card_fin] at hcO
     have hcond : p.1.rank none ≤ N - S'.card ∧ N - S'.card < N := by omega
     show SgnLin.repW f g (splitEquiv S') p q = plTN f g N (N - S'.card, p.1.rank none)
-    rw [plTN, dif_pos hcond]
+    rw [plTN, dite_eq_left hcond]
     refine repW_eq_of_fact f g ((hfact hf).trans ?_) ?_ ?_ ?_
     · exact (Subtype.ext (map_posEquivF _ _)).symm
     · rw [Fintype.card_fin]

@@ -29,7 +29,7 @@ namespace Operad
 
 open scoped TensorProduct
 
-open Sym
+open Operad.Sym
 
 /-! ## Pulling back finitely supported functions -/
 
@@ -102,8 +102,7 @@ lemma tens3_lTensor {X Y Y₁ Y₂ : Type*} (g : (Y →₀ R) →ₗ[R] (Y₁ �
     (c : Y₁ × Y₂ → Y) (hg : ∀ y p, tens R Y₁ Y₂ (g y) p = y (c p))
     (t : (X →₀ R) ⊗[R] (Y →₀ R)) (a : X) (p : Y₁ × Y₂) :
     tens3 R X Y₁ Y₂ (LinearMap.lTensor (X →₀ R) g t) (a, p) = tens R X Y t (a, c p) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     obtain ⟨b, d⟩ := p
     simp only [LinearMap.lTensor_tmul, tens_tmul_apply, ← hg y (b, d)]
@@ -115,8 +114,7 @@ lemma tens3'_rTensor {X X₁ X₂ Z : Type*} (g : (X →₀ R) →ₗ[R] (X₁ �
     (c : X₁ × X₂ → X) (hg : ∀ x p, tens R X₁ X₂ (g x) p = x (c p))
     (t : (X →₀ R) ⊗[R] (Z →₀ R)) (p : X₁ × X₂) (d : Z) :
     tens3' R X₁ X₂ Z (LinearMap.rTensor (Z →₀ R) g t) (p, d) = tens R X Z t (c p, d) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x z =>
     obtain ⟨a, b⟩ := p
     simp only [LinearMap.rTensor_tmul, tens_tmul_apply, ← hg x (a, b)]
@@ -148,8 +146,7 @@ lemma tens_map {X X' Y Y' : Type*} (f : (X →₀ R) →ₗ[R] (X' →₀ R)) (g
     (cf : X' → X) (cg : Y' → Y) (hf : ∀ x a, f x a = x (cf a)) (hg : ∀ y b, g y b = y (cg b))
     (t : (X →₀ R) ⊗[R] (Y →₀ R)) (a : X') (b : Y') :
     tens R X' Y' (TensorProduct.map f g t) (a, b) = tens R X Y t (cf a, cg b) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y => simp [hf, hg]
   | add t t' ht ht' => simp only [map_add, Finsupp.add_apply, ht, ht']
 
@@ -157,8 +154,7 @@ lemma tens_map {X X' Y Y' : Type*} (f : (X →₀ R) →ₗ[R] (X' →₀ R)) (g
 lemma rid_lTensor_lapply {X U : Type*} (u : U) (t : (X →₀ R) ⊗[R] (U →₀ R)) (a : X) :
     TensorProduct.rid R (X →₀ R) (LinearMap.lTensor (X →₀ R) (Finsupp.lapply u) t) a
       = tens R X U t (a, u) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y => simp [mul_comm]
   | add t t' ht ht' => simp only [map_add, Finsupp.add_apply, ht, ht']
 
@@ -166,8 +162,7 @@ lemma rid_lTensor_lapply {X U : Type*} (u : U) (t : (X →₀ R) ⊗[R] (U →�
 lemma lid_rTensor_lapply {Y U : Type*} (u : U) (t : (U →₀ R) ⊗[R] (Y →₀ R)) (b : Y) :
     TensorProduct.lid R (Y →₀ R) (LinearMap.rTensor (Y →₀ R) (Finsupp.lapply u) t) b
       = tens R U Y t (u, b) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y => simp
   | add t t' ht ht' => simp only [map_add, Finsupp.add_apply, ht, ht']
 
@@ -196,7 +191,7 @@ variable {R} in
 lemma mapL_apply (e : A ≃ B) (x : S A →₀ R) (y : S B) :
     mapL R e x y = x (SetOperad.map e.symm y) := by
   conv_lhs => rw [← SetOperad.map_map_symm e y]
-  exact Finsupp.mapDomain_apply (SetOperad.map_injective e) x _
+  exact Finsupp.mapDomain_apply_of_injective (SetOperad.map_injective e) x _
 
 variable [SetOperad.FiniteFact S]
 
@@ -230,7 +225,7 @@ lemma decompL_counit_right (i : A) :
           mapL R (rightUnitEquiv i).symm
       = LinearMap.id :=
   LinearMap.ext fun x => Finsupp.ext fun a => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, rid_lTensor_lapply, decompL_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, rid_lTensor_lapply, decompL_apply,
       mapL_apply, Equiv.symm_symm, SetOperad.comp_one, LinearMap.id_apply]
 
 lemma decompL_counit_left :
@@ -239,7 +234,7 @@ lemma decompL_counit_left :
           mapL R (leftUnitEquiv B).symm
       = LinearMap.id :=
   LinearMap.ext fun x => Finsupp.ext fun b => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, lid_rTensor_lapply, decompL_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, lid_rTensor_lapply, decompL_apply,
       mapL_apply, Equiv.symm_symm, SetOperad.one_comp, LinearMap.id_apply]
 
 lemma decompL_assoc_seq (i : A) (j : B) :
@@ -248,7 +243,7 @@ lemma decompL_assoc_seq (i : A) (j : B) :
           LinearMap.rTensor (S D →₀ R) (decompL R i) ∘ₗ decompL R (Sum.inr j) ∘ₗ
             mapL R (seqEquiv i j D).symm :=
   LinearMap.ext fun x => (tens3 R (S A) (S B) (S D)).injective (Finsupp.ext fun ⟨a, b, d⟩ => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [tens3_lTensor _ _ (decompL_apply j), decompL_apply, tens3_assoc,
       tens3'_rTensor _ _ (decompL_apply i), decompL_apply, mapL_apply, Equiv.symm_symm]
     exact congrArg x (SetOperad.comp_assoc_seq i j a b d).symm)
@@ -259,7 +254,7 @@ lemma decompL_assoc_par {i k : A} (hik : i ≠ k) :
           LinearMap.rTensor (S D →₀ R) (decompL R i) ∘ₗ decompL R (Sum.inl ⟨k, Ne.symm hik⟩) ∘ₗ
             mapL R (parEquiv hik B D).symm :=
   LinearMap.ext fun x => (tens3' R (S A) (S D) (S B)).injective (Finsupp.ext fun ⟨⟨a, d⟩, b⟩ => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [tens3'_rTensor _ _ (decompL_apply k), decompL_apply, tens3'_swapLast,
       tens3'_rTensor _ _ (decompL_apply i), decompL_apply, mapL_apply, Equiv.symm_symm]
     exact congrArg x (SetOperad.comp_assoc_par hik a b d).symm)

@@ -24,7 +24,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -48,14 +48,14 @@ noncomputable def bp : STree (VMono T) → List ℕ → List ℕ
 
 lemma bp_cons {k : ℕ} (M : VMono T k) (ch : Fin k → STree (VMono T)) {a : ℕ} (ha : a < k)
     (q : List ℕ) : bp (.node M ch) (a :: q) = M.1.1.pos a ++ bp (ch ⟨a, ha⟩) q := by
-  rw [bp, dif_pos ha]
+  rw [bp, dite_eq_left ha]
 
 /-- Cut the edge above the root, except at the root of the tree. -/
 def cr (q : List ℕ) (y : STree (BE T)) : STree (BE T) := if q = [] then y else cutRoot y
 
-@[simp] lemma cr_nil (y : STree (BE T)) : cr [] y = y := if_pos rfl
+@[simp] lemma cr_nil (y : STree (BE T)) : cr [] y = y := ite_eq_left rfl
 
-lemma cr_of_ne {q : List ℕ} (hq : q ≠ []) (y : STree (BE T)) : cr q y = cutRoot y := if_neg hq
+lemma cr_of_ne {q : List ℕ} (hq : q ≠ []) (y : STree (BE T)) : cr q y = cutRoot y := ite_eq_right hq
 
 lemma cutRoot_replace {y : STree (BE T)} {p : List ℕ} (hp : p ≠ []) (u : STree (BE T)) :
     cutRoot (y.replace p u) = (cutRoot y).replace p u := by
@@ -164,8 +164,8 @@ theorem toBar_replace : ∀ (t : STree (VMono T)) (q : List ℕ) {u : STree (VMo
       funext j
       by_cases hj : j = ⟨a, ha⟩
       · subst hj
-        rw [update_self, if_pos rfl]
-      · rw [update_of_ne hj, if_neg fun h'' => hj (Fin.ext h'')]
+        rw [update_self, ite_eq_left rfl]
+      · rw [update_of_ne hj, ite_eq_right fun h'' => hj (Fin.ext h'')]
     rw [e1, toBar_update, toBar_replace (ch ⟨a, ha⟩) q h' u', bp_cons M ch ha,
       replace_append (get?_toBar_pos M ch ha), kids_of_lt ch ha,
       cr_of_ne (List.cons_ne_nil a q)]
@@ -273,7 +273,7 @@ theorem exists_bp : ∀ (t : STree (VMono T)) {p : List ℕ} {Z : STree (BE T)},
           rw [kids_of_lt ch ha, hc]
           rfl
         · refine ⟨[a], _, M₂, c₂, [], M₂.1.1, ?_, get?_nil _, ?_, fun b hb => ?_⟩
-          · rw [get?_node_cons, dif_pos ha, get?_nil, hc]
+          · rw [get?_node_cons, dite_eq_left ha, get?_nil, hc]
           · rw [bp_cons M ch ha, bp_nil, List.append_nil, List.append_nil, hp]
           · obtain ⟨l, e, c, h2⟩ := M₂.exists_node
             rw [h2] at hb
@@ -295,7 +295,7 @@ theorem exists_bp : ∀ (t : STree (VMono T)) {p : List ℕ} {Z : STree (BE T)},
       rw [kids_of_lt ch ha, get?_cutRoot (List.cons_ne_nil i q')] at h'
       obtain ⟨q, k', M', ch', p₀, Mp, h1, h2, h3, h4⟩ := exists_bp (ch ⟨a, ha⟩) h' hZ
       refine ⟨a :: q, k', M', ch', p₀, Mp, ?_, h2, ?_, h4⟩
-      · rw [get?_node_cons, dif_pos ha]
+      · rw [get?_node_cons, dite_eq_left ha]
         exact h1
       · rw [bp_cons M ch ha, hq₀, h3, List.append_assoc]
 
@@ -307,7 +307,7 @@ lemma exists_glueT {k : ℕ} {e : T k} {c : Fin k → STree T}
     fun i a ha => ?_⟩
   have h : ∃ i, a ∈ (c i).labels := ⟨i, ha⟩
   dsimp only
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   by_cases hi : h.choose = i
   · rw [hi]
   · exact absurd ha (not_mem_of_node hn hi h.choose_spec)

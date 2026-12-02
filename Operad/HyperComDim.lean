@@ -25,7 +25,7 @@ universe u v
 
 namespace Operad
 
-open Sym Finset
+open Operad.Sym Finset
 
 /-! ## Scalar hypercommutative algebras -/
 
@@ -174,7 +174,7 @@ lemma wTerm_eq (S : Finset (Fin 3)) (hS : S.card = 2) :
     rw [Lin.compL_single, Lin.mapL_single, mul_one]
     rfl
   unfold wTerm
-  rw [dif_pos ⟨by omega, by omega⟩]
+  rw [dite_eq_left ⟨by omega, by omega⟩]
   exact key _ _ hc hS (wEquiv S) _ _ fun x => by
     rw [wEquiv_inl]
     exact Finset.mem_compl.1 (Finset.orderEmbOfFin_mem _ _ _)
@@ -240,7 +240,7 @@ noncomputable def truncSp (A : Type) [Fintype A] [DecidableEq A] : Submodule R (
 variable {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
 
 lemma mem_truncSp_of_card (h : 4 ≤ Fintype.card A) (x : HyperComOp R A) : x ∈ truncSp R A := by
-  rw [truncSp, if_pos h]
+  rw [truncSp, ite_eq_left h]
   exact Submodule.mem_top
 
 lemma mem_truncSp_of_basic {x : HyperComOp R A} (hx : x ∈ basic R A) : x ∈ truncSp R A := by
@@ -273,7 +273,7 @@ lemma nonempty_of_basic {x : HyperComOp R A} (hx : x ∈ basic R A) : Nonempty A
   rcases hx with ⟨f, -⟩ | ⟨f, -⟩ | ⟨f, -⟩ | ⟨f, -⟩
   exacts [⟨f ()⟩, ⟨f 0⟩, ⟨f 0⟩, ⟨f (Sum.inr 0)⟩]
 
-lemma card_comp {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] (j : X) :
+lemma card_comp {X Y : Type} [Fintype X] [DecidableEq X] [Fintype Y] (j : X) :
     Fintype.card (Without X j ⊕ Y) + 1 = Fintype.card X + Fintype.card Y := by
   rw [Fintype.card_sum, Fintype.card_subtype_compl, Fintype.card_subtype_eq]
   have := Fintype.card_pos_iff.2 ⟨j⟩
@@ -346,10 +346,10 @@ lemma comp_mem_truncSp (i : A) {x : HyperComOp R A} {y : HyperComOp R B}
   have hA1 := Fintype.card_pos_iff.2 ⟨i⟩
   have hyS : y ∈ Submodule.span R (basic R B) := by
     unfold truncSp at hy
-    rwa [if_neg (by omega)] at hy
+    rwa [ite_eq_right (by omega)] at hy
   by_cases hA : 4 ≤ Fintype.card A
   · have hB : Fintype.card B = 0 := by omega
-    haveI := Fintype.card_eq_zero_iff.1 hB
+    have := Fintype.card_eq_zero_iff.1 hB
     have hT : basic R B = ∅ := Set.eq_empty_of_forall_notMem fun z hz =>
       (nonempty_of_basic hz).elim isEmptyElim
     rw [hT, Submodule.span_empty, Submodule.mem_bot] at hyS
@@ -357,7 +357,7 @@ lemma comp_mem_truncSp (i : A) {x : HyperComOp R A} {y : HyperComOp R B}
     exact zero_mem _
   have hxS : x ∈ Submodule.span R (basic R A) := by
     unfold truncSp at hx
-    rwa [if_neg hA] at hx
+    rwa [ite_eq_right hA] at hx
   have hm := Submodule.apply_mem_map₂ (SymOperad.comp (R := R) i) hxS hyS
   rw [Submodule.map₂_span_span] at hm
   refine (Submodule.span_le.2 ?_) hm
@@ -404,13 +404,13 @@ theorem mem_span_basic (hA : Fintype.card A ≤ 3) (x : HyperComOp R A) :
     x ∈ Submodule.span R (basic R A) := by
   have := mem_truncSp x
   unfold truncSp at this
-  rwa [if_neg (by omega)] at this
+  rwa [ite_eq_right (by omega)] at this
 
 /-! ## The upper bounds -/
 
 /-- **There are no operations without inputs.** -/
 theorem subsingleton_of_card (hA : Fintype.card A = 0) : Subsingleton (HyperComOp R A) := by
-  haveI := Fintype.card_eq_zero_iff.1 hA
+  have := Fintype.card_eq_zero_iff.1 hA
   have h : ∀ z : HyperComOp R A, z = 0 := fun z => by
     have := mem_span_basic (by omega) z
     rwa [show basic R A = ∅ from Set.eq_empty_of_forall_notMem fun z hz =>
@@ -494,8 +494,8 @@ theorem linearIndependent_three :
     (HCAlg.scal fun n => if n = 2 then 1 else 0)).app (Fin 3) x (fun _ => 1)) hst
   have e₃ := congrArg (fun x => ((HyperComOp.algebraEquiv K K).symm
     (HCAlg.scal fun n => if n = 3 then 1 else 0)).app (Fin 3) x (fun _ => 1)) hst
-  simp only [map_add, map_smul, MultilinearMap.add_apply, MultilinearMap.smul_apply, scal_opGen,
-    scal_t3, map_zero, MultilinearMap.zero_apply, smul_eq_mul] at e₂ e₃
+  simp only [map_add, map_smul, add_apply, smul_apply, scal_opGen,
+    scal_t3, map_zero, zero_apply, smul_eq_mul] at e₂ e₃
   simp at e₂ e₃
   exact ⟨e₃, e₂⟩
 

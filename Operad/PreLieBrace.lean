@@ -79,8 +79,8 @@ lemma brace_update_add : ∀ (k : ℕ) (x : L) (Y : Fin k → L) (j : Fin k) (u 
         intro w i
         by_cases hij : i = j
         · subst hij
-          rw [if_pos rfl, Function.update_self, Function.update_idem]
-        · rw [if_neg hij, Function.update_of_ne hij, Function.update_comm hij]
+          rw [ite_eq_left rfl, Function.update_self, Function.update_idem]
+        · rw [ite_eq_right hij, Function.update_of_ne hij, Function.update_comm hij]
       simp only [brace_succ, Fin.init_update_castSucc, hl, hs]
       rw [brace_update_add k x (Fin.init Y) j u v, map_add, LinearMap.add_apply]
       have h2 : ∀ i : Fin k,
@@ -95,9 +95,9 @@ lemma brace_update_add : ∀ (k : ℕ) (x : L) (Y : Fin k → L) (j : Fin k) (u 
                 (m (Fin.init Y i) (Y (Fin.last k)))) j v)) := by
         intro i
         by_cases hij : i = j
-        · simp only [if_pos hij, map_add, LinearMap.add_apply]
+        · simp only [ite_eq_left hij, map_add, LinearMap.add_apply]
           exact brace_update_add k x (Fin.init Y) j _ _
-        · simp only [if_neg hij]
+        · simp only [ite_eq_right hij]
           exact brace_update_add k x _ j u v
       rw [Finset.sum_congr rfl fun i _ => h2 i, Finset.sum_add_distrib]
       abel
@@ -117,10 +117,10 @@ lemma sum_update_update (k : ℕ) (x : L) (Y : Fin k → L) (j : Fin k) (w a : L
     intro i
     by_cases hij : i = j
     · subst hij
-      rw [if_pos rfl, if_pos rfl, add_zero, Function.update_self, Function.update_idem]
-    · rw [if_neg hij, if_neg hij, zero_add, Function.update_of_ne hij]
+      rw [ite_eq_left rfl, ite_eq_left rfl, add_zero, Function.update_self, Function.update_idem]
+    · rw [ite_eq_right hij, ite_eq_right hij, zero_add, Function.update_of_ne hij]
   rw [Finset.sum_congr rfl fun i _ => h i, Finset.sum_add_distrib, Finset.sum_ite_eq',
-    if_pos (Finset.mem_univ j)]
+    ite_eq_left (Finset.mem_univ j)]
 
 /-- The braces with two more entries `a`, `b`, expanded in the braces without them. -/
 def expand (k : ℕ) (x : L) (Y : Fin k → L) (a b : L) : L :=
@@ -178,8 +178,8 @@ lemma expand_symm
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     by_cases hij : i = j
-    · rw [if_pos hij, if_pos hij.symm]
-    · rw [if_neg hij, if_neg (Ne.symm hij), Function.update_comm (Ne.symm hij)]
+    · rw [ite_eq_left hij, ite_eq_left hij.symm]
+    · rw [ite_eq_right hij, ite_eq_right (Ne.symm hij), Function.update_comm (Ne.symm hij)]
   unfold expand
   rw [g1, g2, Finset.sum_congr rfl fun j _ => congrArg
     (fun w => brace m k x (Function.update Y j w)) (g3 j), g4]
@@ -338,17 +338,17 @@ lemma brace_update_smul : ∀ (k : ℕ) (x : L) (Y : Fin k → L) (j : Fin k) (c
         intro w i
         by_cases hij : i = j
         · subst hij
-          rw [if_pos rfl, Function.update_self, Function.update_idem]
-        · rw [if_neg hij, Function.update_of_ne hij, Function.update_comm hij]
+          rw [ite_eq_left rfl, Function.update_self, Function.update_idem]
+        · rw [ite_eq_right hij, Function.update_of_ne hij, Function.update_comm hij]
       simp only [brace_succ, Fin.init_update_castSucc, hl, hs]
       rw [brace_update_smul k x (Fin.init Y) j c u, map_smul, LinearMap.smul_apply, smul_sub,
         Finset.smul_sum]
       congr 1
       refine Finset.sum_congr rfl fun i _ => ?_
       by_cases hij : i = j
-      · simp only [if_pos hij, map_smul, LinearMap.smul_apply]
+      · simp only [ite_eq_left hij, map_smul, LinearMap.smul_apply]
         exact brace_update_smul k x (Fin.init Y) j c _
-      · simp only [if_neg hij]
+      · simp only [ite_eq_right hij]
         exact brace_update_smul k x _ j c u
 
 /-- **The braces of a family indexed by a finite type**, through a numbering. -/

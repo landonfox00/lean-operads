@@ -133,7 +133,7 @@ variable {R : Type u} [CommRing R] {V : Type v} [AddCommGroup V] [Module R V]
 
 /-- **A contraction induces an isomorphism on homology**, by `π`, with inverse induced by `ι`. -/
 def homologyEquiv (c : Contraction dV dW) : Homology R dV ≃ₗ[R] Homology R dW :=
-  LinearEquiv.ofLinear (Homology.map c.π c.π_comm) (Homology.map c.ι fun w => (c.ι_comm w).symm)
+  LinearEquiv.ofLinearMap (Homology.map c.π c.π_comm) (Homology.map c.ι fun w => (c.ι_comm w).symm)
     (by
       rw [← Homology.map_comp, ← Homology.map_id dW]
       congr 1

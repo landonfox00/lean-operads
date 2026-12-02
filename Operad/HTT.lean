@@ -110,10 +110,10 @@ lemma bin_apply (μ : End R V 2) {a b : ℕ} (A : End R V a) (B : End R V b) (v 
 /-- **The binary composite is bilinear.** -/
 def binL (μ : End R V 2) (a b : ℕ) : End R V a →ₗ[R] End R V b →ₗ[R] End R V (a + b) :=
   LinearMap.mk₂ R (bin μ)
-    (fun A A' B => by ext v; simp only [bin_apply, MultilinearMap.add_apply, mu_add_left])
-    (fun c A B => by ext v; simp only [bin_apply, MultilinearMap.smul_apply, mu_smul_left])
-    (fun A B B' => by ext v; simp only [bin_apply, MultilinearMap.add_apply, mu_add_right])
-    (fun c A B => by ext v; simp only [bin_apply, MultilinearMap.smul_apply, mu_smul_right])
+    (fun A A' B => by ext v; simp only [bin_apply, add_apply, mu_add_left])
+    (fun c A B => by ext v; simp only [bin_apply, smul_apply, mu_smul_left])
+    (fun A B B' => by ext v; simp only [bin_apply, add_apply, mu_add_right])
+    (fun c A B => by ext v; simp only [bin_apply, smul_apply, mu_smul_right])
 
 lemma binL_apply (μ : End R V 2) {a b : ℕ} (A : End R V a) (B : End R V b) :
     binL μ a b A B = bin μ A B := rfl
@@ -151,14 +151,14 @@ lemma bin_acast_left (μ : End R V 2) {a a' b : ℕ} (A : End R V a) (B : End R 
   by_cases h : a = a'
   · subst h
     simp
-  · rw [acast, dif_neg h, bin_zero_left, acast, dif_neg (by omega)]
+  · rw [acast, dite_eq_right h, bin_zero_left, acast, dite_eq_right (by omega)]
 
 lemma bin_acast_right (μ : End R V 2) {a b b' : ℕ} (A : End R V a) (B : End R V b) :
     bin μ A (acast B : End R V b') = acast (bin μ A B) := by
   by_cases h : b = b'
   · subst h
     simp
-  · rw [acast, dif_neg h, bin_zero_right, acast, dif_neg (by omega)]
+  · rw [acast, dite_eq_right h, bin_zero_right, acast, dite_eq_right (by omega)]
 
 /-! ## The Leibniz rule, associativity, and insertions into a binary composite -/
 
@@ -172,8 +172,8 @@ lemma comp_bin (d : V →ₗ[R] V) (μ : End R V 2)
       -bin μ (d.compMultilinearMap A) B -
         bin μ (ε.compMultilinearMap A) (d.compMultilinearMap B) := by
   ext v
-  simp only [LinearMap.compMultilinearMap_apply, MultilinearMap.sub_apply,
-    MultilinearMap.neg_apply, bin_apply]
+  simp only [LinearMap.compMultilinearMap_apply, sub_apply,
+    neg_apply, bin_apply]
   linear_combination (norm := module) hL (A _) (B _)
 
 /-- **Associativity** for binary composites. -/
@@ -182,7 +182,7 @@ lemma bin_assoc (μ : End R V 2) (hA : ∀ x y z, μ ![μ ![x, y], z] + μ ![ε 
     bin μ (bin μ A B) C = -reindex R (End R V) (add_assoc a b c).symm
       (bin μ (ε.compMultilinearMap A) (bin μ B C)) := by
   ext v
-  simp only [bin_apply, MultilinearMap.neg_apply, reindex_apply,
+  simp only [bin_apply, neg_apply, reindex_apply,
     LinearMap.compMultilinearMap_apply]
   have e1 : (fun i => v (Fin.cast (add_assoc a b c).symm (Fin.castAdd (b + c) i))) =
       fun i => v (Fin.castAdd c (Fin.castAdd b i)) := funext fun i => congrArg v (Fin.ext rfl)
@@ -273,7 +273,6 @@ lemma kstar_bin (μ : End R V 2) {j k l : ℕ} (A : End R V (j + 1)) (hA : IsHom
     ← bin_sum_left, ← bin_sum_right,
     acast_of_eq (by omega : j + l + 1 + (k + 1) = j + 1 + k + l + 1),
     acast_of_eq (by omega : j + 1 + (k + l + 1) = j + 1 + k + l + 1)]
-  rfl
 
 /-! ## Reindexing double sums -/
 
@@ -373,7 +372,7 @@ lemma comp_acast (f : V →ₗ[R] V) {a b : ℕ} (x : End R V a) :
   by_cases h : a = b
   · subst h
     simp
-  · rw [acast, dif_neg h, acast, dif_neg h]
+  · rw [acast, dite_eq_right h, acast, dite_eq_right h]
     ext v
     simp
 
@@ -480,7 +479,7 @@ lemma tstar_BIN (μ : End R V 2) (X Y c : Fam R V) (hX : ∀ n, IsHomog ε 0 (X 
 /-! ## Operations of arity one, parities -/
 
 /-- **The operation of arity one** of a linear map. -/
-def op1 (f : V →ₗ[R] V) : End R V 1 := MultilinearMap.ofSubsingleton R V V 0 f
+def op1 (f : V →ₗ[R] V) : End R V 1 := MultilinearMap.ofSubsingleton (RingHom.id R) V V 0 f
 
 omit ε in
 lemma op1_apply (f : V →ₗ[R] V) (v : Fin 1 → V) : op1 f v = f (v 0) := rfl
@@ -513,7 +512,7 @@ lemma kstar_comp (q : ℕ) (f : V →ₗ[R] V) {j k : ℕ} (α : End R V (j + 1)
 lemma isHomog_sum {q n : ℕ} {ι : Type*} (s : Finset ι) {x : ι → End R V n}
     (h : ∀ i ∈ s, IsHomog ε q (x i)) : IsHomog ε q (∑ i ∈ s, x i) := by
   intro v
-  simp only [MultilinearMap.sum_apply, map_sum, Finset.smul_sum]
+  simp only [sum_apply, map_sum, Finset.smul_sum]
   exact Finset.sum_congr rfl fun i hi => h i hi v
 
 lemma isHomog_acast {q a b : ℕ} {x : End R V a} (h : IsHomog ε q x) :
@@ -521,7 +520,7 @@ lemma isHomog_acast {q a b : ℕ} {x : End R V a} (h : IsHomog ε q x) :
   by_cases hab : a = b
   · subst hab
     simpa using h
-  · rw [acast, dif_neg hab]
+  · rw [acast, dite_eq_right hab]
     intro v
     simp
 
@@ -688,8 +687,8 @@ lemma morph_of_key {n : ℕ}
       linear_combination (norm := module) hK
     rw [hK']
     ext v
-    simp only [fcomp, MultilinearMap.add_apply, LinearMap.compMultilinearMap_apply,
-      MultilinearMap.neg_apply, map_neg]
+    simp only [fcomp, add_apply, LinearMap.compMultilinearMap_apply,
+      neg_apply, map_neg]
     show d (h _) + _ = e (e _) + -h (d _)
     have := hr.homotopy (BIN μ (tf μ e h) (tf μ e h) (m + 1) v)
     rw [hr.ee]
@@ -751,9 +750,9 @@ theorem isAInf_transfer : IsAInf ε (transfer μ e h d) where
         acast_acast (by omega), acast_self]
       ext v
       have hv := congrArg (fun F => e (F v)) hK
-      simp only [fcomp, MultilinearMap.add_apply, LinearMap.compMultilinearMap_apply, map_add,
-        MultilinearMap.zero_apply, map_zero] at hv
-      simp only [Pi.zero_apply, MultilinearMap.zero_apply, MultilinearMap.add_apply,
+      simp only [fcomp, add_apply, LinearMap.compMultilinearMap_apply, map_add,
+        zero_apply, map_zero] at hv
+      simp only [Pi.zero_apply, zero_apply, add_apply,
         LinearMap.compMultilinearMap_apply, LinearMap.coe_comp, Function.comp_apply]
       show e (d (e (e _))) + _ = 0
       rw [hr.ee, hr.de, hr.ee]

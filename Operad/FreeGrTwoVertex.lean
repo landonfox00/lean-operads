@@ -25,7 +25,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 namespace FreeGrL
@@ -241,7 +241,7 @@ lemma exists_corollas {S : Finset X} (hS : S.Nonempty) {p q : Bool} {a : W (SOut
       = SymSpecies.map (R := R) s a := by rw [← GrSpecies.map_par, ha]
   have hqb : GrSpecies.par (R := R) q (SymSpecies.map (R := R) t b)
       = SymSpecies.map (R := R) t b := by rw [← GrSpecies.map_par, hb]
-  haveI : Nonempty (SIn S) := hS.to_subtype
+  have : Nonempty (SIn S) := hS.to_subtype
   refine ⟨_, _, ⟨(SymSpecies.map (R := R) s a, p), hpa⟩, ⟨(SymSpecies.map (R := R) t b, q), hqb⟩,
     s none, e, hS₀, Fintype.card_ne_zero, ?_, ?_, ?_⟩
   · have k1 : GrOperad.comp (R := R) none ((ι R W).app (SOut S) a) ((ι R W).app (SIn S) b)
@@ -329,15 +329,13 @@ noncomputable def twoVertexT (S : Finset X) : W (SOut S) ⊗[R] W (SIn S) →ₗ
 
 theorem cutCoef_twoVertexT_self {S : Finset X} (hS : S.Nonempty)
     (z : W (SOut S) ⊗[R] W (SIn S)) : cutCoef R W S (twoVertexT R W S z) = z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul a b => rw [twoVertexT_tmul, cutCoef_comp_ι_self hS]
   | add z z' hz hz' => rw [map_add, map_add, hz, hz']
 
 theorem cutCoef_twoVertexT_of_ne {S S' : Finset X} (hS : S.Nonempty) (h : S' ≠ S)
     (z : W (SOut S) ⊗[R] W (SIn S)) : cutCoef R W S' (twoVertexT R W S z) = 0 := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul a b => rw [twoVertexT_tmul, cutCoef_comp_ι_of_ne hS h]
   | add z z' hz hz' => rw [map_add, map_add, hz, hz', add_zero]
 

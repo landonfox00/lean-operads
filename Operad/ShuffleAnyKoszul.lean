@@ -160,7 +160,7 @@ lemma exists_glue {k : ℕ} {e : E k} {c : Fin k → STree E} (hn : (node e c).l
   refine ⟨fun a => if h : ∃ i, a ∈ (c i).labels then F h.choose a else leaf a, fun i a ha => ?_⟩
   have h : ∃ i, a ∈ (c i).labels := ⟨i, ha⟩
   dsimp only
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   by_cases hi : h.choose = i
   · rw [hi]
   · exact absurd ha (not_mem_of_node hn hi h.choose_spec)
@@ -265,7 +265,6 @@ lemma wk_of_weight_one (xs : ℕ → STree E) {g : STree E} (hg : g.weight = 1) 
     have h0 : ∀ l, (d l).weight = 0 := fun l => by
       have := Finset.single_le_sum (f := fun j => (d j).weight) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ l)
-      simp only at this
       omega
     have hb : (Finset.univ.biUnion fun l => wk xs (d l)) = ∅ :=
       Finset.eq_empty_of_forall_notMem fun y hy => by
@@ -295,7 +294,6 @@ theorem nwk_eq_singleton (xs : ℕ → STree E) {L : STree E} (hL : L.weight = 2
     have hi1 : (c i).weight = 1 := by
       have := Finset.single_le_sum (f := fun j => (c j).weight) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ i)
-      simp only at this
       omega
     have hj : ∀ j, j ≠ i → (c j).weight = 0 := fun j hj => by
       rw [hi1, Nat.sub_self] at hrest
@@ -377,7 +375,7 @@ lemma rootF_setF_of_ne {x : ℕ ×ₗ ℕ} (b : Bool) {t : STree (BE E)} (h : t.
   cases t with
   | leaf a => rfl
   | node d c =>
-    rw [rootF_setF_node, if_neg h]
+    rw [rootF_setF_node, ite_eq_right h]
     rfl
 
 end STree
@@ -604,7 +602,7 @@ theorem Rules.d_sub_dL_mem {A : Finset ℕ} {X : SMono (BE E) A} (hX : X ∈ (G.
     CutComplex.dX, CutComplex.dLX, map_sum, Finset.sum_filter, ← Finset.sum_sub_distrib]
   refine Submodule.sum_mem _ fun k _ => ?_
   by_cases hk : k ∈ G.leadKeys (forgetM X)
-  · rw [if_neg (not_not.2 hk), sub_zero, map_smul]
+  · rw [ite_eq_right (not_not.2 hk), sub_zero, map_smul]
     refine Submodule.smul_mem _ _ ?_
     have hne : (S.red (setM k false X)).Nonempty := by
       by_contra hne
@@ -615,7 +613,7 @@ theorem Rules.d_sub_dL_mem {A : Finset ℕ} {X : SMono (BE E) A} (hX : X ∈ (G.
     have : O.bar.lt Y (setM k false X) := hY
     rw [← forgetM_setM k false X]
     exact this
-  · rw [if_pos hk, map_smul, S.nf_single_of_irr ((hirr _).2
+  · rw [ite_eq_left hk, map_smul, S.nf_single_of_irr ((hirr _).2
       ((G.bar_normal_setM_false hquad hXn).2 hk)), sub_self]
     exact Submodule.zero_mem _
 

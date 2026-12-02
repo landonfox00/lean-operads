@@ -25,7 +25,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Morphisms bijective on factorizations -/

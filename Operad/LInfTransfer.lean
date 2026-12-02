@@ -225,7 +225,7 @@ lemma treeB_of_ne {S T : Finset α} (hT : T ⊆ S) (hne : T ≠ S) :
   refine tree_of_one_lt _ _ _ _ _ ?_
   rw [card_bset]
   have : (S \ T).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro e'
     exact hne (Finset.Subset.antisymm hT (Finset.sdiff_eq_empty_iff_subset.1 e'))
   have := this.card_pos
@@ -251,12 +251,12 @@ theorem morph_of_key (hr : HTT.Retract ε d e h) {S : Finset α} (hS : S.Nonempt
     treeB_self, map_neg]
   unfold lp
   by_cases h1 : S.card ≤ 1
-  · rw [if_pos h1, lam_of_card_le_one b e h p v h1]
+  · rw [ite_eq_left h1, lam_of_card_le_one b e h p v h1]
     simp only [map_zero, neg_zero, add_zero]
     rw [tree_of_card_le_one b e h p v h1, map_sum, map_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [hr.de, hr.ee, hr.ee]
-  · rw [if_neg h1, tree_of_one_lt b e h p v (by omega), hr.ee]
+  · rw [ite_eq_right h1, tree_of_one_lt b e h p v (by omega), hr.ee]
     have := hr.homotopy (lam b e h p v S)
     linear_combination (norm := module) -this
 

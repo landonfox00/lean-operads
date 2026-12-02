@@ -32,7 +32,7 @@ set_option synthInstance.maxSize 2048
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 namespace GrOperad
 
@@ -59,7 +59,7 @@ def parI (b : Bool) : Inv R Q →ₗ[R] Inv R Q where
 
 lemma isPar_parI (b : Bool) (q : Inv R Q) : IsPar b (parI b q) := fun A _ _ => by
   show par (R := R) b (par (R := R) b (q.1 A)) = par (R := R) b (q.1 A)
-  rw [par_par, if_pos rfl]
+  rw [par_par, ite_eq_left rfl]
 
 /-- Every invariant family is the sum of its even and odd parts. -/
 lemma parI_add (q : Inv R Q) : parI false q + parI true q = q :=
@@ -72,9 +72,9 @@ lemma parI_eq {b : Bool} {q : Inv R Q} (hq : IsPar b q) (c : Bool) :
   show par (R := R) c (q.1 A) = (if c = b then q else 0 : Inv R Q).1 A
   by_cases h : c = b
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact hq A
-  · rw [if_neg h, ← hq A, par_par, if_neg h]
+  · rw [ite_eq_right h, ← hq A, par_par, ite_eq_right h]
     rfl
 
 lemma IsPar.add {b : Bool} {q q' : Inv R Q} (hq : IsPar b q) (hq' : IsPar b q') :

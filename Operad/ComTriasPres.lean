@@ -26,7 +26,7 @@ set_option synthInstance.maxSize 1024
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 namespace NonemptySubset
 
@@ -162,11 +162,11 @@ lemma psi_of_not_all (s : NonemptySubset A) (h : ¬ ∀ a, s.1 a = true) :
     D.psi A s = map (Equiv.sumCompl fun a => s.1 a = true)
       (bin D.left (𝐏 {a // s.1 a = true} (nonempty_true s))
         (𝐏 {a // ¬ s.1 a = true} (nonempty_false h))) := by
-  rw [psi, dif_neg h]
+  rw [psi, dite_eq_right h]
 
 lemma psi_of_all (s : NonemptySubset A) (h : ∀ a, s.1 a = true) (hA : Nonempty A) :
     D.psi A s = 𝐏 A hA := by
-  rw [psi, dif_pos h]
+  rw [psi, dite_eq_left h]
 
 /-- **The normal form of a full subset**, along any relabelling. -/
 lemma psi_of_all' {X : Type} [Fintype X] [DecidableEq X] (s : NonemptySubset A) (h : ∀ a,
@@ -201,7 +201,7 @@ theorem psi_eq {P N : Type} [Fintype P] [DecidableEq P] [Fintype N] [DecidableEq
         rw [← hx, Equiv.apply_symm_apply] at this
         exact absurd this ha
       · exact ⟨n, Subtype.ext (show E (Sum.inr n) = a by rw [← hx, Equiv.apply_symm_apply])⟩⟩
-  rw [psi, dif_neg h, ← SetOperad.map_prod hP σ, ← SetOperad.map_prod hN τ, bin_map, map_map]
+  rw [psi, dite_eq_right h, ← SetOperad.map_prod hP σ, ← SetOperad.map_prod hN τ, bin_map, map_map]
   exact map_congr (fun c => by rcases c with p | n <;> rfl) _
 
 /-- **The normal forms are invariant under relabelling.** -/
@@ -214,7 +214,7 @@ theorem psi_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (s : No
       map_map]
     rfl
   · conv_rhs => rw [psi]
-    rw [dif_neg h, map_map]
+    rw [dite_eq_right h, map_map]
     refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)
     · simp only [Equiv.trans_apply, Equiv.sumCompl_apply_inl, NonemptySubset.map_val,
         Function.comp_apply,
@@ -296,7 +296,7 @@ theorem psi_comp (i : A) (s : NonemptySubset A) (t : NonemptySubset B) :
                 hsi] using b.2
           · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv, binRightEquiv,
               hsi] using n.2
-        · haveI : IsEmpty (Without A i) := not_nonempty_iff.mp hA'
+        · have : IsEmpty (Without A i) := not_nonempty_iff.mp hA'
           rw [comp_prod_of_isEmpty D ⟨i⟩ i, map_map]
           refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)
           · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv, binRightEquiv,
@@ -304,15 +304,15 @@ theorem psi_comp (i : A) (s : NonemptySubset A) (t : NonemptySubset B) :
           · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv, binRightEquiv,
               hsi] using n.2
     · rw [psi_of_not_all D s hs, comp_map_left_of (Equiv.sumCompl fun a => s.1 a = true)
-        (i := Sum.inl ⟨i, hsi⟩) (i' := i) rfl, comp_inl_bin]
+        (i := Sum.inl ⟨i, hsi⟩) (i' := i) (Equiv.sumCompl_apply_inl _), comp_inl_bin]
       · by_cases ht : ∀ b, t.1 b = true
         · rw [psi_of_all D t ht hB, comp_prod, map_map]
           refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)
           · rcases p with a | b
-            · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+            · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
                 binRightEquiv] using a.1.2
             · exact (by simp [hsi, ht] : (s.1 i && t.1 b) = true)
-          · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+          · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
               binRightEquiv] using n.2
         · rw [psi_of_not_all D t ht]
           by_cases hT' : Nonempty (Without {a // s.1 a = true} ⟨i, hsi⟩)
@@ -322,46 +322,46 @@ theorem psi_comp (i : A) (s : NonemptySubset A) (t : NonemptySubset B) :
             simp only [map_map]
             refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)
             · rcases p with a | b
-              · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+              · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
                   binRightEquiv] using a.1.2
-              · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+              · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
                   binRightEquiv, hsi] using b.2
             · rcases n with n | n
-              · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+              · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
                   binRightEquiv, hsi] using n.2
-              · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+              · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
                   binRightEquiv] using n.2
-          · haveI : IsEmpty (Without {a // s.1 a = true} ⟨i, hsi⟩) := not_nonempty_iff.mp hT'
+          · have : IsEmpty (Without {a // s.1 a = true} ⟨i, hsi⟩) := not_nonempty_iff.mp hT'
             rw [comp_prod_of_isEmpty D _ _]
             simp only [map_map, bin_map_left]
             rw [D.lassoc_eq, ← D.lmid_eq, bin_prod']
             simp only [map_map]
             refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)
-            · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv, binRightEquiv,
-                hsi] using p.2
+            · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+                binRightEquiv, hsi] using p.2
             · rcases n with n | n
-              · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+              · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
                   binRightEquiv, hsi] using n.2
-              · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+              · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
                   binRightEquiv] using n.2
   · have hs : ¬ ∀ a, s.1 a = true := fun h => hsi (h i)
     rw [psi_of_not_all D s hs, comp_map_left_of (Equiv.sumCompl fun a => s.1 a = true)
-      (i := Sum.inr ⟨i, hsi⟩) (i' := i) rfl, comp_inr_bin]
+      (i := Sum.inr ⟨i, hsi⟩) (i' := i) (Equiv.sumCompl_apply_inr _), comp_inr_bin]
     · by_cases hF' : Nonempty (Without {a // ¬ s.1 a = true} ⟨i, hsi⟩)
       · rw [comp_prod_of_nonempty D _ _ hF', bin_left_mid_psi D _ _ t hB]
         simp only [map_map]
         refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)
-        · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+        · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
             binRightEquiv] using p.2
         · rcases n with f | b
-          · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+          · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
               binRightEquiv] using f.1.2
           · exact (by simp [hsi] : (s.1 i && t.1 b) = false)
-      · haveI : IsEmpty (Without {a // ¬ s.1 a = true} ⟨i, hsi⟩) := not_nonempty_iff.mp hF'
+      · have : IsEmpty (Without {a // ¬ s.1 a = true} ⟨i, hsi⟩) := not_nonempty_iff.mp hF'
         rw [comp_prod_of_isEmpty D _ _, bin_map_right, bin_left_psi D _ t hB]
         simp only [map_map]
         refine psi_eq D _ _ _ _ (fun p => ?_) (fun n => ?_)
-        · simpa [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
+        · simpa -dsimp [NonemptySubset.comp_val, NonemptySubset.compFun, binLeftEquiv,
             binRightEquiv] using p.2
         · exact (by simp [hsi] : (s.1 i && t.1 n) = false)
 

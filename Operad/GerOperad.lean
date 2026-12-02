@@ -27,7 +27,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV GrEnd
+open Operad.Sym GerBV GrEnd
 
 /-! ## Planar composition in a graded operad -/
 
@@ -137,32 +137,34 @@ lemma isHom_three {p q r : Bool} {x y z : V} (hx : IsP (R := R) p x) (hy : IsP (
 
 lemma bsg_std_zero {n : ℕ} (q : Bool) (c : Fin (n + 1) → Bool) :
     bsg R (LinOrd.std (n + 1)) 0 q c = 1 :=
-  Finset.prod_eq_one fun a _ => if_neg (Fin.not_lt_zero a)
+  Finset.prod_eq_one fun a _ => ite_eq_right (Fin.not_lt_zero a)
 
 lemma bsg_std_one (q : Bool) (c : Fin 2 → Bool) : bsg R (LinOrd.std 2) 1 q c = σ R (q && c 0) := by
   unfold bsg
-  rw [Fin.prod_univ_two, if_pos (show (LinOrd.std 2).lt 0 1 from (by decide : (0 : Fin 2) < 1)),
-    if_neg (show ¬ (LinOrd.std 2).lt 1 1 from (by decide : ¬ (1 : Fin 2) < 1)), mul_one]
+  rw [Fin.prod_univ_two,
+      ite_eq_left (show (LinOrd.std 2).lt 0 1 from (by decide : (0 : Fin 2) < 1)),
+    ite_eq_right (show ¬ (LinOrd.std 2).lt 1 1 from (by decide : ¬ (1 : Fin 2) < 1)), mul_one]
 
 lemma rsg_swap_two (d : Fin 2 → Bool) :
     rsg R (LinOrd.std 2) (LinOrd.map (Equiv.swap (0 : Fin 2) 1).symm (LinOrd.std 2)) d
       = σ R (d 0 && d 1) := by
   unfold rsg
   simp only [Fin.prod_univ_two, LinOrd.map_lt, LinOrd.std_lt, Equiv.symm_symm,
-    Equiv.swap_apply_left, Equiv.swap_apply_right, lt_self_iff_false, false_and, if_false,
+    Equiv.swap_apply_left, Equiv.swap_apply_right, lt_self_iff_false, false_and, ite_false,
     one_mul, mul_one]
-  rw [if_pos (by decide), if_neg (by decide), mul_one]
+  rw [ite_eq_left (by decide), ite_eq_right (by decide), mul_one]
 
 lemma rsg_swap_three (d : Fin 3 → Bool) :
     rsg R (LinOrd.std 3) (LinOrd.map (Equiv.swap (0 : Fin 3) 1).symm (LinOrd.std 3)) d
       = σ R (d 0 && d 1) := by
   unfold rsg
   simp only [Fin.prod_univ_three, LinOrd.map_lt, LinOrd.std_lt, Equiv.symm_symm,
-    lt_self_iff_false, false_and, if_false, one_mul, mul_one]
+    lt_self_iff_false, false_and, ite_false, one_mul, mul_one]
   rw [Equiv.swap_apply_left, Equiv.swap_apply_right,
     Equiv.swap_apply_of_ne_of_ne (by decide : (2 : Fin 3) ≠ 0) (by decide : (2 : Fin 3) ≠ 1)]
-  rw [if_pos (by decide), if_neg (by decide), if_neg (by decide), if_neg (by decide),
-    if_neg (by decide), if_neg (by decide)]
+  rw [ite_eq_left (by decide), ite_eq_right (by decide), ite_eq_right (by decide),
+      ite_eq_right (by decide),
+    ite_eq_right (by decide), ite_eq_right (by decide)]
   simp
 
 /-- **The transposition of two inputs**, with its Koszul sign. -/
@@ -180,7 +182,7 @@ lemma sv_swap_two (F : EndGr R V (Fin 2)) {p q : Bool} {x y : V} (hx : IsP (R :=
 
 lemma bsg_std_first {n : ℕ} (h : 0 < n) (q : Bool) (c : Fin n → Bool) :
     bsg R (LinOrd.std n) ⟨0, h⟩ q c = 1 :=
-  Finset.prod_eq_one fun a _ => if_neg fun h' : a < ⟨0, h⟩ => Nat.not_lt_zero _ h'
+  Finset.prod_eq_one fun a _ => ite_eq_right fun h' : a < ⟨0, h⟩ => Nat.not_lt_zero _ h'
 
 lemma bsg_std_second (h : 1 < 2) (q : Bool) (c : Fin 2 → Bool) :
     bsg R (LinOrd.std 2) ⟨1, h⟩ q c = σ R (q && c 0) :=
@@ -254,8 +256,8 @@ lemma isP_of_isHom {n : ℕ} {c : Fin n → Bool} {v : Fin n → V} (hv : IsHom 
 /-- A multilinear map vanishes when it vanishes on homogeneous inputs. -/
 lemma eq_zero_iff_hom {n : ℕ} (f : EndOp R V (Fin n)) :
     f = 0 ↔ ∀ (c : Fin n → Bool) (v : Fin n → V), IsHom (R := R) c v → f v = 0 :=
-  ⟨fun h c v _ => by rw [h, MultilinearMap.zero_apply],
-    fun h => ext_hom fun c v hv => by rw [h c v hv, MultilinearMap.zero_apply]⟩
+  ⟨fun h c v _ => by rw [h, zero_apply],
+    fun h => ext_hom fun c v hv => by rw [h c v hv, zero_apply]⟩
 
 /-- Composing into the first input, on three homogeneous inputs. -/
 lemma sv01_three (F G : EndGr R V (Fin 2)) {q : Bool} (hG : parML R V q (sv G) = sv G)
@@ -411,7 +413,8 @@ noncomputable def μ : FreeGr R gerPar (Fin 2) := FreeGr.gen GerGen.mul
 noncomputable def β : FreeGr R gerPar (Fin 2) := FreeGr.gen GerGen.br
 
 /-- **The relators of `Ger`.** -/
-def rel (n : ℕ) : Set (FreeGr R gerPar (Fin n)) := Set.range (relOf R (μ R) (β R) (n := n))
+noncomputable def rel (n : ℕ) : Set (FreeGr R gerPar (Fin n)) :=
+  Set.range (relOf R (μ R) (β R) (n := n))
 
 end Ger
 
@@ -459,19 +462,19 @@ theorem relOf_eq_zero_iff (M Λ : EndGr R V (Fin 2)) (hM : parML R V false (sv M
       fun p q r x y z hx hy hz => ?_, fun p q r x y z hx hy hz => ?_,
       fun p q r x y z hx hy hz => ?_⟩
     · have h1 := (eq_zero_iff_hom _).1 ((eq_zero_iff_sv _).1 (h Rel.comm)) _ _ (isHom_two hx hy)
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv_swap_two M hx hy, sub_eq_zero] at h1
+      rw [relOf, sv_sub, sub_apply, sv_swap_two M hx hy, sub_eq_zero] at h1
       exact h1.symm
     · have h1 := (eq_zero_iff_hom _).1 ((eq_zero_iff_sv _).1 (h Rel.symm)) _ _ (isHom_two hx hy)
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv_swap_two Λ hx hy, sub_eq_zero] at h1
+      rw [relOf, sv_sub, sub_apply, sv_swap_two Λ hx hy, sub_eq_zero] at h1
       exact h1.symm
     · have h1 := (eq_zero_iff_hom _).1 ((eq_zero_iff_sv _).1 (h Rel.assoc)) _ _
         (isHom_three hx hy hz)
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv01_three M M hM hx hy hz,
+      rw [relOf, sv_sub, sub_apply, sv01_three M M hM hx hy hz,
         sv10_three M M hM hx hy hz, Bool.false_and, σ_false, one_smul, sub_eq_zero] at h1
       exact h1
     · have h1 := (eq_zero_iff_hom _).1 ((eq_zero_iff_sv _).1 (h Rel.leibniz)) _ _
         (isHom_three hx hy hz)
-      rw [relOf, sv_sub, sv_sub, MultilinearMap.sub_apply, MultilinearMap.sub_apply,
+      rw [relOf, sv_sub, sv_sub, sub_apply, sub_apply,
         sv10_three Λ M hM hx hy hz, sv01_three M Λ hΛ hx hy hz, swap_three _ hx hy hz,
         sv10_three M Λ hΛ hy hx hz, Bool.false_and, σ_false, one_smul, smul_smul,
         σ_and_not] at h1
@@ -479,7 +482,7 @@ theorem relOf_eq_zero_iff (M Λ : EndGr R V (Fin 2)) (hM : parML R V false (sv M
       abel
     · have h1 := (eq_zero_iff_hom _).1 ((eq_zero_iff_sv _).1 (h Rel.jacobi)) _ _
         (isHom_three hx hy hz)
-      rw [relOf, sv_add, sv_add, MultilinearMap.add_apply, MultilinearMap.add_apply,
+      rw [relOf, sv_add, sv_add, add_apply, add_apply,
         sv01_three Λ Λ hΛ hx hy hz, sv10_three Λ Λ hΛ hx hy hz, swap_three _ hx hy hz,
         sv10_three Λ Λ hΛ hy hx hz, smul_smul, σ_and_not, Bool.true_and] at h1
       exact h1
@@ -491,25 +494,25 @@ theorem relOf_eq_zero_iff (M Λ : EndGr R V (Fin 2)) (hM : parML R V false (sv M
       rw [show c = ![c 0, c 1] from vec_two c] at hv
       have hx : IsP (R := R) (c 0) (v 0) := hv 0
       have hy : IsP (R := R) (c 1) (v 1) := hv 1
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv_swap_two M hx hy, ← hG.comm _ _ _ _ hx hy,
+      rw [relOf, sv_sub, sub_apply, sv_swap_two M hx hy, ← hG.comm _ _ _ _ hx hy,
         sub_self]
     · rw [vec_two v] at hv ⊢
       have hx : IsP (R := R) (c 0) (v 0) := hv 0
       have hy : IsP (R := R) (c 1) (v 1) := hv 1
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv_swap_two Λ hx hy, ← hG.symm _ _ _ _ hx hy,
+      rw [relOf, sv_sub, sub_apply, sv_swap_two Λ hx hy, ← hG.symm _ _ _ _ hx hy,
         sub_self]
     · rw [vec_three v]
       have hx : IsP (R := R) (c 0) (v 0) := hv 0
       have hy : IsP (R := R) (c 1) (v 1) := hv 1
       have hz : IsP (R := R) (c 2) (v 2) := hv 2
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv01_three M M hM hx hy hz,
+      rw [relOf, sv_sub, sub_apply, sv01_three M M hM hx hy hz,
         sv10_three M M hM hx hy hz, Bool.false_and, σ_false, one_smul,
         hG.assoc _ _ _ _ _ _ hx hy hz, sub_self]
     · rw [vec_three v]
       have hx : IsP (R := R) (c 0) (v 0) := hv 0
       have hy : IsP (R := R) (c 1) (v 1) := hv 1
       have hz : IsP (R := R) (c 2) (v 2) := hv 2
-      rw [relOf, sv_sub, sv_sub, MultilinearMap.sub_apply, MultilinearMap.sub_apply,
+      rw [relOf, sv_sub, sv_sub, sub_apply, sub_apply,
         sv10_three Λ M hM hx hy hz, sv01_three M Λ hΛ hx hy hz, swap_three _ hx hy hz,
         sv10_three M Λ hΛ hy hx hz, Bool.false_and, σ_false, one_smul, smul_smul,
         σ_and_not, hG.leibniz _ _ _ _ _ _ hx hy hz]
@@ -518,7 +521,7 @@ theorem relOf_eq_zero_iff (M Λ : EndGr R V (Fin 2)) (hM : parML R V false (sv M
       have hx : IsP (R := R) (c 0) (v 0) := hv 0
       have hy : IsP (R := R) (c 1) (v 1) := hv 1
       have hz : IsP (R := R) (c 2) (v 2) := hv 2
-      rw [relOf, sv_add, sv_add, MultilinearMap.add_apply, MultilinearMap.add_apply,
+      rw [relOf, sv_add, sv_add, add_apply, add_apply,
         sv01_three Λ Λ hΛ hx hy hz, sv10_three Λ Λ hΛ hx hy hz, swap_three _ hx hy hz,
         sv10_three Λ Λ hΛ hy hx hz, smul_smul, σ_and_not, Bool.true_and]
       exact hG.jacobi _ _ _ _ _ _ hx hy hz
@@ -749,7 +752,8 @@ noncomputable def μ : FreeGr R bvPar (Fin 2) := FreeGr.gen BVGen.mul
 noncomputable def Δ : FreeGr R bvPar (Fin 1) := FreeGr.gen BVGen.op
 
 /-- **The relators of `BV`.** -/
-def rel (n : ℕ) : Set (FreeGr R bvPar (Fin n)) := Set.range (relOf R (μ R) (Δ R) (n := n))
+noncomputable def rel (n : ℕ) : Set (FreeGr R bvPar (Fin n)) :=
+  Set.range (relOf R (μ R) (Δ R) (n := n))
 
 end BV
 
@@ -794,7 +798,7 @@ lemma sv_devOf (M : EndGr R V (Fin 2)) (D : EndGr R V (Fin 1))
     (hM : parML R V false (sv M) = sv M) (hD : parML R V true (sv D) = sv D) {p q : Bool}
     {x y : V} (hx : IsP (R := R) p x) (hy : IsP (R := R) q y) :
     sv (devOf R M D) ![x, y] = dv (sv M) (sv D) p x y := by
-  rw [devOf, sv_sub, sv_sub, MultilinearMap.sub_apply, MultilinearMap.sub_apply,
+  rw [devOf, sv_sub, sv_sub, sub_apply, sub_apply,
     sv00_two D M hM hx hy, sv01_two M D hD hx hy, sv10_two M D hD hx hy, Bool.true_and]
   rfl
 
@@ -838,11 +842,11 @@ theorem relOf_eq_zero_iff (M : EndGr R V (Fin 2)) (D : EndGr R V (Fin 1))
     refine ⟨hM, hD, fun p q x y hx hy => ?_, fun p q r x y z hx hy hz => ?_,
       fun p x hx => ?_, fun p q r x y z hx hy hz => ?_⟩
     · have h1 := (eq_zero_iff_hom _).1 ((eq_zero_iff_sv _).1 (h Rel.comm)) _ _ (isHom_two hx hy)
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv_swap_two M hx hy, sub_eq_zero] at h1
+      rw [relOf, sv_sub, sub_apply, sv_swap_two M hx hy, sub_eq_zero] at h1
       exact h1.symm
     · have h1 := (eq_zero_iff_hom _).1 ((eq_zero_iff_sv _).1 (h Rel.assoc)) _ _
         (isHom_three hx hy hz)
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv01_three M M hM hx hy hz,
+      rw [relOf, sv_sub, sub_apply, sv01_three M M hM hx hy hz,
         sv10_three M M hM hx hy hz, Bool.false_and, σ_false, one_smul, sub_eq_zero] at h1
       exact h1
     · have h1 := (eq_zero_iff_hom _).1 ((eq_zero_iff_sv _).1 (h Rel.sq)) ![p] ![x]
@@ -850,7 +854,7 @@ theorem relOf_eq_zero_iff (M : EndGr R V (Fin 2)) (D : EndGr R V (Fin 1))
       rwa [relOf, sv00_one D D hD hx] at h1
     · have h1 := (eq_zero_iff_hom _).1 ((eq_zero_iff_sv _).1 (h Rel.order)) _ _
         (isHom_three hx hy hz)
-      simp only [relOf, sv_sub, MultilinearMap.sub_apply, sv_order₁ M D hM hD hx hy hz,
+      simp only [relOf, sv_sub, sub_apply, sv_order₁ M D hM hD hx hy hz,
         sv_order₂ M D hM hD hDv hx hy hz, sv_order₃ M D hM hD hDv hx hy hz] at h1
       rw [← sub_eq_zero, ← h1]
       abel
@@ -861,13 +865,13 @@ theorem relOf_eq_zero_iff (M : EndGr R V (Fin 2)) (D : EndGr R V (Fin 1))
     · rw [vec_two v]
       have hx : IsP (R := R) (c 0) (v 0) := hv 0
       have hy : IsP (R := R) (c 1) (v 1) := hv 1
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv_swap_two M hx hy,
+      rw [relOf, sv_sub, sub_apply, sv_swap_two M hx hy,
         ← hG.comm _ _ _ _ hx hy, sub_self]
     · rw [vec_three v]
       have hx : IsP (R := R) (c 0) (v 0) := hv 0
       have hy : IsP (R := R) (c 1) (v 1) := hv 1
       have hz : IsP (R := R) (c 2) (v 2) := hv 2
-      rw [relOf, sv_sub, MultilinearMap.sub_apply, sv01_three M M hM hx hy hz,
+      rw [relOf, sv_sub, sub_apply, sv01_three M M hM hx hy hz,
         sv10_three M M hM hx hy hz, Bool.false_and, σ_false, one_smul,
         hG.assoc _ _ _ _ _ _ hx hy hz, sub_self]
     · rw [show v = ![v 0] by funext a; fin_cases a; rfl]
@@ -878,7 +882,7 @@ theorem relOf_eq_zero_iff (M : EndGr R V (Fin 2)) (D : EndGr R V (Fin 1))
       have hx : IsP (R := R) (c 0) (v 0) := hv 0
       have hy : IsP (R := R) (c 1) (v 1) := hv 1
       have hz : IsP (R := R) (c 2) (v 2) := hv 2
-      simp only [relOf, sv_sub, MultilinearMap.sub_apply, sv_order₁ M D hM hD hx hy hz,
+      simp only [relOf, sv_sub, sub_apply, sv_order₁ M D hM hD hx hy hz,
         sv_order₂ M D hM hD hDv hx hy hz, sv_order₃ M D hM hD hDv hx hy hz,
         hG.order _ _ _ _ _ _ hx hy hz]
       abel

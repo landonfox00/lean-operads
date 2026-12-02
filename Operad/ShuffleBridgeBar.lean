@@ -118,7 +118,7 @@ lemma toS_mergeK : ∀ x : ShuffleBar.BarTree (F 2), x.IsShuffle → ∀ k : ℕ
         omega
       have hml := ShuffleBar.mergeK_of_not_mem l (ShuffleBar.not_mem_cutKeys_of_arity hal)
       have hmr := ShuffleBar.mergeK_of_not_mem r (ShuffleBar.not_mem_cutKeys_of_arity har)
-      rw [toS_node, setF_node, ← toS_node, if_pos hk]
+      rw [toS_node, setF_node, ← toS_node, ite_eq_left hk]
       have hc : (fun i => setF k false ((![toS (F := BE F) l, toS r] : Fin 2 → _) i)) =
           ![toS (F := BE F) l, toS r] := by
         funext i
@@ -127,14 +127,15 @@ lemma toS_mergeK : ∀ x : ShuffleBar.BarTree (F 2), x.IsShuffle → ∀ k : ℕ
         · exact hwl r h.2.2 har
       rw [hc]
       by_cases hd : d.2 = true
-      · rw [ShuffleBar.mergeK, if_pos ⟨hd, by rw [hkey, hk]⟩]
+      · rw [ShuffleBar.mergeK, ite_eq_left ⟨hd, by rw [hkey, hk]⟩]
         rfl
-      · rw [ShuffleBar.mergeK, if_neg (fun h' => hd h'.1), hml, hmr, toS_node]
+      · rw [ShuffleBar.mergeK, ite_eq_right (fun h' => hd h'.1), hml, hmr, toS_node]
         congr 1
         exact Prod.ext rfl (by simpa using hd)
-    · rw [ShuffleBar.mergeK, if_neg (fun h' => hk (kup_injective (hkey ▸ h'.2))), toS_node,
+    · rw [ShuffleBar.mergeK, ite_eq_right (fun h' => hk (kup_injective (hkey ▸ h'.2))), toS_node,
         toS_node, setF_node,
-        if_neg (show ¬ (STree.node d ![toS (F := BE F) l, toS (F := BE F) r]).key = k from hk),
+        ite_eq_right (show ¬ (STree.node d ![toS (F := BE F) l,
+            toS (F := BE F) r]).key = k from hk),
         toS_mergeK l h.2.1 k, toS_mergeK r h.2.2 k]
       congr 1
       funext i
@@ -229,7 +230,7 @@ lemma flags_of_windowRoot {E : Type*} : ∀ (u : ShuffleBar.BarTree E) (s : Bool
       | leaf _ => simp [LTree.windowRoot, LTree.window, ShuffleBar.liftW] at h
       | node f' l' r' =>
         simp only [LTree.windowRoot, LTree.window, ShuffleBar.liftW, LTree.mapDec_node,
-          Bool.false_eq_true, if_false, LTree.node.injEq, Prod.mk.injEq] at h
+          Bool.false_eq_true, ite_false, LTree.node.injEq, Prod.mk.injEq] at h
         exact ⟨h.1.2, h.2.1.1.2⟩
   | .node (e, c) d (.node (f, c') a a'), true, _, b, m, h => by
     have hw : LTree.windowRoot (.node (e, c) d (.node (f, c') a a')) true =
@@ -241,7 +242,7 @@ lemma flags_of_windowRoot {E : Type*} : ∀ (u : ShuffleBar.BarTree E) (s : Bool
       cases r with
       | leaf _ => simp [LTree.window, ShuffleBar.liftW] at h
       | node f' l' r' =>
-        simp only [LTree.window, ShuffleBar.liftW, LTree.mapDec_node, if_true,
+        simp only [LTree.window, ShuffleBar.liftW, LTree.mapDec_node, ite_true,
           LTree.node.injEq, Prod.mk.injEq] at h
         exact ⟨h.1.2, h.2.2.1.2⟩
   | .leaf _, false, he, _, _, _ => absurd he (by simp [LTree.IsEdgeRoot])
@@ -286,7 +287,7 @@ lemma proj_of_supported {v : X →₀ K} (hv : v ∈ Finsupp.supported K K {x | 
   induction hv using Submodule.span_induction with
   | mem _ h =>
     obtain ⟨x, hx, rfl⟩ := h
-    rw [proj, Finsupp.linearCombination_single, if_pos (show P x from hx), one_smul]
+    rw [proj, Finsupp.linearCombination_single, ite_eq_left (show P x from hx), one_smul]
   | zero => rw [map_zero]
   | add _ _ _ _ h₁ h₂ => rw [map_add, h₁, h₂]
   | smul c _ _ h => rw [map_smul, h]
@@ -298,7 +299,7 @@ lemma proj_of_supported_not {v : X →₀ K} (hv : v ∈ Finsupp.supported K K {
   induction hv using Submodule.span_induction with
   | mem _ h =>
     obtain ⟨x, hx, rfl⟩ := h
-    rw [proj, Finsupp.linearCombination_single, if_neg (show ¬ P x from hx), smul_zero]
+    rw [proj, Finsupp.linearCombination_single, ite_eq_right (show ¬ P x from hx), smul_zero]
   | zero => rw [map_zero]
   | add _ _ _ _ h₁ h₂ => rw [map_add, h₁, h₂, add_zero]
   | smul c _ _ h => rw [map_smul, h, smul_zero]
@@ -619,8 +620,8 @@ theorem shuffleBar_isKoszul_of_isKoszul (hK : G.IsKoszul) : ShuffleBar.IsKoszul 
   refine ⟨barMap K _ u, map_C_le K n (n - 1) (s + 1) ⟨u, hu, rfl⟩, ?_⟩
   rw [← barMap_d, ← map_sub]
   refine barMap_mem_J G hsrc hR hvu (Submodule.sub_mem _ ?_ ?_)
-  · exact Finsupp.supported_mono (fun X hX => hX.1) hv
-  · exact Finsupp.supported_mono (fun X hX => hX.1) (d_mem_C hu)
+  · exact Finsupp.supported_mono (fun X hX => by exact hX.1) hv
+  · exact Finsupp.supported_mono (fun X hX => by exact hX.1) (d_mem_C hu)
 
 end Ideals
 
@@ -781,7 +782,7 @@ theorem exact_range (hK : ShuffleBar.IsKoszul K R) {n w s : ℕ} (hsw : s < w)
     have hdx : ShuffleBar.d K (barMap K _ v) ∈ ShuffleBar.J K R := by
       rw [← barMap_d]
       exact barMap_mem_J G hsrc hR hdv
-        (Finsupp.supported_mono (fun X hX => hX.1) (d_mem_C hv))
+        (Finsupp.supported_mono (fun X hX => by exact hX.1) (d_mem_C hv))
     obtain ⟨y, hy, hxy⟩ := hK n (s' + 1) (by omega) _ hx hdx
     obtain ⟨u, hu, rfl⟩ := C_le_map (F := F) K n (s' + 1 + 1) hy
     refine ⟨u, by rwa [show w = n - 1 by omega], mem_ideal_of_barMap G hsrc hR ?_⟩

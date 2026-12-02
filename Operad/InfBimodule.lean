@@ -23,7 +23,7 @@ universe u v v' w w'
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-- **An infinitesimal bimodule over a symmetric operad `P`.** -/
 class SymInfBimodule (R : Type u) [CommRing R]

@@ -31,7 +31,7 @@ universe v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 namespace Sym.LinOrd
 
@@ -61,14 +61,14 @@ lemma rank_comp_inr (i : A) (x : LinOrd A) (y : LinOrd B) (b : B) :
     (fun a => if x.lt a i then 1 else 0)]
   refine Finset.sum_filter_of_ne fun a _ ha => ?_
   rintro rfl
-  exact ha (if_neg (x.irrefl a))
+  exact ha (ite_eq_right (x.irrefl a))
 
 lemma rank_comp_inl_of_lt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i)
     (h : x.lt a.1 i) : (comp i x y).rank (Sum.inl a) = x.rank a.1 := by
   classical
   rw [rank_eq_sum, rank_eq_sum, Fintype.sum_sum_type]
   have h2 : (∑ b : B, if (comp i x y).lt (Sum.inr b) (Sum.inl a) then 1 else 0) = 0 := by
-    refine Finset.sum_eq_zero fun b _ => if_neg ?_
+    refine Finset.sum_eq_zero fun b _ => ite_eq_right ?_
     exact fun h' => x.irrefl _ (x.trans _ _ _ h h')
   rw [h2, add_zero]
   show (∑ a' : Without A i, if x.lt a'.1 a.1 then 1 else 0) = _
@@ -76,7 +76,7 @@ lemma rank_comp_inl_of_lt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i
     (fun a' => if x.lt a' a.1 then 1 else 0)]
   refine Finset.sum_filter_of_ne fun a' _ ha' => ?_
   rintro rfl
-  exact ha' (if_neg fun h' => x.irrefl _ (x.trans _ _ _ h h'))
+  exact ha' (ite_eq_right fun h' => x.irrefl _ (x.trans _ _ _ h h'))
 
 lemma rank_comp_inl_of_gt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i)
     (h : x.lt i a.1) :
@@ -86,7 +86,7 @@ lemma rank_comp_inl_of_gt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i
   have h2 : (∑ b : B, if (comp i x y).lt (Sum.inr b) (Sum.inl a) then 1 else 0)
       = Fintype.card B := by
     refine (Finset.sum_congr rfl fun b _ =>
-      if_pos (show (comp i x y).lt (Sum.inr b) (Sum.inl a) from h)).trans ?_
+      ite_eq_left (show (comp i x y).lt (Sum.inr b) (Sum.inl a) from h)).trans ?_
     simp
   rw [h2]
   have h1 : (∑ a' : Without A i, if (comp i x y).lt (Sum.inl a') (Sum.inl a) then 1 else 0) + 1
@@ -94,7 +94,7 @@ lemma rank_comp_inl_of_gt (i : A) (x : LinOrd A) (y : LinOrd B) (a : Without A i
     show (∑ a' : Without A i, if x.lt a'.1 a.1 then 1 else 0) + 1 = _
     rw [← Finset.sum_subtype (Finset.univ.filter (· ≠ i)) (by simp)
       (fun a' => if x.lt a' a.1 then 1 else 0), Finset.filter_ne',
-      ← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ i), if_pos h]
+      ← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ i), ite_eq_left h]
   omega
 
 end Sym.LinOrd
@@ -107,7 +107,7 @@ lemma rank_std (n : ℕ) (k : Fin n) : (std n).rank k = k :=
 lemma rank_one (u : Unit) : LinOrd.one.rank u = 0 := by
   classical
   rw [rank_eq_sum]
-  exact Finset.sum_eq_zero fun _ _ => if_neg id
+  exact Finset.sum_eq_zero fun _ _ => ite_eq_right id
 
 lemma toRank_apply {A : Type} [Fintype A] (x : LinOrd A) (a : A) :
     (x.toRank a : ℕ) = x.rank a := rfl
@@ -152,7 +152,7 @@ variable (N : ℕ → Type v)
 
 /-- **The symmetrization of a planar set operad**: an operation with inputs `A` is a linear order
 on `A` and an operation of `N` of arity `|A|`. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def Reg (A : Type) [Fintype A] [DecidableEq A] : Type v :=
   LinOrd A × {X : Arr N // X.1 = Fintype.card A}
 
@@ -343,9 +343,9 @@ lemma place_comp (i : A) (L : LinOrd A) (M : LinOrd B) (X Y : Arr (toNSSet S))
     rw [compEquiv_inl, insertEquiv_inl_val]
     rcases lt_or_gt_of_ne hk with hlt | hgt
     · rw [LinOrd.rank_comp_inl_of_lt _ _ _ _ (by rw [L.lt_iff_rank_lt, hrk, hrr]; exact hlt),
-        hrk, if_pos hlt]
+        hrk, ite_eq_left hlt]
     · rw [LinOrd.rank_comp_inl_of_gt _ _ _ _ (by rw [L.lt_iff_rank_lt, hrk, hrr]; exact hgt),
-        hrk, if_neg (by omega), ← hY]
+        hrk, ite_eq_right (by omega), ← hY]
       omega
   · rw [compEquiv_inr, LinOrd.rank_comp_inr, insertEquiv_inr_val, Equiv.trans_apply,
       rank_toRank_symm, Equiv.trans_apply, rank_toRank_symm]
@@ -357,14 +357,16 @@ noncomputable def lift (F : NSSetOperadHom N (toNSSet S)) : SetOperadHom (Reg N)
   app A _ _ x := place x.1 (Arr.map F x.2.1) x.2.2
   app_map e x := place_map e x.1 _ _ _
   app_one := by
-    show place LinOrd.one (Arr.map F Arr.one) _ = SetOperad.one
+    have h1 : (Arr.map F Arr.one).1 = Fintype.card Unit := rfl
+    show place LinOrd.one (Arr.map F Arr.one) h1 = SetOperad.one
     rw [place_congr (Arr.map_one F)]
     show SetOperad.map _ (SetOperad.map unitFinOne SetOperad.one) = _
-    rw [← SetOperad.map_trans]
+    refine (SetOperad.map_trans _ _ _).symm.trans ?_
     convert SetOperad.map_refl (S := S) SetOperad.one
+    exact Subsingleton.elim _ _
   app_comp i x y := by
     show place (LinOrd.comp i x.1 y.1) (Arr.map F (Arr.comp x.2.1 (x.1.rank i) y.2.1)) _ = _
-    rw [place_congr (Arr.map_comp F _ _ _)]
+    refine (place_congr (Arr.map_comp F _ _ _) _).trans ?_
     exact place_comp i x.1 y.1 _ _ x.2.2 y.2.2 _
 
 lemma lift_app (F : NSSetOperadHom N (toNSSet S)) (x : Reg N A) :
@@ -373,7 +375,8 @@ lemma lift_app (F : NSSetOperadHom N (toNSSet S)) (x : Reg N A) :
 /-- **The extension restricts to the planar morphism** on operations in the standard order. -/
 theorem lift_std (F : NSSetOperadHom N (toNSSet S)) {n : ℕ} (x : N n) :
     (lift F).app (Fin n) (std x) = F.app n x := by
-  show SetOperad.map _ (F.app n x) = F.app n x
+  show SetOperad.map ((finCongr (Fintype.card_fin n).symm).trans (LinOrd.std n).toRank.symm)
+    (F.app n x) = F.app n x
   convert SetOperad.map_refl (S := S) (F.app n x)
   refine Equiv.ext fun k => ?_
   change (LinOrd.std n).toRank.symm (finCongr _ k) = k
@@ -434,7 +437,7 @@ lemma toHadamard_bijective (A : Type) [Fintype A] [DecidableEq A] :
   · rintro ⟨L, s⟩
     refine ⟨(L, ⟨⟨Fintype.card A, SetOperad.map L.toRank s⟩, rfl⟩), Prod.ext rfl ?_⟩
     show SetOperad.map _ (SetOperad.map L.toRank s) = s
-    rw [← SetOperad.map_trans]
+    refine (SetOperad.map_trans _ _ _).symm.trans ?_
     convert SetOperad.map_refl (S := S) s
     exact Equiv.ext fun a => by simp
 

@@ -46,7 +46,7 @@ theorem sum_choose_forestCount (m k : ℕ) (hk : k ≠ 0) :
     have hk' : k ≠ m + 1 + k := by omega
     rw [Finset.sum_range_succ', show forestCount (m + 1 + k) k = k * (m + 1 + k) ^ m by
       unfold forestCount
-      rw [if_neg hk, if_neg hk']
+      rw [ite_eq_right hk, ite_eq_right hk']
       congr 2
       omega]
     have h0 : (m + 1).choose 0 * (k ^ 0 * forestCount (m + 1) 0) = 0 := by
@@ -64,7 +64,7 @@ theorem sum_choose_forestCount (m k : ℕ) (hk : k ≠ 0) :
       · have hlt : i < m := by omega
         have hf : forestCount (m + 1) (i + 1) = (i + 1) * (m + 1) ^ (m - i - 1) := by
           unfold forestCount
-          rw [if_neg (by omega), if_neg (by omega)]
+          rw [ite_eq_right (by omega), ite_eq_right (by omega)]
           congr 2
           omega
         rw [hf]
@@ -153,17 +153,17 @@ theorem card_fiber {U K J : Finset A} (hKU : K ⊆ U) (hJ : J ⊆ U \ K) :
     refine Finset.mem_product.2 ⟨Finset.mem_univ _, mem_forests.2 ⟨?_, ?_, d, ?_⟩⟩
     · intro a ha
       by_cases haJ : a ∈ J
-      · simp only [haJ, if_true]
-      · simp only [haJ, if_false]
+      · simp only [haJ, ite_true]
+      · simp only [haJ, ite_false]
         refine h1 a fun ha' => ha (Finset.mem_sdiff.2 ⟨ha', haJ⟩)
     · intro a ha
       obtain ⟨haUK, haJ⟩ := Finset.mem_sdiff.1 ha
-      simp only [haJ, if_false]
+      simp only [haJ, ite_false]
       refine Finset.mem_sdiff.2 ⟨h2 a haUK, fun hK => haJ ?_⟩
       exact hfJ ▸ hfl.2 ⟨haUK, hK⟩
     · intro a ha
       obtain ⟨haUK, haJ⟩ := Finset.mem_sdiff.1 ha
-      simp only [haJ, if_false]
+      simp only [haJ, ite_false]
       exact hd a haUK
   · intro f₁ hf₁ f₂ hf₂ h
     simp only [Prod.mk.injEq] at h
@@ -172,15 +172,15 @@ theorem card_fiber {U K J : Finset A} (hKU : K ⊆ U) (hJ : J ⊆ U \ K) :
     · have := congrArg (fun g : ↥J → ↥K => (g ⟨a, haJ⟩).1) h.1
       exact this
     · have := congrFun h.2 a
-      simp only [haJ, if_false] at this
+      simp only [haJ, ite_false] at this
       exact this
   · rintro ⟨g, f'⟩ hgf
     obtain ⟨-, hf'⟩ := Finset.mem_product.1 hgf
     dsimp only at hf'
     obtain ⟨h1, h2, d, hd⟩ := mem_forests.1 hf'
     let f : A → A := fun a => if h : a ∈ J then (g ⟨a, h⟩).1 else f' a
-    have hfJ : ∀ a (h : a ∈ J), f a = (g ⟨a, h⟩).1 := fun a h => dif_pos h
-    have hfn : ∀ a, a ∉ J → f a = f' a := fun a h => dif_neg h
+    have hfJ : ∀ a (h : a ∈ J), f a = (g ⟨a, h⟩).1 := fun a h => dite_eq_left h
+    have hfn : ∀ a, a ∉ J → f a = f' a := fun a h => dite_eq_right h
     have hf'J : ∀ a ∈ J, f' a = a := fun a ha =>
       h1 a fun h' => (Finset.mem_sdiff.1 h').2 ha
     have hF : f ∈ forests U K := by
@@ -199,12 +199,12 @@ theorem card_fiber {U K J : Finset A} (hKU : K ⊆ U) (hJ : J ⊆ U \ K) :
         have haK : a ∉ K := (Finset.mem_sdiff.1 ha).2
         by_cases haJ : a ∈ J
         · rw [hfJ a haJ]
-          simp only [(g ⟨a, haJ⟩).2, if_true, haK, if_false]
+          simp only [(g ⟨a, haJ⟩).2, ite_true, haK, ite_false]
           omega
         · rw [hfn a haJ]
           have hmem := h2 a (Finset.mem_sdiff.2 ⟨ha, haJ⟩)
           have hK' : f' a ∉ K := (Finset.mem_sdiff.1 hmem).2
-          simp only [hK', if_false, haK]
+          simp only [hK', ite_false, haK]
           have := hd a (Finset.mem_sdiff.2 ⟨ha, haJ⟩)
           omega
     have hL : firstLayer U K f = J := by
@@ -221,9 +221,9 @@ theorem card_fiber {U K J : Finset A} (hKU : K ⊆ U) (hJ : J ⊆ U \ K) :
     simp only [Prod.mk.injEq]
     refine ⟨funext fun a => Subtype.ext (hfJ a.1 a.2), funext fun a => ?_⟩
     by_cases haJ : a ∈ J
-    · simp only [haJ, if_true]
+    · simp only [haJ, ite_true]
       exact (hf'J a haJ).symm
-    · simp only [haJ, if_false]
+    · simp only [haJ, ite_false]
       exact hfn a haJ
 
 /-- **The number of rooted forests on `U` with root set `K`.** -/
@@ -241,7 +241,7 @@ theorem card_forests :
         simp [forestCount]
       · rw [forests_empty_roots hU, Finset.card_empty, Finset.card_empty]
         unfold forestCount
-        rw [if_pos rfl, if_neg (Finset.card_ne_zero.2 hU)]
+        rw [ite_eq_left rfl, ite_eq_right (Finset.card_ne_zero.2 hU)]
     · have hlt : (U \ K).card < n := by
         rw [Finset.card_sdiff_of_subset hKU, ← hn]
         have := Finset.card_pos.2 hK
@@ -273,11 +273,11 @@ theorem card_sigma_forests [Nonempty A] :
   rw [Finset.sum_congr rfl h, Finset.sum_const, Finset.card_univ, smul_eq_mul]
   have hn := Fintype.card_pos (α := A)
   unfold forestCount
-  rw [if_neg one_ne_zero]
+  rw [ite_eq_right one_ne_zero]
   by_cases h1 : 1 = Fintype.card A
-  · rw [if_pos h1, ← h1]
+  · rw [ite_eq_left h1, ← h1]
     norm_num
-  · rw [if_neg h1, one_mul, ← pow_succ']
+  · rw [ite_eq_right h1, one_mul, ← pow_succ']
     congr 1
     omega
 

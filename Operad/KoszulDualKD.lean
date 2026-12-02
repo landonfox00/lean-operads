@@ -29,7 +29,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV STree
+open Function Operad.Sym GerBV STree
 open scoped TensorProduct
 
 namespace ShuffleBarSym
@@ -61,11 +61,11 @@ lemma ι_mem_Ibar (A : Type) [Fintype A] [DecidableEq A] (v : E A) :
 operad. -/
 noncomputable def freeGen : GrSpeciesHom K (GrSpecies.Shift E K) (BarGen (Ibar K E c hc)) where
   app A _ _ := ((FreeGrL.ι K E).app A).codRestrict ((Ibar K E c hc).sub A) (ι_mem_Ibar c hc A)
-  app_map {A B} _ _ _ _ σ' w := IdealSp.ext _ (by
+  app_map {A B} _ _ _ _ σ' (w : E A) := IdealSp.ext _ (by
     show (FreeGrL.ι K E).app B (SymSpecies.map (R := K) (V := E) σ' w)
       = GrOperad.map (R := K) σ' ((FreeGrL.ι K E).app A w)
     rw [(FreeGrL.ι K E).app_map, FreeGrL.symMap_eq])
-  app_par {A} _ _ b w := IdealSp.ext _ (by
+  app_par {A} _ _ b (w : E A) := IdealSp.ext _ (by
     show (FreeGrL.ι K E).app A (GrSpecies.par (R := K) (V := E) (!b) w)
       = GrOperad.par (R := K) (!b) ((FreeGrL.ι K E).app A w)
     rw [(FreeGrL.ι K E).app_par, FreeGrL.grPar_eq])
@@ -148,7 +148,7 @@ theorem finrank_dual_le (hr3 : ∀ n ≠ 3, r n = ∅)
     ⟨(dualKD c hc r n).codRestrict _ (dualKD_mem c hc r hr3 hrS hn), fun _ => rfl⟩
   have hinj : Function.Injective f := fun x y h =>
     dualKD_injective c hc r hr2 n ((hf x).symm.trans ((congrArg Subtype.val h).trans (hf y)))
-  haveI : IsNoetherian K (ShuffleBar.KD K (Rsh c hc r) n) :=
+  have : IsNoetherian K (ShuffleBar.KD K (Rsh c hc r) n) :=
     isNoetherian_of_isNoetherianRing_of_finite K (ShuffleBar.KD K (Rsh c hc r) n)
   exact ⟨Module.Finite.of_injective f hinj, LinearMap.finrank_le_finrank_of_injective hinj⟩
 
@@ -199,7 +199,7 @@ theorem dualKD_surjective (hr3 : ∀ n ≠ 3, r n = ∅)
     rwa [← ΦL_injective c hc n hk']
   have hyy : (FreeGrL.mapSp (freeGen c hc)).app (Fin n)
       ((FreeGrL.mapSp ((barRet c hc r hr2).comp (barProjGen c hc r))).app (Fin n) y) = y := by
-    rw [FreeGrL.mapSp_comp]
+    refine (FreeGrL.mapSp_comp _ _ _).trans ?_
     exact (FreeGrL.mapSp_eq_of_top (freeGen_red c hc)
       (g' := (GrSpEnd.id K (BarGen (Ibar K E c hc))).toHom)
       (fun B _ _ hB w => freeGen_ret c hc r hr2 hB w)

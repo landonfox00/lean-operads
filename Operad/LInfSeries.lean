@@ -31,7 +31,7 @@ variable {R : Type u} [CommRing R]
 /-- **Series**: one multilinear map in each arity. -/
 abbrev Ser (R : Type u) [CommRing R] (V W : Type*) [AddCommGroup V] [Module R V]
     [AddCommGroup W] [Module R W] :=
-  ∀ k : ℕ, MultilinearMap R (fun _ : Fin k => V) W
+  ∀ k : ℕ, MultilinearMap (RingHom.id R) (fun _ : Fin k => V) W
 
 variable {V W X U : Type*} [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
   [AddCommGroup X] [Module R X] [AddCommGroup U] [Module R U]
@@ -90,7 +90,7 @@ lemma ev_smul (F : Ser R V W) (c : α → R) (v : α → V) (S : Finset α) :
 
 /-- **Sums on each input expand into the sum over the choices**, the labels outside `S` taking
 a fixed value. -/
-lemma ev_sum [DecidableEq α] [Fintype α] {ι : Type*} [DecidableEq ι] (F : Ser R V W)
+lemma ev_sum [DecidableEq α] [Fintype α] {ι : Type*} (F : Ser R V W)
     (S : Finset α) (A : α → Finset ι) (i₀ : ι) (g : α → ι → V) :
     ev F (fun m => ∑ i ∈ A m, g m i) S
       = ∑ ρ ∈ Fintype.piFinset (fun m => if m ∈ S then A m else {i₀}),
@@ -110,30 +110,29 @@ lemma ev_sum [DecidableEq α] [Fintype α] {ι : Type*} [DecidableEq ι] (F : Se
     rw [Fintype.mem_piFinset] at hρ ⊢
     intro j
     have := hρ (S.orderEmbOfFin rfl j)
-    rwa [if_pos (Finset.orderEmbOfFin_mem _ _ _)] at this
+    rwa [ite_eq_left (Finset.orderEmbOfFin_mem _ _ _)] at this
   · intro ρ' hρ'
     rw [Fintype.mem_piFinset] at hρ' ⊢
     intro m
-    dsimp only
     by_cases hm : m ∈ S
-    · rw [dif_pos hm, if_pos hm]
+    · rw [dite_eq_left hm, ite_eq_left hm]
       have := hρ' (e.symm ⟨m, hm⟩)
       rwa [← he, OrderIso.apply_symm_apply] at this
-    · rw [dif_neg hm, if_neg hm]
+    · rw [dite_eq_right hm, ite_eq_right hm]
       exact Finset.mem_singleton_self _
   · intro ρ hρ
     rw [Fintype.mem_piFinset] at hρ
     funext m
     by_cases hm : m ∈ S
-    · simp only [dif_pos hm]
+    · simp only [dite_eq_left hm]
       rw [← he, OrderIso.apply_symm_apply]
-    · simp only [dif_neg hm]
+    · simp only [dite_eq_right hm]
       have := hρ m
-      rw [if_neg hm] at this
+      rw [ite_eq_right hm] at this
       exact (Finset.mem_singleton.1 this).symm
   · intro ρ' _
     funext j
-    simp only [dif_pos (Finset.orderEmbOfFin_mem S rfl j)]
+    simp only [dite_eq_left (Finset.orderEmbOfFin_mem S rfl j)]
     congr 1
     rw [OrderIso.symm_apply_eq]
     exact Subtype.ext (he j).symm
@@ -195,7 +194,7 @@ lemma glue_facts {S : Finset α} {t : α → α} (ht : IsRoot S t) {ρ : α → 
   have hin : IsRoot (blk t S m) (ρ m) := by
     have := hρ m
     unfold blockRoots at this
-    rw [if_pos hm] at this
+    rw [ite_eq_left hm] at this
     exact mem_roots.1 this
   have hg := ht.glue hρ
   have ha : ∀ x ∈ blk t S m, ρ m x = glue t ρ x := fun x hx => by
@@ -210,12 +209,12 @@ lemma glue_facts {S : Finset α} {t : α → α} (ht : IsRoot S t) {ρ : α → 
       have hfix : x ∈ fix (glue t ρ) S := mem_fix.2 ⟨hxS, by rw [← ha x hxb, hxx]⟩
       refine mem_blk.2 ⟨hfix, ?_⟩
       unfold restrictRoot
-      rw [if_pos hfix, hxm]
+      rw [ite_eq_left hfix, hxm]
     · intro hx
       obtain ⟨hfix, hsx⟩ := mem_blk.1 hx
       obtain ⟨hxS, hxx⟩ := mem_fix.1 hfix
       unfold restrictRoot at hsx
-      rw [if_pos hfix] at hsx
+      rw [ite_eq_left hfix] at hsx
       have hxb : x ∈ blk t S m := mem_blk.2 ⟨hxS, hsx⟩
       exact mem_fix.2 ⟨hxb, by rw [ha x hxb, hxx]⟩
   · obtain ⟨hm'b, -⟩ := mem_fix.1 hm'
@@ -361,7 +360,7 @@ lemma isRoot_pull {S : Finset α} {r' : β → β} (ι : α ↪o β)
     exact ⟨a, ha, e⟩
   have hpull : ∀ x ∈ S, ι (pullRoot ι S r' x) = r' (ι x) := fun x hx => by
     unfold pullRoot
-    rw [if_pos hx]
+    rw [ite_eq_left hx]
     obtain ⟨a, -, e⟩ := hroot x hx
     rw [← e, @Function.leftInverse_invFun α β ⟨x⟩ ι ι.injective]
   have hpS : ∀ x ∈ S, pullRoot ι S r' x ∈ S := fun x hx => by
@@ -371,7 +370,7 @@ lemma isRoot_pull {S : Finset α} {r' : β → β} (ι : α ↪o β)
     rwa [ι.injective this]
   have hoff : ∀ x, x ∉ S → pullRoot ι S r' x = x := fun x hx => by
     unfold pullRoot
-    rw [if_neg hx]
+    rw [ite_eq_right hx]
   refine ⟨⟨hpS, hoff, fun x => ?_, fun x => ?_⟩, ?_⟩
   · by_cases hx : x ∈ S
     · apply ι.injective

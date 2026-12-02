@@ -15,7 +15,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 /-! ## The weight derivation of a free graded operad on a graded linear species -/

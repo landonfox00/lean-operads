@@ -53,9 +53,9 @@ lemma wproj_wproj (M N : ℕ) (v : α →₀ K) :
   ext x
   by_cases hMN : M = N
   · subst hMN
-    simp only [wproj_apply, if_true]
+    simp only [wproj_apply, ite_true]
     split_ifs <;> rfl
-  · rw [if_neg hMN, wproj_apply, wproj_apply]
+  · rw [ite_eq_right hMN, wproj_apply, wproj_apply]
     split_ifs with h1 h2
     · exact absurd (h2.symm.trans h1) hMN
     · rfl
@@ -112,14 +112,14 @@ lemma grLe_le_ker (V : Submodule K (α →₀ K)) (m : ℕ) :
     grLe K W V m ≤ LinearMap.ker (wproj K W (m + 1)) := by
   refine Finset.sup_le fun N hN => Submodule.map_le_iff_le_comap.2 fun _ _ => ?_
   rw [Submodule.mem_comap, LinearMap.mem_ker, wproj_wproj,
-    if_neg (by rw [Finset.mem_range] at hN; omega)]
+    ite_eq_right (by rw [Finset.mem_range] at hN; omega)]
 
 lemma disjoint_grLe (V : Submodule K (α →₀ K)) (m : ℕ) :
     grLe K W V m ⊓ (filt K W V (m + 1)).map (wproj K W (m + 1)) = ⊥ := by
   refine (Submodule.eq_bot_iff _).2 fun x hx => ?_
   obtain ⟨hx1, v, -, rfl⟩ := hx
   have := grLe_le_ker V m hx1
-  rwa [LinearMap.mem_ker, wproj_wproj, if_pos rfl] at this
+  rwa [LinearMap.mem_ker, wproj_wproj, ite_eq_left rfl] at this
 
 
 section Finrank
@@ -140,7 +140,7 @@ lemma wproj_eq_self_of_filt_zero {v : α →₀ K} (hv : v ∈ filt K W V 0) : w
   split_ifs with hx
   · rfl
   · have h := congrArg (fun f => f x) ((mem_filt.1 hv).2 (W x) (Nat.pos_of_ne_zero hx))
-    simp only [wproj_apply, if_true, Finsupp.coe_zero, Pi.zero_apply] at h
+    simp only [wproj_apply, ite_true, Finsupp.coe_zero, Pi.zero_apply] at h
     exact h.symm
 
 /-- **The pieces of weight at most `m` of the associated graded have the dimension of the
@@ -409,7 +409,7 @@ lemma J_inf_C_le (R : Submodule K (Mono E 3 → K)) (n s : ℕ) : J K R ⊓ C K 
   have : (J K R).map (restr {x | Adm n s x}) ≤ Jgen K R n s := by
     rw [J, Submodule.map_span, Submodule.span_le]
     rintro _ ⟨_, ⟨x, p, s', r, hx, h, hr, rfl⟩, rfl⟩
-    simp only [substRel, map_sum, map_smul, restr_single, Set.mem_setOf_eq,
+    simp only [substRel, map_sum, map_smul, restr_single, Set.mem_ofPred_eq,
       adm_substBar_iff hx h]
     split_ifs with hA
     · exact Submodule.subset_span ⟨x, p, s', r, hA, h, hr, by simp [substRel]⟩
@@ -494,8 +494,8 @@ lemma grW_le_C {V : Submodule K (BarTree E →₀ K)} {n s : ℕ} (hV : V ≤ C 
 
 lemma finrank_grW_of_le_C {V : Submodule K (BarTree E →₀ K)} {n s : ℕ} (hV : V ≤ C K n s) :
     finrank K (grW K (wdegB w) V) = finrank K V := by
-  haveI := finiteDimensional_C (K := K) (E := E) n s
-  haveI : FiniteDimensional K V := Submodule.finiteDimensional_of_le hV
+  have := finiteDimensional_C (K := K) (E := E) n s
+  have : FiniteDimensional K V := Submodule.finiteDimensional_of_le hV
   obtain ⟨B, hB⟩ := exists_isBelow_C (K := K) w n s
   exact finrank_grW V fun v hv => hB v (hV hv)
 
@@ -506,10 +506,10 @@ theorem J_inf_C_eq_grW (hs : ∀ i, IsBelowM w (N i) (sr i)) {R R₀ : Submodule
     (n s : ℕ) (hdim : finrank K (J K R ⊓ C K n s : Submodule K _) =
       finrank K (J K R₀ ⊓ C K n s : Submodule K _)) :
     J K R₀ ⊓ C K n s = grW K (wdegB w) (J K R ⊓ C K n s) := by
-  haveI := finiteDimensional_C (K := K) (E := E) n s
+  have := finiteDimensional_C (K := K) (E := E) n s
   have hle : J K R₀ ⊓ C K n s ≤ grW K (wdegB w) (J K R ⊓ C K n s) :=
     (J_inf_C_le R₀ n s).trans (hR₀ ▸ Jgen_le_grW w sr N hs hsR n s)
-  haveI : FiniteDimensional K (grW K (wdegB w) (J K R ⊓ C K n s)) :=
+  have : FiniteDimensional K (grW K (wdegB w) (J K R ⊓ C K n s)) :=
     Submodule.finiteDimensional_of_le (grW_le_C w inf_le_right)
   refine Submodule.eq_of_le_of_finrank_eq hle ?_
   rw [finrank_grW_of_le_C w inf_le_right, hdim]
@@ -542,9 +542,9 @@ theorem KD_eq_grW (hs : ∀ i, IsBelowM w (N i) (sr i)) {R R₀ : Submodule K (M
       finrank K (J K R₀ ⊓ C K n (n - 2) : Submodule K _))
     (hKD : finrank K (KD K R n) = finrank K (KD K R₀ n)) :
     KD K R₀ n = grW K (wdegB w) (KD K R n) := by
-  haveI := finiteDimensional_C (K := K) (E := E) n (n - 1)
+  have := finiteDimensional_C (K := K) (E := E) n (n - 1)
   have hle := grW_KD_le w hn (J_inf_C_eq_grW w sr N hs hsR hR₀ n (n - 2) hJ)
-  haveI : FiniteDimensional K (KD K R₀ n) := Submodule.finiteDimensional_of_le inf_le_left
+  have : FiniteDimensional K (KD K R₀ n) := Submodule.finiteDimensional_of_le inf_le_left
   have hKDC : KD K R n ≤ C K n (n - 1) := inf_le_left
   refine (Submodule.eq_of_le_of_finrank_eq hle ?_).symm
   rw [finrank_grW_of_le_C w hKDC, hKD]
@@ -561,7 +561,7 @@ arity `n` and degree `s` which are not normal. -/
 theorem finrank_J_inf_C_add (hG : IsGroebner K rk L R) (n s : ℕ) :
     finrank K (J K R ⊓ C K n s : Submodule K _) + (Nrm L n s).ncard =
       finrank K (C (E := E) K n s) := by
-  haveI := finiteDimensional_C (K := K) (E := E) n s
+  have := finiteDimensional_C (K := K) (E := E) n s
   have h := finrank_eq_map_add K (ΦL K hG.data) (C K n s)
   have hmap : (C K n s).map (ΦL K hG.data) = Finsupp.supported K K (Nrm L n s) := by
     apply le_antisymm

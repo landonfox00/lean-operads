@@ -39,8 +39,10 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
+
+attribute [local implicit_reducible] ZeroDG SymGr
 
 /-! ## Square-zero extensions of an operad with the zero differential -/
 
@@ -301,7 +303,7 @@ theorem cochainOf_apply (ω : SymCochain R P) (hω : ω.IsCocycle) (X : Type) [F
     [DecidableEq X] :
     (cochainOf φ ω hω).1 X = ∑ T ∈ nonempties X, GrOperad.map (R := R) (splitEquiv T)
       (ConvOp.bilC none (ω.gr none) ((alpha φ).1 (SOut T)) ((alpha φ).1 (SIn T))) := by
-  haveI : Fact ω.IsCocycle := ⟨hω⟩
+  have : Fact ω.IsCocycle := ⟨hω⟩
   refine (((SqZeroExt.ofCocycle ω).zeroDG).res_conv_apply (Dual R E r) (alpha φ) (alpha φ)
     X).trans (Finset.sum_congr rfl fun T _ => ?_)
   rw [SqZeroExt.cochain_ofCocycle]
@@ -309,7 +311,7 @@ theorem cochainOf_apply (ω : SymCochain R P) (hω : ω.IsCocycle) (X : Type) [F
 /-- **The cochain of a cocycle is even.** -/
 theorem isPar_cochainOf (ω : SymCochain R P) (hω : ω.IsCocycle) :
     IsPar false (cochainOf φ ω hω) := by
-  haveI : Fact ω.IsCocycle := ⟨hω⟩
+  have : Fact ω.IsCocycle := ⟨hω⟩
   have h : IsPar (xor true true) (cochainOf φ ω hω) :=
     (((SqZeroExt.ofCocycle ω).zeroDG).conv (Dual R E r)).isPar_res (isPar_alpha φ)
       (isPar_alpha φ)
@@ -319,7 +321,7 @@ theorem isPar_cochainOf (ω : SymCochain R P) (hω : ω.IsCocycle) :
 deformation complex. -/
 theorem defD_cochainOf (ω : SymCochain R P) (hω : ω.IsCocycle) :
     defD φ (closedZero φ) (cochainOf φ ω hω) = 0 := by
-  haveI : Fact ω.IsCocycle := ⟨hω⟩
+  have : Fact ω.IsCocycle := ⟨hω⟩
   rw [defD_apply]
   exact (((SqZeroExt.ofCocycle ω).zeroDG).conv (Dual R E r)).bracket_res (isPar_alpha φ)
     (star_alpha φ)
@@ -329,7 +331,7 @@ theorem cochainOf_coboundary (ω : SymCochain R P) (hω : ω.IsCocycle) (ψ : Sy
     (hψ : ∀ {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
       (i : A) (x : P A) (y : P B), ω i x y = ψ.coboundary i x y) :
     cochainOf φ ω hω = -defD φ (closedZero φ) (postEndo ψ (alpha φ)) := by
-  haveI : Fact ω.IsCocycle := ⟨hω⟩
+  have : Fact ω.IsCocycle := ⟨hω⟩
   rw [defD_apply]
   exact (((SqZeroExt.ofCocycle ω).zeroDG).conv (Dual R E r)).res_eq_neg_bracket
     (ConvOp.postHom (ψ.liftGr hψ)) (fun _ => ConvOp.ext fun _ => rfl) (isPar_alpha φ)
@@ -415,7 +417,7 @@ theorem obstruction_trivLift_of_extends {N : ℕ} {Φ : ℕ → SymEndo R P}
   have hω : ((FormalDeformation.trivial R P).obstruction Φ (N + 1)).IsCocycle :=
     (FormalDeformation.trivial R P).isCocycle_obstruction Φ hΦ.1 hΦ.2.1 (Nat.succ_pos N)
       fun m hm => hΦ.2.2 m (Nat.le_of_lt hm)
-  rw [obstruction_trivLift φ _ hω]
+  refine (obstruction_trivLift φ _ hω).trans ?_
   exact cochainOf_coboundary φ _ hω (Φ (N + 1))
     (((FormalDeformation.trivial R P).isMorAt_iff Φ hΦ.1 (Nat.succ_pos N)).1
       (hΦ.2.2 (N + 1) le_rfl))

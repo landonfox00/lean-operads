@@ -139,6 +139,7 @@ noncomputable def toCom : SymOperadHom K (Lin K ComSet) (Sym.Com K) := (unitHom 
 lemma toCom_single {A : Type} [Fintype A] [DecidableEq A] (x : ComSet A) (c : K) :
     (toCom K).app A (Finsupp.single x c) = c := by
   simp [toCom, SetOperadHom.linExtend, unitHom, Und.of]
+  exact mul_one c
 
 /-- **The comparison is bijective on every nonempty set of inputs.** -/
 theorem toCom_bijective (A : Type) [Fintype A] [DecidableEq A] [Nonempty A] :
@@ -216,7 +217,7 @@ end Sym.LinOrd
 
 namespace AssShGen
 
-open Sym FreeBin PoisDim
+open Operad.Sym FreeBin PoisDim
 
 variable (K : Type u) [Field K]
 

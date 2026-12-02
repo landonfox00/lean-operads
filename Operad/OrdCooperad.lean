@@ -20,7 +20,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## The set operad of nonempty linear orders -/
@@ -65,7 +65,7 @@ instance instFiniteFact : SetOperad.FiniteFact NOrd where
 
 instance instUnitFact : SetOperad.UnitFact NOrd where
   fact {A B} _ _ _ _ i e p q _ := by
-    haveI : Subsingleton (Without A i ⊕ B) := e.symm.subsingleton
+    have : Subsingleton (Without A i ⊕ B) := e.symm.subsingleton
     obtain ⟨b₀⟩ := q.2
     have hA : ∀ a : A, a = i := fun a => by
       by_contra ha
@@ -102,7 +102,7 @@ lemma aftN_map (e : A ≃ B) (L : LinOrd A) (b : B) :
 lemma aftN_one (u : Unit) : aftN LinOrd.one u = 0 := by
   classical
   unfold aftN
-  exact Finset.sum_eq_zero fun _ _ => if_neg id
+  exact Finset.sum_eq_zero fun _ _ => ite_eq_right id
 
 omit [DecidableEq B] in
 open Classical in
@@ -114,9 +114,9 @@ lemma aftN_comp_inl (i : A) (L : LinOrd A) (M : LinOrd B) (a : Without A i) :
   rw [Fintype.sum_sum_type, ← sum_without i]
   simp only [LinOrd.comp_lt, LinOrd.compLt_inl_inl, LinOrd.compLt_inl_inr]
   by_cases h : L.lt a.1 i
-  · simp only [if_pos h, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one]
+  · simp only [ite_eq_left h, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one]
     omega
-  · simp only [if_neg h, Finset.sum_const_zero, add_zero]
+  · simp only [ite_eq_right h, Finset.sum_const_zero, add_zero]
 
 omit [DecidableEq B] in
 lemma aftN_comp_inr (i : A) (L : LinOrd A) (M : LinOrd B) (b : B) :
@@ -124,7 +124,7 @@ lemma aftN_comp_inr (i : A) (L : LinOrd A) (M : LinOrd B) (b : B) :
   classical
   unfold aftN
   rw [Fintype.sum_sum_type, ← sum_without i (fun a => if L.lt i a then 1 else 0),
-    if_neg (L.irrefl i), add_zero]
+    ite_eq_right (L.irrefl i), add_zero]
   simp only [LinOrd.comp_lt, LinOrd.compLt_inr_inl, LinOrd.compLt_inr_inr]
 
 /-- **The sign data of a linear order**: the parity after an input is that of the number of
@@ -151,7 +151,7 @@ noncomputable def sgnD : SetOperadHom NOrd SgnD where
       · have h := aftN_comp_inl i x.1 y.1 a
         show (aftN (LinOrd.comp i x.1 y.1) (.inl a)).bodd = _
         by_cases hlt : x.1.lt a.1 i
-        · rw [if_pos hlt, if_pos hlt] at h
+        · rw [ite_eq_left hlt, ite_eq_left hlt] at h
           rw [SgnData.comp_def, SgnData.comp_aft_inl_of_lt _ _ _ _ hlt]
           show _ = xor (aftN x.1 a.1).bodd (Fintype.card B + 1).bodd
           have h2 := congrArg Nat.bodd h
@@ -159,7 +159,7 @@ noncomputable def sgnD : SetOperadHom NOrd SgnD where
           revert h2
           cases (aftN (LinOrd.comp i x.1 y.1) (Sum.inl a)).bodd <;> cases (aftN x.1 a.1).bodd <;>
             cases (Fintype.card B).bodd <;> simp
-        · rw [if_neg hlt, if_neg hlt, add_zero, add_zero] at h
+        · rw [ite_eq_right hlt, ite_eq_right hlt, add_zero, add_zero] at h
           rw [SgnData.comp_def, SgnData.comp_aft_inl_of_not_lt _ _ _ _ hlt, h]
       · show (aftN (LinOrd.comp i x.1 y.1) (.inr b)).bodd = xor (aftN y.1 b).bodd (aftN x.1 i).bodd
         rw [aftN_comp_inr, Nat.bodd_add, Bool.xor_comm]

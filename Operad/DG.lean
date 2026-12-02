@@ -43,13 +43,11 @@ lemma sstar_add_left {j k : ℕ} (α α' : P (j + 1)) (β : P (k + 1)) :
     sstar (R := R) (α + α') β = sstar (R := R) α β + sstar (R := R) α' β := by
   simp only [sstar_def, compFin_add_left, smul_add]
   rw [Finset.sum_add_distrib]
-  rfl
 
 lemma sstar_add_right {j k : ℕ} (α : P (j + 1)) (β β' : P (k + 1)) :
     sstar (R := R) α (β + β') = sstar (R := R) α β + sstar (R := R) α β' := by
   simp only [sstar_def, compFin_add_right, smul_add]
   rw [Finset.sum_add_distrib]
-  rfl
 
 lemma sstar_smul_left {j k : ℕ} (r : R) (α : P (j + 1)) (β : P (k + 1)) :
     sstar (R := R) (r • α) β = r • sstar (R := R) α β := by
@@ -70,12 +68,10 @@ lemma sstar_smul_right {j k : ℕ} (r : R) (α : P (j + 1)) (β : P (k + 1)) :
 @[simp] lemma zero_sstar {j k : ℕ} (β : P (k + 1)) :
     sstar (R := R) (0 : P (j + 1)) β = 0 := by
   simp only [sstar_def, compFin_zero_left, smul_zero, Finset.sum_const_zero]
-  rfl
 
 @[simp] lemma sstar_zero {j k : ℕ} (α : P (j + 1)) :
     sstar (R := R) α (0 : P (k + 1)) = 0 := by
   simp only [sstar_def, compFin_zero_right, smul_zero, Finset.sum_const_zero]
-  rfl
 
 /-! ### Unit laws
 
@@ -91,7 +87,6 @@ agrees with the unsigned one. Likewise `1 ⋆ₛ β` has a single term, at slot 
     rw [Nat.mul_zero, pow_zero, one_smul, compFin_one]
     exact reindex_self _ _
   rw [Finset.sum_congr rfl fun a _ => h a, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
-  rfl
 
 @[simp] lemma one_sstar {k : ℕ} (β : P (k + 1)) :
     reindex R P (by omega) (sstar (R := R) (one (R := R) (P := P)) β) = β := by

@@ -19,7 +19,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-- **A symmetric set operad**, by partial composition over finite types. The axioms are those of
 `SymOperad`, for functions. -/
@@ -191,7 +191,7 @@ noncomputable instance instSymOperadLin (R : Type u) [CommRing R]
   map e := Lin.mapL R e
   map_refl x := by
     show Finsupp.mapDomain (SetOperad.map (Equiv.refl _)) x = x
-    rw [Finsupp.mapDomain_congr (g := id) (fun s _ => SetOperad.map_refl s),
+    rw [Finsupp.mapDomain_congr (g := id) rfl (fun s _ => SetOperad.map_refl s),
       Finsupp.mapDomain_id]
   map_trans e f x := by
     show Finsupp.mapDomain _ x = Finsupp.mapDomain _ (Finsupp.mapDomain _ x)

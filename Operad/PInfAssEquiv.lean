@@ -34,7 +34,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV GrEnd
+open Operad.Sym GerBV GrEnd
 open scoped TensorProduct
 
 namespace PInfAss
@@ -92,7 +92,9 @@ theorem parML_iff_isHomog [CharZero K] {N : ℕ} (F : EndOp K V (Fin N)) :
     fun {c x} hx => by
       have h1 : (fun t => (-eps K V) (x t)) = fun t => (-σ K (c t)) • x t := funext fun t => by
         rw [LinearMap.neg_apply, eps_apply_hom (hx t), neg_smul]
-      rw [h1, MultilinearMap.map_smul_univ, dec_apply_hom hx, smul_smul, prod_neg_σ, mul_comm]
+      rw [h1, MultilinearMap.map_smul_univ, dec_apply_hom hx, smul_smul]
+      simp only [RingHom.id_apply]
+      rw [prod_neg_σ, mul_comm]
   constructor
   · intro hF v
     have key : (dec N F).compLinearMap (fun _ => -eps K V)

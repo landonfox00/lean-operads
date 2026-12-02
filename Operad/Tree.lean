@@ -101,11 +101,11 @@ lemma graftF_cons {k : ℕ} (t : Tree E) (f : Forest E k) (i : ℕ) (s : Tree E)
 
 lemma graftF_cons_of_lt {k : ℕ} {t : Tree E} {f : Forest E k} {i : ℕ} (s : Tree E)
     (h : i < t.arity) : (Forest.cons t f).graftF i s = .cons (t.graft i s) f := by
-  rw [graftF_cons, if_pos h]
+  rw [graftF_cons, ite_eq_left h]
 
 lemma graftF_cons_of_ge {k : ℕ} {t : Tree E} {f : Forest E k} {i : ℕ} (s : Tree E)
     (h : t.arity ≤ i) : (Forest.cons t f).graftF i s = .cons t (f.graftF (i - t.arity) s) := by
-  rw [graftF_cons, if_neg (by omega)]
+  rw [graftF_cons, ite_eq_right (by omega)]
 
 
 /-! ### The arity of a graft

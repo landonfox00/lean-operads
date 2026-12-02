@@ -177,7 +177,7 @@ end PTree
 
 /-! ## The set operad of labelled trees -/
 
-open PTree Sym
+open PTree Operad.Sym
 
 /-- **Labelled trees on `A`**: planar trees whose leaves are the elements of `A`, each once. -/
 @[nolint unusedArguments]
@@ -194,10 +194,10 @@ variable {T : ℕ → Type v} {A B : Type} [DecidableEq A]
 def compFun (i : A) (y : PTree T B) (a : A) : PTree T (Without A i ⊕ B) :=
   if h : a = i then y.map Sum.inr else leaf (Sum.inl ⟨a, h⟩)
 
-lemma compFun_self (i : A) (y : PTree T B) : compFun i y i = y.map Sum.inr := dif_pos rfl
+lemma compFun_self (i : A) (y : PTree T B) : compFun i y i = y.map Sum.inr := dite_eq_left rfl
 
 lemma compFun_ne (i : A) (y : PTree T B) {a : A} (h : a ≠ i) :
-    compFun i y a = leaf (Sum.inl ⟨a, h⟩) := dif_neg h
+    compFun i y a = leaf (Sum.inl ⟨a, h⟩) := dite_eq_right h
 
 end CompFun
 
@@ -235,14 +235,14 @@ lemma leaves_comp (i : A) {x : PTree T A} (hx : x.leaves = (Finset.univ : Finset
       · rw [hai, compFun_self, leaves_map, Multiset.count_eq_zero]
         simp
       · rw [compFun_ne i y hai, leaves_leaf, Multiset.count_singleton]
-        exact if_neg fun h => ha (congrArg Subtype.val (Sum.inl_injective h)).symm
+        exact ite_eq_right fun h => ha (congrArg Subtype.val (Sum.inl_injective h)).symm
     · exact fun h => (h (Finset.mem_univ _)).elim
   · rw [Finset.sum_eq_single i]
     · rw [compFun_self, leaves_map, Multiset.count_map_eq_count' _ _ Sum.inr_injective, hy]
       exact Multiset.count_eq_one_of_mem Finset.univ.nodup (Finset.mem_univ b)
     · intro a _ ha
       rw [compFun_ne i y ha, leaves_leaf, Multiset.count_singleton]
-      exact if_neg Sum.inr_ne_inl
+      exact ite_eq_right Sum.inr_ne_inl
     · exact fun h => (h (Finset.mem_univ _)).elim
 
 /-- **Labelled trees form a symmetric set operad**: relabelling the leaves, and substituting at
@@ -360,7 +360,7 @@ lemma sort_comp_strictMonoOn {n : ℕ} (w : Fin n → ℕ) {g : ℕ → ℕ}
     (hg : StrictMonoOn g (Set.range w)) : Tuple.sort (fun j => g (w j)) = Tuple.sort w := by
   refine (Tuple.eq_sort_iff.2 ⟨fun i j hij => ?_, fun i j hij h => ?_⟩).symm
   · exact hg.monotoneOn ⟨_, rfl⟩ ⟨_, rfl⟩ (Tuple.monotone_sort w hij)
-  · exact (Tuple.eq_sort_iff.1 rfl).2 i j hij (hg.injOn ⟨_, rfl⟩ ⟨_, rfl⟩ h)
+  · exact (Tuple.eq_sort_iff.1 rfl).2 hij (hg.injOn ⟨_, rfl⟩ ⟨_, rfl⟩ h)
 
 /-- **Sorting a planar tree**: the children of every vertex sorted by their least leaves, the
 vertex recording the sorting permutation. -/
@@ -515,8 +515,7 @@ lemma sorted_map {A B : Type} [Fintype A] [LinearOrder A] [Fintype B] [LinearOrd
 
 lemma sorted_one : sorted (SetOperad.one : LT T Unit) = oneM := by
   refine Subtype.ext ?_
-  simp only [sorted_val, one_val, PTree.map_leaf, sortTree_leaf, opos_unit]
-  rfl
+  erw [sorted_val, one_val, PTree.map_leaf, sortTree_leaf, opos_unit]
 
 /-- **Sorting a partial composition along a shuffle** is grafting the sorted monomials. -/
 lemma sorted_comp {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [LinearOrder B]
@@ -530,9 +529,9 @@ lemma sorted_comp {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Linear
     exact (Finset.range _).nodup
   have hyR : StrictMonoOn (posR i e) {m | m ∈ (y.1.map opos).leaves} := fun m hm m' hm' h =>
     strictMonoOn_posR he (show m < Fintype.card B by
-      rw [Set.mem_setOf_eq, leaves_map_opos y.2] at hm
+      rw [Set.mem_ofPred_eq, leaves_map_opos y.2] at hm
       exact Finset.mem_range.1 hm) (show m' < Fintype.card B by
-      rw [Set.mem_setOf_eq, leaves_map_opos y.2] at hm'
+      rw [Set.mem_ofPred_eq, leaves_map_opos y.2] at hm'
       exact Finset.mem_range.1 hm') h
   have hsg : ∀ n, sortTree (g n) = graftFam i e (sortTree (y.1.map opos)) n := fun n => by
     simp only [hg, graftFam]
@@ -546,12 +545,12 @@ lemma sorted_comp {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Linear
     by_cases h : a = i
     · subst h
       rw [compFun_self, PTree.map_map]
-      simp only [hg, if_pos rfl, PTree.map_map]
+      simp only [hg, ite_eq_left rfl, PTree.map_map]
       congr 1
       funext b
       exact (posR_opos _ e b).symm
     · rw [compFun_ne i _ h]
-      simp only [hg, if_neg fun h' => h (opos_injective h'), PTree.map_leaf]
+      simp only [hg, ite_eq_right fun h' => h (opos_injective h'), PTree.map_leaf]
       exact congrArg PTree.leaf (posL_opos i e ⟨a, h⟩).symm
   have hfirst : ∀ n, (sortTree (g n)).first = fL i e n := fun n => by
     rw [hsg, fL, graftFam]
@@ -562,7 +561,7 @@ lemma sorted_comp {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Linear
     · rfl
   have hmono : StrictMonoOn (fun n => (sortTree (g n)).first) {a | a ∈ (x.1.map opos).leaves} := by
     intro n hn n' hn' h
-    rw [Set.mem_setOf_eq, leaves_map_opos x.2, Finset.mem_val, Finset.mem_range] at hn hn'
+    rw [Set.mem_ofPred_eq, leaves_map_opos x.2, Finset.mem_val, Finset.mem_range] at hn hn'
     simp only [hfirst]
     exact strictMonoOn_fL he (sorted y).isShuffle (sorted y).labels_eq hn hn' h
   refine Subtype.ext ?_
@@ -589,7 +588,7 @@ noncomputable def sortHom : ShuffleOperadHom R (Shuf (Lin R (LT T))) (FreeSh R (
         sorted_map]
   app_one := by
     show Finsupp.mapDomain sorted (Finsupp.single SetOperad.one 1) = Finsupp.single oneM 1
-    rw [Finsupp.mapDomain_single, sorted_one]
+    erw [Finsupp.mapDomain_single, sorted_one]
   app_comp i e he x y := by
     show Finsupp.mapDomain sorted (Lin.mapL R e (Lin.compL R i x y)) =
       bil (graft he) (Finsupp.mapDomain sorted x) (Finsupp.mapDomain sorted y)
@@ -613,7 +612,7 @@ end LT
 
 namespace FreeSet
 
-open PTree LT STree FreeSh
+open PTree Operad.LT STree FreeSh
 
 variable (R : Type u) [CommRing R] (T : ℕ → Type v)
 
@@ -646,7 +645,7 @@ lemma sorted_corolla {k : ℕ} (hk : 0 < k) (σ : Equiv.Perm (Fin k)) (e : T k) 
     · simp only [Function.comp_apply, sortTree_leaf, STree.first_leaf, Equiv.apply_symm_apply]
       exact hij
     · simp only [sortTree_leaf, STree.first_leaf, Equiv.apply_symm_apply] at h
-      exact absurd (Fin.ext h) hij.ne
+      exact (congrArg σ.symm (Fin.ext h)).le
   refine Subtype.ext ?_
   show sortTree (((PTree.node e fun j => PTree.leaf j).map σ).map opos) = STree.node (e, σ.symm) _
   simp only [PTree.map_node, PTree.map_leaf, opos_fin]
@@ -691,7 +690,7 @@ lemma fromSh_toSh (A : Type) [Fintype A] [LinearOrder A] (x : Lin R (FreeSet T) 
 every finite linear order. -/
 noncomputable def shuffleEquiv (A : Type) [Fintype A] [LinearOrder A] :
     Lin R (FreeSet T) A ≃ₗ[R] FreeSh R (SGen T) A :=
-  LinearEquiv.ofLinear ((toSh R T).app A) ((fromSh R T).app A)
+  LinearEquiv.ofLinearMap ((toSh R T).app A) ((fromSh R T).app A)
     (LinearMap.ext fun x => congrArg (fun φ : ShuffleOperadHom R (FreeSh R (SGen T))
       (FreeSh R (SGen T)) => φ.app A x) (toSh_comp_fromSh R))
     (LinearMap.ext fun x => congrArg (fun φ : ShuffleOperadHom R (Shuf (Lin R (FreeSet T)))

@@ -63,7 +63,7 @@ def ext {X : Type*} {k : ℕ} (x : Fin k → X) (d : X) : ℕ → X :=
 
 lemma ext_apply {X : Type*} {k : ℕ} (x : Fin k → X) (d : X) (i : Fin k) : ext x d i = x i := by
   unfold ext
-  rw [dif_pos i.isLt]
+  rw [dite_eq_left i.isLt]
 
 /-- **The merge of `CInfinity` is the merge on all positions.** -/
 lemma merge_eq_mergeA {a c : ℕ} (S : Finset (Fin (a + c))) (hS : S.card = a) {X : Type*}
@@ -73,10 +73,10 @@ lemma merge_eq_mergeA {a c : ℕ} (S : Finset (Fin (a + c))) (hS : S.card = a) {
   funext t
   unfold CInf.merge mergeA
   by_cases ht : t ∈ S
-  · rw [dif_pos ht, if_pos ht]
+  · rw [dite_eq_left ht, ite_eq_left ht]
     have h1 := orderIsoOfFin_symm_val S hS ht
     rw [← h1, ext_apply]
-  · rw [dif_neg ht, if_neg ht]
+  · rw [dite_eq_right ht, ite_eq_right ht]
     have hSc : Sᶜ.card = c := by rw [Finset.card_compl, Fintype.card_fin, hS]; omega
     have h1 := orderIsoOfFin_symm_val Sᶜ hSc (Finset.mem_compl.2 ht)
     rw [← Finset.compl_eq_univ_sdiff, ← h1, ext_apply]
@@ -133,8 +133,8 @@ lemma mergeA_down {X : Type*} {P M T : Finset α} (hP : IsDown P M) (hT : T ⊆ 
   classical
   unfold mergeA
   by_cases htT : t ∈ T
-  · rw [if_pos htT, if_pos (Finset.mem_inter.2 ⟨htT, ht⟩), rank_inter_down hP hT ht]
-  · rw [if_neg htT, if_neg fun h => htT (Finset.mem_inter.1 h).1]
+  · rw [ite_eq_left htT, ite_eq_left (Finset.mem_inter.2 ⟨htT, ht⟩), rank_inter_down hP hT ht]
+  · rw [ite_eq_right htT, ite_eq_right fun h => htT (Finset.mem_inter.1 h).1]
     have hd : IsDown P M := hP
     rw [rank_inter_down hd Finset.sdiff_subset ht]
     congr 2
@@ -154,8 +154,8 @@ lemma mergeA_up {X : Type*} {P M T : Finset α} (hP : IsDown P M) (x y : ℕ →
   classical
   unfold mergeA shift
   by_cases htT : t ∈ T
-  · rw [if_pos htT, if_pos (Finset.mem_sdiff.2 ⟨htT, htP⟩), rank_sdiff_down hP htP ht]
-  · rw [if_neg htT, if_neg fun h => htT (Finset.mem_sdiff.1 h).1,
+  · rw [ite_eq_left htT, ite_eq_left (Finset.mem_sdiff.2 ⟨htT, htP⟩), rank_sdiff_down hP htP ht]
+  · rw [ite_eq_right htT, ite_eq_right fun h => htT (Finset.mem_sdiff.1 h).1,
       rank_sdiff_down hP htP ht]
     congr 1
     have h1 : (M \ T) ∩ P = P \ (T ∩ P) := by
@@ -224,13 +224,13 @@ lemma par_mergeA_left {T M : Finset α} (px py : ℕ → Bool) :
     par (mergeA T M px py) T = par px (Finset.range T.card) := by
   classical
   rw [← par_rank T px]
-  exact par_congr fun t ht => by unfold mergeA; rw [if_pos ht]
+  exact par_congr fun t ht => by unfold mergeA; rw [ite_eq_left ht]
 
 lemma par_mergeA_right {T M : Finset α} (px py : ℕ → Bool) :
     par (mergeA T M px py) (M \ T) = par py (Finset.range (M \ T).card) := by
   classical
   rw [← par_rank (M \ T) py]
-  exact par_congr fun t ht => by unfold mergeA; rw [if_neg (Finset.mem_sdiff.1 ht).2]
+  exact par_congr fun t ht => by unfold mergeA; rw [ite_eq_right (Finset.mem_sdiff.1 ht).2]
 
 /-! ## The shuffle sum -/
 

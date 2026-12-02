@@ -40,7 +40,7 @@ universe u
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## More on the values of trees -/
 
@@ -291,7 +291,7 @@ theorem brace_single_graftF (S : RootedTree Λ) :
         hU _ _ (Fin.castSucc_lt_last i).ne
       rw [graftMul_single]
       unfold graftProd
-      rw [if_pos hiW, PreLieBrace.brace_update_sum, Finset.sum_comm]
+      rw [ite_eq_left hiW, PreLieBrace.brace_update_sum, Finset.sum_comm]
       refine Finset.sum_congr rfl fun v hv => ?_
       have hOK' := (graft_graftF_of_mem (hOK (fun _ => ⟨S.root, S.root_mem⟩)) i hv
         (hdl _)).1
@@ -324,7 +324,7 @@ theorem brace_single_graftF (S : RootedTree Λ) :
       intro g
       rw [graftMul_single]
       unfold graftProd
-      rw [if_pos (hdl g), graftF_S (hOK g), Finset.sum_union, Finset.sum_biUnion]
+      rw [ite_eq_left (hdl g), graftF_S (hOK g), Finset.sum_union, Finset.sum_biUnion]
       · intro i _ j _ hij
         exact hUi i j hij
       · rw [Finset.disjoint_biUnion_right]
@@ -346,7 +346,7 @@ lemma ins_of {T S : RootedTree A} {i : A} {g : A → A} (h : InsOK T S i g) :
     (ins T S i g).S = T.S.erase i ∪ S.S ∧ (ins T S i g).par = insPar T S i g ∧
       (ins T S i g).root = if i = T.root then S.root else T.root := by
   unfold ins
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact ⟨rfl, rfl, rfl⟩
 
 /-- **Inserting at the root** grafts the subtrees at the children of the root at vertices of
@@ -378,39 +378,40 @@ theorem ins_root_eq {T S : RootedTree A} {k : ℕ} (e : Fin k ≃ ↥(children T
       obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.1 h1
       exact hOK.not_mem j hj
     rw [hS, hTS, Finset.erase_insert hr, Finset.union_comm]
-  · rw [hroot, if_pos rfl]
+  · rw [hroot, ite_eq_left rfl]
   · intro j a ha
     have haS : a ∉ S.S := Finset.disjoint_left.1 hd (hsub j ha)
     rw [hpar, subtree_root (hcS j)]
     unfold insPar
-    rw [if_neg haS]
+    rw [ite_eq_right haS]
     by_cases hae : a = e j
     · have hc : a ∈ childrenOf T T.root := by
         rw [hae, childrenOf_root]
         exact (e j).2
-      rw [if_pos hae, if_pos hc, hae]
+      rw [ite_eq_left hae, ite_eq_left hc, hae]
     · have hd' : a ∈ desc T (e j) := by
         rw [← subtree_S (hcS j)]
         exact ha
       have hnc : a ∉ childrenOf T T.root := fun hc => hae
         (child_unique hc (e j).2 (self_mem_desc (mem_children.1 hc).1) hd')
       have hnr : a ≠ T.root := fun h' => hOK.not_mem j (by rw [← h']; exact ha)
-      rw [if_neg hae, subtree_par (hcS j), if_neg hnc, if_neg hnr, if_pos ⟨hd', hae⟩]
+      rw [ite_eq_right hae, subtree_par (hcS j), ite_eq_right hnc, ite_eq_right hnr,
+          ite_eq_left ⟨hd', hae⟩]
   · intro a ha
     rw [hpar]
     unfold insPar
     by_cases haS : a ∈ S.S
-    · rw [if_pos haS]
+    · rw [ite_eq_left haS]
       by_cases har : a = S.root
-      · rw [if_pos har, if_pos rfl, har, S.par_root]
-      · rw [if_neg har]
+      · rw [ite_eq_left har, ite_eq_left rfl, har, S.par_root]
+      · rw [ite_eq_right har]
     · have hnc : a ∉ childrenOf T T.root := fun hc => by
         obtain ⟨h1, h2, -⟩ := mem_childrenOf.1 hc
         exact h2 (hnot a ha h1)
-      rw [if_neg haS, if_neg hnc, S.par_not_mem a haS]
+      rw [ite_eq_right haS, ite_eq_right hnc, S.par_not_mem a haS]
       by_cases har : a = T.root
-      · rw [if_pos har]
-      · rw [if_neg har]
+      · rw [ite_eq_left har]
+      · rw [ite_eq_right har]
         exact T.par_not_mem a fun h1 => har (hnot a ha h1)
 
 /-- **Inserting at a vertex of a subtree at the root** inserts in that subtree. -/
@@ -441,9 +442,9 @@ theorem ins_joinF {r : A} {k : ℕ} {U : Fin k → RootedTree A} (h : JoinOK r U
       · obtain ⟨j, -, hj⟩ := Finset.mem_biUnion.1 hcJ
         rw [joinF_par_of_mem h j hj] at hpc
         by_cases hcr : c = (U j).root
-        · rw [if_pos hcr] at hpc
+        · rw [ite_eq_left hcr] at hpc
           exact absurd hpc hri
-        · rw [if_neg hcr] at hpc
+        · rw [ite_eq_right hcr] at hpc
           have hj0 : j = j₀ := by
             by_contra hne
             exact hnotin j hne (by rw [← hpc]; exact (U j).par_mem c hj)
@@ -455,7 +456,7 @@ theorem ins_joinF {r : A} {k : ℕ} {U : Fin k → RootedTree A} (h : JoinOK r U
       have hcr : c ≠ (U j₀).root := fun e => by
         rw [e, (U j₀).par_root] at hpc
         exact hci (e.trans hpc)
-      rw [if_neg hcr, hpc]
+      rw [ite_eq_right hcr, hpc]
   refine ⟨hch, fun g hg => ?_⟩
   have hok0 : InsOK (U j₀) S i g := ⟨hi, hUS j₀, hg⟩
   obtain ⟨hS0, hpar0, hroot0⟩ := ins_of hok0
@@ -514,7 +515,7 @@ theorem ins_joinF {r : A} {k : ℕ} {U : Fin k → RootedTree A} (h : JoinOK r U
           · exact Or.inr haS
         · rw [Function.update_of_ne hj0] at hj
           exact Or.inl ⟨fun e => hnotin j hj0 (by rw [← e]; exact hj), Or.inr ⟨j, hj⟩⟩
-  · rw [hroot, if_neg (by rw [hJr]; exact fun e => hri e.symm), hJr]
+  · rw [hroot, ite_eq_right (by rw [hJr]; exact fun e => hri e.symm), hJr]
   · intro j a ha
     rw [hpar]
     by_cases hj : j = j₀
@@ -527,38 +528,38 @@ theorem ins_joinF {r : A} {k : ℕ} {U : Fin k → RootedTree A} (h : JoinOK r U
       have hiJ : ¬ i = J.root := by
         rw [hJr]
         exact fun e => hri e.symm
-      rw [if_neg hiJ, hch, hJi]
+      rw [ite_eq_right hiJ, hch, hJi]
       by_cases haS : a ∈ S.S
       · have haU : a ≠ (U j₀).root := fun e => Finset.disjoint_left.1 (hUS j₀)
           (by rw [e]; exact (U j₀).root_mem) haS
-        rw [if_pos haS, if_pos haS]
+        rw [ite_eq_left haS, ite_eq_left haS]
         by_cases h0 : i = (U j₀).root
-        · rw [if_pos h0, if_pos h0, if_pos h0]
+        · rw [ite_eq_left h0, ite_eq_left h0, ite_eq_left h0]
           by_cases har : a = S.root
-          · rw [if_pos har, if_pos har]
-          · rw [if_neg har, if_neg har, if_neg har]
-        · rw [if_neg h0, if_neg h0, if_neg haU, if_neg h0]
+          · rw [ite_eq_left har, ite_eq_left har]
+          · rw [ite_eq_right har, ite_eq_right har, ite_eq_right har]
+        · rw [ite_eq_right h0, ite_eq_right h0, ite_eq_right haU, ite_eq_right h0]
       · have haU : a ∈ (U j₀).S ∧ a ≠ i := by
           rcases Finset.mem_union.1 ha with ha | ha
           · exact ⟨Finset.mem_of_mem_erase ha, Finset.ne_of_mem_erase ha⟩
           · exact absurd ha haS
         have haSr : a ≠ S.root := fun e => haS (by rw [e]; exact S.root_mem)
-        rw [if_neg haS, if_neg haS, if_neg haU.2, if_neg haU.2,
+        rw [ite_eq_right haS, ite_eq_right haS, ite_eq_right haU.2, ite_eq_right haU.2,
           joinF_par_of_mem h j₀ haU.1]
         by_cases hc : a ∈ childrenOf (U j₀) i
         · have hcr : a ≠ (U j₀).root := fun e => by
             obtain ⟨-, hci, hpc⟩ := mem_childrenOf.1 hc
             rw [e, (U j₀).par_root] at hpc
             exact hci (e.trans hpc)
-          rw [if_pos hc, if_pos hc]
+          rw [ite_eq_left hc, ite_eq_left hc]
           by_cases h0 : i = (U j₀).root
-          · rw [if_pos h0, if_neg haSr]
-          · rw [if_neg h0, if_neg hcr]
-        · rw [if_neg hc, if_neg hc]
+          · rw [ite_eq_left h0, ite_eq_right haSr]
+          · rw [ite_eq_right h0, ite_eq_right hcr]
+        · rw [ite_eq_right hc, ite_eq_right hc]
           by_cases h0 : i = (U j₀).root
           · have har : a ≠ (U j₀).root := fun e => haU.2 (e.trans h0.symm)
-            rw [if_pos h0, if_neg har, if_neg haSr]
-          · rw [if_neg h0]
+            rw [ite_eq_left h0, ite_eq_right har, ite_eq_right haSr]
+          · rw [ite_eq_right h0]
     · rw [Function.update_of_ne hj] at ha ⊢
       have haS : a ∉ S.S := Finset.disjoint_left.1 (hUS j) ha
       have hai : a ≠ i := fun e => hnotin j hj (by rw [← e]; exact ha)
@@ -566,7 +567,7 @@ theorem ins_joinF {r : A} {k : ℕ} {U : Fin k → RootedTree A} (h : JoinOK r U
         rw [hch] at hc
         exact Finset.disjoint_left.1 (h.disj j j₀ hj) ha (mem_childrenOf.1 hc).1
       unfold insPar
-      rw [if_neg haS, if_neg hnc, if_neg hai, joinF_par_of_mem h j ha]
+      rw [ite_eq_right haS, ite_eq_right hnc, ite_eq_right hai, joinF_par_of_mem h j ha]
 
 end RootedTree
 
@@ -623,18 +624,16 @@ lemma sum_attachMaps_children {M : Type*} [AddCommMonoid M] (T : RootedTree A) (
   · intro f _
     rw [mem_attachMaps]
     refine ⟨fun c hc => ?_, fun c hc => ?_⟩
-    · dsimp only
-      rw [dif_pos hc]
+    · rw [dite_eq_left hc]
       exact (f _).2
-    · dsimp only
-      rw [dif_neg hc]
+    · rw [dite_eq_right hc]
   · intro g hg
     funext a
     dsimp only
     by_cases ha : a ∈ children T
-    · rw [dif_pos ha]
+    · rw [dite_eq_left ha]
       simp
-    · rw [dif_neg ha, (mem_attachMaps.1 hg).2 a ha]
+    · rw [dite_eq_right ha, (mem_attachMaps.1 hg).2 a ha]
   · intro f _
     funext j
     apply Subtype.ext
@@ -872,8 +871,8 @@ lemma treeAct_eq_mapDomain (p : PreLie R A) :
   by_cases hU : U.S = Finset.univ
   · show treeAct R A p (⟨U, hU⟩ : RTree A).1
       = Finsupp.mapDomain Subtype.val (treeEquiv R A p) (⟨U, hU⟩ : RTree A).1
-    rw [Finsupp.mapDomain_apply Subtype.val_injective, treeEquiv_apply]
-  · rw [Finsupp.mapDomain_notin_range _ _ fun ⟨V, hV⟩ => hU (hV ▸ V.2)]
+    rw [Finsupp.mapDomain_apply_of_injective Subtype.val_injective, treeEquiv_apply]
+  · rw [Finsupp.mapDomain_of_notMem_range _ _ fun ⟨V, hV⟩ => hU (hV ▸ V.2)]
     by_contra h
     exact hU (treeAct_S p (Finsupp.mem_support_iff.2 h))
 

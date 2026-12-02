@@ -23,7 +23,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace LieDual
@@ -65,8 +65,7 @@ lemma tens_map_neg {M N X Y : Type*} [AddCommGroup M] [Module K M] [AddCommGroup
     (hg : ∀ x, g x q' = -g x q) (t : M ⊗[K] N) {T : (X →₀ K) ⊗[K] (Y →₀ K)}
     (hT : T = TensorProduct.map f g t) : tens K X Y T (p, q') = -tens K X Y T (p, q) := by
   subst hT
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul u x =>
     rw [TensorProduct.map_tmul, tens_tmul_apply, tens_tmul_apply, hg]
     ring
@@ -268,7 +267,7 @@ theorem exists_nu (n : ℕ) : ∃ ν : Koszul.Dual K (ELie K) (rLie K) (Fin (n +
       have h2 := GrCooperad.Coaug.counit_one (R := K) (C := Koszul.Dual K (ELie K) (rLie K))
       rw [h1, map_zero] at h2
       exact zero_ne_one h2
-    · haveI : Nontrivial (Koszul.Dual K (ELie K) (rLie K) (Fin (n + 1))) :=
+    · have : Nontrivial (Koszul.Dual K (ELie K) (rLie K) (Fin (n + 1))) :=
         Module.nontrivial_of_finrank_pos (R := K)
           (by rw [finrank_dual_lie K (by omega)]; exact one_pos)
       exact exists_ne 0

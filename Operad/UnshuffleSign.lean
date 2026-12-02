@@ -41,10 +41,10 @@ lemma par_insert {a : α} {A : Finset α} (ha : a ∉ A) :
   unfold par
   rw [Finset.filter_insert]
   by_cases hpa : p a = true
-  · rw [if_pos hpa, Finset.card_insert_of_notMem (fun h => ha (Finset.mem_filter.1 h).1),
+  · rw [ite_eq_left hpa, Finset.card_insert_of_notMem (fun h => ha (Finset.mem_filter.1 h).1),
       Nat.bodd_succ, hpa]
     simp
-  · rw [if_neg hpa]
+  · rw [ite_eq_right hpa]
     simp only [Bool.not_eq_true] at hpa
     rw [hpa, Bool.false_xor]
 
@@ -118,8 +118,8 @@ lemma ks_singleton_right (A : Finset α) (b : α) :
   rw [Finset.prod_filter]
   refine Finset.prod_congr rfl fun i _ => ?_
   by_cases hb : b < i
-  · rw [if_pos hb, Finset.filter_singleton, if_pos hb, Finset.prod_singleton]
-  · rw [if_neg hb, Finset.filter_singleton, if_neg hb, Finset.prod_empty]
+  · rw [ite_eq_left hb, Finset.filter_singleton, ite_eq_left hb, Finset.prod_singleton]
+  · rw [ite_eq_right hb, Finset.filter_singleton, ite_eq_right hb, Finset.prod_empty]
 
 /-- **Moving `A` in front of `B` and back costs the product of their parities.** -/
 lemma ks_mul_ks {A B : Finset α} (h : Disjoint A B) :
@@ -133,8 +133,8 @@ lemma ks_mul_ks {A B : Finset α} (h : Disjoint A B) :
   refine Finset.prod_congr rfl fun j hj => ?_
   have hij : i ≠ j := fun e => Finset.disjoint_left.1 h hi (e ▸ hj)
   rcases lt_or_gt_of_ne hij with hlt | hlt
-  · rw [if_neg (not_lt.2 hlt.le), if_pos hlt, one_mul, Bool.and_comm]
-  · rw [if_pos hlt, if_neg (not_lt.2 hlt.le), mul_one]
+  · rw [ite_eq_right (not_lt.2 hlt.le), ite_eq_left hlt, one_mul, Bool.and_comm]
+  · rw [ite_eq_left hlt, ite_eq_right (not_lt.2 hlt.le), mul_one]
 
 lemma ks_mul_self (A B : Finset α) : ks R p A B * ks R p A B = 1 := by
   unfold ks

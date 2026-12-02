@@ -103,13 +103,13 @@ lemma graftF_par_of_mem : ∀ {k : ℕ} {S : RootedTree A} {U : Fin k → Rooted
     induction i using Fin.lastCases with
     | last =>
       by_cases h1 : a = (U (Fin.last k)).root
-      · rw [if_pos h1, if_pos h1]
-      · rw [if_neg h1, if_neg h1, if_pos ha]
+      · rw [ite_eq_left h1, ite_eq_left h1]
+      · rw [ite_eq_right h1, ite_eq_right h1, ite_eq_left ha]
     | cast i =>
       have hna : a ∉ (U (Fin.last k)).S :=
         Finset.disjoint_left.1 (h.disj _ _ (Fin.castSucc_lt_last i).ne) ha
       have hnr : a ≠ (U (Fin.last k)).root := fun e => hna (e ▸ (U (Fin.last k)).root_mem)
-      rw [if_neg hnr, if_neg hna]
+      rw [ite_eq_right hnr, ite_eq_right hna]
       exact graftF_par_of_mem h.init i ha
 
 /-- **The parent function of the grafted tree, away from the grafted trees.** -/
@@ -122,7 +122,7 @@ lemma graftF_par_of_not_mem : ∀ {k : ℕ} {S : RootedTree A} {U : Fin k → Ro
       = _
     rw [graft_par (disjoint_graftF_last h) (last_mem_graftF h), graftPar]
     have hnr : a ≠ (U (Fin.last k)).root := fun e => ha _ (e ▸ (U (Fin.last k)).root_mem)
-    rw [if_neg hnr, if_neg (ha _)]
+    rw [ite_eq_right hnr, ite_eq_right (ha _)]
     exact graftF_par_of_not_mem h.init fun i => ha _
 
 /-- **A tree is a grafted tree** when it has the vertices, the root and the parent function of
@@ -204,8 +204,8 @@ theorem graft_graftF_of_mem {k : ℕ} {S : RootedTree A} {U : Fin k → RootedTr
       = if i = j then (U j).S ∪ W.S else (U i).S := fun i => by
     by_cases hij : i = j
     · subst hij
-      rw [Function.update_self, if_pos rfl, graft_S (hiW i) hv]
-    · rw [Function.update_of_ne hij, if_neg hij]
+      rw [Function.update_self, ite_eq_left rfl, graft_S (hiW i) hv]
+    · rw [Function.update_of_ne hij, ite_eq_right hij]
   have hOK : GraftOK S (Function.update U j (graft (U j) W v)) f := by
     refine ⟨h.mem, fun i => ?_, fun i i' hii' => ?_⟩
     · rw [hupd]
@@ -231,7 +231,7 @@ theorem graft_graftF_of_mem {k : ℕ} {S : RootedTree A} {U : Fin k → RootedTr
         split_ifs with hij
         · exact Finset.mem_union_left _ (hij ▸ hi)
         · exact hi
-      · exact Or.inr ⟨j, by rw [if_pos rfl]; exact Finset.mem_union_right _ h1⟩
+      · exact Or.inr ⟨j, by rw [ite_eq_left rfl]; exact Finset.mem_union_right _ h1⟩
     · rintro (h1 | ⟨i, hi⟩)
       · exact Or.inl (Or.inl h1)
       · split_ifs at hi with hij
@@ -250,24 +250,25 @@ theorem graft_graftF_of_mem {k : ℕ} {S : RootedTree A} {U : Fin k → RootedTr
       by_cases hWr : a = W.root
       · have hne : a ≠ (U i).root := fun e =>
           Finset.disjoint_left.1 (hiW i) (e ▸ (U i).root_mem) (hWr ▸ W.root_mem)
-        rw [if_pos hWr, if_neg hne, if_pos hWr]
+        rw [ite_eq_left hWr, ite_eq_right hne, ite_eq_left hWr]
       · by_cases haW : a ∈ W.S
         · have hne : a ≠ (U i).root := fun e =>
             Finset.disjoint_left.1 (hiW i) (e ▸ (U i).root_mem) haW
-          rw [if_neg hWr, if_pos haW, if_neg hne, if_neg hWr, if_pos haW]
+          rw [ite_eq_right hWr, ite_eq_left haW, ite_eq_right hne, ite_eq_right hWr,
+              ite_eq_left haW]
         · have haU : a ∈ (U i).S := (Finset.mem_union.1 ha).resolve_right haW
-          rw [if_neg hWr, if_neg haW, graftF_par_of_mem h i haU]
+          rw [ite_eq_right hWr, ite_eq_right haW, graftF_par_of_mem h i haU]
           by_cases hr : a = (U i).root
-          · rw [if_pos hr, if_pos hr]
-          · rw [if_neg hr, if_neg hr, if_neg hWr, if_neg haW]
+          · rw [ite_eq_left hr, ite_eq_left hr]
+          · rw [ite_eq_right hr, ite_eq_right hr, ite_eq_right hWr, ite_eq_right haW]
     · rw [Function.update_of_ne hij] at ha ⊢
       have haW : a ∉ W.S := Finset.disjoint_left.1 (hiW i) ha
       have hWr : a ≠ W.root := fun e => haW (e ▸ W.root_mem)
-      rw [if_neg hWr, if_neg haW, graftF_par_of_mem h i ha]
+      rw [ite_eq_right hWr, ite_eq_right haW, graftF_par_of_mem h i ha]
   · intro a ha
     have haW : a ∉ W.S := fun h' => by
       have := ha j
-      rw [hupd, if_pos rfl] at this
+      rw [hupd, ite_eq_left rfl] at this
       exact this (Finset.mem_union_right _ h')
     have hWr : a ≠ W.root := fun e => haW (e ▸ W.root_mem)
     have ha' : ∀ i, a ∉ (U i).S := fun i h' => by
@@ -276,7 +277,7 @@ theorem graft_graftF_of_mem {k : ℕ} {S : RootedTree A} {U : Fin k → RootedTr
       split_ifs at this with hij
       · exact this (Finset.mem_union_left _ (hij ▸ h'))
       · exact this h'
-    rw [graft_par hW hvG, graftPar, if_neg hWr, if_neg haW, graftF_par_of_not_mem h ha']
+    rw [graft_par hW hvG, graftPar, ite_eq_right hWr, ite_eq_right haW, graftF_par_of_not_mem h ha']
 
 end RootedTree
 
@@ -297,12 +298,12 @@ lemma lift_apply {α : Type*} {g : A → B} (hg : Function.Injective g) (f : A �
     (a : A) : lift g f d (g a) = f a := by
   have h : ∃ a', g a' = g a := ⟨_, rfl⟩
   unfold lift
-  rw [dif_pos h, hg h.choose_spec]
+  rw [dite_eq_left h, hg h.choose_spec]
 
 lemma lift_of_not {α : Type*} {g : A → B} (f : A → α) (d : B → α) {b : B}
     (h : ¬ ∃ a, g a = b) : lift g f d b = d b := by
   unfold lift
-  rw [dif_neg h]
+  rw [dite_eq_right h]
 
 /-- **Relabelling a tree along an injective map of the labels.** -/
 noncomputable def map (g : A → B) (hg : Function.Injective g) (T : RootedTree A) :
@@ -393,7 +394,7 @@ lemma map_graft {T U : RootedTree A} {v : A} (h : Disjoint T.S U.S) (hv : v ∈ 
         obtain ⟨a, _, e⟩ := Finset.mem_map.1 hb'
         exact hb ⟨a, e⟩
       have hr : b ≠ (map g hg U).root := fun e => hb ⟨U.root, e.symm⟩
-      rw [if_neg hr, if_neg hS, map_par_of_not _ hb, map_par_of_not _ hb]
+      rw [ite_eq_right hr, ite_eq_right hS, map_par_of_not _ hb, map_par_of_not _ hb]
   · rw [graft_root h' hv', map_root, map_root, graft_root h hv]
 
 omit [DecidableEq A] [DecidableEq B] in
@@ -499,12 +500,12 @@ noncomputable def ins (T S : RootedTree A) (i : A) (g : A → A) : RootedTree A 
       par_root := by
         split_ifs with hi
         · unfold insPar
-          rw [if_pos S.root_mem, if_pos rfl, if_pos hi]
+          rw [ite_eq_left S.root_mem, ite_eq_left rfl, ite_eq_left hi]
         · have h1 : T.root ∉ S.S := Finset.disjoint_left.1 h.disj T.root_mem
           have h2 : T.root ∉ childrenOf T i := fun hc =>
             hi (((mem_childrenOf.1 hc).2.2).symm.trans T.par_root)
           unfold insPar
-          rw [if_neg h1, if_neg h2, if_neg fun e => hi e.symm, T.par_root]
+          rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right fun e => hi e.symm, T.par_root]
       par_not_mem := by
         intro a ha
         rw [Finset.mem_union, not_or, Finset.mem_erase, not_and_or, not_not] at ha
@@ -514,7 +515,7 @@ noncomputable def ins (T S : RootedTree A) (i : A) (g : A → A) : RootedTree A 
           · exact h2 h3
           · exact h3 h1
         unfold insPar
-        rw [if_neg ha.2, if_neg hc]
+        rw [ite_eq_right ha.2, ite_eq_right hc]
         split_ifs with hai
         · rfl
         · rcases ha.1 with h3 | h3
@@ -547,49 +548,49 @@ noncomputable def ins (T S : RootedTree A) (i : A) (g : A → A) : RootedTree A 
         beta_reduce
         unfold insPar
         by_cases h1 : a ∈ S.S
-        · rw [if_pos h1]
+        · rw [ite_eq_left h1]
           by_cases h2 : a = S.root
-          · have h3 : ¬ i = T.root := fun h3 => har (by rw [if_pos h3, h2])
-            rw [if_pos h2, if_neg h3, if_pos h1]
+          · have h3 : ¬ i = T.root := fun h3 => har (by rw [ite_eq_left h3, h2])
+            rw [ite_eq_left h2, ite_eq_right h3, ite_eq_left h1]
             have h4 : T.par i ∉ S.S := Finset.disjoint_left.1 h.disj (T.par_mem i h.mem)
             have h5 : T.par i ∉ desc T i := par_not_mem_desc h.mem fun e => h3 e
-            simp only [h4, if_false, h5]
+            simp only [h4, ite_false, h5]
             have := hdT i h.mem fun e => h3 e
             omega
           · have h4 : S.par a ∈ S.S := S.par_mem a h1
-            rw [if_neg h2]
-            simp only [h4, h1, if_true]
+            rw [ite_eq_right h2]
+            simp only [h4, h1, ite_true]
             have := hdS a h1 h2
             omega
         · have haT : a ∈ T.S ∧ a ≠ i := by
             rcases Finset.mem_union.1 ha with h6 | h6
             · exact ⟨(Finset.mem_erase.1 h6).2, (Finset.mem_erase.1 h6).1⟩
             · exact absurd h6 h1
-          rw [if_neg h1, if_neg h1]
+          rw [ite_eq_right h1, ite_eq_right h1]
           by_cases hc : a ∈ childrenOf T i
           · obtain ⟨-, -, hp⟩ := mem_childrenOf.1 hc
             have hgS : g a ∈ S.S := h.attach a hc
             have had : a ∈ desc T i := mem_desc.2 ⟨haT.1, 1, hp⟩
             have har' : a ≠ T.root := fun e => haT.2 (by rw [← hp, e, T.par_root])
-            rw [if_pos hc, if_pos had]
-            simp only [hgS, if_true]
+            rw [ite_eq_left hc, ite_eq_left had]
+            simp only [hgS, ite_true]
             have h7 := hdT a haT.1 har'
             rw [hp] at h7
             have h8 : dS (g a) ≤ S.S.sup dS := Finset.le_sup hgS
             omega
-          · rw [if_neg hc, if_neg haT.2]
+          · rw [ite_eq_right hc, ite_eq_right haT.2]
             have har' : a ≠ T.root := fun e => har (by
               have hi : ¬ i = T.root := fun e' => haT.2 (e.trans e'.symm)
-              rw [if_neg hi, e])
+              rw [ite_eq_right hi, e])
             have hpS : T.par a ∉ S.S := Finset.disjoint_left.1 h.disj (T.par_mem a haT.1)
             have h7 := hdT a haT.1 har'
-            simp only [hpS, if_false]
+            simp only [hpS, ite_false]
             by_cases had : a ∈ desc T i
             · have hpd : T.par a ∈ desc T i := par_mem_desc had haT.2
-              rw [if_pos hpd, if_pos had]
+              rw [ite_eq_left hpd, ite_eq_left had]
               omega
             · have hpd : T.par a ∉ desc T i := fun h' => had (mem_desc_of_par haT.1 h')
-              rw [if_neg hpd, if_neg had]
+              rw [ite_eq_right hpd, ite_eq_right had]
               exact h7 }
   else T
 

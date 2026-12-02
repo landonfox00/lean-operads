@@ -16,8 +16,10 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr FreeReg
+open Operad.Sym GerBV TreeOfArity FreeGr FreeReg
 open scoped TensorProduct
+
+attribute [local implicit_reducible] GrGen
 
 namespace FreeGrL
 

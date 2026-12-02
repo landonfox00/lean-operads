@@ -75,9 +75,9 @@ lemma act_trans (F : Species R) {S T U : Type u} [Finite S] [Finite T] [Finite U
 /-- The symmetric-group action on a component, as a monoid homomorphism into automorphisms. The
 action axioms are `map_id` and `map_comp`, not extra hypotheses. -/
 def perm (F : Species R) (S : Type u) [Finite S] : Equiv.Perm S →* End (F.component S) where
-  toFun e := F.act e
-  map_one' := F.act_refl
-  map_mul' e e' := F.act_trans e' e
+  toFun e := .of (F.act e)
+  map_one' := congrArg End.of F.act_refl
+  map_mul' e e' := congrArg End.of (F.act_trans e' e)
 
 /-! ### The endomorphism species
 
@@ -90,9 +90,9 @@ The test of the definition: the endomorphism species must exist, and its value a
 multilinear map, and a bijection relabels them. -/
 noncomputable def endSpecies (R : Type u) [CommRing R] (V : Type u) [AddCommGroup V]
     [Module R V] : Species R where
-  obj S := ModuleCat.of R (MultilinearMap R (fun _ : S.of => V) V)
+  obj S := ModuleCat.of R (MultilinearMap (RingHom.id R) (fun _ : S.of => V) V)
   map f := ModuleCat.ofHom
-    (MultilinearMap.domDomCongrLinearEquiv (R := R) (S := R) (M₂ := V) (M₃ := V)
+    (MultilinearMap.domDomCongrLinearEquiv (S := R) (σ₁₂ := RingHom.id R) (N₁ := V) (N₂ := V)
       (FintypeCat.equivEquivIso.symm f.iso)).toLinearMap
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -102,8 +102,10 @@ endomorphism species is the arity-`n` part of `Operad.End`, up to the relabellin
 `ULift (Fin n) ≃ Fin n`. -/
 noncomputable def endSpeciesArity (R : Type u) [CommRing R] (V : Type u) [AddCommGroup V]
     [Module R V] (n : ℕ) :
-    ((endSpecies R V).arity n : Type u) ≃ₗ[R] MultilinearMap R (fun _ : Fin n => V) V :=
-  MultilinearMap.domDomCongrLinearEquiv (R := R) (S := R) (M₂ := V) (M₃ := V) Equiv.ulift
+    ((endSpecies R V).arity n : Type u) ≃ₗ[R]
+      MultilinearMap (RingHom.id R) (fun _ : Fin n => V) V :=
+  MultilinearMap.domDomCongrLinearEquiv (S := R) (σ₁₂ := RingHom.id R) (N₁ := V) (N₂ := V)
+    Equiv.ulift
 
 /-! ### The unit species
 

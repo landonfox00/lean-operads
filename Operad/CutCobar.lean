@@ -34,7 +34,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV FreeGrL FreeGr TreeOfArity
+open Operad.Sym GerBV FreeGrL FreeGr TreeOfArity
 open scoped TensorProduct
 
 namespace CutCobar
@@ -333,10 +333,7 @@ on its generators. -/
 lemma tw2_eq (S : Finset A) (t : 𝒞 (SOut S) ⊗[R] 𝒞 (SIn S)) :
     tw2 R V S t = FreeGrL.twoVertexT R (CobarGen R 𝒞) S
       (TensorProduct.map (sL R V (SOut S) ∘ₗ twC R V (SOut S)) (sL R V (SIn S)) t) := by
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    simp only [map_zero]
-    rfl
+  induction t using TensorProduct.inductionOn with
   | tmul a b =>
     rw [tw2_tmul, TensorProduct.map_tmul, FreeGrL.twoVertexT_tmul]
     rfl

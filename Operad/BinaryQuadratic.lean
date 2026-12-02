@@ -38,7 +38,7 @@ universe u v w
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 /-- **Binary generators** indexed by `G`. -/
 inductive BinGen (G : Type w) : ℕ → Type w
@@ -298,62 +298,62 @@ variable {V : Type v} [AddCommGroup V] [Module R V] (μ : G → EndOp R V (Fin 2
 lemma BinRel.comm_iff (g : G) : (binHom μ).app _ (BinRel.comm R g) = 0 ↔
     ∀ x y, μ g ![x, y] = μ g ![y, x] := by
   rw [endOp_eq_zero_iff₂]
-  simp only [BinRel.comm, map_sub, MultilinearMap.sub_apply, binHom_bin2, sub_eq_zero]
+  simp only [BinRel.comm, map_sub, sub_apply, binHom_bin2, sub_eq_zero]
   rfl
 
 lemma BinRel.antisymm_iff (g : G) : (binHom μ).app _ (BinRel.antisymm R g) = 0 ↔
     ∀ x y, μ g ![x, y] = -μ g ![y, x] := by
   rw [endOp_eq_zero_iff₂]
-  simp only [BinRel.antisymm, map_add, MultilinearMap.add_apply, binHom_bin2,
+  simp only [BinRel.antisymm, map_add, add_apply, binHom_bin2,
     ← eq_neg_iff_add_eq_zero]
   rfl
 
 lemma BinRel.assoc_iff (g : G) : (binHom μ).app _ (BinRel.assoc R g) = 0 ↔
     ∀ x y z, μ g ![μ g ![x, y], z] = μ g ![x, μ g ![y, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.assoc, map_sub, MultilinearMap.sub_apply, binHom_binL, binHom_binR,
+  simp only [BinRel.assoc, map_sub, sub_apply, binHom_binL, binHom_binR,
     sub_eq_zero]
   rfl
 
 lemma BinRel.jacobi_iff (g : G) : (binHom μ).app _ (BinRel.jacobi R g) = 0 ↔
     ∀ x y z, μ g ![μ g ![x, y], z] + μ g ![μ g ![y, z], x] + μ g ![μ g ![z, x], y] = 0 := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.jacobi, map_add, MultilinearMap.add_apply, binHom_binL]
+  simp only [BinRel.jacobi, map_add, add_apply, binHom_binL]
   rfl
 
 lemma BinRel.preLie_iff (g : G) : (binHom μ).app _ (BinRel.preLie R g) = 0 ↔
     ∀ x y z, μ g ![μ g ![x, y], z] - μ g ![x, μ g ![y, z]]
       = μ g ![μ g ![x, z], y] - μ g ![x, μ g ![z, y]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.preLie, map_sub, MultilinearMap.sub_apply, binHom_binL, binHom_binR,
+  simp only [BinRel.preLie, map_sub, sub_apply, binHom_binL, binHom_binR,
     sub_eq_zero]
   rfl
 
 lemma BinRel.leib_iff (g : G) : (binHom μ).app _ (BinRel.leib R g) = 0 ↔
     ∀ x y z, μ g ![μ g ![x, y], z] = μ g ![μ g ![x, z], y] + μ g ![x, μ g ![y, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.leib, map_add, map_sub, MultilinearMap.add_apply, MultilinearMap.sub_apply,
+  simp only [BinRel.leib, map_add, map_sub, add_apply, sub_apply,
     binHom_binL, binHom_binR, sub_eq_zero]
   rfl
 
 lemma BinRel.zinb_iff (g : G) : (binHom μ).app _ (BinRel.zinb R g) = 0 ↔
     ∀ x y z, μ g ![μ g ![x, y], z] = μ g ![x, μ g ![y, z]] + μ g ![x, μ g ![z, y]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.zinb, map_add, map_sub, MultilinearMap.add_apply, MultilinearMap.sub_apply,
+  simp only [BinRel.zinb, map_add, map_sub, add_apply, sub_apply,
     binHom_binL, binHom_binR, sub_eq_zero]
   rfl
 
 lemma BinRel.perm_iff (g : G) : (binHom μ).app _ (BinRel.perm R g) = 0 ↔
     ∀ x y z, μ g ![x, μ g ![y, z]] = μ g ![x, μ g ![z, y]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.perm, map_sub, MultilinearMap.sub_apply, binHom_binR, sub_eq_zero]
+  simp only [BinRel.perm, map_sub, sub_apply, binHom_binR, sub_eq_zero]
   rfl
 
 lemma BinRel.leibnizRule_iff (m b : G) : (binHom μ).app _ (BinRel.leibnizRule R m b) = 0 ↔
     ∀ x y z, μ b ![x, μ m ![y, z]] = μ m ![μ b ![x, y], z] + μ m ![y, μ b ![x, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.leibnizRule, map_add, map_sub, MultilinearMap.add_apply,
-    MultilinearMap.sub_apply, binHom_binL, binHom_binR, sub_eq_zero]
+  simp only [BinRel.leibnizRule, map_add, map_sub, add_apply,
+    sub_apply, binHom_binL, binHom_binR, sub_eq_zero]
   rfl
 
 section Dend
@@ -364,14 +364,14 @@ lemma BinRel.dend₁_iff : (binHom μ).app _ (BinRel.dend₁ R) = 0 ↔ ∀ x y 
     μ .left ![μ .left ![x, y], z]
       = μ .left ![x, μ .left ![y, z]] + μ .left ![x, μ .right ![y, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.dend₁, map_add, map_sub, MultilinearMap.add_apply, MultilinearMap.sub_apply,
+  simp only [BinRel.dend₁, map_add, map_sub, add_apply, sub_apply,
     binHom_binL, binHom_binR, sub_eq_zero]
   rfl
 
 lemma BinRel.dend₂_iff : (binHom μ).app _ (BinRel.dend₂ R) = 0 ↔
     ∀ x y z, μ .left ![μ .right ![x, y], z] = μ .right ![x, μ .left ![y, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.dend₂, map_sub, MultilinearMap.sub_apply, binHom_binL, binHom_binR,
+  simp only [BinRel.dend₂, map_sub, sub_apply, binHom_binL, binHom_binR,
     sub_eq_zero]
   rfl
 
@@ -379,42 +379,42 @@ lemma BinRel.dend₃_iff : (binHom μ).app _ (BinRel.dend₃ R) = 0 ↔ ∀ x y 
     μ .right ![x, μ .right ![y, z]]
       = μ .right ![μ .left ![x, y], z] + μ .right ![μ .right ![x, y], z] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.dend₃, map_add, map_sub, MultilinearMap.add_apply, MultilinearMap.sub_apply,
+  simp only [BinRel.dend₃, map_add, map_sub, add_apply, sub_apply,
     binHom_binL, binHom_binR, sub_eq_zero]
   rfl
 
 lemma BinRel.dias₁_iff : (binHom μ).app _ (BinRel.dias₁ R) = 0 ↔
     ∀ x y z, μ .left ![μ .left ![x, y], z] = μ .left ![x, μ .left ![y, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.dias₁, map_sub, MultilinearMap.sub_apply, binHom_binL, binHom_binR,
+  simp only [BinRel.dias₁, map_sub, sub_apply, binHom_binL, binHom_binR,
     sub_eq_zero]
   rfl
 
 lemma BinRel.dias₂_iff : (binHom μ).app _ (BinRel.dias₂ R) = 0 ↔
     ∀ x y z, μ .left ![μ .left ![x, y], z] = μ .left ![x, μ .right ![y, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.dias₂, map_sub, MultilinearMap.sub_apply, binHom_binL, binHom_binR,
+  simp only [BinRel.dias₂, map_sub, sub_apply, binHom_binL, binHom_binR,
     sub_eq_zero]
   rfl
 
 lemma BinRel.dias₃_iff : (binHom μ).app _ (BinRel.dias₃ R) = 0 ↔
     ∀ x y z, μ .left ![μ .right ![x, y], z] = μ .right ![x, μ .left ![y, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.dias₃, map_sub, MultilinearMap.sub_apply, binHom_binL, binHom_binR,
+  simp only [BinRel.dias₃, map_sub, sub_apply, binHom_binL, binHom_binR,
     sub_eq_zero]
   rfl
 
 lemma BinRel.dias₄_iff : (binHom μ).app _ (BinRel.dias₄ R) = 0 ↔
     ∀ x y z, μ .right ![μ .left ![x, y], z] = μ .right ![x, μ .right ![y, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.dias₄, map_sub, MultilinearMap.sub_apply, binHom_binL, binHom_binR,
+  simp only [BinRel.dias₄, map_sub, sub_apply, binHom_binL, binHom_binR,
     sub_eq_zero]
   rfl
 
 lemma BinRel.dias₅_iff : (binHom μ).app _ (BinRel.dias₅ R) = 0 ↔
     ∀ x y z, μ .right ![μ .right ![x, y], z] = μ .right ![x, μ .right ![y, z]] := by
   rw [endOp_eq_zero_iff₃]
-  simp only [BinRel.dias₅, map_sub, MultilinearMap.sub_apply, binHom_binL, binHom_binR,
+  simp only [BinRel.dias₅, map_sub, sub_apply, binHom_binL, binHom_binR,
     sub_eq_zero]
   rfl
 

@@ -30,7 +30,9 @@ namespace Operad
 namespace GerDim
 
 open STree PoisDim GerBV
-open Sym (insertEquiv)
+open Operad.Sym (insertEquiv)
+
+attribute [local implicit_reducible] SgnLin
 
 /-! ## Planar trees of shuffle trees -/
 
@@ -111,7 +113,7 @@ theorem pl_subst_update (s : STree PE) {a : ℕ} (ha : a ∈ pw s) (hn : (pw s).
     have hmem : ∀ i, a ∈ pw (c i) ↔ a ∈ (c i).labels := fun i => by
       rw [← Multiset.mem_coe, coe_pw]
     split_ifs at ha hn ⊢ with hσ
-    · rw [pw_ndσ, if_pos hσ]
+    · rw [pw_ndσ, ite_eq_left hσ]
       rcases List.mem_append.1 ha with h | h
       · have h' : a ∉ (c 1).labels := fun h' =>
           List.disjoint_of_nodup_append hn h ((hmem 1).2 h')
@@ -125,7 +127,7 @@ theorem pl_subst_update (s : STree PE) {a : ℕ} (ha : a ∈ pw s) (hn : (pw s).
           List.idxOf_append_of_notMem h'', Tree.graft_node, Tree.graftF_cons_of_ge _
             (by rw [arity_pl]; omega), arity_pl, Nat.add_sub_cancel_left,
           Tree.graftF_cons_of_lt _ (by rw [arity_pl]; exact List.idxOf_lt_length_of_mem h)]
-    · rw [pw_ndσ, if_neg hσ]
+    · rw [pw_ndσ, ite_eq_right hσ]
       rcases List.mem_append.1 ha with h | h
       · have h' : a ∉ (c 0).labels := fun h' =>
           List.disjoint_of_nodup_append hn h ((hmem 0).2 h')
@@ -208,23 +210,23 @@ def joinEquiv : Without ↥B ⟨a, ha⟩ ⊕ ↥U ≃ ↥C where
     rcases u with x | y
     · have hx : x.1.1 ∉ U := Finset.disjoint_left.1 hd (mem_erase_of_without ha x)
       show (if h : x.1.1 ∈ U then _ else _) = _
-      rw [dif_neg hx]
+      rw [dite_eq_right hx]
     · show (if h : y.1 ∈ U then _ else _) = _
-      rw [dif_pos y.2]
+      rw [dite_eq_left y.2]
   right_inv c := by
     by_cases h : c.1 ∈ U
     · show (match (if h : c.1 ∈ U then _ else _ : Without ↥B ⟨a, ha⟩ ⊕ ↥U) with
         | .inl x => (⟨x.1.1, _⟩ : ↥C) | .inr y => ⟨y.1, _⟩) = c
-      rw [dif_pos h]
+      rw [dite_eq_left h]
     · show (match (if h : c.1 ∈ U then _ else _ : Without ↥B ⟨a, ha⟩ ⊕ ↥U) with
         | .inl x => (⟨x.1.1, _⟩ : ↥C) | .inr y => ⟨y.1, _⟩) = c
-      rw [dif_neg h]
+      rw [dite_eq_right h]
 
 lemma joinEquiv_symm_inr (c : ↥C) (h : c.1 ∈ U) :
-    (joinEquiv ha hd hC).symm c = .inr ⟨c.1, h⟩ := dif_pos h
+    (joinEquiv ha hd hC).symm c = .inr ⟨c.1, h⟩ := dite_eq_left h
 
 lemma joinEquiv_symm_inl (c : ↥C) (h : c.1 ∉ U) :
-    ∃ x, (joinEquiv ha hd hC).symm c = .inl x ∧ x.1.1 = c.1 := ⟨_, dif_neg h, rfl⟩
+    ∃ x, (joinEquiv ha hd hC).symm c = .inl x ∧ x.1.1 = c.1 := ⟨_, dite_eq_right h, rfl⟩
 
 end Join
 
@@ -749,8 +751,8 @@ theorem pl_sortT (t : STree PE) : pl (sortT t) = pl t := by
     split_ifs
     · rw [pl_ndσ, pl_ndσ, ih 0, ih 1]
     · rcases perm2 σ with rfl | rfl
-      · rw [pl_ndσ, pl_ndσ, if_neg swap_mul_ne_one, if_pos rfl, ih 0, ih 1]
-      · rw [pl_ndσ, pl_ndσ, swap_mul_swap, if_pos rfl, if_neg swap_ne_one, ih 0, ih 1]
+      · rw [pl_ndσ, pl_ndσ, ite_eq_right swap_mul_ne_one, ite_eq_left rfl, ih 0, ih 1]
+      · rw [pl_ndσ, pl_ndσ, swap_mul_swap, ite_eq_left rfl, ite_eq_right swap_ne_one, ih 0, ih 1]
 
 /-- Sorting keeps the planar word. -/
 theorem pw_sortT (t : STree PE) : pw (sortT t) = pw t := by
@@ -762,8 +764,8 @@ theorem pw_sortT (t : STree PE) : pw (sortT t) = pw t := by
     split_ifs
     · rw [pw_ndσ, pw_ndσ, ih 0, ih 1]
     · rcases perm2 σ with rfl | rfl
-      · rw [pw_ndσ, pw_ndσ, if_neg swap_mul_ne_one, if_pos rfl, ih 0, ih 1]
-      · rw [pw_ndσ, pw_ndσ, swap_mul_swap, if_pos rfl, if_neg swap_ne_one, ih 0, ih 1]
+      · rw [pw_ndσ, pw_ndσ, ite_eq_right swap_mul_ne_one, ite_eq_left rfl, ih 0, ih 1]
+      · rw [pw_ndσ, pw_ndσ, swap_mul_swap, ite_eq_left rfl, ite_eq_right swap_ne_one, ih 0, ih 1]
 
 lemma labels_sortT (t : STree PE) : (sortT t).labels = t.labels := by
   rw [← coe_pw, ← coe_pw, pw_sortT]
@@ -816,7 +818,7 @@ def plant : Tree GerGen → List ℕ → STree PE
 theorem pl_plant : ∀ (X : Tree GerGen) (w : List ℕ), pl (plant X w) = X
   | .leaf, _ => rfl
   | .node e (.cons X (.cons Y .nil)), w => by
-    rw [plant, pl_ndσ, if_pos rfl, pl_plant X, pl_plant Y, gg_pg]
+    rw [plant, pl_ndσ, ite_eq_left rfl, pl_plant X, pl_plant Y, gg_pg]
 
 theorem pw_plant : ∀ (X : Tree GerGen) (w : List ℕ), w.length = X.arity → pw (plant X w) = w
   | .leaf, w, h => by
@@ -824,7 +826,7 @@ theorem pw_plant : ∀ (X : Tree GerGen) (w : List ℕ), w.length = X.arity → 
     rfl
   | .node e (.cons X (.cons Y .nil)), w, h => by
     simp only [Tree.arity_node, Tree.arityF_cons, Tree.arityF_nil, Nat.add_zero] at h
-    rw [plant, pw_ndσ, if_pos rfl, pw_plant X _ (by rw [List.length_take]; omega),
+    rw [plant, pw_ndσ, ite_eq_left rfl, pw_plant X _ (by rw [List.length_take]; omega),
       pw_plant Y _ (by rw [List.length_drop]; omega), List.take_append_drop]
 
 /-- **Every planar operation is the unsorting of a shuffle monomial.** -/
@@ -950,12 +952,12 @@ lemma s10_one (g h : GerGen 2) :
 lemma s01_swap (g h : GerGen 2) :
     SetOperad.map (insertEquiv 0 1 2) (SetOperad.comp (⟨0, by omega⟩ : Fin (0 + 1 + 1))
       (op2 g 1) (op2 h (Equiv.swap 0 1))) = op3 (tLp g h) rfl c102 :=
-  (s01 g h _ (Or.inr rfl)).trans (by rw [if_neg (by decide)])
+  (s01 g h _ (Or.inr rfl)).trans (by rw [ite_eq_right (by decide)])
 
 lemma s10_swap (g h : GerGen 2) :
     SetOperad.map (insertEquiv 1 0 2) (SetOperad.comp (⟨1, by omega⟩ : Fin (1 + 1 + 0))
       (op2 g 1) (op2 h (Equiv.swap 0 1))) = op3 (tRp g h) rfl c021 :=
-  (s10 g h _ (Or.inr rfl)).trans (by rw [if_neg (by decide)])
+  (s10 g h _ (Or.inr rfl)).trans (by rw [ite_eq_right (by decide)])
 
 lemma s01_out (g h : GerGen 2) :
     SetOperad.map (insertEquiv 0 1 2) (SetOperad.comp (⟨0, by omega⟩ : Fin (0 + 1 + 1))
@@ -1073,14 +1075,17 @@ lemma assoc_mem : b3 R (tLp .mul .mul) rfl 1 - b3 R (tRp .mul .mul) rfl 1 ∈ (J
 lemma leib_mem : b3 R (tRp .br .mul) rfl 1 - b3 R (tLp .mul .br) rfl 1 -
     b3 R (tRp .mul .br) rfl c102 ∈ (JG R).sub (Fin 3) := by
   have := relOf_mem R Ger.Rel.leibniz
-  rwa [Ger.relOf, μ_eq, β_eq, nsc01_b2, nsc10_b2, nsc10_b2, s01_one _ _,
-    s10_one _ _, s10_one _ _ , map_b3, swap_eq] at this
+  rw [Ger.relOf, μ_eq, β_eq, nsc01_b2, nsc10_b2, nsc10_b2, s01_one _ _,
+    s10_one _ _, s10_one _ _] at this
+  erw [map_b3] at this
+  rwa [swap_eq] at this
 
 lemma jac_mem : b3 R (tLp .br .br) rfl 1 + b3 R (tRp .br .br) rfl 1 +
     b3 R (tRp .br .br) rfl c102 ∈ (JG R).sub (Fin 3) := by
   have := relOf_mem R Ger.Rel.jacobi
-  rwa [Ger.relOf, β_eq, nsc01_b2, nsc10_b2, s01_one _ _,
-    s10_one _ _ , map_b3, swap_eq] at this
+  rw [Ger.relOf, β_eq, nsc01_b2, nsc10_b2, s01_one _ _, s10_one _ _] at this
+  erw [map_b3] at this
+  rwa [swap_eq] at this
 
 /-! ### The certificates -/
 
@@ -1097,7 +1102,7 @@ lemma mapJ {x : FreeGr R gerPar (Fin 3)} (π : Equiv.Perm (Fin 3)) (hx : x ∈ (
 lemma cert_jac : b3 R (tLp .br .br) rfl 1 + b3 R (tLp .br .br) rfl c021 +
     b3 R (tRp .br .br) rfl 1 ∈ (JG R).sub (Fin 3) := by
   have h2 := mapJ R c021 (outer_mem R .br .br)
-  rw [map_sub, map_b3, map_b3, mul_one, pm1] at h2
+  erw [map_sub, map_b3, map_b3, mul_one, pm1] at h2
   convert sub_mem (jac_mem R) h2 using 1
   abel
 
@@ -1105,7 +1110,7 @@ lemma cert_jac : b3 R (tLp .br .br) rfl 1 + b3 R (tLp .br .br) rfl c021 +
 lemma cert_leib₁ : b3 R (tRp .br .mul) rfl 1 - b3 R (tLp .mul .br) rfl 1 -
     b3 R (tLp .mul .br) rfl c021 ∈ (JG R).sub (Fin 3) := by
   have h2 := mapJ R c021 (outer_mem R .mul .br)
-  rw [map_sub, map_b3, map_b3, mul_one, pm1] at h2
+  erw [map_sub, map_b3, map_b3, mul_one, pm1] at h2
   convert add_mem (leib_mem R) h2 using 1
   abel
 
@@ -1113,9 +1118,9 @@ lemma cert_leib₁ : b3 R (tRp .br .mul) rfl 1 - b3 R (tLp .mul .br) rfl 1 -
 lemma cert_leib₂ : b3 R (tLp .br .mul) rfl c021 - b3 R (tLp .mul .br) rfl 1 -
     b3 R (tRp .mul .br) rfl 1 ∈ (JG R).sub (Fin 3) := by
   have h1 := mapJ R c021 (outer_mem R .br .mul)
-  rw [map_sub, map_b3, map_b3, mul_one, pm1] at h1
+  erw [map_sub, map_b3, map_b3, mul_one, pm1] at h1
   have h2 := mapJ R c102 (leib_mem R)
-  rw [map_sub, map_sub, map_b3, map_b3, map_b3, mul_one, pm2] at h2
+  erw [map_sub, map_sub, map_b3, map_b3, map_b3, mul_one, pm2] at h2
   convert add_mem (sub_mem h2 h1) (innerL_mem R .mul .br) using 1
   abel
 
@@ -1123,9 +1128,9 @@ lemma cert_leib₂ : b3 R (tLp .br .mul) rfl c021 - b3 R (tLp .mul .br) rfl 1 -
 lemma cert_leib₃ : b3 R (tLp .br .mul) rfl 1 - b3 R (tLp .mul .br) rfl c021 -
     b3 R (tRp .mul .br) rfl 1 ∈ (JG R).sub (Fin 3) := by
   have h2 := mapJ R c201 (leib_mem R)
-  rw [map_sub, map_sub, map_b3, map_b3, map_b3, mul_one, pm3] at h2
+  erw [map_sub, map_sub, map_b3, map_b3, map_b3, mul_one, pm3] at h2
   have h3 := mapJ R c021 (innerL_mem R .mul .br)
-  rw [map_sub, map_b3, map_b3, mul_one, pm4] at h3
+  erw [map_sub, map_b3, map_b3, mul_one, pm4] at h3
   convert add_mem (add_mem (sub_mem h2 (outer_mem R .br .mul)) h3) (innerR_mem R .mul .br)
     using 1
   abel
@@ -1139,7 +1144,7 @@ lemma cert_as₁ : b3 R (tRp .mul .mul) rfl 1 - b3 R (tLp .mul .mul) rfl 1 ∈ (
 lemma cert_as₂ : b3 R (tLp .mul .mul) rfl c021 - b3 R (tLp .mul .mul) rfl 1 ∈
     (JG R).sub (Fin 3) := by
   have h1 := mapJ R c021 (assoc_mem R)
-  rw [map_sub, map_b3, map_b3, mul_one] at h1
+  erw [map_sub, map_b3, map_b3, mul_one] at h1
   convert sub_mem (add_mem h1 (innerR_mem R .mul .mul)) (assoc_mem R) using 1
   abel
 
@@ -1224,15 +1229,15 @@ lemma uv_cor_swap (g : PoisOp) (hh) :
 
 lemma bs_mL₁ (g h : PoisOp) :
     bs R (mL₁ g h) = GrOperad.map (R := R) e3 (b3 R (tLp (gg g) (gg h)) rfl 1) := by
-  rw [bs, uv_mL₁, b3, SgnLin.map_def, Lin.mapL_single]
+  rw [bs, uv_mL₁, SgnLin.map_def, Lin.mapL_single]
 
 lemma bs_mL₂ (g h : PoisOp) :
     bs R (mL₂ g h) = GrOperad.map (R := R) e3 (b3 R (tLp (gg g) (gg h)) rfl c021) := by
-  rw [bs, uv_mL₂, b3, SgnLin.map_def, Lin.mapL_single]
+  rw [bs, uv_mL₂, SgnLin.map_def, Lin.mapL_single]
 
 lemma bs_mR (g h : PoisOp) :
     bs R (mR g h) = GrOperad.map (R := R) e3 (b3 R (tRp (gg g) (gg h)) rfl 1) := by
-  rw [bs, uv_mR, b3, SgnLin.map_def, Lin.mapL_single]
+  rw [bs, uv_mR, SgnLin.map_def, Lin.mapL_single]
 
 lemma bs_cor_one (g : PoisOp) : bs R (cor g 1) = GrOperad.map (R := R) e2 (b2 R (gg g) 1) := by
   rw [bs, uv_cor_one, b2, SgnLin.map_def, Lin.mapL_single]

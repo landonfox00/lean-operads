@@ -13,7 +13,7 @@ universe u v w w'
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 variable {R : Type u} [CommRing R]
   {P : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
@@ -84,7 +84,7 @@ def trans (e : SymOperadIso R P Q) (f : SymOperadIso R Q S) : SymOperadIso R P S
 /-- The components of an isomorphism, as linear equivalences. -/
 def linearEquiv (e : SymOperadIso R P Q) (A : Type) [Fintype A] [DecidableEq A] :
     P A ≃ₗ[R] Q A :=
-  LinearEquiv.ofLinear (e.hom.app A) (e.inv.app A) (LinearMap.ext fun y => e.hom_inv_apply A y)
+  LinearEquiv.ofLinearMap (e.hom.app A) (e.inv.app A) (LinearMap.ext fun y => e.hom_inv_apply A y)
     (LinearMap.ext fun x => e.inv_hom_apply A x)
 
 @[simp] lemma linearEquiv_apply (e : SymOperadIso R P Q) (A : Type) [Fintype A] [DecidableEq A]

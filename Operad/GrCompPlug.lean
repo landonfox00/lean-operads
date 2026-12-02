@@ -20,7 +20,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 /-! ## Reordering with some inner operations kept in place -/
 
@@ -47,10 +47,10 @@ lemma rsg_of_agree {A : Type} [Fintype A] (L L' : LinOrd A) (c r : A → Bool) (
   refine Finset.prod_congr rfl fun a _ => Finset.prod_congr rfl fun b _ => ?_
   by_cases ha : U a
   · have h := hU a b ha
-    rw [if_neg, if_neg] <;> exact fun h' => GrEnd.lt_asymm L h'.1 (h.2.2 h'.2)
+    rw [ite_eq_right, ite_eq_right] <;> exact fun h' => GrEnd.lt_asymm L h'.1 (h.2.2 h'.2)
   by_cases hb : U b
   · have h := hU b a hb
-    rw [if_neg, if_neg] <;> exact fun h' => GrEnd.lt_asymm L h'.1 (h.1.2 h'.2)
+    rw [ite_eq_right, ite_eq_right] <;> exact fun h' => GrEnd.lt_asymm L h'.1 (h.1.2 h'.2)
   rw [hr a ha, hr b hb]
 
 /-- **Reordering a generator** whose inner operations at the positions `U` keep their places
@@ -67,8 +67,8 @@ lemma mk_reorder_of (g : GrCompGen M N S) (L' : LinOrd g.A) (c : g.A → Bool) (
     funext a
     simp only [v, Fintype.sum_bool]
     by_cases ha : U a
-    · rw [if_pos ha, if_pos ha, add_comm, GrSpecies.par_add]
-    · rw [if_neg ha, if_neg ha]
+    · rw [ite_eq_left ha, ite_eq_left ha, add_comm, GrSpecies.par_add]
+    · rw [ite_eq_right ha, ite_eq_right ha]
       cases c a <;> simp
   have e1 : mk R g = mkY (R := R) g (fun a => ∑ j, v a j) := by
     rw [← hv]
@@ -83,8 +83,8 @@ lemma mk_reorder_of (g : GrCompGen M N S) (L' : LinOrd g.A) (c : g.A → Bool) (
       intro a
       simp only [v]
       by_cases ha : U a
-      · rw [if_pos ha, GrSpecies.par_par, if_pos rfl]
-      · rw [if_neg ha, if_pos (hr a ha), hr a ha, hy a ha]
+      · rw [ite_eq_left ha, GrSpecies.par_par, ite_eq_left rfl]
+      · rw [ite_eq_right ha, ite_eq_left (hr a ha), hr a ha, hy a ha]
     have := mk_reorder (R := R) { g with y := fun a => v a (r a) } L' r hh
     rw [rsg_of_agree g.L L' c r U hU hr] at this
     exact this
@@ -92,7 +92,7 @@ lemma mk_reorder_of (g : GrCompGen M N S) (L' : LinOrd g.A) (c : g.A → Bool) (
     obtain ⟨a, ha, hra⟩ := hr
     have h0 : v a (r a) = 0 := by
       simp only [v]
-      rw [if_neg ha, if_neg hra]
+      rw [ite_eq_right ha, ite_eq_right hra]
     rw [(mkY (R := R) g).map_coord_zero a h0,
       (mkY (R := R) { g with L := L' }).map_coord_zero a h0, smul_zero]
 
@@ -125,9 +125,9 @@ lemma plugOwner_eq_inl {f : S → A} {a₀ : A} {f' : Fib f a₀ → A'} {s : S}
     plugOwner f a₀ f' s = Sum.inl b ↔ f s = b.1 := by
   unfold plugOwner
   by_cases h : f s = a₀
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     exact ⟨fun h' => absurd h' Sum.inr_ne_inl, fun h' => absurd (h'.symm.trans h) b.2⟩
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
     exact ⟨fun h' => congrArg Subtype.val (Sum.inl_injective h'),
       fun h' => congrArg Sum.inl (Subtype.ext h')⟩
 
@@ -135,9 +135,9 @@ lemma plugOwner_eq_inr {f : S → A} {a₀ : A} {f' : Fib f a₀ → A'} {s : S}
     plugOwner f a₀ f' s = Sum.inr a' ↔ ∃ h : f s = a₀, f' ⟨s, h⟩ = a' := by
   unfold plugOwner
   by_cases h : f s = a₀
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     exact ⟨fun h' => ⟨h, Sum.inr_injective h'⟩, fun ⟨_, h'⟩ => congrArg Sum.inr h'⟩
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
     exact ⟨fun h' => absurd h' Sum.inl_ne_inr, fun ⟨h', _⟩ => absurd h' h⟩
 
 /-- The inputs owned by another input of the outer operation. -/
@@ -269,7 +269,7 @@ lemma plugOwn_update_smul (m' : P A') (yy' : ∀ a', C (Fib f' a')) (a' : A') (c
       (plugY (R := R) L f yy a₀ f' (update yy' a' (c • w)) q)
     = c • mkY (plugGen (R := R) L m f yy a₀ L' (GrOperad.par (R := R) q m') f' yy' q)
         (plugY (R := R) L f yy a₀ f' (update yy' a' w) q)
-  rw [plugY_update, plugY_update, map_smul, MultilinearMap.map_update_smul]
+  rw [plugY_update, plugY_update, map_smul, MultilinearMap.map_update_smul, RingHom.id_apply]
 
 end Lin
 
@@ -324,13 +324,13 @@ lemma plugOwn_outer (σ : A'' ≃ A') (L : LinOrd A) (m : P A) (f : S → A) (yy
         (plugNe f a₀ f' b) (GrOperad.tw (R := R) (P := C) (q && ltB L b.1 a₀) (yy b.1))))
       = GrOperad.map (R := R) (plugNe f a₀ (σ.symm ∘ f') b)
           (GrOperad.tw (R := R) (P := C) (q && ltB L b.1 a₀) (yy b.1))
-    simp only [← GrOperad.map_trans]
+    erw [← GrOperad.map_trans, ← GrOperad.map_trans]
     exact gmap_congr (fun _ => rfl) _
   · show GrOperad.map (R := R) _ (GrOperad.map (R := R) _ (GrOperad.map (R := R)
         (plugEq f a₀ f' (σ a'')) (yy' (σ a''))))
       = GrOperad.map (R := R) (plugEq f a₀ (σ.symm ∘ f') a'')
           (GrOperad.map (R := R) (fibOuter σ f' a'') (yy' (σ a'')))
-    simp only [← GrOperad.map_trans]
+    erw [← GrOperad.map_trans, ← GrOperad.map_trans, ← GrOperad.map_trans]
     exact gmap_congr (fun _ => rfl) _
 
 lemma plugOwn_congr (L : LinOrd A) (m : P A) (f : S → A) (yy : ∀ a, C (Fib f a)) (a₀ : A)
@@ -415,7 +415,7 @@ lemma prod_elim_ltB (L : LinOrd A) (a₀ : A) (q : Bool) (c : A → Bool) :
       = ∏ a, if ltB L a a₀ then σ R (q && c a) else 1 := by
   rw [Fintype.prod_sum_type]
   simp only [Sum.elim_inl, Sum.elim_inr, Finset.prod_const_one, mul_one]
-  rw [Fintype.prod_eq_mul_prod_subtype_ne _ a₀, ltB_self, if_neg Bool.false_ne_true, one_mul]
+  rw [Fintype.prod_eq_mul_prod_subtype_ne _ a₀, ltB_self, ite_eq_right Bool.false_ne_true, one_mul]
 
 lemma mk_plugGen_twist (L : LinOrd A) (m : P A) (f : S → A) (yy : ∀ a, C (Fib f a)) (a₀ : A)
     (L' : LinOrd A') (m' : P A') (f' : Fib f a₀ → A') (yy' : ∀ a', C (Fib f' a')) (q : Bool)
@@ -491,7 +491,7 @@ lemma mk_plugGen_outer_reorder (L L₂ : LinOrd A) (m : P A) (f : S → A) (yy :
     Finset.prod_congr rfl fun a _ => by
       by_cases ha : a = a₀
       · subst ha
-        rw [ltB_self, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
+        rw [ltB_self, ite_eq_right Bool.false_ne_true, ite_eq_right Bool.false_ne_true]
       · rw [hc₀, update_of_ne ha]
   rw [hT, hT] at hmul
   rw [mk_plugGen_twist L m f yy a₀ L' m' f' yy' q c hy, hre, ← hrsg,
@@ -670,12 +670,12 @@ lemma plug_reorder (L L₂ : LinOrd A) (m : P A) (f : S → A) (yy : ∀ a, C (F
             := fun a' => by
           show GrOperad.par (R := R) (c' a') (GrOperad.map (R := R) _
             (GrOperad.par (R := R) (c' a') (g.y a'))) = _
-          rw [← GrOperad.map_par, GrOperad.par_par, if_pos rfl]
+          rw [← GrOperad.map_par, GrOperad.par_par, ite_eq_left rfl]
           rfl
         rw [mk_plugGen_outer_reorder L L₂ m f yy a₀ _ _ _ _ q c hy c' hy', Bool.xor_comm, hpc]
       · have h0 : GrOperad.par (R := R) q (parGen (R := R) g p c').m = 0 := by
           show GrOperad.par (R := R) q (GrOperad.par (R := R) p g.m) = 0
-          rw [GrOperad.par_par, if_neg hq]
+          rw [GrOperad.par_par, ite_eq_right hq]
         rw [h0, mk_plugGen_m_zero, mk_plugGen_m_zero, smul_zero])
   exact this Z
 
@@ -707,6 +707,7 @@ lemma plug_smul_family (L : LinOrd A) (m : P A) (f : S → A) (yy : ∀ a, C (Fi
         (owner g) (ownY (R := R) g) q)).map_smul_univ
         (fun x => (Sum.elim (fun b => s b.1) (fun _ => 1) x : R))
         (plugY (R := R) L f yy a₀ (owner g) (ownY (R := R) g) q)
+      simp only [RingHom.id_apply] at this
       rw [hp] at this
       refine Eq.trans ?_ this
       show mk R (ownGen _ _ _ _) = mk R (ownGen _ _ _ _)
@@ -714,7 +715,7 @@ lemma plug_smul_family (L : LinOrd A) (m : P A) (f : S → A) (yy : ∀ a, C (Fi
   exact LinearMap.congr_fun h Z
 
 omit [Fintype A] in
-lemma plugY_update_left {A' : Type} [Fintype A'] [DecidableEq A'] (L : LinOrd A) (f : S → A)
+lemma plugY_update_left {A' : Type} [DecidableEq A'] (L : LinOrd A) (f : S → A)
     (yy : ∀ a, C (Fib f a)) (a₀ : A)
     (f' : Fib f a₀ → A') (yy' : ∀ a', C (Fib f' a')) (q : Bool) (a : A) (ha : a ≠ a₀)
     (w : C (Fib f a)) :
@@ -738,7 +739,7 @@ lemma plugY_update_left {A' : Type} [Fintype A'] [DecidableEq A'] (L : LinOrd A)
     rfl
 
 omit [Fintype A] in
-lemma plugY_update_self {A' : Type} [Fintype A'] [DecidableEq A'] (L : LinOrd A) (f : S → A)
+lemma plugY_update_self {A' : Type} [DecidableEq A'] (L : LinOrd A) (f : S → A)
     (yy : ∀ a, C (Fib f a)) (a₀ : A)
     (f' : Fib f a₀ → A') (yy' : ∀ a', C (Fib f' a')) (q : Bool) (w : C (Fib f a₀)) :
     plugY (R := R) L f (update yy a₀ w) a₀ f' yy' q = plugY (R := R) L f yy a₀ f' yy' q := by
@@ -794,7 +795,7 @@ lemma plug_update_smul (L : LinOrd A) (m : P A) (f : S → A) (yy : ∀ a, C (Fi
     = c • mkY (plugGen (R := R) L m f yy a₀ g.L (GrOperad.par (R := R) q g.m) (owner g)
       (ownY (R := R) g) q) (plugY (R := R) L f (update yy a w) a₀ (owner g) _ q)
   rw [plugY_update_left _ _ _ _ _ _ _ a ha, plugY_update_left _ _ _ _ _ _ _ a ha, map_smul,
-    map_smul, MultilinearMap.map_update_smul]
+    map_smul, MultilinearMap.map_update_smul, RingHom.id_apply]
 
 lemma plug_add_m (L : LinOrd A) (m m' : P A) (f : S → A) (yy : ∀ a, C (Fib f a)) (a₀ : A) :
     plug R L (m + m') f yy a₀ = plug R L m f yy a₀ + plug R L m' f yy a₀ :=
@@ -838,14 +839,14 @@ lemma plugOwner_compEquiv {A' : Type} (σ : A₂ ≃ A) (f : S → A) (a₂ : A�
   simp only [comp_apply, plugOwner]
   by_cases h : f s = σ a₂
   · have h' : σ.symm (f s) = a₂ := by rw [h, σ.symm_apply_apply]
-    rw [dif_pos h, dif_pos h']
+    rw [dite_eq_left h, dite_eq_left h']
     rfl
   · have h' : σ.symm (f s) ≠ a₂ := fun e => h (by rw [← e, σ.apply_symm_apply])
-    rw [dif_neg h, dif_neg h']
+    rw [dite_eq_right h, dite_eq_right h']
     rfl
 
 omit [Fintype A] [Fintype A₂] in
-lemma map_compEquiv_linOrd {A' : Type} [DecidableEq A'] (σ : A₂ ≃ A) (L : LinOrd A) (a₂ : A₂)
+lemma map_compEquiv_linOrd {A' : Type} (σ : A₂ ≃ A) (L : LinOrd A) (a₂ : A₂)
     (L' : LinOrd A') :
     LinOrd.map (compEquiv σ (Equiv.refl A') a₂).symm (LinOrd.comp (σ a₂) L L')
       = LinOrd.comp a₂ (LinOrd.map σ.symm L) L' := by
@@ -883,13 +884,13 @@ lemma plugOwn_relabelOuter {A' : Type} [Fintype A'] [DecidableEq A'] (σ : A₂ 
           (GrOperad.tw (R := R) (P := C) (q && ltB L (σ b.1) (σ a₂))
             (GrOperad.map (R := R) (fibOuter σ f b.1) (yy (σ b.1))))
     rw [← GrOperad.map_tw]
-    simp only [← GrOperad.map_trans]
+    erw [← GrOperad.map_trans, ← GrOperad.map_trans, ← GrOperad.map_trans]
     exact gmap_congr (fun _ => rfl) _
   · show GrOperad.map (R := R) _ (GrOperad.map (R := R) _ (GrOperad.map (R := R)
         (plugEq f (σ a₂) f' a') (yy' a')))
       = GrOperad.map (R := R) (plugEq (σ.symm ∘ f) a₂ (f' ∘ (fibOuter σ f a₂).symm) a')
           (GrOperad.map (R := R) (fibMap (fibOuter σ f a₂) f' a') (yy' a'))
-    simp only [← GrOperad.map_trans]
+    erw [← GrOperad.map_trans, ← GrOperad.map_trans, ← GrOperad.map_trans]
     exact gmap_congr (fun _ => rfl) _
 
 /-- **Plugging commutes with relabelling the outer operation**, on elements. -/

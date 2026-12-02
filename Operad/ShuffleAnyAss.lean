@@ -458,7 +458,7 @@ theorem ideal_le_ker (A : Finset ℕ) :
   rw [SetLike.mem_coe, LinearMap.mem_ker, evL, Finsupp.lmapDomain_apply,
     ← Finsupp.mapDomain_comp, Finsupp.mapDomain_sub, Finsupp.mapDomain_single, ht]
   erw [Finsupp.mapDomain_single]
-  rw [sub_eq_zero, Function.comp_apply, Function.comp_apply]
+  rw [sub_eq_zero]
   exact congrArg (Finsupp.single · 1) (ev_ctx hf (ev_leadOf_eq r.1.2 r.2))
 
 /-- **The evaluation is injective on the normal monomials.** -/

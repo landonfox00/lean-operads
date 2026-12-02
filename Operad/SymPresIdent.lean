@@ -50,7 +50,7 @@ universe u v w
 
 namespace Operad
 
-open Sym SymPresB
+open Operad.Sym SymPresB
 
 /-! ## The commutative operad as a binary quadratic operad, and its algebras -/
 
@@ -121,7 +121,7 @@ lemma sum_vecOf {K : Type u} [Field K] {G : Type} [Fintype G] [DecidableEq G] {W
     ∑ σ : LTree.Mono G 3, LTree.vecOf K 3 t σ • F σ.1 = F t := by
   rw [Finset.sum_eq_single ⟨t, ht⟩ (fun σ _ hσ => ?_) (by simp)]
   · simp [LTree.vecOf]
-  · rw [show LTree.vecOf K 3 t σ = 0 from if_neg fun h => hσ (Subtype.ext h), zero_smul]
+  · rw [show LTree.vecOf K 3 t σ = 0 from ite_eq_right fun h => hσ (Subtype.ext h), zero_smul]
 
 
 /-! ## Algebras over a presented graded operad -/
@@ -179,7 +179,7 @@ noncomputable def op2 (φ : GrOperadHom K (FreeGrL K E) (SymGr (EndOp K V))) (g 
     EndOp K V (Fin 2) :=
   φ.app (Fin 2) ((FreeGrL.ι K E).app (Fin 2) (c 2 (.op g)))
 
-lemma μ_eq [Fintype G] [DecidableEq G] (φ : GrOperadHom K (FreeGrL K E) (SymGr (EndOp K V)))
+lemma μ_eq (φ : GrOperadHom K (FreeGrL K E) (SymGr (EndOp K V)))
     (g : G) (x y : V) : SymPresB.μ c φ g x y = op2 c φ g ![x, y] := rfl
 
 /-- **Reversing the inputs of a basis vector reverses those of its operation.** -/
@@ -283,7 +283,7 @@ noncomputable def modelB (m : V →ₗ[K] V →ₗ[K] V) :
   FreeGrL.homEquiv.symm (modelBHom ρ m)
 
 /-- **The operation of a generator in the model**, on two inputs. -/
-lemma μ_modelB {G : Type} [Fintype G] [DecidableEq G]
+lemma μ_modelB {G : Type}
     (c : ∀ k, Module.Basis (BinGen G k) K (BinSp K K ρ (Fin k))) (m : V →ₗ[K] V →ₗ[K] V)
     (g : G) (x y : V) :
     μ c (modelB ρ m) g x y = (c 2 (BinGen.op g)).1 (Equiv.refl _) • m x y
@@ -766,14 +766,14 @@ noncomputable abbrev poisModel (a : PoisAlg K V) :
 lemma μ_poisModel_mul (a : PoisAlg K V) (x y : V) :
     μ (c K) (poisModel a) mul x y = a.mul ![x, y] := by
   rw [poisModel, μ_model, val_c, val_c, symm_refl, symm_swap]
-  simp only [LinearMap.add_apply, bil_apply, Pi.single_apply, reduceCtorEq, if_true, if_false]
+  simp only [LinearMap.add_apply, bil_apply, Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   rw [a.comm y x, a.antisymm y x]
   match_scalars <;> field_simp <;> ring
 
 lemma μ_poisModel_br (a : PoisAlg K V) (x y : V) :
     μ (c K) (poisModel a) br x y = a.bracket ![x, y] := by
   rw [poisModel, μ_model, val_c, val_c, symm_refl, symm_swap]
-  simp only [LinearMap.add_apply, bil_apply, Pi.single_apply, reduceCtorEq, if_true, if_false]
+  simp only [LinearMap.add_apply, bil_apply, Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   rw [a.comm y x, a.antisymm y x]
   match_scalars <;> field_simp <;> ring
 

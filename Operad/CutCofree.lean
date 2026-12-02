@@ -48,14 +48,16 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr FreeReg
+open Operad.Sym GerBV TreeOfArity FreeGr FreeReg
 open scoped TensorProduct
+
+attribute [local implicit_reducible] GrGen SgnLin
 
 /-! ## The scalar operad -/
 
 set_option linter.unusedVariables false in
 /-- **The scalar operad**: the scalars in every arity, even, composed by multiplication. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def ScalarOp (R : Type u) [CommRing R] (A : Type) [Fintype A] [DecidableEq A] : Type u := R
 
 namespace ScalarOp
@@ -107,7 +109,7 @@ instance instGrOperad : GrOperad R (ScalarOp R) where
     · simp [mul_right_comm]
     · simp [mul_right_comm]
     · rw [← hy]
-      simp only [parS_apply, if_true]
+      simp only [parS_apply, ite_true]
       show val x * 0 * val z = σ R (true && true) * (val x * val z * 0)
       ring
 
@@ -176,8 +178,7 @@ lemma tot_eq_bodd (x : Reg (TreeOfArity T) A) :
   · intro A B _ _ _ _ e x hx
     rw [(treeSgn gp).app_map, SgnData.map_def, SgnData.map_tot, oddCnt, cntR_map]
     exact hx
-  · beta_reduce
-    rw [(treeSgn gp).app_one, SgnData.one_def, SgnData.one_tot, oddCnt, cntR_one]
+  · rw [(treeSgn gp).app_one, SgnData.one_def, SgnData.one_tot, oddCnt, cntR_one]
     rfl
   · intro A B _ _ _ _ i x y hx hy
     rw [(treeSgn gp).app_comp, SgnData.comp_def, SgnData.comp_tot, oddCnt, cntR_comp,
@@ -240,16 +241,13 @@ lemma val_toLin_compC {α β : Bool} (i : A) {f : ConvOp R C (ScalarOp R) A}
       = σ R (α && β) * SymCooperad.pair ((ScalarOp.of A).symm.toLinearMap ∘ₗ toLin f)
           ((ScalarOp.of B).symm.toLinearMap ∘ₗ toLin g) (GrCooperad.decomp (R := R) i c) := by
   rw [toLin_compC, LinearMap.comp_apply, LinearMap.comp_apply]
-  induction GrCooperad.decomp (R := R) (C := C) (B := B) i c using TensorProduct.induction_on with
-  | zero =>
-    rw [map_zero, map_zero, map_zero, mul_zero]
-    rfl
+  induction GrCooperad.decomp (R := R) (C := C) (B := B) i c using TensorProduct.inductionOn with
   | tmul x y =>
     rw [kap_tmul f hg, mu_tmul, ScalarOp.comp_apply, SymCooperad.pair_tmul,
       ← LinearMap.comp_apply (toLin f), toLin_comp_tw hf, LinearMap.smul_apply,
       LinearMap.comp_apply, ScalarOp.tw_apply, Bool.and_comm]
     show σ R (α && β) * ScalarOp.val (toLin f x) * ScalarOp.val (toLin g y) = _
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [mul_assoc]
     rfl
   | add x y hx hy =>
@@ -378,7 +376,8 @@ noncomputable def ofCoef (hΨ : CoefFinite Ψ) : GrCooperadHom R C (FreeGr R gp)
         have h := LinearMap.congr_fun (SymCooperad.pair_map (R := R) (Finsupp.lapply p)
           (Finsupp.lapply q) (ofCoefL Ψ hΨ A) (ofCoefL Ψ hΨ B)) (GrCooperad.decomp (R := R) i c)
         rw [LinearMap.comp_apply, lapply_comp_ofCoefL, lapply_comp_ofCoefL] at h
-        rw [SgnLin.decompT_apply, tens_apply_eq_pair]
+        rw [SgnLin.decompT_apply]
+        erw [tens_apply_eq_pair]
         refine Eq.trans ?_ h.symm
         show _ * coefF Ψ (SetOperad.comp i p q) c = _
         rw [coefF_comp, ← mul_assoc, σ_mul_self, one_mul])
@@ -474,8 +473,7 @@ lemma SymCooperad.finite_support_pair_all {R : Type u} [CommRing R] {X Y : Type*
     (hF : ∀ x, (Function.support fun p => F p x).Finite)
     (hG : ∀ y, (Function.support fun q => G q y).Finite) (t : X ⊗[R] Y) :
     (Function.support fun pq : PX × PY => SymCooperad.pair (F pq.1) (G pq.2) t).Finite := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     refine ((hF x).prod (hG y)).subset fun pq hpq => ?_
     simp only [Function.mem_support, SymCooperad.pair_tmul] at hpq
@@ -764,7 +762,7 @@ image of `c` are the corollas `e · g`, with coefficient `L(e⁻¹ c)(g) / k!`, 
 `e · φ(e⁻¹ c) / k! = φ(c) / k!` for each of the `k!` numberings `e` of the inputs. -/
 theorem genCoef_liftOf (ℓ : GenLift₀ φ) (hΨ : FreeGr.CoefFinite (liftOp ℓ)) (c : C A) :
     genCoef R V A ((liftOf ℓ hΨ).app A c) = φ.app A c := by
-  haveI : DecidableEq (Reg (TreeOfArity (GrGen R V)) A) := Classical.decEq _
+  have : DecidableEq (Reg (TreeOfArity (GrGen R V)) A) := Classical.decEq _
   set k := Fintype.card A with hk
   set y : Reg (TreeOfArity (GrGen R V)) A →₀ R :=
     FreeGr.ofCoefL (liftOp ℓ) hΨ A c with hy
@@ -868,8 +866,8 @@ noncomputable def parImg (φ : GrSpeciesHom R X V) (k : ℕ) (b : Bool) :
 lemma mapDomain_val_apply {k : ℕ} {b : Bool} (F : GenOf R V k b →₀ R) (g : GrGen R V k) :
     Finsupp.mapDomain Subtype.val F g = if h : g.1.2 = b then F ⟨g, h⟩ else 0 := by
   split_ifs with h
-  · exact Finsupp.mapDomain_apply Subtype.val_injective F ⟨g, h⟩
-  · exact Finsupp.mapDomain_notin_range F g fun ⟨g', hg'⟩ => h (hg' ▸ g'.2)
+  · exact Finsupp.mapDomain_apply_of_injective Subtype.val_injective F ⟨g, h⟩
+  · exact Finsupp.mapDomain_of_notMem_range F g fun ⟨g', hg'⟩ => h (hg' ▸ g'.2)
 
 /-- **Lifts to the generators of each parity**, through the surjective value maps, when `X (Fin k)`
 or `V (Fin k)` is projective. In the second case the lift factors through `φ`. -/
@@ -938,8 +936,8 @@ lemma liftLOf_par (φ : GrSpeciesHom R X V) {k : ℕ}
     = if c = b then liftParOf φ k c hk (GrSpecies.par (R := R) c x) _ else 0
   by_cases h : c = b
   · subst h
-    rw [GrSpecies.par_par_self, if_pos rfl]
-  · rw [GrSpecies.par_par_ne h, map_zero, if_neg h]
+    rw [GrSpecies.par_par_self, ite_eq_left rfl]
+  · rw [GrSpecies.par_par_ne h, map_zero, ite_eq_right h]
     rfl
 
 /-- **Every morphism into a reduced graded linear species lifts to the homogeneous generators**
@@ -950,18 +948,17 @@ theorem exists_genLift_of
     (φ : GrSpeciesHom R C V) : Nonempty (GenLift φ) := by
   refine ⟨⟨⟨fun k => if h : 2 ≤ k then liftLOf φ k (hproj k h) else 0, fun k x => ?_,
     fun k b x g => ?_⟩, fun k hk => ?_⟩⟩
-  · beta_reduce
-    by_cases hk : 2 ≤ k
-    · rw [dif_pos hk]
+  · by_cases hk : 2 ≤ k
+    · rw [dite_eq_left hk]
       exact lc_liftLOf φ _ x
-    · rw [dif_neg hk]
+    · rw [dite_eq_right hk]
       exact (hred (Fin k) (by rw [Fintype.card_fin]; omega) _).trans
         (hred (Fin k) (by rw [Fintype.card_fin]; omega) _).symm
   · by_cases hk : 2 ≤ k
-    · simp only [dif_pos hk]
+    · simp only [dite_eq_left hk]
       exact liftLOf_par φ _ b x g
-    · simp only [dif_neg hk, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply, ite_self]
-  · exact dif_neg (by omega)
+    · simp only [dite_eq_right hk, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply, ite_self]
+  · exact dite_eq_right (by omega)
 
 variable [hC : ∀ k : ℕ, Module.Projective R (C (Fin k))]
 
@@ -989,7 +986,7 @@ noncomputable def liftL (φ : GrSpeciesHom R C V) (k : ℕ) : C (Fin k) →ₗ[R
 lemma liftL_apply (φ : GrSpeciesHom R C V) {k : ℕ} (hk : 2 ≤ k) (x : C (Fin k))
     (g : GrGen R V k) :
     liftL φ k x g = liftPar φ k g.1.2 (GrSpecies.par (R := R) g.1.2 x) ⟨g, rfl⟩ := by
-  rw [liftL, if_pos hk, LinearMap.coe_sum, Finset.sum_apply, Finsupp.finsetSum_apply,
+  rw [liftL, ite_eq_left hk, LinearMap.coe_sum, Finset.sum_apply, Finsupp.finsetSum_apply,
     Fintype.sum_bool]
   simp only [LinearMap.comp_apply, Finsupp.lmapDomain_apply, mapDomain_val_apply]
   obtain ⟨⟨v, c⟩, hv⟩ := g
@@ -1002,7 +999,7 @@ theorem exists_genLift
     (φ : GrSpeciesHom R C V) : Nonempty (GenLift φ) := by
   refine ⟨⟨⟨liftL φ, fun k x => ?_, fun k b x g => ?_⟩, fun k hk => ?_⟩⟩
   · by_cases hk : 2 ≤ k
-    · rw [liftL, if_pos hk, LinearMap.coe_sum, Finset.sum_apply, map_sum, Fintype.sum_bool]
+    · rw [liftL, ite_eq_left hk, LinearMap.coe_sum, Finset.sum_apply, map_sum, Fintype.sum_bool]
       simp only [LinearMap.comp_apply, Finsupp.lmapDomain_apply, ← coe_parValMap, parValMap_liftPar,
         ← φ.app_par, GrSpecies.par_par_self]
       rw [add_comm, ← map_add, GrSpecies.par_add]
@@ -1015,13 +1012,13 @@ theorem exists_genLift
         = if c = b then liftPar φ k c (GrSpecies.par (R := R) c x) _ else 0
       by_cases h : c = b
       · subst h
-        rw [GrSpecies.par_par_self, if_pos rfl]
-      · rw [GrSpecies.par_par_ne h, map_zero, if_neg h]
+        rw [GrSpecies.par_par_self, ite_eq_left rfl]
+      · rw [GrSpecies.par_par_ne h, map_zero, ite_eq_right h]
         rfl
-    · rw [liftL, if_neg hk]
+    · rw [liftL, ite_eq_right hk]
       simp
   · show liftL φ k = 0
-    rw [liftL, if_neg (by omega)]
+    rw [liftL, ite_eq_right (by omega)]
 
 end Exists
 
@@ -1045,10 +1042,10 @@ lemma counit_eq_unitCoeffL (z : FreeGrL R V Unit) :
     = FreeGr.unitCoeff (grGenPar R V) R Unit (𝔟 t)
   rw [FreeGr.unitCoeff_bas]
   by_cases ht : (FreeGr.treeOf t).isLeaf = true
-  · rw [if_pos ht, FreeGr.eq_of_isLeaf ht (rfl : (FreeGr.treeOf
+  · rw [ite_eq_left ht, FreeGr.eq_of_isLeaf ht (rfl : (FreeGr.treeOf
       (SetOperad.one : Reg (TreeOfArity (GrGen R V)) Unit)).isLeaf = true),
       Finsupp.single_eq_same]
-  · rw [if_neg ht, Finsupp.single_eq_of_ne]
+  · rw [ite_eq_right ht, Finsupp.single_eq_of_ne]
     rintro rfl
     exact ht rfl
 

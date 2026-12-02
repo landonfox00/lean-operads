@@ -12,7 +12,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 namespace GrComposite
 
@@ -114,7 +114,7 @@ lemma map_act_ext (L : LinOrd A) (w : V A) (f : S → A) (yy : ∀ a, C (Fib f a
   by_cases h : a₀ = a
   · subst h
     have h1 := GrOperad.one_comp (R := R) (yy a₀)
-    rw [actLin_eq L (extOwner f a₀) (Sum.inr ()) (yy a₀) (c a₀) a₀ rfl, extY, dif_pos rfl,
+    rw [actLin_eq L (extOwner f a₀) (Sum.inr ()) (yy a₀) (c a₀) a₀ rfl, extY, dite_eq_left rfl,
       GrOperad.comp_map_left (extUnit f a₀ rfl) () ⟨Sum.inr (), rfl⟩ rfl,
       show GrOperad.comp (R := R) () (GrOperad.one (R := R)) (yy a₀)
         = GrOperad.map (R := R) (leftUnitEquiv (Fib f a₀)).symm (yy a₀) by
@@ -130,7 +130,7 @@ lemma map_act_ext (L : LinOrd A) (w : V A) (f : S → A) (yy : ∀ a, C (Fib f a
         = GrOperad.map (R := R) (actNe (Y := Fib f a₀) (extOwner f a₀) (Sum.inr ()) a h)
           (GrOperad.map (R := R) (extIncl f a₀ h) (yy a)) := by
       rw [← GrOperad.map_par, ← GrOperad.map_par, hyy]
-    rw [actLin_ne L (extOwner f a₀) (Sum.inr ()) (yy a₀) (c a₀) a h, extY, dif_neg h,
+    rw [actLin_ne L (extOwner f a₀) (Sum.inr ()) (yy a₀) (c a₀) a h, extY, dite_eq_right h,
       GrOperad.tw_hom _ hv, map_smul, map_smul]
     congr 1
     simp only [← GrOperad.map_trans]
@@ -197,13 +197,13 @@ lemma induction_finset {A : Type} [Fintype A] [DecidableEq A]
       (fun a => by
         by_cases h : a₀ = a
         · subst h
-          rw [update_self, extY, dif_pos rfl, ← GrOperad.map_par, GrOperad.par_one]
-        · rw [update_of_ne (Ne.symm h), extY, dif_neg h, ← GrOperad.map_par, hyy])
+          rw [update_self, extY, dite_eq_left rfl, ← GrOperad.map_par, GrOperad.par_one]
+        · rw [update_of_ne (Ne.symm h), extY, dite_eq_right h, ← GrOperad.map_par, hyy])
       (fun a ha => by
         by_cases h : a₀ = a
-        · exact ⟨extUnit f a₀ h, by rw [extY, dif_pos h]⟩
+        · exact ⟨extUnit f a₀ h, by rw [extY, dite_eq_left h]⟩
         · obtain ⟨e, he⟩ := hu a (by simp [Finset.mem_insert, Ne.symm h, ha])
-          exact ⟨e.trans (extIncl f a₀ h), by rw [extY, dif_neg h, he, GrOperad.map_trans]⟩)
+          exact ⟨e.trans (extIncl f a₀ h), by rw [extY, dite_eq_right h, he, GrOperad.map_trans]⟩)
     have h2 := hmap _ S (extEquiv f a₀) _ (hact _ _ (Sum.inr ()) (yy a₀) _ h1)
     rw [map_act_ext L w f yy c hyy a₀] at h2
     have h3 := hsmul S (∏ a, σ R ((c a₀ && ltB L a₀ a) && c a)) _ h2

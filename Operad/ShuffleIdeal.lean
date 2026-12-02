@@ -28,7 +28,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Generated shuffle ideals -/
 
@@ -117,7 +117,7 @@ lemma exists_sort {A D : Type} [Fintype A] [LinearOrder D] (key : A → D)
   exact (s.orderIsoOfFin hs).strictMono hkl
 
 /-- **Every bijection onto an ordered set is a shuffle once the inputs are numbered suitably.** -/
-lemma exists_shuffle {A B D : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+lemma exists_shuffle {A B D : Type} [Fintype A] [DecidableEq A] [Fintype B]
     [LinearOrder D] (i : A) (h : Without A i ⊕ B ≃ D) :
     ∃ (α : A ≃ Fin (Fintype.card A)) (β : B ≃ Fin (Fintype.card B)),
       IsShuffle (α i) ((compEquiv α β i).symm.trans h) := by
@@ -139,8 +139,8 @@ lemma exists_shuffle {A B D : Type} [Fintype A] [DecidableEq A] [Fintype B] [Dec
   let key : A → WithTop D := fun a =>
     if ha : a = i then m else ((h (Sum.inl ⟨a, ha⟩) : D) : WithTop D)
   have key_ne : ∀ (a : A) (ha : a ≠ i), key a = ((h (Sum.inl ⟨a, ha⟩) : D) : WithTop D) :=
-    fun a ha => dif_neg ha
-  have key_i : key i = m := dif_pos rfl
+    fun a ha => dite_eq_right ha
+  have key_i : key i = m := dite_eq_left rfl
   have hkey : Function.Injective key := by
     intro a a' haa
     by_cases ha : a = i <;> by_cases ha' : a' = i
@@ -220,15 +220,14 @@ def stableSpan : ShuffleOperadIdeal R (Shuf P) where
     { carrier := {x | ∀ (B : Type) [Fintype B] [LinearOrder B] (e : A ≃ B),
         SymOperad.map (R := R) e x ∈ (ShuffleOperadIdeal.span R (relabelSet (R := R) r)).sub B}
       add_mem' := fun {a b} hx hy B _ _ e => by
-        convert Submodule.add_mem _ (hx B e) (hy B e) using 1
-        exact map_add (SymOperad.map (R := R) e) a b
+        rw [map_add (SymOperad.map (R := R) e) a b]
+        exact Submodule.add_mem _ (hx B e) (hy B e)
       zero_mem' := fun B _ _ e => by
-        convert Submodule.zero_mem ((ShuffleOperadIdeal.span R (relabelSet (R := R) r)).sub B)
-          using 1
-        exact map_zero (SymOperad.map (R := R) (P := P) e)
+        rw [map_zero (SymOperad.map (R := R) (P := P) e)]
+        exact Submodule.zero_mem ((ShuffleOperadIdeal.span R (relabelSet (R := R) r)).sub B)
       smul_mem' := fun c x hx B _ _ e => by
-        convert Submodule.smul_mem _ c (hx B e) using 1
-        exact map_smul (SymOperad.map (R := R) e) c x }
+        rw [map_smul (SymOperad.map (R := R) e) c x]
+        exact Submodule.smul_mem _ c (hx B e) }
   map_mem := by
     intro A A' _ _ _ _ σ x hx B _ _ e
     show SymOperad.map (R := R) e (SymOperad.map (R := R) σ.toEquiv x) ∈ _
@@ -423,7 +422,7 @@ theorem shuffle_hom_ext {φ ψ : ShuffleOperadHom R (Shuf (Lin R (Pres T ρ))) Q
           = ShuffleOperad.map (R := R) (P := Shuf (Lin R (Pres T ρ))) o
               (ShuffleOperad.one R) := by
         show _ = Finsupp.mapDomain _ (Finsupp.single _ 1)
-        rw [Finsupp.mapDomain_single]
+        erw [Finsupp.mapDomain_single]
         rfl
       rw [hx, φ.app_map, ψ.app_map, φ.app_one, ψ.app_one]
     | @gen n g =>

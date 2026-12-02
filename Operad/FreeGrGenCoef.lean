@@ -15,7 +15,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 
 variable {R : Type u} [CommRing R] {V : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
   [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (V A)]
@@ -37,7 +37,7 @@ lemma coefT_of_weight_ne {t : Tree (GrGen R V)} (ht : t.weight ≠ 1) (n : ℕ) 
     coefT R V t n = 0 := by
   cases t with
   | leaf => rfl
-  | node g fo => exact dif_neg fun h => ht h.2
+  | node g fo => exact dite_eq_right fun h => ht h.2
 
 lemma coefT_congr (t : Tree (GrGen R V)) {n n' : ℕ} (h : n = n') :
     coefT R V t n' = SymSpecies.map (R := R) (finCongr h) (coefT R V t n) := by
@@ -51,7 +51,8 @@ lemma coefT_corolla {k : ℕ} (g : GrGen R V k) :
     rw [Tree.weight_node, weightF_leaves]
   show (if h : k = k ∧ (Tree.node g (TreeOfArity.leaves k)).weight = 1 then
       SymSpecies.map (R := R) (finCongr h.1) g.1.1 else 0) = g.1.1
-  rw [dif_pos ⟨rfl, hw⟩, show finCongr (rfl : k = k) = Equiv.refl _ from Equiv.ext fun _ => rfl,
+  rw [dite_eq_left ⟨rfl, hw⟩,
+      show finCongr (rfl : k = k) = Equiv.refl _ from Equiv.ext fun _ => rfl,
     SymSpecies.map_refl]
 
 variable (R V) in
@@ -66,7 +67,7 @@ lemma coefReg_of_weight_ne {A : Type} [Fintype A] [DecidableEq A]
   rw [coefReg, coefT_of_weight_ne hx, map_zero]
 
 /-- The ranking of a relabelled order. -/
-lemma toRank_map {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+lemma toRank_map {A B : Type} [Fintype A] [Fintype B]
     (σ' : A ≃ B) (L : LinOrd A) :
     (LinOrd.map σ' L).toRank = σ'.symm.trans (L.toRank.trans (finCongr (Fintype.card_congr σ'))) :=
   Equiv.ext fun b => Fin.ext (by
@@ -119,7 +120,7 @@ lemma genCoefF_map {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [Decidab
   have h := Lin.induction₁ (S := Reg (TreeOfArity (GrGen R V)))
     (genCoefF R V B ∘ₗ GrOperad.map (R := R) (P := FreeGr R (grGenPar R V)) σ')
     (SymSpecies.map (R := R) σ' ∘ₗ genCoefF R V A) (fun s => ?_) y
-  · simpa using h
+  · exact h
   show genCoefF R V B (GrOperad.map (R := R) σ' (𝔟 s))
     = SymSpecies.map (R := R) σ' (genCoefF R V A (𝔟 s))
   rw [SgnLin.map_bas, genCoefF_bas, genCoefF_bas, coefReg_map]
@@ -144,8 +145,8 @@ lemma coefReg_par {A : Type} [Fintype A] [DecidableEq A] (b : Bool)
       conv_lhs => rw [← g.2]
       rw [GrSpecies.par_par]
       by_cases hb : g.1.2 = b
-      · rw [if_pos hb.symm, if_pos hb, g.2]
-      · rw [if_neg (Ne.symm hb), if_neg hb]
+      · rw [ite_eq_left hb.symm, ite_eq_left hb, g.2]
+      · rw [ite_eq_right (Ne.symm hb), ite_eq_right hb]
     rw [ht, hc, ← GrSpecies.map_par, ← GrSpecies.map_par, hgv]
     split_ifs
     · rfl
@@ -158,14 +159,15 @@ lemma genCoefF_par {A : Type} [Fintype A] [DecidableEq A] (b : Bool)
   have h := Lin.induction₁ (S := Reg (TreeOfArity (GrGen R V)))
     (genCoefF R V A ∘ₗ GrOperad.par (R := R) (P := FreeGr R (grGenPar R V)) b)
     (GrSpecies.par (R := R) b ∘ₗ genCoefF R V A) (fun s => ?_) y
-  · simpa using h
+  · exact h
   show genCoefF R V A (GrOperad.par (R := R) b (𝔟 s))
     = GrSpecies.par (R := R) b (genCoefF R V A (𝔟 s))
   rw [par_bas_eq, genCoefF_bas, coefReg_par]
   rcases eq_or_ne (Tree.tpar (grGenPar R V) (treeOf s)) b with hb | hb
-  · rw [if_pos (show ((treeSgn (grGenPar R V)).app A s).tot = b from hb), if_pos hb,
+  · rw [ite_eq_left (show ((treeSgn (grGenPar R V)).app A s).tot = b from hb), ite_eq_left hb,
       genCoefF_bas]
-  · rw [if_neg (show ¬((treeSgn (grGenPar R V)).app A s).tot = b from hb), if_neg hb, map_zero]
+  · rw [ite_eq_right (show ¬((treeSgn (grGenPar R V)).app A s).tot = b from hb), ite_eq_right hb,
+      map_zero]
 
 /-- **A tree with two vertices has no generator coefficient.** -/
 lemma genCoefF_comp_bas {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -194,8 +196,8 @@ lemma eq_zero_of_unitCoeff {A : Type} [Fintype A] [DecidableEq A] {M : Type*} [A
   · have hcoef : unitCoeff (grGenPar R V) R A x = x p := by
       conv_lhs => rw [hxs]
       rw [map_finsuppSum, Finsupp.sum, Finset.sum_eq_single p (fun p' _ hne => by
-          rw [map_smul, unitCoeff_bas, if_neg (fun h => hne (eq_of_isLeaf h hl)), smul_zero])
-          (fun h => absurd hp h), map_smul, unitCoeff_bas, if_pos hl, smul_eq_mul, mul_one]
+          rw [map_smul, unitCoeff_bas, ite_eq_right (fun h => hne (eq_of_isLeaf h hl)), smul_zero])
+          (fun h => absurd hp h), map_smul, unitCoeff_bas, ite_eq_left hl, smul_eq_mul, mul_one]
     exact absurd (hcoef.symm.trans hx) (Finsupp.mem_support_iff.1 hp)
   · show L (x p • 𝔟 p) = 0
     rw [map_smul, hL p (by simpa using hl), smul_zero]
@@ -220,7 +222,7 @@ noncomputable def genIdeal : GrOperadIdeal R (FreeGr R (grGenPar R V)) where
     have h := Lin.induction₁ (S := Reg (TreeOfArity (GrGen R V)))
       (genCoefF R V _ ∘ₗ GrOperad.comp (R := R) (P := FreeGr R (grGenPar R V)) (B := B) i x) 0
       (fun q => ?_) y
-    · simpa using h
+    · exact h
     show genCoefF R V _ (GrOperad.comp (R := R) i x (𝔟 q)) = 0
     cases hq : (treeOf q).isLeaf with
     | true =>
@@ -238,7 +240,7 @@ noncomputable def genIdeal : GrOperadIdeal R (FreeGr R (grGenPar R V)) where
     have h := Lin.induction₁ (S := Reg (TreeOfArity (GrGen R V)))
       (genCoefF R V _ ∘ₗ (GrOperad.comp (R := R) (P := FreeGr R (grGenPar R V)) (B := B) i).flip y)
       0 (fun p => ?_) x
-    · simpa using h
+    · exact h
     show genCoefF R V _ (GrOperad.comp (R := R) i (𝔟 p) y) = 0
     cases hp : (treeOf p).isLeaf with
     | true =>
@@ -353,9 +355,9 @@ lemma map_mem_unitsL {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [Decid
     (σ' : A ≃ B) {x : FreeGrL R V A} (hx : x ∈ unitsL R V A) :
     GrOperad.map (R := R) σ' x ∈ unitsL R V B := by
   refine Submodule.span_induction (p := fun x _ => GrOperad.map (R := R) σ' x ∈ unitsL R V B)
-    ?_ (by beta_reduce; rw [map_zero]; exact zero_mem _)
-    (fun x y _ _ hx hy => by beta_reduce at hx hy ⊢; rw [map_add]; exact add_mem hx hy)
-    (fun c x _ hx => by beta_reduce at hx ⊢; rw [map_smul]; exact Submodule.smul_mem _ c hx) hx
+    ?_ (by rw [map_zero]; exact zero_mem _)
+    (fun x y _ _ hx hy => by rw [map_add]; exact add_mem hx hy)
+    (fun c x _ hx => by rw [map_smul]; exact Submodule.smul_mem _ c hx) hx
   rintro _ ⟨e, rfl⟩
   beta_reduce
   rw [← GrOperad.map_trans]
@@ -415,11 +417,11 @@ theorem eq_ι_genCoef [Algebra ℚ R] {A : Type} [Fintype A] [DecidableEq A] {x 
         refine Submodule.span_induction
           (p := fun u _ => GrOperad.comp (R := R) r u y ∈ unitsL R V _ ⊔
             (LinearMap.range ((ι R V).app _) ⊔ ⨆ j : ℕ, eig R V N (j + 2) _)) ?_
-          (by beta_reduce; rw [LinearMap.map_zero₂]; exact zero_mem _)
+          (by rw [LinearMap.map_zero₂]; exact zero_mem _)
           (fun a b _ _ ha hb => by
-            beta_reduce at ha hb ⊢; rw [LinearMap.map_add₂]; exact add_mem ha hb)
+            rw [LinearMap.map_add₂]; exact add_mem ha hb)
           (fun c a _ ha => by
-            beta_reduce at ha ⊢; rw [LinearMap.map_smul₂]; exact Submodule.smul_mem _ c ha) hu
+            rw [LinearMap.map_smul₂]; exact Submodule.smul_mem _ c ha) hu
         rintro _ ⟨e, rfl⟩
         obtain ⟨E, hE⟩ := GrOperad.map_one_comp (R := R) (P := FreeGrL R V) e r y
         beta_reduce
@@ -432,9 +434,9 @@ theorem eq_ι_genCoef [Algebra ℚ R] {A : Type} [Fintype A] [DecidableEq A] {x 
           refine Submodule.span_induction
             (p := fun u _ => GrOperad.comp (R := R) r w u ∈ unitsL R V _ ⊔
               (LinearMap.range ((ι R V).app _) ⊔ ⨆ j : ℕ, eig R V N (j + 2) _)) ?_
-            (by beta_reduce; rw [map_zero]; exact zero_mem _)
-            (fun a b _ _ ha hb => by beta_reduce at ha hb ⊢; rw [map_add]; exact add_mem ha hb)
-            (fun c a _ ha => by beta_reduce at ha ⊢; rw [map_smul]; exact Submodule.smul_mem _ c ha)
+            (by rw [map_zero]; exact zero_mem _)
+            (fun a b _ _ ha hb => by rw [map_add]; exact add_mem ha hb)
+            (fun c a _ ha => by rw [map_smul]; exact Submodule.smul_mem _ c ha)
             hu'
           rintro _ ⟨e, rfl⟩
           obtain ⟨E, hE⟩ := GrOperad.comp_map_one (R := R) (P := FreeGrL R V) r w e

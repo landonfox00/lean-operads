@@ -28,7 +28,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace Bar
@@ -120,7 +120,8 @@ noncomputable abbrev cutBarP :
 
 variable (K E) in
 /-- **All the quadratic relators**: the trees with two vertices. -/
-def quadAll (n : ℕ) : Set (FreeGrL K E (Fin n)) := (FreeGrL.wtEqL K E 2 (Fin n) : Set _)
+noncomputable def quadAll (n : ℕ) : Set (FreeGrL K E (Fin n)) :=
+  (FreeGrL.wtEqL K E 2 (Fin n) : Set _)
 
 omit [CharZero K] in
 lemma isQuadratic_quadAll : Koszul.IsQuadratic K E (quadAll K E) := fun _ _ hx => hx

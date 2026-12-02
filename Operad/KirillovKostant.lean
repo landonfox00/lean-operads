@@ -29,7 +29,7 @@ namespace Operad
 
 namespace KK
 
-open MvPolynomial Sym
+open MvPolynomial Operad.Sym
 
 variable {K : Type u} [CommRing K] {σ : Type v} (c : σ → σ → MvPolynomial σ K)
 
@@ -59,27 +59,27 @@ lemma bracket_X_left (u : σ) (g : MvPolynomial σ K) : bracket c (X u) g = der 
 
 lemma brk_add (g₁ g₂ : MvPolynomial σ K) : brk c (g₁ + g₂) = brk c g₁ + brk c g₂ :=
   derivation_ext fun u => by
-    rw [Derivation.add_apply, brk_X, brk_X, brk_X, map_add]
+    rw [add_apply, brk_X, brk_X, brk_X, map_add]
 
 lemma brk_smul (a : K) (g : MvPolynomial σ K) : brk c (a • g) = a • brk c g :=
   derivation_ext fun u => by
-    rw [Derivation.smul_apply, brk_X, brk_X, Derivation.map_smul]
+    rw [smul_apply, brk_X, brk_X, Derivation.map_smul]
 
 lemma brk_mul (g₁ g₂ : MvPolynomial σ K) : brk c (g₁ * g₂) = g₁ • brk c g₂ + g₂ • brk c g₁ :=
   derivation_ext fun u => by
-    rw [Derivation.add_apply, Derivation.smul_apply, Derivation.smul_apply, brk_X, brk_X, brk_X,
+    rw [add_apply, smul_apply, smul_apply, brk_X, brk_X, brk_X,
       Derivation.leibniz]
 
 lemma brk_C (a : K) : brk c (C a) = 0 :=
   derivation_ext fun u => by
-    rw [brk_X, Derivation.zero_apply, ← algebraMap_eq, Derivation.map_algebraMap]
+    rw [brk_X, zero_apply, ← algebraMap_eq, Derivation.map_algebraMap]
 
 lemma bracket_add_left (f₁ f₂ g : MvPolynomial σ K) :
     bracket c (f₁ + f₂) g = bracket c f₁ g + bracket c f₂ g := map_add _ _ _
 
 lemma bracket_add_right (f g₁ g₂ : MvPolynomial σ K) :
     bracket c f (g₁ + g₂) = bracket c f g₁ + bracket c f g₂ := by
-  rw [bracket, brk_add, Derivation.add_apply]
+  rw [bracket, brk_add, add_apply]
   rfl
 
 lemma bracket_smul_left (a : K) (f g : MvPolynomial σ K) :
@@ -87,7 +87,7 @@ lemma bracket_smul_left (a : K) (f g : MvPolynomial σ K) :
 
 lemma bracket_smul_right (a : K) (f g : MvPolynomial σ K) :
     bracket c f (a • g) = a • bracket c f g := by
-  rw [bracket, brk_smul, Derivation.smul_apply]
+  rw [bracket, brk_smul, smul_apply]
   rfl
 
 lemma bracket_sub_right (f g₁ g₂ : MvPolynomial σ K) :
@@ -103,11 +103,11 @@ lemma bracket_mul_left (f₁ f₂ g : MvPolynomial σ K) :
 /-- **The Leibniz rule in the second argument.** -/
 lemma bracket_mul_right (f g₁ g₂ : MvPolynomial σ K) :
     bracket c f (g₁ * g₂) = g₁ * bracket c f g₂ + g₂ * bracket c f g₁ := by
-  rw [bracket, brk_mul, Derivation.add_apply, Derivation.smul_apply, Derivation.smul_apply]
+  rw [bracket, brk_mul, add_apply, smul_apply, smul_apply]
   rfl
 
 lemma bracket_C_right (f : MvPolynomial σ K) (a : K) : bracket c f (C a) = 0 := by
-  rw [bracket, brk_C, Derivation.zero_apply]
+  rw [bracket, brk_C, zero_apply]
 
 lemma bracket_C_left (a : K) (g : MvPolynomial σ K) : bracket c (C a) g = 0 := by
   rw [bracket, ← algebraMap_eq, Derivation.map_algebraMap]
@@ -123,8 +123,8 @@ variable {c}
 lemma bracket_X_right (hc : ∀ u v, c u v = -c v u) (f : MvPolynomial σ K) (v : σ) :
     bracket c f (X v) = -der c v f := by
   have h : brk c (X v) = -der c v := derivation_ext fun u => by
-    rw [brk_X, der_X, Derivation.neg_apply, der_X, hc]
-  rw [bracket, h, Derivation.neg_apply]
+    rw [brk_X, der_X, neg_apply, der_X, hc]
+  rw [bracket, h, neg_apply]
 
 /-- **The bracket is antisymmetric** when the bracket of the variables is. -/
 theorem bracket_antisymm (hc : ∀ u v, c u v = -c v u) (f g : MvPolynomial σ K) :

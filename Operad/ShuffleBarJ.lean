@@ -42,7 +42,7 @@ universe u v w x
 
 namespace Operad
 
-open Function Sym GerBV STree
+open Function Operad.Sym GerBV STree
 
 namespace STree
 
@@ -119,7 +119,7 @@ lemma mem_of_nS_node {k : ℕ} {m : VMono G k} {ch : Fin k → STree (VMono G)}
   classical
   rw [nS_node] at h
   by_contra hm
-  rw [if_neg hm] at h
+  rw [ite_eq_right hm] at h
   omega
 
 lemma nS_child {k : ℕ} {m : VMono G k} {ch : Fin k → STree (VMono G)}
@@ -149,8 +149,8 @@ lemma nS_replace {k : ℕ} (m m' : VMono G k) (ch : Fin k → STree (VMono G)) :
         (c j).replace q (.node m' ch) else c j)
           = ∑ j ∈ Finset.univ.erase (⟨i, hi⟩ : Fin k'), nS S (c j) :=
       Finset.sum_congr rfl fun j hj => by
-        rw [if_neg fun h => Finset.ne_of_mem_erase hj (Fin.ext h)]
-    rw [hrest, if_pos rfl]
+        rw [ite_eq_right fun h => Finset.ne_of_mem_erase hj (Fin.ext h)]
+    rw [hrest, ite_eq_left rfl]
     omega
 
 /-- **A tree with a vertex outside `S` has one at some position.** -/
@@ -164,7 +164,8 @@ lemma exists_get?_not_mem : ∀ t : STree (VMono G), nS S t ≠ 0 →
         by_contra hall
         exact h (by
           classical
-          rw [nS_node, if_pos hm, Finset.sum_eq_zero fun j _ => not_not.1 fun hj => hall ⟨j, hj⟩]
+          rw [nS_node, ite_eq_left hm, Finset.sum_eq_zero fun j _ => not_not.1 fun hj => hall ⟨j,
+              hj⟩]
           rfl)
       obtain ⟨q, k', m', ch', hq, hm'⟩ := exists_get?_not_mem (ch j) hj
       exact ⟨j.1 :: q, k', m', ch', by rw [get?_node_cons_fin]; exact hq, hm'⟩
@@ -326,7 +327,7 @@ theorem toBar_replace_substAt {k : ℕ} (m : VMono G k) (ch : Fin k → STree (V
     let ii : Fin k' := ⟨i, hi⟩
     obtain ⟨hU, heq⟩ := toBar_replace_substAt m ch he q (c ii) (ht.child ii) hc
     have hP : barPath (.node γ c) (i :: q) p = leafPos i (liftW false γ.1) ++ barPath (c ii) q p :=
-      dif_pos hi
+      dite_eq_left hi
     have hj : i ∈ (liftW false γ.1).labels := by
       rw [labels_liftW]
       exact γ.mem hi
@@ -357,10 +358,10 @@ theorem toBar_replace_substAt {k : ℕ} (m : VMono G k) (ch : Fin k → STree (V
       have ha' := γ.lt ha
       by_cases hai : a = i
       · subst hai
-        rw [update_self, kids_of_lt _ ha', if_pos rfl, heq σ, hki,
+        rw [update_self, kids_of_lt _ ha', ite_eq_left rfl, heq σ, hki,
           cutRoot_substBar hU.1 (ShuffleBar.mono_shape σ).2.2]
         rfl
-      · rw [update_of_ne hai, kids_of_lt _ ha', kids_of_lt _ ha', if_neg hai]
+      · rw [update_of_ne hai, kids_of_lt _ ha', kids_of_lt _ ha', ite_eq_right hai]
 
 lemma isEdgeRoot_false_iff {X : Type*} (e : X) (l r : LTree X) :
     (LTree.node e l r).IsEdgeRoot false ↔ ∃ e' a b, l = LTree.node e' a b := by
@@ -380,14 +381,14 @@ lemma rootFlag_kids {k : ℕ} (ch : Fin k → STree (VMono G)) (j : ℕ)
   obtain ⟨e, a, b, h⟩ := h
   unfold kids at h ⊢
   by_cases hj : j < k
-  · rw [dif_pos hj] at h ⊢
+  · rw [dite_eq_left hj] at h ⊢
     revert h
     rcases toBar (ch ⟨j, hj⟩) with _ | ⟨d, l, r⟩
     · intro h
       simp [cutRoot] at h
     · intro _
       rfl
-  · rw [dif_neg hj] at h
+  · rw [dite_eq_right hj] at h
     cases h
 
 /-- **Every uncut edge of the bar tree is an edge of a vertex monomial.** -/
@@ -449,9 +450,9 @@ theorem exists_of_isUncut : ∀ (t : STree (VMono G)), t.IsShuffle → ∀ {P : 
           rwa [List.append_assoc, subtreeAt_plug_leafPos _ hj'] at this
       rw [kids_of_lt ch hjk, isUncut_cutRoot] at hU
       obtain ⟨q, k', m', ch', p, hq, he, hd⟩ := exists_of_isUncut (ch jj) (ht.child jj) hU
-      refine ⟨j :: q, k', m', ch', p, by rw [get?_node_cons, dif_pos hjk]; exact hq, he, ?_⟩
+      refine ⟨j :: q, k', m', ch', p, by rw [get?_node_cons, dite_eq_left hjk]; exact hq, he, ?_⟩
       show _ = (if h : j < k then _ else _)
-      rw [dif_pos hjk, hd]
+      rw [dite_eq_left hjk, hd]
 
 end BarPath
 
@@ -531,7 +532,7 @@ theorem Tq_mem_Krel {y : FreeGrL K E (Fin k)} (hy : y ∈ (𝒥).sub (Fin k)) :
       = 0 := by
     simp only [← map_smul, ← map_sum]
     rw [barProjGen_eq_zero_iff]
-    convert hy using 1
+    exact Eq.mpr (congrArg (· ∈ _) hz) hy
   exact (congrArg ((FreeGrL.mapSp (barProjGen c hc r)).app (Fin n)) hsum).trans
     (FreeGrL.mapSp_sum_shEv_replace (genBasis c hc) (barProjGen c hc r) Finset.univ a βs ch hv q
       t.1 m₀ hq _ hlab)
@@ -726,7 +727,7 @@ theorem eq_zero_of_mem_sel {n : ℕ} {x : BarCoop (Ibar K E c hc) (Fin n)}
     (hx : x ∈ Submodule.span K (Set.range fun t : {t : SMono (VMono G) (Finset.range n) //
       nS S t.1 = 0} => barBasisN c hc n t.1))
     (hπ : (FreeGrL.mapSp (barProjGen c hc r)).app (Fin n) x = 0) : x = 0 := by
-  haveI : IsEmpty (S 0) := ⟨fun m => isEmptyElim m.1⟩
+  have : IsEmpty (S 0) := ⟨fun m => isEmptyElim m.1⟩
   let φ : {t : SMono (VMono G) (Finset.range n) // nS S t.1 = 0} →
       SMono (fun k => S k) (Finset.range (Fintype.card (Fin n))) := fun t =>
     ⟨liftS S t.1.1 t.2, (isShuffle_mapV _ _).1 (by rw [mapV_liftS]; exact t.1.2.1), by
@@ -819,7 +820,7 @@ theorem barBasisN_mem_sup {n : ℕ} : ∀ (N : ℕ) (t : SMono (VMono G) (Finset
         Submodule.smul_mem _ _ (ih _ ?_))
     classical
     have := nS_replace S m j.1 ch q t.1 hq
-    rw [if_neg hm, if_pos j.2] at this
+    rw [ite_eq_right hm, ite_eq_left j.2] at this
     show nS S (t.1.replace q (.node j.1 ch)) ≤ N
     omega
 
@@ -859,7 +860,7 @@ theorem map_ΦL_Krel (hr3 : ∀ n ≠ 3, r n = ∅)
       exact barBasisN_mem_sup c hc r S hli hsp _ t le_rfl
     obtain ⟨q₁, hq₁, s₁, hs₁, hqs⟩ := Submodule.mem_sup.1 (htop Submodule.mem_top (x := x))
     have hQK : Submodule.span K (relTrees c hc r n) ≤ (Krel K E c hc r).sub (Fin n) := by
-      rw [Submodule.span_le]
+      refine Submodule.span_le.2 ?_
       rintro _ ⟨t, q, k, m₀, ch, hq, y, hy, rfl⟩
       exact Tq_mem_Krel c hc r t hq hy
     have hQJ : Submodule.span K (relTrees c hc r n) ≤

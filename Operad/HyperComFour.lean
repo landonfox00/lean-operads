@@ -36,7 +36,7 @@ universe u v
 
 namespace Operad
 
-open Sym Finset
+open Operad.Sym Finset
 
 namespace SymOperad
 
@@ -275,7 +275,7 @@ noncomputable def trunc4 (A : Type) [Fintype A] [DecidableEq A] :
 variable {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
 
 lemma mem_trunc4_of_card (h : 5 ≤ Fintype.card A) (x : HyperComOp R A) : x ∈ trunc4 R A := by
-  rw [trunc4, if_pos h]
+  rw [trunc4, ite_eq_left h]
   exact Submodule.mem_top
 
 lemma mem_trunc4_of_gen {x : HyperComOp R A} (hx : x ∈ basic R A ∪ basic4 R A) :
@@ -415,10 +415,10 @@ lemma comp_mem_trunc4 (i : A) {x : HyperComOp R A} {y : HyperComOp R B}
   have hA1 := Fintype.card_pos_iff.2 ⟨i⟩
   have hyS : y ∈ Submodule.span R (basic R B ∪ basic4 R B) := by
     unfold trunc4 at hy
-    rwa [if_neg (by omega)] at hy
+    rwa [ite_eq_right (by omega)] at hy
   by_cases hA : 5 ≤ Fintype.card A
   · have hB : Fintype.card B = 0 := by omega
-    haveI := Fintype.card_eq_zero_iff.1 hB
+    have := Fintype.card_eq_zero_iff.1 hB
     have hT : basic R B ∪ basic4 R B = ∅ := Set.eq_empty_of_forall_notMem fun z hz =>
       hz.elim (fun h => (nonempty_of_basic h).elim isEmptyElim)
         (fun h => (nonempty_of_basic4 h).elim isEmptyElim)
@@ -427,7 +427,7 @@ lemma comp_mem_trunc4 (i : A) {x : HyperComOp R A} {y : HyperComOp R B}
     exact zero_mem _
   have hxS : x ∈ Submodule.span R (basic R A ∪ basic4 R A) := by
     unfold trunc4 at hx
-    rwa [if_neg hA] at hx
+    rwa [ite_eq_right hA] at hx
   have hm := Submodule.apply_mem_map₂ (SymOperad.comp (R := R) i) hxS hyS
   rw [Submodule.map₂_span_span] at hm
   refine (Submodule.span_le.2 ?_) hm
@@ -526,7 +526,7 @@ theorem mem_span_basic4 (hA : Fintype.card A = 4) (x : HyperComOp R A) :
     x ∈ Submodule.span R (basic4 R A) := by
   have h := mem_trunc4 x
   unfold trunc4 at h
-  rw [if_neg (by omega)] at h
+  rw [ite_eq_right (by omega)] at h
   have he : basic R A = ∅ := Set.eq_empty_of_forall_notMem fun z hz => by
     rcases hz with ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩ | ⟨e, -⟩
     · exact absurd (Fintype.card_congr e) (by simp [hA])
@@ -668,7 +668,7 @@ lemma proj_wTerm_two (S : Finset (Fin 4)) (hS : S.card = 2) :
     rw [h0, ← SymOperadIdeal.projHom_app, SymOperadHom.app_map, SymOperadHom.app_comp]
     rfl
   unfold wTerm
-  rw [dif_pos ⟨by omega, by omega⟩]
+  rw [dite_eq_left ⟨by omega, by omega⟩]
   exact key _ _ hc hS (wEquiv S) _ _ fun t => by
     rw [wEquiv_inr]
     exact Finset.orderEmbOfFin_mem _ _ _
@@ -697,7 +697,7 @@ lemma proj_wTerm_three (S : Finset (Fin 4)) (hS : S.card = 3) :
     rw [h0, ← SymOperadIdeal.projHom_app, SymOperadHom.app_map, SymOperadHom.app_comp]
     rfl
   unfold wTerm
-  rw [dif_pos ⟨by omega, by omega⟩]
+  rw [dite_eq_left ⟨by omega, by omega⟩]
   exact key _ _ hc hS (wEquiv S) _ _ fun x => by
     rw [wEquiv_inl]
     exact Finset.mem_compl.1 (Finset.orderEmbOfFin_mem _ _ _)
@@ -875,9 +875,9 @@ lemma model_bin4_const (c : ℕ → R) (u : R × R) :
 of arity four. -/
 noncomputable def evalFst (c : ℕ → R) (w : Fin 4 → R × R) : HyperComOp R (Fin 4) →ₗ[R] R where
   toFun x := ((modelAlg c).app (Fin 4) x w).1
-  map_add' x y := by rw [map_add, MultilinearMap.add_apply, Prod.fst_add]
+  map_add' x y := by rw [map_add, add_apply, Prod.fst_add]
   map_smul' s x := by
-    rw [map_smul, MultilinearMap.smul_apply, Prod.smul_fst, RingHom.id_apply]
+    rw [map_smul, smul_apply, Prod.smul_fst, RingHom.id_apply]
 
 lemma evalFst_apply (c : ℕ → R) (w : Fin 4 → R × R) (x : HyperComOp R (Fin 4)) :
     evalFst c w x = ((modelAlg c).app (Fin 4) x w).1 := rfl
@@ -931,9 +931,10 @@ lemma evalFst_tOp_wA (a b : Fin 4) :
       if a = b then 1 else 0 := by
   by_cases h : a = b
   · subst h
-    rw [evalFst_tOp, prod_eT_self, if_pos rfl, if_pos rfl, wA, Function.update_self, Prod.fst_one,
+    rw [evalFst_tOp, prod_eT_self, ite_eq_left rfl, ite_eq_left rfl, wA, Function.update_self,
+        Prod.fst_one,
       mul_one, mul_one]
-  · rw [evalFst_tOp, prod_eT_ne h, if_neg h, mul_zero, zero_mul]
+  · rw [evalFst_tOp, prod_eT_ne h, ite_eq_right h, mul_zero, zero_mul]
 
 end Eval
 

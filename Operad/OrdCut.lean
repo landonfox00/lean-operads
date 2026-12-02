@@ -29,8 +29,10 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
+
+attribute [local implicit_reducible] SgnLin
 
 /-- **The cooperad of signed linear orders**: the twisted linearization of the nonempty linear
 orders, with the sign data of the planar binary trees. -/
@@ -214,8 +216,8 @@ lemma mu0_val (τ : Fin 2 ≃ Fin 2) : (mu0 K).val τ = if τ = Equiv.refl _ the
     · rintro rfl
       exact (SetOperad.map_refl (S := NOrd) _).symm
   by_cases h : τ = Equiv.refl _
-  · rw [if_pos (hiff.2 h), if_pos h]
-  · rw [if_neg fun h' => h (hiff.1 h'), if_neg h]
+  · rw [ite_eq_left (hiff.2 h), ite_eq_left h]
+  · rw [ite_eq_right fun h' => h (hiff.1 h'), ite_eq_right h]
 
 /-- The planar terms of the square of the desuspension map vanish, except those of two inner
 inputs in two outer inputs. -/
@@ -241,7 +243,7 @@ lemma sgEv_mu0 (w : Fin 2 → SymPresAss.V K) :
   show SymPresB.sgEv (SymPresB.modelApp _ (Fin 2) (mu0 K)) w = _
   rw [SymPresB.sgEv_modelApp]
   simp only [mu0_val, ite_smul, one_smul, zero_smul]
-  rw [Finset.sum_ite_eq' Finset.univ (Equiv.refl (Fin 2)), if_pos (Finset.mem_univ _)]
+  rw [Finset.sum_ite_eq' Finset.univ (Equiv.refl (Fin 2)), ite_eq_left (Finset.mem_univ _)]
   rfl
 
 /-- The model of a planar term of two inner inputs in two outer inputs. -/
@@ -316,13 +318,13 @@ theorem star_kapO_mem (N : ℕ) (hN : 0 < N) :
     Fin.ext (posEquivF_inl_of_lt (1 : Fin 2) (show 3 + 1 = 2 + 2 from rfl) ⟨0, by decide⟩
       (by decide))
   have a0 : (NOrd.aftN (LinOrd.std 2) (0 : Fin 2)).bodd = true := by
-    rw [NOrd.aftN, Fin.sum_univ_two, if_neg ((LinOrd.std 2).irrefl 0),
-      if_pos (show (LinOrd.std 2).lt 0 1 from (by decide : (0 : Fin 2) < 1))]
+    rw [NOrd.aftN, Fin.sum_univ_two, ite_eq_right ((LinOrd.std 2).irrefl 0),
+      ite_eq_left (show (LinOrd.std 2).lt 0 1 from (by decide : (0 : Fin 2) < 1))]
     rfl
   have a1 : (NOrd.aftN (LinOrd.std 2) (1 : Fin 2)).bodd = false := by
     rw [NOrd.aftN, Fin.sum_univ_two,
-      if_neg (show ¬ (LinOrd.std 2).lt 1 0 from (by decide : ¬ (1 : Fin 2) < 0)),
-      if_neg ((LinOrd.std 2).irrefl 1)]
+      ite_eq_right (show ¬ (LinOrd.std 2).lt 1 0 from (by decide : ¬ (1 : Fin 2) < 0)),
+      ite_eq_right ((LinOrd.std 2).irrefl 1)]
     rfl
   rw [a0, a1, feed_self, feed_self,
     feed_of_ne (show (1 : Fin 2) ≠ 0 by decide), feed_of_ne (show (0 : Fin 2) ≠ 1 by decide)]

@@ -41,7 +41,7 @@ universe u v
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 namespace FreeBin
 
@@ -139,15 +139,15 @@ theorem mono3_independent : LinearIndependent R (mono3 (G := G) R) := by
   intro s c hc m hm
   have := congrArg (fun x => (binHom (fun g => bilinOp (graftL R g))).app (Fin 3) x
     (fun k => Finsupp.single (.leaf k) 1)) hc
-  simp only [map_sum, map_smul, MultilinearMap.coe_sum, MultilinearMap.smul_apply,
-    Finset.sum_apply, binHom_mono3_word, map_zero, MultilinearMap.zero_apply] at this
+  simp only [map_sum, map_smul, FunLike.coe_sum, smul_apply,
+    Finset.sum_apply, binHom_mono3_word, map_zero, zero_apply] at this
   have h2 := congrArg (fun f : Words G R => f (word m)) this
   simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
     smul_eq_mul, Finsupp.coe_zero, Pi.zero_apply] at h2
   rw [Finset.sum_eq_single m] at h2
   · simpa using h2
   · intro b _ hb
-    rw [Finsupp.single_apply, if_neg (fun h => hb (word_injective h)), mul_zero]
+    rw [Finsupp.single_apply, ite_eq_right (fun h => hb (word_injective h)), mul_zero]
   · intro hm'
     exact absurd hm hm'
 
@@ -222,8 +222,8 @@ theorem mono3Set_bijective : Function.Bijective (mono3Set (G := G)) := by
     (mono3_independent (G := G) ℤ).injective (by
       show Finsupp.single (mono3Set m) (1 : ℤ) = Finsupp.single (mono3Set m') 1
       rw [h])
-  haveI := finite_reg (BTree.OfArity G) (Fin 3)
-  haveI : Finite (FreeSet (BinGen G) (Fin 3)) := Finite.of_equiv _ (regIso.equiv (Fin 3)).symm
+  have := finite_reg (BTree.OfArity G) (Fin 3)
+  have : Finite (FreeSet (BinGen G) (Fin 3)) := Finite.of_equiv _ (regIso.equiv (Fin 3)).symm
   refine hinj.bijective_of_nat_card_le ?_
   rw [natCard_freeSet_three, Nat.card_eq_fintype_card]
   simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_perm, Fintype.card_fin,
@@ -272,7 +272,7 @@ lemma isEmpty_freeSet (h : Fintype.card A = 0) : IsEmpty (FreeSet (BinGen G) A) 
 /-- **The only operation with one input is the identity.** -/
 lemma subsingleton_freeSet (h : Fintype.card A = 1) : Subsingleton (FreeSet (BinGen G) A) := by
   refine ⟨fun x y => (regIso.equiv A).injective ?_⟩
-  haveI : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 h.le
+  have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 h.le
   obtain ⟨L, ⟨⟨n, t⟩, hn⟩⟩ := regIso.equiv A x
   obtain ⟨L', ⟨⟨n', t'⟩, hn'⟩⟩ := regIso.equiv A y
   simp only at hn hn'
@@ -282,12 +282,12 @@ lemma subsingleton_freeSet (h : Fintype.card A = 1) : Subsingleton (FreeSet (Bin
     BTree.eq_leaf_of_arity_eq_one (t'.2.trans (hn'.trans h))]
 
 lemma freeBin_eq_zero (h : Fintype.card A = 0) (x : FreeBin R G A) : x = 0 := by
-  haveI := isEmpty_freeSet (G := G) h
+  have := isEmpty_freeSet (G := G) h
   exact Finsupp.ext fun a => isEmptyElim a
 
 lemma freeBin_eq_smul_single (h : Fintype.card A = 1) (t : FreeSet (BinGen G) A)
     (x : FreeBin R G A) : x = x t • Finsupp.single t 1 := by
-  haveI := subsingleton_freeSet (G := G) h
+  have := subsingleton_freeSet (G := G) h
   ext a
   rw [Subsingleton.elim a t]
   simp
@@ -427,7 +427,7 @@ lemma ideal3_comp_right {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [De
     · obtain ⟨u⟩ : Nonempty (Unit ≃ A) :=
         ⟨Fintype.equivOfCardEq (by rw [Fintype.card_unit, ha1])⟩
       have hi : u () = i := by
-        haveI : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 ha1.le
+        have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 ha1.le
         exact Subsingleton.elim _ _
       rw [freeBin_eq_smul_single R ha1 (SetOperad.map u SetOperad.one) x, map_smul,
         LinearMap.smul_apply, comp_unit_single R u hi]
@@ -929,10 +929,11 @@ variable (K : Type u) [Field K]
 instance : Fintype DiOp := ⟨{.left, .right}, fun o => by cases o <;> simp⟩
 
 /-- The dendriform relators. -/
-abbrev dendRel : Set (FreeBin K DiOp (Fin 3)) := {BinRel.dend₁ K, BinRel.dend₂ K, BinRel.dend₃ K}
+noncomputable abbrev dendRel : Set (FreeBin K DiOp (Fin 3)) :=
+  {BinRel.dend₁ K, BinRel.dend₂ K, BinRel.dend₃ K}
 
 /-- The diassociative relators. -/
-abbrev diasRel : Set (FreeBin K DiOp (Fin 3)) :=
+noncomputable abbrev diasRel : Set (FreeBin K DiOp (Fin 3)) :=
   {BinRel.dias₁ K, BinRel.dias₂ K, BinRel.dias₃ K, BinRel.dias₄ K, BinRel.dias₅ K}
 
 lemma finrank_dendRel : 18 ≤ Module.finrank K (Submodule.span K (orbit3 K (dendRel K))) :=

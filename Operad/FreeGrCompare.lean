@@ -29,7 +29,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 section General
 
@@ -117,7 +117,7 @@ lemma vxGe_eq (p : ℕ) : vxGe R X p A = vx R X p A ⊔ vxGe R X (p + 1) A := by
     exact le_sup_left
   · exact le_sup_of_le_right (le_iSup (fun k : {k : ℕ // p + 1 ≤ k} => vx R X k.1 A) ⟨k.1, h⟩)
 
-lemma vxGe_zero [Algebra ℚ R] : vxGe R X 0 A = ⊤ := by
+lemma vxGe_zero : vxGe R X 0 A = ⊤ := by
   refine eq_top_iff.2 ((iSup_eig_eq_top (a := GrSpEnd.id R X) (fun A _ _ v =>
     Submodule.mem_iSup_of_mem 1 (by
       rw [Module.End.mem_eigenspace_iff, Nat.cast_one, one_smul]
@@ -196,8 +196,8 @@ private lemma comp_trunc_eq {g g' : GrSpeciesHom R X Y} {m : ℕ}
       = (g'.comp (GrSpEnd.trunc R X m).toHom).app B v := by
   rw [GrSpeciesHom.comp_app, GrSpeciesHom.comp_app, GrSpEnd.toHom_app, GrSpEnd.trunc_app]
   rcases le_or_gt (Fintype.card B) m with h | h
-  · rw [if_pos h, one_smul, hg B h]
-  · rw [if_neg (by omega), zero_smul, map_zero, map_zero]
+  · rw [ite_eq_left h, one_smul, hg B h]
+  · rw [ite_eq_right (by omega), zero_smul, map_zero, map_zero]
 
 variable [Algebra ℚ R]
   (hred : ∀ (B : Type) [Fintype B] [DecidableEq B], Fintype.card B ≤ 1 → ∀ v : X B, v = 0)

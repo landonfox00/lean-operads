@@ -32,7 +32,7 @@ namespace Operad
 
 open scoped TensorProduct
 
-open Sym NSSetOperad
+open Operad.Sym NSSetOperad
 
 /-! ## Cutting planar trees -/
 
@@ -86,7 +86,7 @@ theorem _root_.Operad.Forest.mem_cutsF : ∀ {k : ℕ} (f : Forest E k) (p : ℕ
         exact Or.inl ⟨(t, u), ⟨mem_cuts t p u hlt, hlt⟩, rfl⟩
       · rw [graftF_cons_of_ge u (by omega)]
         simp only [Forest.cutsF, List.mem_append]
-        rw [if_pos (by omega)]
+        rw [ite_eq_left (by omega)]
         exact Or.inr (List.mem_map.2
           ⟨(f, u), Forest.mem_cutsF f (p - t.arity) u (by omega), rfl⟩)
 

@@ -41,7 +41,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV GrEnd
+open Operad.Sym GerBV GrEnd
 open scoped TensorProduct
 
 namespace PInfLie
@@ -112,7 +112,7 @@ lemma lam_delta (hψ : ∀ n, ψ.app (Fin (n + 1)) (ν n) = LieDual.alt K n) (n 
     AltGen.lam ν (delta V ψ) n = famOf (dInv K V) n := by
   rw [delta, AltGen.lam_appHom ψ hψ]
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · haveI : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
+  · have : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
     rw [Fintype.sum_subsingleton _ (1 : Equiv.Perm (Fin (0 + 1))), Equiv.Perm.sign_one]
     show (((1 : ℤˣ) : ℤ) : K) • GrOperad.map (R := K) (Equiv.refl _) (famOf (dInv K V) 0) = _
     rw [GrOperad.map_refl]
@@ -240,7 +240,7 @@ theorem toL_one (α : GrOperad.Inv K (ConvOp K C (EndGr K V))) (v : Fin 1 → V)
     toL ψ ν α 1 v = EndGr.sv (AltGen.lam ν α 0) v + DGSuperMod.d (R := K) (v 0) := by
   show dec 1 (EndGr.sv (famOf (ofFam (K := K) (AltGen.lam ν (α + delta V ψ))) 0)) v = _
   rw [dec_one, AltGen.famOf_ofFam, lam_add_delta ψ hψ, famOf_dInv_zero, EndGr.sv_add,
-    MultilinearMap.add_apply, sv_D1]
+    add_apply, sv_D1]
 
 omit [CharZero K] in
 /-- **An invariant family kills the coaugmentation** iff its operation of arity one, with the
@@ -343,7 +343,7 @@ lemma map_famOf_dInv (n : ℕ) (τ : Equiv.Perm (Fin (n + 1))) :
     GrOperad.map (R := K) τ (famOf (dInv K V) n)
       = ((Equiv.Perm.sign τ : ℤ) : K) • famOf (dInv K V) n := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · haveI : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
+  · have : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
     rw [Subsingleton.elim τ 1, Equiv.Perm.sign_one]
     show GrOperad.map (R := K) (Equiv.refl _) _ = _
     rw [GrOperad.map_refl]

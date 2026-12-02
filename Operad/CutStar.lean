@@ -22,7 +22,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 /-! ## Vertices of grafts -/
@@ -417,7 +417,7 @@ theorem starV_eq {i : A} {p : Reg (TreeOfArity T) A} {q : Reg (TreeOfArity T) B}
     have h2 := Tree.vb_le_weight (treeOf p) (p.1.rank i)
     have h3 := Tree.one_le_weight hq
     omega
-  rw [starV, dif_pos hv]
+  rw [starV, dite_eq_left hv]
   refine repW_eq f g ?_ (Tree.isLeaf_cutV _ _ hv) hq ?_
   · rw [Classical.choose_spec (exists_rep t hv), h]
   · show (treeOf (stdT _)).vb ((stdT _).1.rank _) = vert i p
@@ -529,7 +529,7 @@ theorem star_bas (hg : ∀ (B : Type) [Fintype B] [DecidableEq B], ConvOp.IsParC
     obtain ⟨e, he⟩ := exists_rep t hv1.2
     obtain ⟨S, hSdef⟩ : ∃ S : Finset X, S = Finset.univ.map ⟨fun b => e (Sum.inr b),
         fun b b' h => by simpa using e.injective h⟩ := ⟨_, rfl⟩
-    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]
+    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]; rfl
     have hcanon := map_comp_canon_reg e S hS (stdT ((treeOf t).cutV v).1)
       (stdT ((treeOf t).cutV v).2.1)
     rw [he] at hcanon
@@ -589,10 +589,10 @@ lemma vert_comp_inl {a i₁ : A} (ha : i₁ ≠ a) (p₁ : Reg (TreeOfArity T) A
   rcases p₁.1.total i₁ a ha with h | h
   · have hr := p₁.1.rank_lt_rank h
     rw [LinOrd.rank_comp_inl_of_lt _ _ _ _ h,
-      Tree.vb_graft_of_lt _ _ _ _ hr (rank_lt_arity p₁ a), if_neg (by omega), add_zero]
+      Tree.vb_graft_of_lt _ _ _ _ hr (rank_lt_arity p₁ a), ite_eq_right (by omega), add_zero]
   · have hr := p₁.1.rank_lt_rank h
     rw [LinOrd.rank_comp_inl_of_gt _ _ _ _ h, hD,
-      Tree.vb_graft_of_gt _ _ _ _ hr (rank_lt_arity p₁ i₁), if_pos hr]
+      Tree.vb_graft_of_gt _ _ _ _ hr (rank_lt_arity p₁ i₁), ite_eq_left hr]
 
 /-- **A cut above the graft point comes before it.** -/
 lemma vert_lt_of_inr {i₁ : A} {p₁ : Reg (TreeOfArity T) A} {q₁ : Reg (TreeOfArity T) B}

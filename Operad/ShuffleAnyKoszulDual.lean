@@ -311,14 +311,14 @@ theorem Rules.isFull_of_mem_KD {A : Finset ℕ} {w : ℕ} {v : SMono (BE E) A �
     rw [Bar.eq_cutAllM_of_mem_P hYP, Bar.eq_cutAllM_of_mem_P hXP, h]
   have h0 : G.dL A (Finsupp.single X (v X)) = 0 :=
     Hoffbeck.leading_cycle (fun x y => O.lt x y) forgetM (fun a => (O.wf A).irrefl.irrefl a)
-      ((G.bar.rw A).nf ∘ₗ Bar.d K) (G.dL A) (fun Y hY => G.d_sub_dL_mem hquad hY.1)
+      ((G.bar.rw A).nf ∘ₗ Bar.d K) (G.dL A) (fun Y hY => G.d_sub_dL_mem hquad (by exact hY.1))
       (fun Y _ => G.dL_mem_fib Y) hvt hvr (by rw [add_sub_cancel]; exact hDv)
   -- so every edge is leading: cutting along an edge which is not leading would contract it
   intro k₀ hk₀
   by_contra hk₀L
   have hc := G.dL_cut_add hk₀ hk₀L (Y := X) rfl
   have hcut : Bar.cut K k₀ (Finsupp.single X (1 : K)) = 0 := by
-    rw [Bar.cut, CutComplex.hL_single, one_smul, CutComplex.hX, if_pos]
+    rw [Bar.cut, CutComplex.hL_single, one_smul, CutComplex.hX, ite_eq_left]
     rw [Bar.cuts_eq_of_mem_P hXP, ← edgeKeys_forget, ← forgetM_val]
     exact hk₀
   rw [hcut, map_zero, zero_add] at hc
@@ -354,10 +354,10 @@ theorem Rules.exists_kappa {A : Finset ℕ} {w : ℕ} (hw : 0 < w) {t : SMono E 
   rw [Nat.sub_add_cancel hw] at hu
   refine ⟨Finsupp.single (cutAllM t) 1 - u, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
   · exact Submodule.sub_mem _ (Finsupp.single_mem_supported K _ hXP)
-      (Finsupp.supported_mono (fun Y hY => hY.1.2) hu)
+      (Finsupp.supported_mono (fun Y hY => by exact hY.1.2) hu)
   · rw [Submodule.mem_comap, ← hS.nf_eq_zero_iff, map_sub, map_sub, hDu, sub_self]
   · rw [sub_sub_cancel_left]
-    exact Submodule.neg_mem _ (Finsupp.supported_mono (fun Y hY => hY.2) hu)
+    exact Submodule.neg_mem _ (Finsupp.supported_mono (fun Y hY => by exact hY.2) hu)
 
 /-- **The cycle of a full monomial** (`Operad.Rules.exists_kappa`). -/
 noncomputable def Rules.kappa {A : Finset ℕ} {w : ℕ} (hw : 0 < w) (t : G.Full A w) :

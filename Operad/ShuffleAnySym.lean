@@ -41,7 +41,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV FreeGr Bar
+open Operad.Sym GerBV FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -84,7 +84,7 @@ lemma labels_ne_zero : ∀ t : STree T, t.IsShuffle → t.labels ≠ 0
 include hc in
 /-- **The free graded operad vanishes in arity zero.** -/
 lemma free_zero (y : FreeGrL K E (Fin 0)) : y = 0 := by
-  haveI : IsEmpty (STree.SMono T (Finset.range (Fintype.card (Fin 0)))) :=
+  have : IsEmpty (STree.SMono T (Finset.range (Fintype.card (Fin 0)))) :=
     ⟨fun ⟨t, ht⟩ => labels_ne_zero t ht.1 (by rw [ht.2]; simp)⟩
   exact (tBasis c hc (Fin 0)).repr.injective (Subsingleton.elim _ _)
 
@@ -123,7 +123,7 @@ noncomputable def idealBasis (k : ℕ) : Module.Basis (VMono T k) K ((Ibar K E c
 lemma idealBasis_apply {k : ℕ} (t : VMono T k) :
     (idealBasis c hc k t : FreeGrL K E (Fin k)) =
       tBasis c hc (Fin k) ⟨t.1.1, t.1.2.1, by simpa using t.1.2.2⟩ := by
-  rw [idealBasis, dif_pos t.2, Module.Basis.reindex_apply, Module.Basis.map_apply,
+  rw [idealBasis, dite_eq_left t.2, Module.Basis.reindex_apply, Module.Basis.map_apply,
     LinearEquiv.coe_ofTop_symm_apply]
   rfl
 
@@ -228,11 +228,11 @@ lemma toBar_node {k : ℕ} (m : VMono T k) (ch : Fin k → STree (VMono T)) :
 
 lemma kids_fin {k : ℕ} (ch : Fin k → STree (VMono T)) (j : Fin k) :
     kids ch j = cutRoot (toBar (ch j)) := by
-  rw [kids, dif_pos j.2]
+  rw [kids, dite_eq_left j.2]
 
 lemma kids_of_lt {k : ℕ} (ch : Fin k → STree (VMono T)) {a : ℕ} (h : a < k) :
     kids ch a = cutRoot (toBar (ch ⟨a, h⟩)) := by
-  rw [kids, dif_pos h]
+  rw [kids, dite_eq_left h]
 
 lemma VMono.labels {k : ℕ} (m : VMono T k) : m.1.1.labels = Multiset.range k := m.1.2.2
 
@@ -284,7 +284,7 @@ lemma strictMonoOn_kids {k : ℕ} (m : VMono T k) {ch : Fin k → STree (VMono T
     (hmono : StrictMono fun j => (ch j).first) :
     StrictMonoOn (fun a => (kids ch a).first) {a | a ∈ (fl false m.1.1).labels} := by
   intro a ha b hb hab
-  rw [Set.mem_setOf_eq, labels_fl] at ha hb
+  rw [Set.mem_ofPred_eq, labels_fl] at ha hb
   have ha' := m.lt ha
   have hb' := m.lt hb
   show (kids ch a).first < (kids ch b).first
@@ -720,7 +720,7 @@ theorem exists_toBar : ∀ (N : ℕ) (y : STree (BE T)), y.weight ≤ N → y.Is
     let r : ℕ → ℕ := fun a => if h : a ∈ S then ((hr0 a h).choose : ℕ) else 0
     have hFr : ∀ a (h : a ∈ S), ∃ hlt : r a < k, S.orderEmbOfFin hk ⟨r a, hlt⟩ = a :=
       fun a h => by
-        have h1 : r a = ((hr0 a h).choose : ℕ) := dif_pos h
+        have h1 : r a = ((hr0 a h).choose : ℕ) := dite_eq_left h
         refine ⟨by rw [h1]; exact (hr0 a h).choose.2, ?_⟩
         have h2 : (⟨r a, by rw [h1]; exact (hr0 a h).choose.2⟩ : Fin k) = (hr0 a h).choose :=
           Fin.ext h1
@@ -897,7 +897,7 @@ lemma ΦL_range (n : ℕ) : LinearMap.range (ΦL c hc n) = Finsupp.supported K K
 lemma ΦL_signedBasis (n : ℕ) (t : SMono (VMono T) (Finset.range n)) :
     ΦL c hc n (signedBasis c hc n t) = Finsupp.single (treeEquiv n t : barSet T n).1 1 := by
   classical
-  simp only [ΦL, Φ, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [ΦL, Φ, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.trans_apply, Module.Basis.repr_self, Finsupp.domLCongr_single,
     Submodule.coe_subtype]
   rw [Finsupp.supportedEquivFinsupp_symm_apply_coe, Finsupp.extendDomain_single]
@@ -985,7 +985,7 @@ theorem barBasisN_mem_vx (n : ℕ) (t : SMono (VMono T) (Finset.range n)) :
 
 omit [IsEmpty (T 1)] in
 lemma deg_le_vx (n s : ℕ) : deg c hc n s ≤ FreeGrL.vx K (BarGen (Ibar K E c hc)) s (Fin n) := by
-  rw [deg, Submodule.span_le]
+  refine Submodule.span_le.2 ?_
   rintro _ ⟨t, ht, rfl⟩
   have := barBasisN_mem_vx c hc n t
   rw [ht] at this

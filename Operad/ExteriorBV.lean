@@ -35,7 +35,7 @@ namespace Operad
 namespace ExtBV
 
 open ExteriorAlgebra GrEnd
-open Sym (EndOp)
+open Operad.Sym (EndOp)
 open CliffordAlgebra (evenOdd foldr' foldr'_ι_mul foldr'_algebraMap involute involute_ι
   involute_involutive ι_mem_evenOdd_one)
 
@@ -188,7 +188,7 @@ lemma dStep_apply (f : L →ₗ[R] L) (m : L) (p : E × E) :
 /-- **The even derivation extending `f`**: `D_f (m ∧ x) = f m ∧ x + m ∧ D_f x`. -/
 noncomputable def D (f : L →ₗ[R] L) : E →ₗ[R] E :=
   foldr' Q₀ (dStep f) (fun m x fx => by
-    rw [dStep_apply, dStep_apply, QuadraticMap.zero_apply, zero_smul, mul_add, ι_anti, ι_ι,
+    rw [dStep_apply, dStep_apply, zero_apply, zero_smul, mul_add, ι_anti, ι_ι,
       add_zero, neg_add_cancel]) 0
 
 lemma D_ι_mul (f : L →ₗ[R] L) (m : L) (x : E) :
@@ -294,7 +294,7 @@ variable (R L) in
 /-- **The Chevalley–Eilenberg operator** `Δ (m ∧ x) = -D_m x - m ∧ Δ x`. -/
 noncomputable def Δ : E →ₗ[R] E :=
   foldr' Q₀ δStep (fun m x fx => by
-    rw [δStep_apply, δStep_apply, QuadraticMap.zero_apply, zero_smul, Dm_self, mul_sub, mul_neg,
+    rw [δStep_apply, δStep_apply, zero_apply, zero_smul, Dm_self, mul_sub, mul_neg,
       ι_ι]
     simp) 0
 
@@ -429,33 +429,29 @@ lemma D_mem (f : L →ₗ[R] L) {i : ZMod 2} {x : E} (hx : x ∈ evenOdd Q₀ i)
     D f x ∈ evenOdd Q₀ i := by
   refine mem_of_parity (P := fun i x => D f x ∈ evenOdd Q₀ i) (fun x => parity_induction
     (Pe := fun x => D f x ∈ evenOdd Q₀ 0) (Po := fun x => D f x ∈ evenOdd Q₀ 1)
-    (fun r => by beta_reduce; rw [D_algebraMap]; exact Submodule.zero_mem _)
-    (by beta_reduce; rw [map_zero]; exact Submodule.zero_mem _)
-    (fun x y hx hy => by beta_reduce; rw [map_add]; exact Submodule.add_mem _ hx hy)
-    (fun x y hx hy => by beta_reduce; rw [map_add]; exact Submodule.add_mem _ hx hy)
+    (fun r => by rw [D_algebraMap]; exact Submodule.zero_mem _)
+    (by rw [map_zero]; exact Submodule.zero_mem _)
+    (fun x y hx hy => by rw [map_add]; exact Submodule.add_mem _ hx hy)
+    (fun x y hx hy => by rw [map_add]; exact Submodule.add_mem _ hx hy)
     (fun m x hx h => ?_) (fun m x hx h => ?_) x) hx
-  · beta_reduce
-    rw [D_ι_mul]
+  · rw [D_ι_mul]
     exact Submodule.add_mem _ (mul_mem' (by decide) (ι_mem _) hx) (mul_mem' (by decide) (ι_mem _) h)
-  · beta_reduce
-    rw [D_ι_mul]
+  · rw [D_ι_mul]
     exact Submodule.add_mem _ (mul_mem' (by decide) (ι_mem _) hx) (mul_mem' (by decide) (ι_mem _) h)
 
 /-- **`Δ` is odd.** -/
 lemma Δ_mem {i : ZMod 2} {x : E} (hx : x ∈ evenOdd Q₀ i) : Δ R L x ∈ evenOdd Q₀ (i + 1) := by
   refine mem_of_parity (P := fun i x => Δ R L x ∈ evenOdd Q₀ (i + 1)) (fun x => parity_induction
     (Pe := fun x => Δ R L x ∈ evenOdd Q₀ (0 + 1)) (Po := fun x => Δ R L x ∈ evenOdd Q₀ (1 + 1))
-    (fun r => by beta_reduce; rw [Δ_algebraMap]; exact Submodule.zero_mem _)
-    (by beta_reduce; rw [map_zero]; exact Submodule.zero_mem _)
-    (fun x y hx hy => by beta_reduce; rw [map_add]; exact Submodule.add_mem _ hx hy)
-    (fun x y hx hy => by beta_reduce; rw [map_add]; exact Submodule.add_mem _ hx hy)
+    (fun r => by rw [Δ_algebraMap]; exact Submodule.zero_mem _)
+    (by rw [map_zero]; exact Submodule.zero_mem _)
+    (fun x y hx hy => by rw [map_add]; exact Submodule.add_mem _ hx hy)
+    (fun x y hx hy => by rw [map_add]; exact Submodule.add_mem _ hx hy)
     (fun m x hx h => ?_) (fun m x hx h => ?_) x) hx
-  · beta_reduce
-    rw [Δ_ι_mul]
+  · rw [Δ_ι_mul]
     exact Submodule.sub_mem _ (Submodule.neg_mem _ (D_mem _ hx))
       (mul_mem' (by decide) (ι_mem _) h)
-  · beta_reduce
-    rw [Δ_ι_mul]
+  · rw [Δ_ι_mul]
     exact Submodule.sub_mem _ (Submodule.neg_mem _ (D_mem _ hx))
       (mul_mem' (by decide) (ι_mem _) h)
 
@@ -547,7 +543,7 @@ lemma dv_jacobi {p q : Bool} {x y : E} (hx : x ∈ evenOdd Q₀ (bz p))
     (fun p q x y z hx hy => by
       simp only [dev_eq hx, LinearMap.mul_apply']
       exact dv_mul_σ hx hy z)
-    (fun p x hx => by beta_reduce at hx ⊢; rw [bz_not]; exact Δ_mem hx) z hx hy
+    (fun p x hx => by rw [bz_not]; exact Δ_mem hx) z hx hy
   have hxy : dv R L x y ∈ evenOdd Q₀ (bz (!(xor p q))) := by
     rw [bz_not, bz_xor]
     exact dv_mem hx hy
@@ -589,7 +585,7 @@ theorem isGer : Ger.IsGer (mulOp R L) (dvOp R L) where
   par_l := parML_two fun p q x y hx hy => by
     rw [dvOp_apply]
     convert dv_mem hx hy using 1
-    simp only [bz, cond_true]
+    simp only [bz, Bool.cond_true]
     ring_nf
   comm p q x y hx hy := mul_comm_σ ((isP_iff _ _).1 hx) ((isP_iff _ _).1 hy)
   symm p q x y hx hy := dv_comm ((isP_iff _ _).1 hx) ((isP_iff _ _).1 hy)
@@ -618,7 +614,8 @@ lemma sv_gerAlg_br :
 
 variable (R L) in
 /-- The Chevalley–Eilenberg operator, as a unary operation. -/
-noncomputable def ΔOp : EndOp R E (Fin 1) := MultilinearMap.ofSubsingleton R E E 0 (Δ R L)
+noncomputable def ΔOp : EndOp R E (Fin 1) :=
+  MultilinearMap.ofSubsingleton (RingHom.id R) E E 0 (Δ R L)
 
 lemma ΔOp_apply (x : E) : ΔOp R L ![x] = Δ R L x := rfl
 

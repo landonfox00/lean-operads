@@ -30,7 +30,9 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr FreeReg
+open Operad.Sym GerBV TreeOfArity FreeGr FreeReg
+
+attribute [local implicit_reducible] GrGen
 
 /-! ## Relabelling and contraction -/
 
@@ -153,7 +155,7 @@ theorem relabel_contr
   · rcases hc : t.cutV k with ⟨y, z, p⟩
     rw [contr_eq μ hk hc, contr_eq μ' (by rwa [weight_relabel]) (cutV_relabel f hk hc),
       relabel_mgraft f hμ]
-  · rw [contr, if_neg hk, contr, if_neg (by rwa [weight_relabel])]
+  · rw [contr, ite_eq_right hk, contr, ite_eq_right (by rwa [weight_relabel])]
 
 section Parity
 
@@ -363,7 +365,7 @@ lemma genMap_barMerge {k l : ℕ} (x : BarT I k) (j : ℕ) (y : BarT I l) (m : �
       rw [map_smul, φ.app_map, φ.app_comp]
       rfl
     · unfold barMerge
-      rw [dif_neg h, dif_neg h]
+      rw [dite_eq_right h, dite_eq_right h]
       exact map_zero _
   · show (barMerge I k l x j y m).1.2
       = (barMerge I' k l (FreeGrL.genMap (mapGen φ hφ) k x) j
@@ -417,7 +419,7 @@ theorem mapSp_surjective (A : Type) [Fintype A] [DecidableEq A] :
 
 variable (R) in
 /-- **The kernel of the generators**, as relators of the free graded operad. -/
-def kerRel (n : ℕ) : Set (FreeGrL R V (Fin n)) :=
+noncomputable def kerRel (n : ℕ) : Set (FreeGrL R V (Fin n)) :=
   (ι R V).app (Fin n) '' (LinearMap.ker (f.app (Fin n)) : Set (V (Fin n)))
 
 variable (R) in
@@ -453,7 +455,7 @@ lemma kerLiftLin_apply {A : Type} [Fintype A] [DecidableEq A] (v : V A) :
     ((f.app A).quotKerEquivOfSurjective (hf A)).symm_apply_eq.2
       (LinearMap.quotKerEquivOfSurjective_apply_mk _ _ v).symm
   unfold kerLiftLin
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, h, Submodule.liftQ_apply]
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h, Submodule.liftQ_apply]
   rfl
 
 /-- **The morphism of generators `W → T(V)/(ker f)`**, sending `f v` to the class of `v`. -/

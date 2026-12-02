@@ -30,8 +30,10 @@ universe u
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
+
+attribute [local implicit_reducible] SgnLin
 
 namespace ComDual
 
@@ -97,16 +99,16 @@ lemma valid_consA (i : A) {side : Without A i ⊕ B → Bool}
     {Φ : Without A i ⊕ B → Without A i ⊕ B → Bool → Prop} (hv : Valid side Φ) (s₀ : Bool)
     (hs : ∀ b : B, side (Sum.inr b) = s₀) :
     Valid (fun a => if h : a = i then s₀ else side (Sum.inl ⟨a, h⟩)) (consA i Φ) := by
-  have hi : (fun a => if h : a = i then s₀ else side (Sum.inl ⟨a, h⟩)) i = s₀ := dif_pos rfl
+  have hi : (fun a => if h : a = i then s₀ else side (Sum.inl ⟨a, h⟩)) i = s₀ := dite_eq_left rfl
   have hother : ∀ s : Bool, s ≠ s₀ → (∃ x, side x = s) →
       ∃ a, (fun a => if h : a = i then s₀ else side (Sum.inl ⟨a, h⟩)) a = s := by
     rintro s hs' ⟨x, hx⟩
     rcases x with a | b
-    · exact ⟨a.1, (dif_neg a.2).trans hx⟩
+    · exact ⟨a.1, (dite_eq_right a.2).trans hx⟩
     · exact absurd ((hs b).symm.trans hx).symm hs'
   have hne : ∀ (a : A) (ha : a ≠ i),
       (fun a => if h : a = i then s₀ else side (Sum.inl ⟨a, h⟩)) a = side (Sum.inl ⟨a, ha⟩) :=
-    fun a ha => dif_neg ha
+    fun a ha => dite_eq_right ha
   refine ⟨?_, ?_, ?_⟩
   · cases s₀ with
     | true => exact ⟨i, hi⟩
@@ -178,13 +180,13 @@ lemma decompT_restr {M N : Type*} [AddCommGroup M] [Module K M] [AddCommGroup N]
   rw [SgnLin.decompT_apply, LinearEquiv.map_smul, Finsupp.smul_apply, tens_tmul_apply,
     restr_apply, restr_apply, restr_apply]
   by_cases hp : p ∈ P <;> by_cases hq : q ∈ Q
-  · rw [if_pos ((hT p q).2 ⟨hp, hq⟩), if_pos hp, if_pos hq]
+  · rw [ite_eq_left ((hT p q).2 ⟨hp, hq⟩), ite_eq_left hp, ite_eq_left hq]
     exact h0.symm
-  · rw [if_neg (fun h => hq ((hT p q).1 h).2), if_neg hq]
+  · rw [ite_eq_right (fun h => hq ((hT p q).1 h).2), ite_eq_right hq]
     simp
-  · rw [if_neg (fun h => hp ((hT p q).1 h).1), if_neg hp]
+  · rw [ite_eq_right (fun h => hp ((hT p q).1 h).1), ite_eq_right hp]
     simp
-  · rw [if_neg (fun h => hp ((hT p q).1 h).1), if_neg hp]
+  · rw [ite_eq_right (fun h => hp ((hT p q).1 h).1), ite_eq_right hp]
     simp
 
 /-- The relabelling of a restriction. -/
@@ -232,15 +234,15 @@ lemma smul_tmul_mem_sup {M N : Type*} [AddCommGroup M] [Module K M] [AddCommGrou
 lemma par_eq (b : Bool) (x : OrdCo K A) :
     GrSpecies.par (R := K) b x = if (Fintype.card A + 1).bodd = b then x else 0 := by
   by_cases h : (Fintype.card A + 1).bodd = b
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact LinearMap.congr_fun (OrdCo.hom_ext (f := GrSpecies.par (R := K) b)
       (g := LinearMap.id) fun L => by
-        rw [OrdCo.par_bs, if_pos h]
+        rw [OrdCo.par_bs, ite_eq_left h]
         rfl) x
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact LinearMap.congr_fun (OrdCo.hom_ext (f := GrSpecies.par (R := K) b)
       (g := 0) fun L => by
-        rw [OrdCo.par_bs, if_neg h]
+        rw [OrdCo.par_bs, ite_eq_right h]
         rfl) x
 
 /-! ## The coideal of the shuffles -/
@@ -264,8 +266,7 @@ lemma decomp_shGen_mem (i : A) {y : OrdCo K (Without A i ⊕ B)}
   obtain ⟨z, side, Φ, hv, rfl⟩ := hy
   rcases isEmpty_or_nonempty B with hB | hB
   · have h0 : ∀ t : OrdCo K A ⊗[K] OrdCo K B, t = 0 := fun t => by
-      induction t using TensorProduct.induction_on with
-      | zero => rfl
+      induction t using TensorProduct.inductionOn with
       | tmul x w =>
         have hw : w = 0 := (Finsupp.ext fun L => (IsEmpty.false (Classical.choice L.2)).elim :
           (show NOrd B →₀ K from w) = 0)
@@ -365,9 +366,9 @@ theorem jCom_gen_eq_zero {y : OrdCo K A} (hy : y ∈ (shCoideal K).sub A) :
     (OrdCo.ord2 ((Equiv.swap 0 1).trans e.symm))
   rw [restr_apply, restr_apply]
   by_cases h : OrdCo.ord2 e.symm ∈ consSet Φ
-  · rw [if_pos h, if_pos (h2.1 h)]
+  · rw [ite_eq_left h, ite_eq_left (h2.1 h)]
     exact add_eq_zero_iff_eq_neg'.2 h1
-  · rw [if_neg h, if_neg fun h' => h (h2.2 h'), add_zero]
+  · rw [ite_eq_right h, ite_eq_right fun h' => h (h2.2 h'), add_zero]
 
 omit [CharZero K] in
 variable (K) in

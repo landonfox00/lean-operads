@@ -27,7 +27,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV STree
+open Operad.Sym GerBV STree
 
 namespace ShuffleBarSym
 

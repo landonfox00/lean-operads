@@ -55,7 +55,7 @@ lemma compFun_eq (a b : ℕ) {n : ℕ} (f : TConv R E Q (a + 1 + b)) (g : TConv 
     compFun a b f g t = NSOperad.comp (R := R) a b (f t₁) (g t₂) := by
   have h : ∃ p : OfArity E (a + 1 + b) × OfArity E n, (OfArity.graft a b p.1 p.2).1 = t.1 :=
     ⟨(t₁, t₂), ht⟩
-  rw [compFun, dif_pos h]
+  rw [compFun, dite_eq_left h]
   have hs := Classical.choose_spec h
   obtain ⟨h1, h2⟩ := OfArity.graft_inj a b (Subtype.ext (hs.trans ht.symm) :
     OfArity.graft a b (Classical.choose h).1 (Classical.choose h).2 = OfArity.graft a b t₁ t₂)
@@ -66,7 +66,7 @@ lemma compFun_eq_zero (a b : ℕ) {n : ℕ} (f : TConv R E Q (a + 1 + b)) (g : T
     {t : OfArity E (a + n + b)}
     (ht : ∀ (t₁ : OfArity E (a + 1 + b)) (t₂ : OfArity E n), t₁.1.graft a t₂.1 ≠ t.1) :
     compFun a b f g t = 0 :=
-  dif_neg fun ⟨p, hp⟩ => ht p.1 p.2 hp
+  dite_eq_right fun ⟨p, hp⟩ => ht p.1 p.2 hp
 
 /-- Composition of cochains, bilinear. -/
 noncomputable def compL (a b : ℕ) {n : ℕ} :

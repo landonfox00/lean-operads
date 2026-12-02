@@ -104,7 +104,7 @@ theorem TensorProduct.mem_range_of_coderiv {K : Type*} [Field K] {M N M' N' : Ty
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 namespace FreeGrL
 
@@ -139,12 +139,10 @@ theorem mapSp_trunc_of_top {A : Type} [Fintype A] [DecidableEq A] (hA : 1 ≤ Fi
       (fun n hn => by
         by_cases h : n ≤ 2
         · exact ⟨n - 2, by
-            beta_reduce
-            rw [if_pos h, Nat.cast_sub hn]
+            rw [ite_eq_left h, Nat.cast_sub hn]
             ring⟩
         · exact ⟨n - 3, by
-            beta_reduce
-            rw [if_neg h, Nat.cast_sub (by omega)]
+            rw [ite_eq_right h, Nat.cast_sub (by omega)]
             push_cast
             ring⟩) A
     refine eq_zero_of_eigen_neg R _ htopQ (m := j) hj ?_
@@ -185,8 +183,8 @@ theorem mapSp_eq_of_top {W : (A : Type) → [Fintype A] → [DecidableEq A] → 
   refine mapSp_congr (fun B _ _ v => ?_) _
   rw [GrSpeciesHom.comp_app, GrSpeciesHom.comp_app, GrSpEnd.toHom_app, GrSpEnd.trunc_app]
   rcases le_or_gt (Fintype.card B) 2 with h | h
-  · rw [if_pos h, one_smul, hg B h]
-  · rw [if_neg (by omega), zero_smul, map_zero, map_zero]
+  · rw [ite_eq_left h, one_smul, hg B h]
+  · rw [ite_eq_right (by omega), zero_smul, map_zero, map_zero]
 
 end FreeGrL
 

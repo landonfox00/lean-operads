@@ -31,7 +31,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 /-- **A super module**: a module with complementary idempotent parity projections. -/
 class SuperMod (R : Type u) [CommRing R] (V : Type v) [AddCommGroup V] [Module R V] where
@@ -48,10 +48,10 @@ variable {R : Type u} [CommRing R] {V : Type v} [AddCommGroup V] [Module R V] [S
 local notation "𝔭" => SuperMod.pr (R := R) (V := V)
 
 lemma pr_self (b : Bool) (x : V) : 𝔭 b (𝔭 b x) = 𝔭 b x := by
-  rw [SuperMod.pr_pr, if_pos rfl]
+  rw [SuperMod.pr_pr, ite_eq_left rfl]
 
 lemma pr_ne {b b' : Bool} (h : b ≠ b') (x : V) : 𝔭 b (𝔭 b' x) = 0 := by
-  rw [SuperMod.pr_pr, if_neg h]
+  rw [SuperMod.pr_pr, ite_eq_right h]
 
 lemma sum_pr (x : V) : ∑ b, 𝔭 b x = x := by
   rw [Fintype.sum_bool, add_comm, SuperMod.pr_add]
@@ -97,7 +97,7 @@ lemma inp_apply (c : A → Bool) (f : EndOp R V A) (x : A → V) :
 /-- **Every multilinear map is the sum of its restrictions.** -/
 lemma sum_inp (f : EndOp R V A) : ∑ c, inp R V c f = f := by
   refine MultilinearMap.ext fun x => ?_
-  rw [MultilinearMap.sum_apply]
+  rw [sum_apply]
   simp only [inp_apply]
   conv_rhs => rw [show x = fun a => ∑ b, 𝔭 b (x a) from funext fun a => (sum_pr (x a)).symm]
   rw [MultilinearMap.map_sum]
@@ -110,11 +110,11 @@ lemma inp_inp (c c' : A → Bool) (f : EndOp R V A) :
   · subst h
     simp only [inp_apply, pr_self]
   · obtain ⟨a, ha⟩ := Function.ne_iff.1 h
-    rw [MultilinearMap.zero_apply]
+    rw [zero_apply]
     exact f.map_coord_zero a (pr_ne (Ne.symm ha) _)
 
 lemma inp_inp_self (c : A → Bool) (f : EndOp R V A) : inp R V c (inp R V c f) = inp R V c f := by
-  rw [inp_inp, if_pos rfl]
+  rw [inp_inp, ite_eq_left rfl]
 
 /-- **Multilinear maps agree when their restrictions do.** -/
 lemma ext_inp {f g : EndOp R V A} (h : ∀ c, inp R V c f = inp R V c g) : f = g := by
@@ -156,7 +156,7 @@ lemma inp_parML (c : A → Bool) (b : Bool) (f : EndOp R V A) :
   rw [LinearMap.sum_apply, map_sum, Finset.sum_eq_single c]
   · rw [LinearMap.comp_apply, inp_out, inp_inp_self]
   · intro c' _ hc'
-    rw [LinearMap.comp_apply, inp_out, inp_inp, if_neg (Ne.symm hc'), map_zero]
+    rw [LinearMap.comp_apply, inp_out, inp_inp, ite_eq_right (Ne.symm hc'), map_zero]
   · intro h
     exact absurd (Finset.mem_univ c) h
 
@@ -179,7 +179,7 @@ lemma parML_parML (b b' : Bool) (f : EndOp R V A) :
 
 lemma parML_out (b : Bool) (c : A → Bool) (f : EndOp R V A) :
     out R V (xor b (tot c)) (inp R V c (parML R V b f)) = inp R V c (parML R V b f) := by
-  rw [inp_parML, out_out, if_pos rfl]
+  rw [inp_parML, out_out, ite_eq_left rfl]
 
 /-! ## Twisting by signs depending on the parities of the inputs -/
 
@@ -194,7 +194,7 @@ lemma inp_twist (φ : (A → Bool) → R) (c : A → Bool) (f : EndOp R V A) :
   rw [LinearMap.sum_apply, map_sum, Finset.sum_eq_single c]
   · rw [LinearMap.smul_apply, map_smul, inp_inp_self]
   · intro c' _ hc'
-    rw [LinearMap.smul_apply, map_smul, inp_inp, if_neg (Ne.symm hc'), smul_zero]
+    rw [LinearMap.smul_apply, map_smul, inp_inp, ite_eq_right (Ne.symm hc'), smul_zero]
   · intro h
     exact absurd (Finset.mem_univ c) h
 
@@ -301,7 +301,7 @@ lemma parML_compL (i : A) (p q : Bool) (f : EndOp R V A) (g : EndOp R V B) :
     parML R V (xor p q) (EndOp.compL R V i (parML R V p f) (parML R V q g))
       = EndOp.compL R V i (parML R V p f) (parML R V q g) :=
   ext_inp fun e => by
-    rw [inp_parML, inp_compL, out_compL, inp_parML, out_out, tot_slot, if_pos (by
+    rw [inp_parML, inp_compL, out_compL, inp_parML, out_out, tot_slot, ite_eq_left (by
       cases p <;> cases q <;> cases tot e <;> rfl)]
 
 /-- The component of parity `b` of a composite with a homogeneous inner operation. -/
@@ -314,8 +314,8 @@ lemma parML_compL_right (i : A) (b q : Bool) (f : EndOp R V A) (g : EndOp R V B)
     intro p
     rw [← parML_compL i p q f g, parML_parML]
     by_cases hp : p = xor b q
-    · rw [if_pos (by subst hp; cases b <;> cases q <;> rfl), if_pos hp, parML_compL]
-    · rw [if_neg (fun h => hp (by subst h; cases p <;> cases q <;> rfl)), if_neg hp]
+    · rw [ite_eq_left (by subst hp; cases b <;> cases q <;> rfl), ite_eq_left hp, parML_compL]
+    · rw [ite_eq_right (fun h => hp (by subst h; cases p <;> cases q <;> rfl)), ite_eq_right hp]
   rw [h, h]
   cases hb : xor b q <;> simp
 
@@ -391,7 +391,7 @@ lemma bsg_congr (L : LinOrd A) (i : A) (q : Bool) {c c' : A → Bool} (h : ∀ a
   · rfl
 
 omit [SuperMod R V] [DecidableEq A] in
-lemma bsg_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (L : LinOrd A) (i : A)
+lemma bsg_map {A' : Type} [Fintype A'] (e : A ≃ A') (L : LinOrd A) (i : A)
     (q : Bool) (c : A' → Bool) :
     bsg R (LinOrd.map e L) (e i) q c = bsg R L i q fun a => c (e a) := by
   classical
@@ -403,7 +403,7 @@ lemma bsg_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (L : LinO
 omit [SuperMod R V] in
 lemma bsg_one (q : Bool) (c : Unit → Bool) : bsg R LinOrd.one () q c = 1 := by
   unfold bsg
-  exact Finset.prod_eq_one fun a _ => if_neg id
+  exact Finset.prod_eq_one fun a _ => ite_eq_right id
 
 omit [SuperMod R V] [DecidableEq B] in
 /-- The sign before an inserted input, in a composite order. -/
@@ -413,7 +413,7 @@ lemma bsg_comp_inr (i : A) (j : B) (L : LinOrd A) (M : LinOrd B) (q r : Bool)
       = bsg R L i r (slot i q e) * bsg R M j r fun b => e (Sum.inr b) := by
   classical
   unfold bsg
-  rw [Fintype.prod_sum_type, Fintype.prod_eq_mul_prod_subtype_ne _ i, if_neg (L.irrefl i),
+  rw [Fintype.prod_sum_type, Fintype.prod_eq_mul_prod_subtype_ne _ i, ite_eq_right (L.irrefl i),
     one_mul]
   congr 1
   refine Finset.prod_congr rfl fun a _ => ?_
@@ -442,12 +442,12 @@ lemma bsg_comp_inl {i k : A} (hik : i ≠ k) (L : LinOrd A) (M : LinOrd B) (q r 
       rfl
   rw [h1, h2, slot, feed_self]
   by_cases h : L.lt i k
-  · simp only [if_pos h]
+  · simp only [ite_eq_left h]
     rw [σ_and_xor]
     linear_combination (-((∏ a : Without A i, if L.lt a.1 k then σ R (r && feed i e (xor q
       (tot fun b => e (Sum.inr b))) a.1) else 1) * σ R (r && tot fun b => e (Sum.inr b))))
       * σ_mul_self' (R := R) (r && q)
-  · simp only [if_neg h, mul_one, one_mul]
+  · simp only [ite_eq_right h, mul_one, one_mul]
 
 omit [SuperMod R V] in
 lemma prod_ite_σ_tot' {X : Type} [Fintype X] (P : Prop) [Decidable P] (x : Bool)
@@ -471,7 +471,7 @@ omit [SuperMod R V] [DecidableEq A] in
 lemma rsg_self (L : LinOrd A) (c : A → Bool) : rsg R L L c = 1 := by
   unfold rsg
   exact Finset.prod_eq_one fun a _ => Finset.prod_eq_one fun b _ =>
-    if_neg fun h => lt_asymm L h.1 h.2
+    ite_eq_right fun h => lt_asymm L h.1 h.2
 
 omit [SuperMod R V] in
 open Classical in
@@ -483,10 +483,10 @@ lemma prod_orient (L : LinOrd A) (F : A → A → R) (hF : ∀ a, F a a = 1) :
     intro a b
     by_cases hab : a = b
     · subst hab
-      rw [if_neg (L.irrefl a), hF, one_mul]
+      rw [ite_eq_right (L.irrefl a), hF, one_mul]
     · rcases L.total a b hab with h | h
-      · rw [if_pos h, if_neg (lt_asymm L h), mul_one]
-      · rw [if_neg (lt_asymm L h), if_pos h, one_mul]
+      · rw [ite_eq_left h, ite_eq_right (lt_asymm L h), mul_one]
+      · rw [ite_eq_right (lt_asymm L h), ite_eq_left h, one_mul]
   calc ∏ a, ∏ b, F a b
       = ∏ a, ∏ b, (if L.lt a b then F a b else 1) * (if L.lt b a then F a b else 1) :=
         Finset.prod_congr rfl fun a _ => Finset.prod_congr rfl fun b _ => h1 a b
@@ -506,11 +506,11 @@ lemma rsg_trans (L L' L'' : LinOrd A) (c : A → Bool) :
   classical
   unfold rsg
   rw [prod_orient L (fun a b => if L.lt a b ∧ L'.lt b a then σ R (c a && c b) else 1)
-      (fun a => if_neg fun h => L.irrefl a h.1),
+      (fun a => ite_eq_right fun h => L.irrefl a h.1),
     prod_orient L (fun a b => if L'.lt a b ∧ L''.lt b a then σ R (c a && c b) else 1)
-      (fun a => if_neg fun h => L'.irrefl a h.1),
+      (fun a => ite_eq_right fun h => L'.irrefl a h.1),
     prod_orient L (fun a b => if L.lt a b ∧ L''.lt b a then σ R (c a && c b) else 1)
-      (fun a => if_neg fun h => L.irrefl a h.1)]
+      (fun a => ite_eq_right fun h => L.irrefl a h.1)]
   simp only [← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun a _ => Finset.prod_congr rfl fun b _ => ?_
   by_cases hab : L.lt a b
@@ -518,13 +518,13 @@ lemma rsg_trans (L L' L'' : LinOrd A) (c : A → Bool) :
     have hs : σ R (c b && c a) = σ R (c a && c b) := by rw [Bool.and_comm]
     rcases L'.total a b hne with h1 | h1 <;> rcases L''.total a b hne with h2 | h2 <;>
       simp only [hab, h1, h2, lt_asymm _ hab, lt_asymm _ h1, lt_asymm _ h2, and_true, and_false,
-        if_true, if_false, mul_one, one_mul, hs]
+        ite_true, ite_false, mul_one, one_mul, hs]
     exact σ_mul_self' _
-  · simp only [hab, if_false, mul_one]
+  · simp only [hab, ite_false, mul_one]
 
 omit [SuperMod R V] [DecidableEq A] in
 /-- **Relabelling the orders relabels the parities.** -/
-lemma rsg_map {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (L L' : LinOrd A)
+lemma rsg_map {A' : Type} [Fintype A'] (e : A ≃ A') (L L' : LinOrd A)
     (c : A' → Bool) :
     rsg R (LinOrd.map e L) (LinOrd.map e L') c = rsg R L L' fun a => c (e a) := by
   classical
@@ -542,7 +542,7 @@ lemma rsg_comp_right (i : A) (L : LinOrd A) (M₀ M : LinOrd B) (e : Without A i
   classical
   unfold rsg
   simp only [Fintype.prod_sum_type, LinOrd.comp_lt, LinOrd.compLt_inl_inl,
-    LinOrd.compLt_inl_inr, LinOrd.compLt_inr_inl, LinOrd.compLt_inr_inr, lt_and_lt, if_false,
+    LinOrd.compLt_inl_inr, LinOrd.compLt_inr_inl, LinOrd.compLt_inr_inr, lt_and_lt, ite_false,
     Finset.prod_const_one, one_mul]
   congr
 
@@ -562,7 +562,7 @@ lemma rsg_comp_left (i : A) (L₀ L : LinOrd A) (M : LinOrd B) (q : Bool)
       = ∏ a : Without A i, if L'.lt a.1 i then σ R (q && e (Sum.inl a)) else 1 := by
     intro L'
     unfold bsg
-    rw [Fintype.prod_eq_mul_prod_subtype_ne _ i, if_neg (L'.irrefl i), one_mul]
+    rw [Fintype.prod_eq_mul_prod_subtype_ne _ i, ite_eq_right (L'.irrefl i), one_mul]
     exact Finset.prod_congr rfl fun a _ => by rw [hca]
   -- the common part: pairs of outer inputs other than `i`
   set X : Without A i → R := fun a => ∏ a' : Without A i,
@@ -572,7 +572,7 @@ lemma rsg_comp_left (i : A) (L₀ L : LinOrd A) (M : LinOrd B) (q : Bool)
         * ((if L₀.lt a.1 i ∧ L.lt i a.1 then σ R (e (Sum.inl a) && xor q t) else 1) * X a) := by
     unfold rsg
     rw [Fintype.prod_eq_mul_prod_subtype_ne _ i, Fintype.prod_eq_mul_prod_subtype_ne _ i,
-      if_neg (fun h => L₀.irrefl i h.1), one_mul, Finset.prod_mul_distrib]
+      ite_eq_right (fun h => L₀.irrefl i h.1), one_mul, Finset.prod_mul_distrib]
     congr 1
     · exact Finset.prod_congr rfl fun a _ => by rw [hci, hca]
     · refine Finset.prod_congr rfl fun a _ => ?_
@@ -594,7 +594,7 @@ lemma rsg_comp_left (i : A) (L₀ L : LinOrd A) (M : LinOrd B) (q : Bool)
     have h3 : ∀ b : B, (∏ b' : B, if (LinOrd.comp i L₀ M).lt (Sum.inr b) (Sum.inr b') ∧
         (LinOrd.comp i L M).lt (Sum.inr b') (Sum.inr b) then σ R (e (Sum.inr b) && e (Sum.inr b'))
           else 1) = 1 :=
-      fun b => Finset.prod_eq_one fun b' _ => if_neg fun h => lt_asymm M h.1 h.2
+      fun b => Finset.prod_eq_one fun b' _ => ite_eq_right fun h => lt_asymm M h.1 h.2
     have h4 : ∀ a : Without A i, (∏ a' : Without A i, if (LinOrd.comp i L₀ M).lt (Sum.inl a)
         (Sum.inl a') ∧ (LinOrd.comp i L M).lt (Sum.inl a') (Sum.inl a) then
           σ R (e (Sum.inl a) && e (Sum.inl a')) else 1) = X a := fun a => rfl
@@ -612,7 +612,7 @@ lemma rsg_comp_left (i : A) (L₀ L : LinOrd A) (M : LinOrd B) (q : Bool)
   have ha : a.1 ≠ i := a.2
   have hs : ∀ x y : Bool, σ R (x && y) = σ R (y && x) := fun x y => by rw [Bool.and_comm]
   rcases L₀.total a.1 i ha with h0 | h0 <;> rcases L.total a.1 i ha with h1 | h1 <;>
-    simp only [h0, h1, lt_asymm _ h0, lt_asymm _ h1, and_true, and_false, if_true, if_false,
+    simp only [h0, h1, lt_asymm _ h0, lt_asymm _ h1, and_true, and_false, ite_true, ite_false,
       mul_one, one_mul, σ_and_xor, σ_xor_and] <;>
     first
     | ring1
@@ -658,9 +658,9 @@ lemma kcomp_parML (L : LinOrd A) (i : A) (f : EndOp R V A) (q : Bool) (g : EndOp
     kcomp R V L i f (parML R V q g)
       = EndOp.compL R V i (twist R V (bsg R L i q) f) (parML R V q g) := by
   rw [kcomp_apply, Finset.sum_eq_single q]
-  · rw [parML_parML, if_pos rfl]
+  · rw [parML_parML, ite_eq_left rfl]
   · intro r _ hr
-    rw [parML_parML, if_neg hr, map_zero]
+    rw [parML_parML, ite_eq_right hr, map_zero]
   · intro h
     exact absurd (Finset.mem_univ q) h
 
@@ -691,7 +691,7 @@ lemma mapL_kcomp {A' B' : Type} [Fintype A'] [DecidableEq A'] [Fintype B'] [Deci
 lemma kcomp_one (L : LinOrd A) (i : A) (f : EndOp R V A) :
     EndOp.mapL R V (rightUnitEquiv i) (kcomp R V L i f (EndOp.one R V)) = f := by
   have h1 : EndOp.one R V = parML R V false (EndOp.one R V) := by
-    rw [parML_one, if_pos rfl]
+    rw [parML_one, ite_eq_left rfl]
   rw [h1, kcomp_parML, ← h1]
   rw [twist_congr (fun c => bsg_false L i c), twist_one]
   exact SymOperad.comp_one (R := R) (P := EndOp R V) i f
@@ -776,8 +776,8 @@ lemma kcomp_assoc_par {i k : A} (hik : i ≠ k) (L : LinOrd A) (M : LinOrd B) (N
   rw [hpar]
   congr 1
   by_cases hl : L.lt i k
-  · rw [if_pos hl, if_neg (lt_asymm L hl), mul_one, Bool.and_comm]
-  · rw [if_neg hl, if_pos ((L.total i k hik).resolve_left hl)]
+  · rw [ite_eq_left hl, ite_eq_right (lt_asymm L hl), mul_one, Bool.and_comm]
+  · rw [ite_eq_right hl, ite_eq_left ((L.total i k hik).resolve_left hl)]
     exact (σ_mul_self' _).symm
 
 /-! ## The graded endomorphism operad -/
@@ -788,12 +788,12 @@ differing by the Koszul sign of the reordering. -/
 def compat (A : Type) [Fintype A] [DecidableEq A] : Submodule R (LinOrd A → EndOp R V A) where
   carrier := {F | ∀ L L', F L' = twist R V (rsg R L L') (F L)}
   add_mem' {F G} hF hG L L' := by
-    simp only [Set.mem_setOf_eq] at hF hG ⊢
+    simp only [Set.mem_ofPred_eq] at hF hG ⊢
     rw [Pi.add_apply, Pi.add_apply, hF L L', hG L L', map_add]
   zero_mem' L L' := by
     simp only [Pi.zero_apply, map_zero]
   smul_mem' c F hF L L' := by
-    simp only [Set.mem_setOf_eq] at hF ⊢
+    simp only [Set.mem_ofPred_eq] at hF ⊢
     rw [Pi.smul_apply, Pi.smul_apply, hF L L', map_smul]
 
 end GrEnd
@@ -853,7 +853,6 @@ noncomputable def dord (A : Type) [Fintype A] : LinOrd A := LinOrd.ofRank (Finty
 /-- The parity projections, order by order. -/
 noncomputable def parE (b : Bool) : EndGr R V A →ₗ[R] EndGr R V A where
   toFun F := mk (fun L => parML R V b (F.fam L)) fun L L' => by
-    dsimp only
     rw [fam_compat F L L', parML_twist]
   map_add' F G := ext (dord A) (map_add (parML R V b) (F.fam _) (G.fam _))
   map_smul' c F := ext (dord A) (map_smul (parML R V b) c (F.fam _))
@@ -864,7 +863,6 @@ noncomputable def parE (b : Bool) : EndGr R V A →ₗ[R] EndGr R V A where
 /-- Relabelling, the orders transported. -/
 noncomputable def mapE (e : A ≃ B) : EndGr R V A →ₗ[R] EndGr R V B where
   toFun F := mk (fun L => EndOp.mapL R V e (F.fam (LinOrd.map e.symm L))) fun L L' => by
-    dsimp only
     rw [fam_compat F (LinOrd.map e.symm L) (LinOrd.map e.symm L'), twist_mapL]
     congr 1
     exact twist_congr (fun c => rsg_map e.symm L L' c) _
@@ -877,7 +875,6 @@ noncomputable def mapE (e : A ≃ B) : EndGr R V A →ₗ[R] EndGr R V B where
 /-- The identity of `V`. -/
 noncomputable def oneE : EndGr R V Unit :=
   mk (fun _ => EndOp.one R V) fun L L' => by
-    dsimp only
     rw [LinOrd.eq_of_subsingleton L L', twist_congr (fun c => rsg_self L' c), twist_one]
 
 @[simp] lemma oneE_fam (L : LinOrd Unit) : (oneE : EndGr R V Unit).fam L = EndOp.one R V := rfl
@@ -990,7 +987,7 @@ noncomputable instance instGrOperad : GrOperad R (EndGr R V) where
   map_par {A B} _ _ _ _ e b F := ext (dord B) (by
     rw [mapE_fam, parE_fam, parE_fam, mapE_fam, parML_mapL])
   one := oneE
-  par_one := ext (dord Unit) (by rw [parE_fam, oneE_fam, parML_one, if_pos rfl])
+  par_one := ext (dord Unit) (by rw [parE_fam, oneE_fam, parML_one, ite_eq_left rfl])
   comp i := compE i
   comp_par {A B} _ _ _ _ i p q F G := ext (dord _) (by
     simp only [parE_fam, compE_fam, compFam, parML_twist, parML_kcomp])
@@ -1025,7 +1022,6 @@ noncomputable instance instGrOperad : GrOperad R (EndGr R V) where
 /-- **The compatible family of a multilinear map at an order.** -/
 noncomputable def ofFam (L : LinOrd A) (f : EndOp R V A) : EndGr R V A :=
   mk (fun L' => twist R V (rsg R L L') f) fun L' L'' => by
-    dsimp only
     rw [twist_twist]
     exact twist_congr (fun c => by rw [mul_comm, rsg_trans]) _
 
@@ -1065,13 +1061,13 @@ lemma inp_apply_hom {c : A → Bool} {x : A → V} (hx : IsHom (R := R) c x) (c'
 
 lemma twist_apply_hom {c : A → Bool} {x : A → V} (hx : IsHom (R := R) c x)
     (φ : (A → Bool) → R) (f : EndOp R V A) : twist R V φ f x = φ c • f x := by
-  rw [show twist R V φ f x = inp R V c (twist R V φ f) x by rw [inp_apply_hom hx, if_pos rfl],
-    inp_twist, MultilinearMap.smul_apply, inp_apply_hom hx, if_pos rfl]
+  rw [show twist R V φ f x = inp R V c (twist R V φ f) x by rw [inp_apply_hom hx, ite_eq_left rfl],
+    inp_twist, smul_apply, inp_apply_hom hx, ite_eq_left rfl]
 
 lemma parML_apply_hom {c : A → Bool} {x : A → V} (hx : IsHom (R := R) c x) (b : Bool)
     (f : EndOp R V A) : parML R V b f x = SuperMod.pr (R := R) (xor b (tot c)) (f x) := by
-  rw [show parML R V b f x = inp R V c (parML R V b f) x by rw [inp_apply_hom hx, if_pos rfl],
-    inp_parML, out_apply, inp_apply_hom hx, if_pos rfl]
+  rw [show parML R V b f x = inp R V c (parML R V b f) x by rw [inp_apply_hom hx, ite_eq_left rfl],
+    inp_parML, out_apply, inp_apply_hom hx, ite_eq_left rfl]
 
 /-- **A homogeneous operation of parity `q`** sends homogeneous inputs of parities `c` to the
 parity `q + |c|`. -/

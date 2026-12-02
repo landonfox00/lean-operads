@@ -54,7 +54,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree
+open Function Operad.Sym GerBV GrComposite STree
 
 namespace FreeGrL
 
@@ -70,7 +70,8 @@ theorem shEv_relabel (f : ℕ → ℕ) : ∀ (t : STree B) (Y : Finset ℕ) (h :
     (_ : ∀ x, (e x).1 = f x.1),
     shEv b (t.relabel f) Y' h' = GrOperad.map (R := R) e (shEv b t Y h)
   | .leaf a, Y, h, Y', h', e, _ => by
-    show shEv b (.leaf (f a)) Y' h' = _
+    have h'' : (STree.leaf (f a) : STree B).labels = Y'.val := h'
+    show shEv b (.leaf (f a)) Y' h'' = _
     rw [shEv_leaf, shEv_leaf, map_unitL]
   | .node (k := k) β c, Y, h, Y', h', e, he => by
     have h'' : (STree.node β fun j => (c j).relabel f).labels = Y'.val := h'
@@ -212,6 +213,8 @@ end FreeGrL
 namespace Bar
 
 open FreeGr
+
+attribute [local implicit_reducible] GrGen
 
 variable {R : Type u} [CommRing R] {P : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
   [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (P A)]
@@ -363,9 +366,9 @@ theorem comp_tBasis {k l : ℕ} (m₁ : LTree G) (hm₁ : m₁ ∈ LTree.monomia
     refine STree.subst_congr _ fun a ha => ?_
     rw [STree.subst_leaf']
     by_cases haq : a = q
-    · rw [if_pos haq, haq, ← hf₁ q, Function.update_self, toBinSTree_plug]
+    · rw [ite_eq_left haq, haq, ← hf₁ q, Function.update_self, toBinSTree_plug]
       rfl
-    · rw [if_neg haq]
+    · rw [ite_eq_right haq]
       have hne : f₁ a ≠ (θ₁ q).1 := fun h' => by
         have h'' : θ₁ ⟨a, hlt a ha⟩ = θ₁ q := Subtype.ext (by rw [hf₁]; exact h')
         exact haq (congrArg Fin.val (θ₁.injective h''))
@@ -400,7 +403,7 @@ def firstFn {B : ℕ → Type*} {k : ℕ} (ch : Fin k → STree B) (a : ℕ) : �
 omit [Fintype G] [DecidableEq G] in
 lemma firstFn_fin {B : ℕ → Type*} {k : ℕ} (ch : Fin k → STree B) (j : Fin k) :
     firstFn ch j = (ch j).first := by
-  rw [firstFn, dif_pos j.2]
+  rw [firstFn, dite_eq_left j.2]
 
 /-- **The merged monomial of a tree with two vertices**: the monomial of the child `j₀` grafted on
 the leaf `j₀` of the monomial of the root, all leaves named by the leaves of the tree. -/
@@ -656,7 +659,7 @@ lemma kids_of_leaf {a : ℕ} (ha : a < k) {x : ℕ} (hx : ch ⟨a, ha⟩ = .leaf
 
 lemma firstFn_of_leaf {a : ℕ} (ha : a < k) {x : ℕ} (hx : ch ⟨a, ha⟩ = .leaf x) :
     firstFn ch a = x := by
-  rw [firstFn, dif_pos ha, hx]
+  rw [firstFn, dite_eq_left ha, hx]
   rfl
 
 /-- **The key of the cut edge of a tree with two vertices**: the key of the child. -/
@@ -692,10 +695,10 @@ theorem mergeK_toBar_two (hl₁ : ∀ j, j ≠ j₀ → ∃ a, ch j = .leaf a) :
   have hak := m₁.lt ha
   by_cases ha0 : a = j₀
   · subst ha0
-    rw [if_pos rfl, kids_child_two hj₀ hl₂, liftW_false_plug, h₂,
+    rw [ite_eq_left rfl, kids_child_two hj₀ hl₂, liftW_false_plug, h₂,
       mergeK_plug_liftW_root _ true e₂ l₂ r₂ _ ⟨rfl, by rw [twoKey, kids_child_two hj₀ hl₂, h₂]⟩]
     rfl
-  · rw [if_neg ha0]
+  · rw [ite_eq_right ha0]
     have hne : (⟨a, hak⟩ : Fin k) ≠ j₀ := fun h' => ha0 (by rw [← h'])
     obtain ⟨x, hx⟩ := hl₁ _ hne
     rw [kids_of_leaf ch hak hx, firstFn_of_leaf ch hak hx]
@@ -715,7 +718,7 @@ theorem cutKeys_toBar_two (hnd : (STree.node m₁ ch).labels.Nodup)
     refine Finset.mem_biUnion.2 ⟨j₀, Finset.mem_range.2 j₀.2, ?_⟩
     rw [twoKey, kids_child_two hj₀ hl₂]
     obtain ⟨e₂, l₂, r₂, h₂⟩ := m₂.exists_node
-    rw [h₂, cutKeys_plug_liftW, if_pos rfl]
+    rw [h₂, cutKeys_plug_liftW, ite_eq_left rfl]
     exact Finset.mem_union_left _ (Finset.mem_singleton_self _)
   rw [hκ] at hmem
   exact (Finset.mem_singleton.1 hmem).symm
@@ -724,7 +727,7 @@ omit hj₀ hl₂ in
 lemma strictOn_firstFn {k' : ℕ} (m : VMono G k') {c : Fin k' → STree (VMono G)}
     (hmono : StrictMono fun j => (c j).first) : StrictOn (firstFn c) m.1 := by
   intro a ha b hb hab
-  rw [firstFn, dif_pos (m.lt ha), firstFn, dif_pos (m.lt hb)]
+  rw [firstFn, dite_eq_left (m.lt ha), firstFn, dite_eq_left (m.lt hb)]
   exact hmono (show (⟨a, m.lt ha⟩ : Fin k') < ⟨b, m.lt hb⟩ from hab)
 
 /-- **The merged monomial of a tree with two vertices is a monomial** on the leaves of the tree. -/
@@ -739,19 +742,18 @@ theorem twoMono_mem (hl₁ : ∀ j, j ≠ j₀ → ∃ a, ch j = .leaf a) {n : �
         = firstFn ch a := fun a _ => by
     by_cases ha0 : a = j₀
     · subst ha0
-      rw [if_pos rfl, minLabel_plug_of_strictOn _ hs₂, m₂.minLabel, firstFn_fin, hj₀,
+      rw [ite_eq_left rfl, minLabel_plug_of_strictOn _ hs₂, m₂.minLabel, firstFn_fin, hj₀,
         first_node _ _ ht₂.1]
-      rw [firstFn, dif_pos ht₂.1]
+      rw [firstFn, dite_eq_left ht₂.1]
       rfl
-    · rw [if_neg ha0]
+    · rw [ite_eq_right ha0]
       rfl
   have hshuf : (twoMono m₁ ch j₀ m₂ c₂).IsShuffle := by
     refine isShuffle_plug_of_strictOn _ m₁.isShuffle (fun a ha b hb hab => ?_) fun a _ => ?_
     · beta_reduce
       rw [hmin a ha, hmin b hb]
       exact strictOn_firstFn m₁ ht.2.2 a ha b hb hab
-    · beta_reduce
-      split_ifs
+    · split_ifs
       · exact isShuffle_plug_of_strictOn _ m₂.isShuffle hs₂ fun _ _ => trivial
       · trivial
   have hlabs : ((twoMono m₁ ch j₀ m₂ c₂).labels : Multiset ℕ) = (STree.node m₁ ch).labels := by
@@ -759,7 +761,7 @@ theorem twoMono_mem (hl₁ : ∀ j, j ≠ j₀ → ∃ a, ch j = .leaf a) {n : �
     refine Finset.sum_congr rfl fun j _ => ?_
     by_cases hj : j = j₀
     · subst hj
-      rw [if_pos rfl, labels_plug_leaf, ← Multiset.map_coe, hj₀, STree.labels]
+      rw [ite_eq_left rfl, labels_plug_leaf, ← Multiset.map_coe, hj₀, STree.labels]
       rw [show Multiset.map (firstFn c₂) (m₂.1.labels : Multiset ℕ)
         = Multiset.bind (m₂.1.labels : Multiset ℕ) fun a => {firstFn c₂ a} by
           rw [Multiset.bind_singleton], bind_kids m₂]
@@ -767,7 +769,7 @@ theorem twoMono_mem (hl₁ : ∀ j, j ≠ j₀ → ∃ a, ch j = .leaf a) {n : �
       obtain ⟨x, hx⟩ := hl₂ i
       rw [firstFn_fin, hx]
       rfl
-    · rw [if_neg (fun h' => hj (Fin.ext h'))]
+    · rw [ite_eq_right (fun h' => hj (Fin.ext h'))]
       obtain ⟨x, hx⟩ := hl₁ j hj
       rw [firstFn_fin, hx]
       rfl
@@ -861,7 +863,7 @@ theorem ΦL_d_barBasisN_of_weight_two {n : ℕ} (t : SMono (VMono G) (Finset.ran
   dsimp only
   rw [hs1, one_smul, one_smul, ShuffleBar.d_single, one_smul, ShuffleBar.dTree,
     cutKeys_toBar_two hj₀ hl₂ hnd hw, Finset.sum_singleton, ShuffleBar.sgn,
-    cutKeys_toBar_two hj₀ hl₂ hnd hw, Finset.filter_singleton, if_neg (lt_irrefl _),
+    cutKeys_toBar_two hj₀ hl₂ hnd hw, Finset.filter_singleton, ite_eq_right (lt_irrefl _),
     Finset.card_empty, pow_zero, one_smul, mergeK_toBar_two hj₀ hl₂ hl₁]
   exact congrArg (fun x => Finsupp.single x (1 : K)) (toBar_corolla _)
 
@@ -879,8 +881,8 @@ theorem d_barBasisN_of_weight_one {n : ℕ} (t : SMono (VMono G) (Finset.range n
   have e2 := Bar.d_map (I := Ibar K E c hc) (FreeGrL.posEquiv (Fin n)).symm
     (FreeGrL.shEv (genBasis c hc) (STree.node m ch) _ h₁)
   refine (congrArg (Bar.d (Ibar K E c hc) (Fin n)) e1).trans (e2.trans ?_)
-  rw [hev, Bar.d_map_ι, map_zero]
-  rfl
+  rw [hev, Bar.d_map_ι]
+  exact map_zero _
 
 /-- **`Φ` intertwines the differentials on the corollas**: both vanish. -/
 theorem ΦL_d_barBasisN_of_weight_one {n : ℕ} (t : SMono (VMono G) (Finset.range n))

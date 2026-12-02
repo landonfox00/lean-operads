@@ -24,7 +24,7 @@ universe u v w x
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -52,7 +52,7 @@ lemma mem_of_nS_node {k : ℕ} {m : VMono T k} {ch : Fin k → STree (VMono T)}
   classical
   rw [nS_node] at h
   by_contra hm
-  rw [if_neg hm] at h
+  rw [ite_eq_right hm] at h
   omega
 
 lemma nS_child {k : ℕ} {m : VMono T k} {ch : Fin k → STree (VMono T)}
@@ -82,8 +82,8 @@ lemma nS_replace {k : ℕ} (m m' : VMono T k) (ch : Fin k → STree (VMono T)) :
         (c j).replace q (.node m' ch) else c j)
           = ∑ j ∈ Finset.univ.erase (⟨i, hi⟩ : Fin k'), nS S (c j) :=
       Finset.sum_congr rfl fun j hj => by
-        rw [if_neg fun h => Finset.ne_of_mem_erase hj (Fin.ext h)]
-    rw [hrest, if_pos rfl]
+        rw [ite_eq_right fun h => Finset.ne_of_mem_erase hj (Fin.ext h)]
+    rw [hrest, ite_eq_left rfl]
     omega
 
 /-- **A tree with a vertex outside `S` has one at some position.** -/
@@ -97,7 +97,8 @@ lemma exists_get?_not_mem : ∀ t : STree (VMono T), nS S t ≠ 0 →
         by_contra hall
         exact h (by
           classical
-          rw [nS_node, if_pos hm, Finset.sum_eq_zero fun j _ => not_not.1 fun hj => hall ⟨j, hj⟩]
+          rw [nS_node, ite_eq_left hm, Finset.sum_eq_zero fun j _ => not_not.1 fun hj => hall ⟨j,
+              hj⟩]
           rfl)
       obtain ⟨q, k', m', ch', hq, hm'⟩ := exists_get?_not_mem (ch j) hj
       exact ⟨j.1 :: q, k', m', ch', by rw [get?_node_cons_fin]; exact hq, hm'⟩
@@ -194,7 +195,7 @@ theorem Tq_mem_Krel {y : FreeGrL K E (Fin k)} (hy : y ∈ (𝒥).sub (Fin k)) :
       = 0 := by
     simp only [← map_smul, ← map_sum]
     rw [barProjGen_eq_zero_iff]
-    convert hy using 1
+    exact Eq.mpr (congrArg (· ∈ _) hz) hy
   exact (congrArg ((FreeGrL.mapSp (barProjGen c hc r)).app (Fin n)) hsum).trans
     (FreeGrL.mapSp_sum_shEv_replace (genBasis c hc) (barProjGen c hc r) s a βs ch hv q
       t.1 m₀ hq _ hlab)
@@ -263,7 +264,7 @@ theorem eq_zero_of_mem_sel {n : ℕ} {x : BarCoop (Ibar K E c hc) (Fin n)}
     (hx : x ∈ Submodule.span K (Set.range fun t : {t : SMono (VMono T) (Finset.range n) //
       nS S t.1 = 0} => barBasisN c hc n t.1))
     (hπ : (FreeGrL.mapSp (barProjGen c hc r)).app (Fin n) x = 0) : x = 0 := by
-  haveI : IsEmpty (S 0) := ⟨fun m => isEmptyElim m.1⟩
+  have : IsEmpty (S 0) := ⟨fun m => isEmptyElim m.1⟩
   let φ : {t : SMono (VMono T) (Finset.range n) // nS S t.1 = 0} →
       SMono (fun k => S k) (Finset.range (Fintype.card (Fin n))) := fun t =>
     ⟨liftS S t.1.1 t.2, (isShuffle_mapV _ _).1 (by rw [mapV_liftS]; exact t.1.2.1), by
@@ -356,7 +357,7 @@ theorem barBasisN_mem_sup {n : ℕ} : ∀ (N : ℕ) (t : SMono (VMono T) (Finset
         Submodule.smul_mem _ _ (ih _ ?_))
     classical
     have := nS_replace S m j.1 ch q t.1 hq
-    rw [if_neg hm, if_pos j.2] at this
+    rw [ite_eq_right hm, ite_eq_left j.2] at this
     show nS S (t.1.replace q (.node j.1 ch)) ≤ N
     omega
 
@@ -366,7 +367,7 @@ an operation of the relator ideal.** -/
 theorem krel_eq_span (n : ℕ) :
     (Krel K E c hc r).sub (Fin n) = Submodule.span K (relTrees c hc r n) := by
   have hQK : Submodule.span K (relTrees c hc r n) ≤ (Krel K E c hc r).sub (Fin n) := by
-    rw [Submodule.span_le]
+    refine Submodule.span_le.2 ?_
     rintro _ ⟨t, q, k, m₀, ch, hq, y, hy, rfl⟩
     exact Tq_mem_Krel c hc r t hq hy
   refine le_antisymm (fun (x : BarCoop (Ibar K E c hc) (Fin n)) hx => ?_) hQK

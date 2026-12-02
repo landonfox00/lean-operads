@@ -29,7 +29,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -113,7 +113,7 @@ lemma par_labBasis {Y : Finset ℕ} (b : Bool) (x : FreeGrL K E (Lab Y)) :
     (labBasis c hc Y).ext h0
   have htrue : GrOperad.par (R := K) (P := FreeGrL K E) (A := Lab Y) true = 0 :=
     (labBasis c hc Y).ext fun t => by
-      rw [← h0 t, GrOperad.par_par, if_neg (by decide), LinearMap.zero_apply]
+      rw [← h0 t, GrOperad.par_par, ite_eq_right (by decide), LinearMap.zero_apply]
   cases b
   · exact LinearMap.congr_fun hfalse x
   · exact LinearMap.congr_fun htrue x
@@ -214,7 +214,7 @@ theorem repr_comp_graftR (t₂ : SMono T Y₂) (i₁ : Lab Y₁) (hf : t₂.1.fi
       = (Finsupp.lmapDomain K K (graftR t₂ i₁ hf Ψ hΨ)) ∘ₗ
         ((labBasis c hc Y₁).repr : FreeGrL K E (Lab Y₁) →ₗ[K] _) :=
     (labBasis c hc Y₁).ext fun t₁ => by
-      simp only [LinearMap.comp_apply, LinearMap.flip_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.comp_apply, LinearMap.flip_apply, LinearEquiv.coe_toLinearMap,
         Module.Basis.repr_self, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
       rw [comp_labBasis c hc t₁ t₂ i₁ hf Ψ hΨ (graftR t₂ i₁ hf Ψ hΨ t₁) rfl,
         Module.Basis.repr_self]
@@ -232,7 +232,7 @@ theorem repr_comp_graftL (t₁ : SMono T Y₁) (i₁ : Lab Y₁) (hi₂ : i₁.1
       = (Finsupp.lmapDomain K K (graftL t₁ i₁ hi₂ hmin Ψ hΨ)) ∘ₗ
         ((labBasis c hc Y₂).repr : FreeGrL K E (Lab Y₂) →ₗ[K] _) :=
     (labBasis c hc Y₂).ext fun t₂ => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.repr_self,
         Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
       rw [comp_labBasis c hc t₁ t₂ i₁ (first_eq_of_min t₂ hi₂ hmin) Ψ hΨ
         (graftL t₁ i₁ hi₂ hmin Ψ hΨ t₂) rfl, Module.Basis.repr_self]
@@ -326,7 +326,7 @@ def valFn {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y) (a : ℕ) : ℕ :=
 omit [IsEmpty (T 0)] in
 lemma valFn_fin {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y) (j : Fin n) :
     valFn e₀ j = (e₀ j).1 := by
-  rw [valFn, dif_pos j.2]
+  rw [valFn, dite_eq_left j.2]
 
 omit [IsEmpty (T 0)] in
 lemma strictMonoOn_valFn {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y)
@@ -335,7 +335,7 @@ lemma strictMonoOn_valFn {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y)
   intro a ha b hb hab
   have ha' := Finset.mem_range.1 (Finset.mem_coe.1 ha)
   have hb' := Finset.mem_range.1 (Finset.mem_coe.1 hb)
-  rw [valFn, dif_pos ha', valFn, dif_pos hb']
+  rw [valFn, dite_eq_left ha', valFn, dite_eq_left hb']
   exact hmono (show (⟨a, ha'⟩ : Fin n) < ⟨b, hb'⟩ from hab)
 
 omit [IsEmpty (T 0)] in
@@ -345,7 +345,7 @@ lemma image_valFn {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y) :
   rw [Finset.mem_image]
   constructor
   · rintro ⟨a, ha, rfl⟩
-    rw [valFn, dif_pos (Finset.mem_range.1 ha)]
+    rw [valFn, dite_eq_left (Finset.mem_range.1 ha)]
     exact (e₀ _).2
   · intro hy
     refine ⟨(e₀.symm ⟨y, hy⟩ : ℕ), Finset.mem_range.2 (e₀.symm ⟨y, hy⟩).2, ?_⟩
@@ -363,7 +363,7 @@ theorem repr_map_mono {n : ℕ} {Y : Finset ℕ} (e₀ : Fin n ≃ Lab Y)
           (strictMonoOn_valFn e₀ hmono) (image_valFn e₀))) ∘ₗ
         ((tBasisN c hc n).repr : FreeGrL K E (Fin n) →ₗ[K] (SMono T (Finset.range n) →₀ K)) :=
     (tBasisN c hc n).ext fun m => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.repr_self,
         Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
       have hlab : ((m.cast (by rw [Fintype.card_fin]) :
           SMono T (Finset.range (Fintype.card (Fin n)))).1.relabel (valFn e₀)).labels = Y.val :=
@@ -433,7 +433,7 @@ lemma relabelM_idLab (k : ℕ) (hmono : StrictMono fun j => (idLab k j).1) :
       (image_valFn (idLab k)) = id :=
   funext fun m => Subtype.ext (relabel_id fun a ha => by
     have ha' := Finset.mem_range.1 (m.mem_labels.1 ha)
-    rw [valFn, dif_pos ha']
+    rw [valFn, dite_eq_left ha']
     rfl)
 
 /-- The coordinates on the leaves `0, …, k - 1` are the coordinates in `tBasisN`. -/

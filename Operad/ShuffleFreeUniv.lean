@@ -144,7 +144,7 @@ lemma isShuffle_canon {S T : Finset ℕ} {a : ℕ} (h : GraftOK S T a) :
   mono_left _ _ hxy := hxy
   mono_right _ _ hxy := hxy
   pointed x b hb := by
-    have hba : b.1 = a := le_antisymm (by simpa using hb (⟨a, h.memT⟩ : NS T)) (h.le b.1 b.2)
+    have hba : b.1 = a := le_antisymm (hb (⟨a, h.memT⟩ : NS T)) (h.le b.1 b.2)
     show x.1.1 < a ↔ x.1.1 < b.1
     rw [hba]
 
@@ -158,7 +158,7 @@ noncomputable def compN (S T : Finset ℕ) (a : ℕ) :
 
 lemma compN_of {S T : Finset ℕ} {a : ℕ} (h : GraftOK S T a) :
     compN R P S T a = ShuffleOperad.comp (⟨a, h.mem⟩ : NS S) (canon h) (isShuffle_canon h) :=
-  dif_pos h
+  dite_eq_left h
 
 /-- **Equivariance transports shuffles**: a shuffle precomposed with relabellings of the two input
 sets is a shuffle. -/
@@ -227,12 +227,11 @@ lemma compN_one_right {S : Finset ℕ} {a : ℕ} (ha : a ∈ S) (x : P (NS S)) :
   rw [ShuffleOperad.comp_one _ _ hsh (eqIso (erase_union_singleton ha)) fun s => ?_,
     map_eq_castN]
   apply Subtype.ext
-  show s.1 = (((Sym.compEquiv (OrderIso.refl (NS S)).toEquiv (unitIso a).toEquiv
-    ⟨a, ha⟩).trans (canon h)) (if h' : s = ⟨a, ha⟩ then Sum.inr () else Sum.inl ⟨s, h'⟩)).1
   by_cases hs : s = ⟨a, ha⟩
-  · rw [dif_pos hs, hs]
+  · subst hs
+    erw [@Sym.rightUnitEquiv_symm_self _ LinearOrder.toDecidableEq _]
     rfl
-  · rw [dif_neg hs]
+  · erw [@Sym.rightUnitEquiv_symm_of_ne _ LinearOrder.toDecidableEq _ _ hs]
     rfl
 
 lemma seq_eq {S T U : Finset ℕ} {a b : ℕ} (h₁ : GraftOK S T a) (h₃ : GraftOK T U b) :
@@ -572,13 +571,13 @@ def cL {k : ℕ} (c : Fin k → STree E) (j : ℕ) : Finset ℕ :=
 def cM {k : ℕ} (c : Fin k → STree E) : Finset ℕ := Finset.univ.image fun j => (c j).first
 
 lemma cm_of {k : ℕ} (c : Fin k → STree E) {j : ℕ} (hj : j < k) : cm c j = (c ⟨j, hj⟩).first :=
-  dif_pos hj
+  dite_eq_left hj
 
 lemma cL_of {k : ℕ} (c : Fin k → STree E) {j : ℕ} (hj : j < k) : cL c j = lset (c ⟨j, hj⟩) :=
-  dif_pos hj
+  dite_eq_left hj
 
 lemma cL_of_ge {k : ℕ} (c : Fin k → STree E) {j : ℕ} (hj : k ≤ j) : cL c j = ∅ :=
-  dif_neg (by omega)
+  dite_eq_right (by omega)
 
 /-- **A valid tree**: a shuffle tree with distinct leaves. -/
 structure Valid (t : STree E) : Prop where
@@ -829,7 +828,7 @@ lemma ev_leaf (a : ℕ) : ev R P φ (leaf a) = castN R P (lset_leaf a).symm (one
 lemma ev_node {k : ℕ} {g : E k} {c : Fin k → STree E} (hv : Valid (node g c)) :
     ev R P φ (node g c) = castN R P hv.stage_k
       (stg R P (cM c) (cm c) (cL c) (corVal R P (cM c) (φ k g)) (evc R P φ c) k) := by
-  rw [ev, dif_pos hv.stage_k]
+  rw [ev, dite_eq_left hv.stage_k]
   rfl
 
 lemma ev_congr {t t' : STree E} (h : t = t') :
@@ -933,7 +932,7 @@ theorem ev_subst : ∀ {s : STree E} (_hs : Valid s) {t : STree E} (_ht : Valid 
     have hyl : evc R P φ c' l.1 = castN R P hLl.symm
         (compN R P (cL c l.1) (lset t) a (evc R P φ c l.1) (ev R P φ t)) := by
       unfold evc
-      rw [dif_pos l.2, dif_pos l.2]
+      rw [dite_eq_left l.2, dite_eq_left l.2]
       have ih := ev_subst (hs.child l) ht hal hta
         (Finset.disjoint_of_subset_left (Finset.erase_subset_erase a (hsubs l.1)) hd |>.mono_left
           (by rw [cL_of c l.2]))
@@ -976,9 +975,9 @@ lemma corVal_relabel {k : ℕ} {M : Finset ℕ} {f : ℕ → ℕ} (hf : StrictMo
     exact Finset.card_image_of_injOn hf.injOn
   unfold corVal
   by_cases h : Fintype.card (NS M) = k
-  · rw [dif_pos (hcard.trans h), dif_pos h, ← ShuffleOperad.map_trans]
+  · rw [dite_eq_left (hcard.trans h), dite_eq_left h, ← ShuffleOperad.map_trans]
     exact map_eq_map _ _ _
-  · rw [dif_neg (fun h' => h (hcard.symm.trans h')), dif_neg h, map_zero]
+  · rw [dite_eq_right (fun h' => h (hcard.symm.trans h')), dite_eq_right h, map_zero]
 
 /-- **Evaluation is equivariant** under strictly increasing relabellings of the leaves. -/
 theorem ev_relabel : ∀ {t : STree E} (_ht : Valid t) {f : ℕ → ℕ} (hf : StrictMonoOn f ↑(lset t)),
@@ -1084,8 +1083,7 @@ lemma opos_ns_range {S : Finset ℕ} {N : ℕ} (hS : S = Finset.range N) (x : NS
         n.2).trans (Finset.mem_range.1 x.2))⟩, fun n n' h => Subtype.ext
           (by simpa using congrArg Subtype.val h)⟩ := by
     ext y
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, Finset.mem_attach,
-      Function.Embedding.coeFn_mk]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, Finset.mem_attach]
     constructor
     · intro hy
       exact ⟨⟨y.1, Finset.mem_range.2 hy⟩, Subtype.ext rfl⟩
@@ -1167,7 +1165,8 @@ lemma strictMonoOn_fL (he : Operad.IsShuffle i e) {t : STree E} (ht : t.IsShuffl
 
 lemma posL_ne_posR {n : ℕ} (hn : n < Fintype.card A) (hni : n ≠ opos i) (hB : 0 < Fintype.card B) :
     posL i e n ≠ posR i e 0 := by
-  rw [posL, dif_pos hn, dif_neg (fun h => hni ((oelt_eq_iff hn).1 h)), posR, dif_pos hB]
+  rw [posL, dite_eq_left hn, dite_eq_right (fun h => hni ((oelt_eq_iff hn).1 h)), posR,
+      dite_eq_left hB]
   intro h
   exact Sum.inl_ne_inr (e.injective (opos_injective h))
 
@@ -1180,9 +1179,9 @@ lemma subst_graftFam_canon {s t : STree E} (hs : s.labels = (Finset.range (Finty
   refine subst_congr_range hs fun a => ?_
   by_cases ha : a = i
   · subst ha
-    rw [graftFam_opos, fL, if_pos rfl, Function.update_self]
+    rw [graftFam_opos, fL, ite_eq_left rfl, Function.update_self]
   · have hne : opos a ≠ opos i := fun h => ha (opos_injective h)
-    rw [graftFam_ne t a ha, fL, if_neg hne,
+    rw [graftFam_ne t a ha, fL, ite_eq_right hne,
       Function.update_of_ne (posL_ne_posR (opos_lt_card a) hne (first_eq_zero ht htl).2),
       posL_opos i e ⟨a, ha⟩]
 
@@ -1239,7 +1238,7 @@ theorem liftApp_graft {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Li
     rw [htB, Finset.mem_coe, Finset.mem_range] at hn hn'
     exact strictMonoOn_posR he hn hn' h
   set a := posR i e 0 with ha_def
-  have hfLi : fL i e (opos i) = a := if_pos rfl
+  have hfLi : fL i e (opos i) = a := ite_eq_left rfl
   have hL₁ : lset (s.1.relabel (fL i e)) = (Finset.range (Fintype.card A)).image (fL i e) := by
     rw [lset_relabel, hsA]
   have hL₂ : lset (t.1.relabel (posR i e)) = (Finset.range (Fintype.card B)).image (posR i e) := by
@@ -1256,8 +1255,9 @@ theorem liftApp_graft {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Li
     obtain ⟨m', hm', hmm'⟩ := Finset.mem_image.1 hn'
     have hmi : m ≠ opos i := fun h => hna (by rw [h, hfLi])
     rw [Finset.mem_range] at hm hm'
-    rw [fL, if_neg hmi, posL, dif_pos hm, dif_neg (fun h => hmi ((oelt_eq_iff hm).1 h)), posR,
-      dif_pos hm'] at hmm'
+    rw [fL, ite_eq_right hmi, posL, dite_eq_left hm,
+        dite_eq_right (fun h => hmi ((oelt_eq_iff hm).1 h)), posR,
+      dite_eq_left hm'] at hmm'
     exact Sum.inr_ne_inl (e.injective (opos_injective hmm'))
   have hvs := (SMono.valid s).relabel hfL
   have hvt := (SMono.valid t).relabel hpR
@@ -1317,7 +1317,7 @@ theorem liftApp_graft {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Li
     refine opos_injective ?_
     rw [opos_orderIso, opos_ns_range hC]
     show n.1 = _
-    rw [← hmn, fL, if_neg hmi, posL, dif_pos hm, dif_neg hne]
+    rw [← hmn, fL, ite_eq_right hmi, posL, dite_eq_left hm, dite_eq_right hne]
   · have hy2 : y.1 ∈ (Finset.range (Fintype.card B)).image (posR i e) := by
       rw [← hL₂]
       exact y.2
@@ -1327,7 +1327,7 @@ theorem liftApp_graft {A B C : Type} [Fintype A] [LinearOrder A] [Fintype B] [Li
     refine opos_injective ?_
     rw [opos_orderIso, opos_ns_range hC]
     show y.1 = _
-    rw [← hmy, posR, dif_pos hm]
+    rw [← hmy, posR, dite_eq_left hm]
 
 lemma liftApp_map {A B : Type} [Fintype A] [LinearOrder A] [Fintype B] [LinearOrder B]
     (σ : A ≃o B) (x : FreeSh R E A) :
@@ -1344,8 +1344,10 @@ lemma liftApp_map {A B : Type} [Fintype A] [LinearOrder A] [Fintype B] [LinearOr
 
 lemma liftApp_one : liftApp R P φ Unit (Finsupp.single oneM 1) = ShuffleOperad.one R := by
   rw [liftApp_single]
-  show ShuffleOperad.map (R := R) (rangeIso Unit) (castN R P _ (castN R P (lset_leaf 0).symm
-    (oneN R P 0))) = _
+  suffices key : ∀ h : lset (leaf 0 : STree E) = Finset.range (Fintype.card Unit),
+      ShuffleOperad.map (R := R) (rangeIso Unit) (castN R P h (castN R P (lset_leaf 0).symm
+        (oneN R P 0))) = ShuffleOperad.one R from key _
+  intro h
   rw [oneN]
   simp only [castN_eq_map, ← ShuffleOperad.map_trans]
   rw [map_eq_map _ (OrderIso.refl Unit), ShuffleOperad.map_refl]
@@ -1418,15 +1420,18 @@ theorem lift_gen {k : ℕ} (hk : 0 < k) (g : E k) :
     Finset.mem_image.2 ⟨⟨j, hj⟩, Finset.mem_univ _, (cm_of c hj).symm⟩
   have hy : ∀ j (hj : j < k), evc R P φ c j = castN R P (hcL j hj).symm (oneN R P (cm c j)) :=
     fun j hj => by
-      rw [evc, dif_pos hj, ev_congr φ (show c ⟨j, hj⟩ = leaf j from rfl), ev_leaf, castN_castN,
+      rw [evc, dite_eq_left hj, ev_congr φ (show c ⟨j, hj⟩ = leaf j from rfl), ev_leaf, castN_castN,
         castN_castN]
       exact castN_oneN_congr (hcm j hj).symm _ _
   have hcard : Fintype.card (NS (cM c)) = k := by
     rw [Fintype.card_coe, cM, Finset.card_image_of_injective (f := fun j : Fin k => (c j).first) _
         (fun i j h => Fin.ext h),
       Finset.card_univ, Fintype.card_fin]
-  show ShuffleOperad.map (R := R) (rangeIso (Fin k)) (castN R P _ (ev R P φ (node g c))) = _
-  rw [ev_node φ hv, stg_units hcL hcM _ _ hy k le_rfl, corVal, dif_pos hcard]
+  suffices key : ∀ h : lset (node g c) = Finset.range (Fintype.card (Fin k)),
+      ShuffleOperad.map (R := R) (rangeIso (Fin k)) (castN R P h (ev R P φ (node g c))) =
+        φ k g from key _
+  intro h
+  rw [ev_node φ hv, stg_units hcL hcM _ _ hy k le_rfl, corVal, dite_eq_left hcard]
   simp only [castN_eq_map, ← ShuffleOperad.map_trans]
   rw [map_eq_map _ (OrderIso.refl _), ShuffleOperad.map_refl]
 
@@ -1497,7 +1502,7 @@ theorem graft_canon_normalize {s₀ t₀ : STree E} (hs : Valid s₀) (ht : Vali
     rfl
   by_cases hna : n = a
   · subst hna
-    rw [Function.comp_apply, posIn_eq_opos hn₁, fL, if_pos rfl, Function.update_self,
+    rw [Function.comp_apply, posIn_eq_opos hn₁, fL, ite_eq_left rfl, Function.update_self,
       Function.update_self]
     refine relabel_congr fun m hm => ?_
     exact hpos m (hL₂ ▸ mem_lset.2 hm)
@@ -1506,13 +1511,13 @@ theorem graft_canon_normalize {s₀ t₀ : STree E} (hs : Valid s₀) (ht : Vali
     have hnL : n ∈ L₁.erase a ∪ L₂ := Finset.mem_union_left _ (Finset.mem_erase.2 ⟨hna, hn₁⟩)
     have hfL : fL (⟨a, h.mem⟩ : NS L₁) (canon h) (opos (⟨n, hn₁⟩ : NS L₁)) =
         posIn (L₁.erase a ∪ L₂) n := by
-      rw [fL, if_neg hne, posL_opos _ _ ⟨⟨n, hn₁⟩, fun e => hna (congrArg Subtype.val e)⟩,
+      rw [fL, ite_eq_right hne, posL_opos _ _ ⟨⟨n, hn₁⟩, fun e => hna (congrArg Subtype.val e)⟩,
         posIn_eq_opos hnL]
       rfl
     have hB : 0 < Fintype.card (NS L₂) := Fintype.card_pos_iff.2 ⟨⟨a, h.memT⟩⟩
     rw [Function.comp_apply, posIn_eq_opos hn₁, hfL, Function.update_of_ne hna,
       Function.update_of_ne (by
-        rw [← hfL, fL, if_neg hne]
+        rw [← hfL, fL, ite_eq_right hne]
         exact posL_ne_posR (i := (⟨a, h.mem⟩ : NS L₁)) (e := canon h) (opos_lt_card _) hne hB)]
     rfl
 

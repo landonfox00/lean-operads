@@ -38,7 +38,7 @@ namespace Operad
 
 namespace SymPresPois
 
-open Sym SymPresB PoisShGen MvPolynomial KK
+open Operad.Sym SymPresB PoisShGen MvPolynomial KK
 
 variable (K : Type u) [Field K] [NeZero (2 : K)]
 
@@ -66,18 +66,18 @@ noncomputable def coordEquiv : Reg2 K (Fin 2) ≃ₗ[K] (PoisShGen 2 → K) wher
     funext τ
     show (if τ = Equiv.refl _ then _ else _) = f.val τ
     rcases perm_two τ with rfl | rfl
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
       field_simp
       ring
-    · rw [if_neg refl_ne_swap.symm]
+    · rw [ite_eq_right refl_ne_swap.symm]
       field_simp
       ring
   right_inv h := by
     funext e
     have h1 : (if Equiv.refl (Fin 2) = Equiv.refl _ then (h .mul + h .br) / 2
-      else (h .mul - h .br) / 2) = (h .mul + h .br) / 2 := if_pos rfl
+      else (h .mul - h .br) / 2) = (h .mul + h .br) / 2 := ite_eq_left rfl
     have h2 : (if Equiv.swap (0 : Fin 2) 1 = Equiv.refl _ then (h .mul + h .br) / 2
-      else (h .mul - h .br) / 2) = (h .mul - h .br) / 2 := if_neg refl_ne_swap.symm
+      else (h .mul - h .br) / 2) = (h .mul - h .br) / 2 := ite_eq_right refl_ne_swap.symm
     cases e
     · show (if Equiv.refl (Fin 2) = Equiv.refl _ then (h .mul + h .br) / 2
           else (h .mul - h .br) / 2) + (if Equiv.swap (0 : Fin 2) 1 = Equiv.refl _ then
@@ -96,13 +96,13 @@ lemma symm_refl (h : PoisShGen 2 → K) :
     (coordEquiv K).symm h (Equiv.refl _) = (h .mul + h .br) / 2 := by
   show (if Equiv.refl (Fin 2) = Equiv.refl _ then (h .mul + h .br) / 2
     else (h .mul - h .br) / 2) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 lemma symm_swap (h : PoisShGen 2 → K) :
     (coordEquiv K).symm h (Equiv.swap 0 1) = (h .mul - h .br) / 2 := by
   show (if Equiv.swap (0 : Fin 2) 1 = Equiv.refl _ then (h .mul + h .br) / 2
     else (h .mul - h .br) / 2) = _
-  rw [if_neg refl_ne_swap.symm]
+  rw [ite_eq_right refl_ne_swap.symm]
 
 /-- **The generators of `Pois`**: the regular representation of `𝔖₂` in arity two, the trivial
 plus the sign representation. -/
@@ -134,7 +134,7 @@ noncomputable def φ : GrOperadHom K (FreeGrL K (Reg2 K)) (SymGr (EndOp K (PoisD
 
 /-- **The relators of `Pois`**: the operations of arity three vanishing in the Poisson algebra of
 polynomials in words, and none in the other arities. -/
-def rel : ∀ n : ℕ, Set (FreeGrL K (Reg2 K) (Fin n)) := kerRel (φ K)
+noncomputable def rel : ∀ n : ℕ, Set (FreeGrL K (Reg2 K) (Fin n)) := kerRel (φ K)
 
 variable {K}
 
@@ -146,14 +146,14 @@ lemma val_c (g : PoisShGen 2) (τ : Fin 2 ≃ Fin 2) :
 lemma μ_mul (x y : PoisDim.W K) : μ (c K) (φ K) mul x y = x * y := by
   rw [φ, μ_model, val_c, val_c, symm_refl, symm_swap]
   simp only [mb, LinearMap.add_apply, LinearMap.mul_apply', bracketL, LinearMap.mk₂_apply,
-    Pi.single_apply, reduceCtorEq, if_true, if_false]
+    Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   rw [bracket_antisymm wordBracket_antisymm y x, mul_comm y x]
   match_scalars <;> field_simp <;> ring
 
 lemma μ_br (x y : PoisDim.W K) : μ (c K) (φ K) br x y = 𝔟 x y := by
   rw [φ, μ_model, val_c, val_c, symm_refl, symm_swap]
   simp only [mb, LinearMap.add_apply, LinearMap.mul_apply', bracketL, LinearMap.mk₂_apply,
-    Pi.single_apply, reduceCtorEq, if_true, if_false]
+    Pi.single_apply, reduceCtorEq, ite_true, ite_false]
   rw [bracket_antisymm wordBracket_antisymm y x, mul_comm y x]
   match_scalars <;> field_simp <;> ring
 
@@ -175,7 +175,7 @@ lemma sum_vecOf {W : Type*} [AddCommGroup W] [Module K W] (F : LTree (PoisShGen 
     ∑ σ : LTree.Mono (PoisShGen 2) 3, LTree.vecOf K 3 t σ • F σ.1 = F t := by
   rw [Finset.sum_eq_single ⟨t, ht⟩ (fun σ _ hσ => ?_) (by simp)]
   · simp [LTree.vecOf]
-  · rw [show LTree.vecOf K 3 t σ = 0 from if_neg fun h => hσ (Subtype.ext h), zero_smul]
+  · rw [show LTree.vecOf K 3 t σ = 0 from ite_eq_right fun h => hσ (Subtype.ext h), zero_smul]
 
 omit [NeZero (2 : K)] in
 /-- **A combination of monomials** picks the combination of their values. -/

@@ -32,7 +32,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 namespace GrOperad
 
@@ -310,7 +310,7 @@ variable {R : Type u} [CommRing R] {V : Type v} [AddCommGroup V] [Module R V] [S
 variable (R V) in
 /-- The differential of `V`, as a multilinear map with one input. -/
 noncomputable def dML : EndOp R V Unit :=
-  MultilinearMap.ofSubsingleton R V V () (DGSuperMod.d (R := R) (V := V))
+  MultilinearMap.ofSubsingleton (RingHom.id R) V V () (DGSuperMod.d (R := R) (V := V))
 
 lemma dML_apply (x : Unit → V) : dML R V x = DGSuperMod.d (R := R) (x ()) := rfl
 
@@ -345,7 +345,7 @@ lemma dE_comp_dE : GrOperad.comp (R := R) () (dE R V) (dE R V) = 0 := by
   simp only [ht]
   rw [← map_sum, hs]
   refine MultilinearMap.ext fun x => ?_
-  rw [compL_apply, dML_apply, feed_self, dML_apply, DGSuperMod.d_d, MultilinearMap.zero_apply]
+  rw [compL_apply, dML_apply, feed_self, dML_apply, DGSuperMod.d_d, zero_apply]
 
 variable (R V) in
 /-- **The graded endomorphism operad of a dg super module is a dg operad**, the differential

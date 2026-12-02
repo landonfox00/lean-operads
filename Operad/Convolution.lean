@@ -91,13 +91,13 @@ noncomputable def convTerm (f g : Conv R C P) (m a n b : ℕ) : C m →ₗ[R] P 
   else 0
 
 lemma convTerm_of_ne (f g : Conv R C P) {m a n b : ℕ} (h : a + n + b ≠ m) :
-    convTerm f g m a n b = 0 := dif_neg h
+    convTerm f g m a n b = 0 := dite_eq_right h
 
 lemma convTerm_of_eq (f g : Conv R C P) {m a n b : ℕ} (h : a + n + b = m) :
     convTerm f g m a n b
       = (reindex R P h).toLinearMap ∘ₗ compT a b ∘ₗ
           TensorProduct.map (f (a + 1 + b)) (g n) ∘ₗ NSCooperad.decomp a b n ∘ₗ
-          (reindex R C h.symm).toLinearMap := dif_pos h
+          (reindex R C h.symm).toLinearMap := dite_eq_left h
 
 /-- **The convolution product.**  Sum over all decompositions of the arity. -/
 noncomputable def star (f g : Conv R C P) : Conv R C P := fun m =>
@@ -249,7 +249,7 @@ argument, times the inner map at the unit. -/
 theorem convTerm_ass (f g : Conv R (Ass R) (Ass R)) {m a n b : ℕ} (h : a + n + b = m) (x : R) :
     convTerm f g m a n b x = f (a + 1 + b) x * g n 1 := by
   rw [convTerm_of_eq _ _ h]
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, reindex_ass]
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, reindex_ass]
   show compT a b (TensorProduct.map (f (a + 1 + b)) (g n) ((TensorProduct.rid R R).symm x)) = _
   rw [TensorProduct.rid_symm_apply, TensorProduct.map_tmul, compT_tmul]
   rfl

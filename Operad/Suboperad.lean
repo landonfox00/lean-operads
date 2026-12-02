@@ -75,7 +75,7 @@ instance instNSOperadSub : NSOperad R (fun n => (S.carrier n : Type v)) where
     intro n α
     refine Subtype.ext ?_
     rw [coe_reindex]
-    simpa using NSOperad.comp_one_left (α : P n)
+    exact NSOperad.comp_one_left (α : P n)
   comp_assoc_seq := by
     intro a b c d p α β γ
     refine Subtype.ext ?_

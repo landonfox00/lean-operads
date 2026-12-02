@@ -472,13 +472,13 @@ lemma substRel_apply_substBar {y : BarTree E} (hy : Valid y) {p : List Bool} {s 
   rw [substRel_apply, Finset.sum_eq_single σ]
   · simp
   · intro τ _ hτ
-    rw [if_neg fun h' => hτ (substBar_injective hy h h'), mul_zero]
+    rw [ite_eq_right fun h' => hτ (substBar_injective hy h h'), mul_zero]
   · simp
 
 lemma substRel_apply_of_forall_ne {y : BarTree E} {p : List Bool} {s : Bool} (r : Mono E 3 → K)
     {b : BarTree E} (hb : ∀ σ : Mono E 3, substBar y p s σ.1 ≠ b) : substRel K y p s r b = 0 := by
   rw [substRel_apply]
-  exact Finset.sum_eq_zero fun τ _ => by rw [if_neg (hb τ), mul_zero]
+  exact Finset.sum_eq_zero fun τ _ => by rw [ite_eq_right (hb τ), mul_zero]
 
 /-- **At an edge, a substituted relator has coefficients that relator or zero.** -/
 lemma winCoef_substRel {x y : BarTree E} (hx : Valid x) (hy : Valid y)
@@ -489,9 +489,9 @@ lemma winCoef_substRel {x y : BarTree E} (hx : Valid x) (hy : Valid y)
   · obtain ⟨σ₀, τ₀, h⟩ := hm
     refine Or.inl (funext fun σ => ?_)
     rw [winCoef_apply, substRel_apply, Finset.sum_eq_single σ]
-    · rw [if_pos ((substBar_eq_iff hx hy hc hux huy h σ σ).2 rfl), mul_one]
+    · rw [ite_eq_left ((substBar_eq_iff hx hy hc hux huy h σ σ).2 rfl), mul_one]
     · intro τ _ hτ
-      rw [if_neg fun h' => hτ ((substBar_eq_iff hx hy hc hux huy h σ τ).1 h'), mul_zero]
+      rw [ite_eq_right fun h' => hτ ((substBar_eq_iff hx hy hc hux huy h σ τ).1 h'), mul_zero]
     · simp
   · push Not at hm
     refine Or.inr (funext fun σ => ?_)

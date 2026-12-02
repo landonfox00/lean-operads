@@ -43,8 +43,7 @@ lemma dualDistrib_map_dualMap (f : A →ₗ[R] A') (g : B →ₗ[R] B')
     (w : Dual R A' ⊗[R] Dual R B') :
     dualDistrib R A B (TensorProduct.map f.dualMap g.dualMap w) =
       dualDistrib R A' B' w ∘ₗ TensorProduct.map f g := by
-  induction w using TensorProduct.induction_on with
-  | zero => simp
+  induction w using TensorProduct.inductionOn with
   | tmul φ ψ =>
     refine TensorProduct.ext' fun α β => ?_
     rw [TensorProduct.map_tmul, dualDistrib_apply, LinearMap.comp_apply, TensorProduct.map_tmul,
@@ -54,8 +53,9 @@ lemma dualDistrib_map_dualMap (f : A →ₗ[R] A') (g : B →ₗ[R] B')
 
 /-- The pairing of tensors of functionals is injective on finite free modules. -/
 lemma dualDistrib_injective [Module.Finite R A] [Module.Free R A] [Module.Finite R B]
-    [Module.Free R B] : Function.Injective (dualDistrib R A B) :=
-  (dualDistribEquiv R A B).injective
+    [Module.Free R B] : Function.Injective (dualDistrib R A B) := by
+  rw [← toLinearMap_dualDistribEquiv]
+  exact (dualDistribEquiv R A B).injective
 
 end Transpose
 
@@ -71,8 +71,7 @@ open NSOperad
 lemma app_compT (f : NSOperadHom R P Q) (a b n : ℕ) (x : P (a + 1 + b) ⊗[R] P n) :
     f.app (a + n + b) (compT a b n x) =
       compT a b n (TensorProduct.map (f.app (a + 1 + b)) (f.app n) x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul α β => rw [compT_tmul, TensorProduct.map_tmul, compT_tmul, f.app_comp]
   | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
 

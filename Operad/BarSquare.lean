@@ -25,7 +25,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity
+open Operad.Sym GerBV TreeOfArity
 open scoped TensorProduct
 
 namespace FreeGr
@@ -85,7 +85,7 @@ noncomputable def posEquiv (n a l m : ℕ) (h : a < n ∧ m + 1 = n + l) :
     rw [Fintype.card_sum, Reg.card_without, Fintype.card_fin, Fintype.card_fin]
     omega))
 
-lemma map_toRank {X : Type} [Fintype X] [DecidableEq X] (L : LinOrd X) {m : ℕ}
+lemma map_toRank {X : Type} [Fintype X] (L : LinOrd X) {m : ℕ}
     (h : Fintype.card X = m) : LinOrd.map (L.toRank.trans (finCongr h)) L = LinOrd.std m := by
   ext a b
   simp only [LinOrd.map_lt, LinOrd.std_lt, Fin.lt_def]
@@ -198,12 +198,12 @@ lemma gF_pt_of {a n l m : ℕ} (h : a < n ∧ m + 1 = n + l) (s : TreeOfArity T 
     (u : TreeOfArity T l) :
     gF gp R a m (pt s) (pt u)
       = σ R (Tree.tpar gp u.1 && Tree.apar gp s.1 a) • pt (graftT s a u h) :=
-  (gF_pt a s u).trans (dif_pos h)
+  (gF_pt a s u).trans (dite_eq_left h)
 
 lemma mF_pt_of {a n l m : ℕ} (h : a < n ∧ m + 1 = n + l) {s : TreeOfArity T n}
     {u : TreeOfArity T l} (hs : s.1.isLeaf = false) (hu : u.1.isLeaf = false) :
     mF μ gp R a m (pt s) (pt u) = σ R (Tree.mSgn gp s.1 a u.1) • pt (mgraftT μ s a u h) := by
-  rw [mF_pt, dif_pos h, if_pos ⟨hs, hu⟩]
+  rw [mF_pt, dite_eq_left h, ite_eq_left ⟨hs, hu⟩]
 
 lemma mF_pt_leaf_right (a : ℕ) {n l m : ℕ} (s : TreeOfArity T n) {u : TreeOfArity T l}
     (hu : u.1.isLeaf = true) : mF μ gp R a m (pt s) (pt u) = 0 := by
@@ -225,14 +225,14 @@ lemma gF_of_not {a n l m : ℕ} (h : ¬ (a < n ∧ m + 1 = n + l)) (x : Pl (T :=
     (y : Pl (T := T) R l) : gF gp R a m x y = 0 := by
   have : gF gp R a m (n := n) (l := l) = 0 :=
     Finsupp.lhom_ext' fun s => LinearMap.ext_ring
-      (Finsupp.lhom_ext' fun u => LinearMap.ext_ring ((gF_pt a s u).trans (dif_neg h)))
+      (Finsupp.lhom_ext' fun u => LinearMap.ext_ring ((gF_pt a s u).trans (dite_eq_right h)))
   rw [this, LinearMap.zero_apply, LinearMap.zero_apply]
 
 lemma mF_of_not {a n l m : ℕ} (h : ¬ (a < n ∧ m + 1 = n + l)) (x : Pl (T := T) R n)
     (y : Pl (T := T) R l) : mF μ gp R a m x y = 0 := by
   have : mF μ gp R a m (n := n) (l := l) = 0 :=
     Finsupp.lhom_ext' fun s => LinearMap.ext_ring
-      (Finsupp.lhom_ext' fun u => LinearMap.ext_ring ((mF_pt a s u).trans (dif_neg h)))
+      (Finsupp.lhom_ext' fun u => LinearMap.ext_ring ((mF_pt a s u).trans (dite_eq_right h)))
   rw [this, LinearMap.zero_apply, LinearMap.zero_apply]
 
 end Ops
@@ -316,7 +316,7 @@ lemma ιP_mF {a n l m : ℕ} (h : a < n ∧ m + 1 = n + l) (x : Pl (T := T) R n)
       (Finsupp.lhom_ext' fun u => LinearMap.ext_ring ?_)
     show ιP gp R m (mF μ gp R a m (pt s) (pt u)) = GrOperad.map (R := R) (posEquiv n a l m h)
       (mcomp μ gp R (⟨a, h.1⟩ : Fin n) (ιP gp R n (pt s)) (ιP gp R l (pt u)))
-    rw [mF_pt, dif_pos h, ιP_pt, ιP_pt, mcomp_bas]
+    rw [mF_pt, dite_eq_left h, ιP_pt, ιP_pt, mcomp_bas]
     have hrank : (LinOrd.std n).rank (⟨a, h.1⟩ : Fin n) = a := LinOrd.rank_std n _
     split_ifs with h1 h2 h2
     · rw [map_smul, ιP_pt, map_smul, SgnLin.map_bas, map_posEquiv_std_mcomp]

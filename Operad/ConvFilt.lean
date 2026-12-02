@@ -16,8 +16,10 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
+
+attribute [local implicit_reducible] DualExt
 
 /-! ## Convolution products of filtered families -/
 
@@ -50,8 +52,7 @@ theorem toLin_star_mem {F G H : ∀ (A : Type) [Fintype A] [DecidableEq A], Subm
   rw [mapC_apply, toLin_compC, LinearMap.comp_apply, LinearMap.comp_apply]
   refine hH _ _ _ _ ?_
   generalize GrCooperad.decomp (R := R) (C := C) (B := SIn S) (none : SOut S) _ = t
-  induction t using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero]; exact zero_mem _
+  induction t using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [kap, LinearMap.coe_sum, Finset.sum_apply, TensorProduct.map_tmul, map_sum,
       LinearMap.comp_apply, mu_tmul]

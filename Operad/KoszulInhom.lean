@@ -61,8 +61,10 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
+
+attribute [local implicit_reducible] BarCoop
 
 /-! ## The coefficient of the generators and morphisms of the generators -/
 

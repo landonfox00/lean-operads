@@ -66,7 +66,7 @@ noncomputable def assocRel (R : Type u) [CommRing R] : Mag R 3 :=
     - compFin (R := R) (⟨1, by omega⟩ : Fin 2) (magOp R) (magOp R)
 
 /-- The single relation presenting associativity, in arity three. -/
-def assocRels (R : Type u) [CommRing R] : ∀ n, Set (Mag R n)
+noncomputable def assocRels (R : Type u) [CommRing R] : ∀ n, Set (Mag R n)
   | 3 => {assocRel R}
   | _ => ∅
 

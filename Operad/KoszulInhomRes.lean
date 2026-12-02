@@ -46,7 +46,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 /-! ## Components of an element of a stable submodule -/
@@ -1000,7 +1000,7 @@ theorem exists_d_eq_of_isKoszul (hK : IsKoszul R E q) {n : ℕ}
     · exact zero_mem _
   have hsum0 : ∑ j ∈ insert n f.support,
       ((Cobar.d R (DualQL hE h)).app A (f j) - (if j = n then x else 0)) = 0 := by
-    rw [Finset.sum_sub_distrib, Finset.sum_ite_eq', if_pos (Finset.mem_insert_self n _),
+    rw [Finset.sum_sub_distrib, Finset.sum_ite_eq', ite_eq_left (Finset.mem_insert_self n _),
       ← map_sum, hsum', hu₀, sub_self]
   have hbot := Submodule.mem_of_sum_eigen ((wtQL hE h).app A) ⊥
     (fun y hy => by rw [(Submodule.mem_bot R).1 hy, map_zero]; exact zero_mem _)
@@ -1009,7 +1009,7 @@ theorem exists_d_eq_of_isKoszul (hK : IsKoszul R E q) {n : ℕ}
     (by rw [hsum0]; exact zero_mem _) n (Finset.mem_insert_self n _)
   have h1 : (Cobar.d R (DualQL hE h)).app A (f n) - (if n = n then x else 0) = 0 :=
     (Submodule.mem_bot R).1 hbot
-  rw [if_pos rfl] at h1
+  rw [ite_eq_left rfl] at h1
   exact ⟨f n, hf n, sub_eq_zero.1 h1⟩
 
 end Koszul

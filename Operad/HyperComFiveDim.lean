@@ -34,7 +34,7 @@ universe u
 
 namespace Operad
 
-open Sym Finset SetOperad
+open Operad.Sym Finset SetOperad
 
 namespace HyperCom
 
@@ -55,43 +55,44 @@ lemma model_wTerm (c : ℕ → R) {n : ℕ} (S : Finset (Fin n)) (w : Fin n → 
 /-- The inputs equal to `1` on `D` and to `(0, 1)` elsewhere. -/
 def wD (D : Finset (Fin 5)) : Fin 5 → R × R := fun x => if x ∈ D then 1 else uH
 
-lemma wD_mem {D : Finset (Fin 5)} {x : Fin 5} (h : x ∈ D) : wD (R := R) D x = 1 := if_pos h
+lemma wD_mem {D : Finset (Fin 5)} {x : Fin 5} (h : x ∈ D) : wD (R := R) D x = 1 := ite_eq_left h
 
-lemma wD_notMem {D : Finset (Fin 5)} {x : Fin 5} (h : x ∉ D) : wD (R := R) D x = uH := if_neg h
+lemma wD_notMem {D : Finset (Fin 5)} {x : Fin 5} (h : x ∉ D) : wD (R := R) D x = uH :=
+  ite_eq_right h
 
 lemma hL_wD (D : Finset (Fin 5)) (x : Fin 5) :
     hL R (wD (R := R) D x) = if x ∈ D then 0 else 1 := by
   by_cases h : x ∈ D
-  · rw [wD_mem h, if_pos h, hL_one]
-  · rw [wD_notMem h, if_neg h, hL_uH]
+  · rw [wD_mem h, ite_eq_left h, hL_one]
+  · rw [wD_notMem h, ite_eq_right h, hL_uH]
 
 lemma fst_wD (D : Finset (Fin 5)) (x : Fin 5) :
     (wD (R := R) D x).1 = if x ∈ D then 1 else 0 := by
   by_cases h : x ∈ D
-  · rw [wD_mem h, if_pos h]
+  · rw [wD_mem h, ite_eq_left h]
     rfl
-  · rw [wD_notMem h, if_neg h]
+  · rw [wD_notMem h, ite_eq_right h]
     rfl
 
 /-- The functional is `1` on a product of inputs not all equal to `1`, and `0` otherwise. -/
 lemma prod_hL_wD (D T : Finset (Fin 5)) :
     ∏ x ∈ T, hL R (wD (R := R) D x) = if Disjoint T D then 1 else 0 := by
   by_cases h : Disjoint T D
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     refine Finset.prod_eq_one fun x hx => ?_
-    rw [hL_wD, if_neg (Finset.disjoint_left.1 h hx)]
-  · rw [if_neg h]
+    rw [hL_wD, ite_eq_right (Finset.disjoint_left.1 h hx)]
+  · rw [ite_eq_right h]
     obtain ⟨x, hxT, hxD⟩ := Finset.not_disjoint_iff.1 h
     refine Finset.prod_eq_zero hxT ?_
-    rw [hL_wD, if_pos hxD]
+    rw [hL_wD, ite_eq_left hxD]
 
 /-- **The first coordinate of the value in the model**, a linear functional on the operations
 of arity five. -/
 noncomputable def ev5 (c : ℕ → R) (w : Fin 5 → R × R) : HyperComOp R (Fin 5) →ₗ[R] R where
   toFun x := ((modelAlg c).app (Fin 5) x w).1
-  map_add' x y := by rw [map_add, MultilinearMap.add_apply, Prod.fst_add]
+  map_add' x y := by rw [map_add, add_apply, Prod.fst_add]
   map_smul' s x := by
-    rw [map_smul, MultilinearMap.smul_apply, Prod.smul_fst, RingHom.id_apply]
+    rw [map_smul, smul_apply, Prod.smul_fst, RingHom.id_apply]
 
 lemma ev5_apply (c : ℕ → R) (w : Fin 5 → R × R) (x : HyperComOp R (Fin 5)) :
     ev5 c w x = ((modelAlg c).app (Fin 5) x w).1 := rfl
@@ -115,7 +116,7 @@ lemma qOp5_eq (S : Tri) : qOp5 R S.1 = (I).proj _ (wTerm (R := R) S.1) :=
 /-- **The operations `m₃(m₃(x_S), …)` vanish in the model.** -/
 lemma ev5_qOp5 (c : ℕ → R) (w : Fin 5 → R × R) (S : Tri) : ev5 c w (qOp5 R S.1) = 0 := by
   have hc : (S.1)ᶜ.card = 2 := by rw [Finset.card_compl, S.2, Fintype.card_fin]
-  rw [ev5_apply, qOp5_eq, model_wTerm, wVal_model, S.2, hc, if_pos ⟨by omega, by omega⟩,
+  rw [ev5_apply, qOp5_eq, model_wTerm, wVal_model, S.2, hc, ite_eq_left ⟨by omega, by omega⟩,
     modelInn_of_ne c (by omega), modelOut_of_ne c (by omega), map_smul, hL_one, smul_zero,
     zero_mul, mul_zero, zero_smul]
   rfl
@@ -126,7 +127,7 @@ lemma ev5_tOp5 (c : ℕ → R) (w : Fin 5 → R × R) (k : Fin 5) :
   have h4 : ({k}ᶜ : Finset (Fin 5)).card = 4 := by
     rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
   rw [ev5_apply, tOp5_eq, model_wTerm, wVal_model, compl_compl, h4, Finset.card_singleton,
-    if_pos ⟨by omega, by omega⟩, modelInn_of_ne c (by omega), modelOut_two,
+    ite_eq_left ⟨by omega, by omega⟩, modelInn_of_ne c (by omega), modelOut_two,
     Finset.prod_singleton, Prod.fst_mul, Prod.smul_fst, Prod.fst_one, smul_eq_mul, mul_one]
 
 /-- The value of `m₄(m₂(x₀, x₁), …)`. -/
@@ -135,7 +136,7 @@ lemma ev5_pOp5 (c : ℕ → R) (w : Fin 5 → R × R) :
       = c 4 * (hL R (w 0 * w 1) * ∏ x ∈ ({0, 1}ᶜ : Finset (Fin 5)), hL R (w x)) := by
   have h3 : ({0, 1}ᶜ : Finset (Fin 5)).card = 3 := by decide
   rw [ev5_apply, pOp5_eq, model_wTerm, wVal_model, h3, show ({0, 1} : Finset (Fin 5)).card = 2
-    from by decide, if_pos ⟨by omega, by omega⟩, modelInn_two, modelOut_of_ne c (by omega),
+    from by decide, ite_eq_left ⟨by omega, by omega⟩, modelInn_two, modelOut_of_ne c (by omega),
     Finset.prod_pair (by decide), Prod.smul_fst, Prod.fst_one, smul_eq_mul, mul_one]
 
 /-- The value of the iterated product of three inputs. -/
@@ -234,9 +235,10 @@ lemma ev5_tt5 (c : ℕ → R) (D : Finset (Fin 5)) (S : Tri) :
   rw [ev5_apply, hv, Prod.fst_mul, Prod.fst_mul, Prod.smul_fst, Prod.fst_one, smul_eq_mul,
     mul_one, fst_wD, fst_wD, hprod]
   by_cases hD : D = (S.1)ᶜ
-  · rw [if_pos hD, hD, if_pos disjoint_compl_right, if_pos (Finset.mem_compl.2 (hout _)),
-      if_pos (Finset.mem_compl.2 (hout _)), mul_one, mul_one, mul_one]
-  · rw [if_neg hD]
+  · rw [ite_eq_left hD, hD, ite_eq_left disjoint_compl_right,
+      ite_eq_left (Finset.mem_compl.2 (hout _)),
+      ite_eq_left (Finset.mem_compl.2 (hout _)), mul_one, mul_one, mul_one]
+  · rw [ite_eq_right hD]
     by_cases hdis : Disjoint S.1 D
     · have hsub : D ⊆ (S.1)ᶜ := fun x hx =>
         Finset.mem_compl.2 fun hxS => Finset.disjoint_left.1 hdis hxS hx
@@ -251,10 +253,10 @@ lemma ev5_tt5 (c : ℕ → R) (D : Finset (Fin 5)) (S : Tri) :
           revert ha
           fin_cases a <;> simp
         rcases ha' with rfl | rfl
-        · rw [if_neg hyD, mul_zero, zero_mul]
-        · rw [if_neg hyD, mul_zero]
+        · rw [ite_eq_right hyD, mul_zero, zero_mul]
+        · rw [ite_eq_right hyD, mul_zero]
       · exact absurd (hin b) (Finset.mem_compl.1 hyS)
-    · rw [if_neg hdis, mul_zero, zero_mul, zero_mul]
+    · rw [ite_eq_right hdis, mul_zero, zero_mul, zero_mul]
 
 /-! ### The values on the inputs of the certificate -/
 
@@ -282,13 +284,14 @@ lemma ev5_eOp5_single (c : ℕ → R) (e₀ e : Fin 5) :
     have hw : (fun t => wD (R := R) {e} (eE e (Sum.inr t))) = fun _ => uH := funext fun t =>
       wD_notMem fun ht => Sum.inr_ne_inl
         ((eE e).injective ((Finset.mem_singleton.1 ht).trans (eE_outer e).symm))
-    rw [hw, model_pOp_const, if_pos (Finset.mem_singleton_self e), if_pos rfl, uH_mul, hL_uH,
+    rw [hw, model_pOp_const, ite_eq_left (Finset.mem_singleton_self e), ite_eq_left rfl, uH_mul,
+        hL_uH,
       mul_one, mul_one, mul_one, Prod.smul_fst, Prod.fst_one, smul_eq_mul, mul_one, mul_one]
-  · rw [if_neg (fun hm => h (Finset.mem_singleton.1 hm)), if_neg h, mul_zero]
+  · rw [ite_eq_right (fun hm => h (Finset.mem_singleton.1 hm)), ite_eq_right h, mul_zero]
 
 lemma ev5_tt5_of_card (c : ℕ → R) (D : Finset (Fin 5)) (S : Tri) (hD : D.card ≠ 2) :
     ev5 c (wD D) (tt5 R S.1) = 0 := by
-  rw [ev5_tt5, if_neg]
+  rw [ev5_tt5, ite_eq_right]
   rintro rfl
   exact hD (by rw [Finset.card_compl, S.2, Fintype.card_fin])
 
@@ -296,34 +299,35 @@ lemma ev5_tt5_compl (c : ℕ → R) (S₀ S : Tri) :
     ev5 c (wD (S₀.1)ᶜ) (tt5 R S.1) = if S = S₀ then c 3 else 0 := by
   rw [ev5_tt5]
   by_cases h : S = S₀
-  · rw [if_pos h, if_pos (by rw [h])]
-  · rw [if_neg h, if_neg fun hc => h (Subtype.ext (compl_injective hc).symm)]
+  · rw [ite_eq_left h, ite_eq_left (by rw [h])]
+  · rw [ite_eq_right h, ite_eq_right fun hc => h (Subtype.ext (compl_injective hc).symm)]
 
 lemma ev5_pOp5_empty (c : ℕ → R) : ev5 c (wD ∅) (pOp5 R {0, 1}) = c 4 := by
-  rw [ev5_pOp5, prod_hL_wD, if_pos (Finset.disjoint_empty_right _), wD_empty, uH_mul, hL_uH,
+  rw [ev5_pOp5, prod_hL_wD, ite_eq_left (Finset.disjoint_empty_right _), wD_empty, uH_mul, hL_uH,
     mul_one, mul_one]
 
 lemma ev5_tOp5_empty (c : ℕ → R) (k : Fin 5) : ev5 c (wD ∅) (tOp5 R {k}ᶜ) = 0 := by
-  rw [ev5_tOp5, fst_wD, if_neg (Finset.notMem_empty k), mul_zero]
+  rw [ev5_tOp5, fst_wD, ite_eq_right (Finset.notMem_empty k), mul_zero]
 
 lemma ev5_tOp5_single (c : ℕ → R) (k₀ k : Fin 5) :
     ev5 c (wD {k₀}) (tOp5 R {k}ᶜ) = if k = k₀ then c 4 else 0 := by
   rw [ev5_tOp5, prod_hL_wD, fst_wD]
   by_cases h : k = k₀
   · subst h
-    rw [if_pos disjoint_compl_left, if_pos (Finset.mem_singleton_self k), if_pos rfl, mul_one,
+    rw [ite_eq_left disjoint_compl_left, ite_eq_left (Finset.mem_singleton_self k), ite_eq_left rfl,
+        mul_one,
       mul_one]
-  · rw [if_neg (fun hm => h (Finset.mem_singleton.1 hm)), if_neg h, mul_zero]
+  · rw [ite_eq_right (fun hm => h (Finset.mem_singleton.1 hm)), ite_eq_right h, mul_zero]
 
 lemma ev5_m5_empty (c : ℕ → R) : ev5 c (wD ∅) (opGen 5 (by norm_num)) = c 5 := by
-  rw [ev5_m5, prod_hL_wD, if_pos (Finset.disjoint_empty_right _), mul_one]
+  rw [ev5_m5, prod_hL_wD, ite_eq_left (Finset.disjoint_empty_right _), mul_one]
 
 /-- The scalars `1` in arity `m` and `0` in the other arities. -/
 def cK (m : ℕ) : ℕ → R := fun n => if n = m then 1 else 0
 
-lemma cK_self (m : ℕ) : cK (R := R) m m = 1 := if_pos rfl
+lemma cK_self (m : ℕ) : cK (R := R) m m = 1 := ite_eq_left rfl
 
-lemma cK_of_ne {m n : ℕ} (h : n ≠ m) : cK (R := R) m n = 0 := if_neg h
+lemma cK_of_ne {m n : ℕ} (h : n ≠ m) : cK (R := R) m n = 0 := ite_eq_right h
 
 lemma ev5_m5_cK {m : ℕ} (hm : 5 ≠ m) (w : Fin 5 → R × R) :
     ev5 (cK m) w (opGen 5 (by norm_num)) = 0 := by
@@ -397,12 +401,12 @@ theorem coef_eq_zero {a : Fin 4 ⊕ (Tri ⊕ Tri) ⊕ (Fin 5 ⊕ Fin 5) → R}
     simpa only [h0, h2, zero_mul, ev5_m5_cK n53, ev5_pOp5_cK n43, ev5_tt5_of_card _ _ _ (cs e₀),
       ev5_qOp5, ev5_eOp5_single, cK_self, ev5_tOp5_cK n43, mul_zero, mul_one,
       Finset.sum_const_zero, add_zero, zero_add, mul_ite, Finset.sum_ite_eq', Finset.mem_univ,
-      if_true] using this
+      ite_true] using this
   have htt : ∀ S : Tri, a (Sum.inr (Sum.inl (Sum.inl S))) = 0 := fun S₀ => by
     have := key (cK 3) (wD (S₀.1)ᶜ)
     simpa only [h0, h2, hee, zero_mul, ev5_m5_cK n53, ev5_pOp5_cK n43, ev5_tt5_compl, cK_self,
       ev5_qOp5, ev5_tOp5_cK n43, mul_zero, mul_one, Finset.sum_const_zero, add_zero, zero_add,
-      mul_ite, Finset.sum_ite_eq', Finset.mem_univ, if_true] using this
+      mul_ite, Finset.sum_ite_eq', Finset.mem_univ, ite_true] using this
   have h3 : a (Sum.inl 3) = 0 := by
     have := key (cK 4) (wD ∅)
     simpa only [h0, h2, hee, htt, zero_mul, ev5_m5_cK n54, ev5_pOp5_empty, cK_self, ev5_qOp5,
@@ -411,7 +415,7 @@ theorem coef_eq_zero {a : Fin 4 ⊕ (Tri ⊕ Tri) ⊕ (Fin 5 ⊕ Fin 5) → R}
     have := key (cK 4) (wD {k₀})
     simpa only [h0, h2, h3, hee, htt, zero_mul, ev5_m5_cK n54, ev5_qOp5, ev5_tOp5_single,
       cK_self, mul_zero, mul_one, Finset.sum_const_zero, add_zero, zero_add, mul_ite,
-      Finset.sum_ite_eq', Finset.mem_univ, if_true] using this
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true] using this
   have h1 : a (Sum.inl 1) = 0 := by
     have := key (cK 5) (wD ∅)
     simpa only [h0, h2, h3, hee, htt, ht5, zero_mul, ev5_m5_empty, cK_self, ev5_qOp5, mul_zero,
@@ -459,9 +463,9 @@ lemma zC_pow_three : (zC : Cub R) ^ 3 = 0 := by
 operations of arity five. -/
 noncomputable def evA (w : Fin 5 → Cub R) : HyperComOp R (Fin 5) →ₗ[R] R where
   toFun x := ((cubAlg (R := R)).app (Fin 5) x w).a
-  map_add' x y := by rw [map_add, MultilinearMap.add_apply, Cub.add_a]
+  map_add' x y := by rw [map_add, add_apply, Cub.add_a]
   map_smul' s x := by
-    rw [map_smul, MultilinearMap.smul_apply, Cub.smul_a, RingHom.id_apply, smul_eq_mul]
+    rw [map_smul, smul_apply, Cub.smul_a, RingHom.id_apply, smul_eq_mul]
 
 lemma card_filter_pair : ∀ S D : Finset (Fin 5), S.card = 3 → D.card = 2 →
     (S.filter fun x => x ∉ D).card = 3 - (S ∩ D).card ∧
@@ -476,15 +480,15 @@ lemma evA_qOp5 (D : Finset (Fin 5)) (hD : D.card = 2) (S : Tri) :
   have hc : (S.1)ᶜ.card = 2 := by rw [Finset.card_compl, S.2, Fintype.card_fin]
   obtain ⟨h1, h2, h3⟩ := card_filter_pair S.1 D S.2 hD
   show ((cubAlg (R := R)).app (Fin 5) (qOp5 R S.1) (vD D)).a = _
-  rw [qOp5_eq, cub_wTerm, wVal_cub, S.2, hc, if_pos ⟨by omega, by omega⟩, prod_sh_vD,
+  rw [qOp5_eq, cub_wTerm, wVal_cub, S.2, hc, ite_eq_left ⟨by omega, by omega⟩, prod_sh_vD,
     prod_sh_vD, h1, h2]
   show (Cub.sh R (Cub.sh R (Cub.sh R (zC ^ (3 - (S.1 ∩ D).card))) * zC ^ (S.1 ∩ D).card)).a = _
   obtain h | h | h : (S.1 ∩ D).card = 0 ∨ (S.1 ∩ D).card = 1 ∨ (S.1 ∩ D).card = 2 := by omega
-  · rw [h, if_neg (by norm_num), zC_pow_three]
+  · rw [h, ite_eq_right (by norm_num), zC_pow_three]
     simp
-  · rw [h, if_pos rfl, show 3 - 1 = 2 from rfl, zC_pow_two, pow_one]
+  · rw [h, ite_eq_left rfl, show 3 - 1 = 2 from rfl, zC_pow_two, pow_one]
     simp [zC]
-  · rw [h, if_neg (by norm_num), show 3 - 2 = 1 from rfl, pow_one, zC_pow_two]
+  · rw [h, ite_eq_right (by norm_num), show 3 - 2 = 1 from rfl, pow_one, zC_pow_two]
     simp [zC]
 
 /-! ## The ten operations `m₃(m₃(x_S), …)` -/
@@ -518,7 +522,7 @@ theorem tri_eq_zero {K : Type u} [Field K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) �
     rw [h]
     simp only [Subtype.ext_iff]
   have hsum : ∑ S : Tri, b S * (if S = S₀ then (6 : K) else 0) = b S₀ * 6 := by
-    simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   have key : b S₀ * 6 = 0 := by
     rw [← hsum]
     have h : ∀ S : Tri, b S * (if S = S₀ then (6 : K) else 0)

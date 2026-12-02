@@ -32,6 +32,8 @@ universe u
 
 namespace Operad
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace ExtBV
 
 open ExteriorAlgebra
@@ -279,8 +281,8 @@ lemma lie_mvs_mvs {ε : Fin n → Bool} {w w' : List ℕ} (hd : ∀ a ∈ w, a �
 lemma Δ_yIn {a : ℕ} (h : a < n) :
     Δ K (Lw K n) (yIn K n a)
       = -(vprod ((mv n (fun _ => true) ⟨a, h⟩).map (bL K n)) * ι K (eG (n := n) (wd K [a]))) := by
-  simp only [yIn, mvs, List.flatMap_cons, List.flatMap_nil, List.append_nil, dif_pos h, mv,
-    Bool.false_eq_true, if_false, if_true, List.map_cons, List.map_nil, vprod_cons, vprod_nil,
+  simp only [yIn, mvs, List.flatMap_cons, List.flatMap_nil, List.append_nil, dite_eq_left h, mv,
+    Bool.false_eq_true, ite_false, ite_true, List.map_cons, List.map_nil, vprod_cons, vprod_nil,
     mul_one, mul_assoc]
   rw [Δ_ι_mul, Δ_ι_mul, Δ_ι, mul_zero, sub_zero, Dm_ι, Dm_ι_mul, Dm_ι, lie_pq,
     lie_inr_eG, map_zero, mul_zero, add_zero, lie_inr_eG, map_zero, neg_zero]
@@ -324,14 +326,14 @@ lemma sign_sq {s₁ s₂ : K} (hs₁ : s₁ * s₁ = 1) (hs₂ : s₂ * s₂ = 1
 lemma zIn_marked (ε : Fin n → Bool) {a : ℕ} (h : a < n) :
     ∃ s : K, s * s = 1 ∧ zIn K n ε a
       = s • (vprod ((mvs n ε [a]).map (bL K n)) * ι K (eG (n := n) (wd K [a]))) := by
-  rw [mvs_single ε h, zIn, dif_pos h]
+  rw [mvs_single ε h, zIn, dite_eq_left h]
   by_cases he : ε ⟨a, h⟩
   · refine ⟨-1, by ring, ?_⟩
-    rw [if_pos he, Δ_yIn h, neg_one_smul]
+    rw [ite_eq_left he, Δ_yIn h, neg_one_smul]
     congr 4
     simp [mv, he]
   · refine ⟨1, by ring, ?_⟩
-    rw [if_neg he, one_smul, yIn, mvs_single _ h]
+    rw [ite_eq_right he, one_smul, yIn, mvs_single _ h]
     congr 3
     simp [mv, he]
 
@@ -581,7 +583,7 @@ lemma mem_mvs_w {ε : Fin n → Bool} {w : List ℕ} (a : Fin n) :
     · simp at hx
   · rintro ⟨ha, he⟩
     refine List.mem_flatMap.2 ⟨a.1, ha, ?_⟩
-    rw [dif_pos a.2]
+    rw [dite_eq_left a.2]
     simp [mv, he]
 
 end Independence
@@ -637,6 +639,7 @@ lemma F_leadZ (x : Ix n) : ∃ c : K, c * c = 1 ∧
       rwa [flatMap_mvs] at hy), F_blocks _ hB, ← vprod_append, ← List.map_append, ← js, vprod,
     List.map_map, ← smul_smul]
   convert congrArg (s • ·) e' using 4
+  · rfl
   congr 1
   exact Subsingleton.elim _ _
 
@@ -727,7 +730,7 @@ variable (K : Type u) [Field K]
 /-- **The BV operad has exactly `2ⁿ n!` operations of arity `n`.** -/
 theorem finrank_bv {n : ℕ} (hn : 0 < n) :
     Module.finrank K (BVOp K ↥(Finset.range n)) = 2 ^ n * n.factorial := by
-  haveI : Nonempty ↥(Finset.range n) := ⟨⟨0, Finset.mem_range.2 hn⟩⟩
+  have : Nonempty ↥(Finset.range n) := ⟨⟨0, Finset.mem_range.2 hn⟩⟩
   obtain ⟨hfin, hle⟩ := finite_finrank_le K ↥(Finset.range n)
   simp only [Fintype.card_coe, Finset.card_range] at hle
   exact le_antisymm hle (BVDim.le_finrank K hn)
@@ -735,7 +738,7 @@ theorem finrank_bv {n : ℕ} (hn : 0 < n) :
 /-- **Relabelling the inputs**, a linear equivalence. -/
 noncomputable def mapEquiv {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     (e : A ≃ B) : BVOp K A ≃ₗ[K] BVOp K B :=
-  LinearEquiv.ofLinear (GrOperad.map (R := K) e) (GrOperad.map (R := K) e.symm)
+  LinearEquiv.ofLinearMap (GrOperad.map (R := K) e) (GrOperad.map (R := K) e.symm)
     (LinearMap.ext fun x => by
       rw [LinearMap.comp_apply, ← GrOperad.map_trans, Equiv.symm_trans_self, GrOperad.map_refl]
       rfl)

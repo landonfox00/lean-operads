@@ -25,8 +25,10 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
+
+attribute [local implicit_reducible] GrGen
 
 /-! ## Order isomorphisms onto standard orders -/
 
@@ -47,7 +49,7 @@ lemma map_posEquivF {n l m : ℕ} (q : Fin n) (h : m + 1 = n + l) :
   map_toRank _ _
 
 /-- **Order isomorphisms onto a standard order are unique.** -/
-lemma equiv_eq_of_map {X : Type} [Fintype X] [DecidableEq X] {m : ℕ} (L : LinOrd X)
+lemma equiv_eq_of_map {X : Type} [Fintype X] {m : ℕ} (L : LinOrd X)
     {e₁ e₂ : X ≃ Fin m} (h₁ : LinOrd.map e₁ L = LinOrd.std m)
     (h₂ : LinOrd.map e₂ L = LinOrd.std m) : e₁ = e₂ := by
   have key : ∀ e : X ≃ Fin m, LinOrd.map e L = LinOrd.std m → ∀ x, (e x : ℕ) = L.rank x := by
@@ -216,7 +218,7 @@ lemma barMerge_odd : MergeFn.Odd (grGenPar R (BarGen I)) (barMerge I) := by
 lemma barMerge_val {k l j m : ℕ} (x : BarT I k) (y : BarT I l) (h : j < k ∧ m + 1 = k + l) :
     (barMerge I k l x j y m).val = barVal I x ⟨j, h.1⟩ y m h.2 := by
   unfold barMerge
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   rfl
 
 lemma barMerge_par {k l j m : ℕ} (x : BarT I k) (y : BarT I l) :
@@ -297,7 +299,7 @@ lemma assoc_seq_pos {kx lg lh m₁ m₂ m : ℕ} (p : Fin kx) (j : Fin lg) (q : 
       (LinOrd.comp p (LinOrd.std kx) (LinOrd.std lg))) (LinOrd.map (Equiv.refl _)
         (LinOrd.std lh))) = _
     rw [map_posEquivF, linOrd_map_refl, map_posEquivF]
-  · rw [linOrd_map_trans]
+  · erw [linOrd_map_trans]
     have e3 := SetOperad.map_comp (S := fun A _ _ => LinOrd A) (Equiv.refl (Fin kx))
       (posEquivF j lh m₁ h₁) p (LinOrd.std kx) (LinOrd.comp j (LinOrd.std lg) (LinOrd.std lh))
     refine (congrArg (LinOrd.map _) e3).trans ?_
@@ -798,8 +800,7 @@ noncomputable instance instDGCooperad : DGCooperad R (BarCoop I) :=
               (TensorProduct.map ((𝒥).proj A) ((𝒥).proj B) (GrCooperad.decomp (R := R) i x)) := by
         rw [decomp_barD barMerge_odd i x]
         generalize GrCooperad.decomp (R := R) (C := FreeGr R (grGenPar R (BarGen I))) i x = z
-        induction z using TensorProduct.induction_on with
-        | zero => simp
+        induction z using TensorProduct.inductionOn with
         | tmul a b =>
           simp only [TensorProduct.map_tmul, map_add, LinearMap.id_apply]
           rw [LinearMap.sub_apply, tw_proj]

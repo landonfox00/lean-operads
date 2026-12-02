@@ -75,10 +75,10 @@ noncomputable def invOfBijective (φ : NSOperadHom R P Q) (h : ∀ n, Function.B
   app n := (LinearEquiv.ofBijective (φ.app n) (h n)).symm.toLinearMap
   app_one := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_one]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_one]
   app_comp a b n x y := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_comp]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_comp]
 
 lemma app_invOfBijective (φ : NSOperadHom R P Q) (h : ∀ n, Function.Bijective (φ.app n))
     (n : ℕ) (y : Q n) : φ.app n ((φ.invOfBijective h).app n y) = y :=
@@ -289,7 +289,7 @@ end Lin
 
 namespace SetOperad
 
-open Sym
+open Operad.Sym
 
 variable (R) {S : (A : Type) → [Fintype A] → [DecidableEq A] → Type v} [SetOperad S]
 
@@ -297,7 +297,6 @@ lemma single_nsComp (a b : ℕ) {n : ℕ} (x : toNSSet S (a + 1 + b)) (y : toNSS
     NSOperad.comp (R := R) (P := SymOperad.toNS (Lin R S)) a b
         (Finsupp.single (α := S (Fin _)) x r) (Finsupp.single (α := S (Fin n)) y r')
       = Finsupp.single (α := S (Fin (a + n + b))) (nsCompSet a b x y) (r * r') := by
-  rw [SymOperad.toNS_comp]
   show Lin.mapL R _ (Lin.compL R _ _ _) = _
   rw [Lin.compL_single, Lin.mapL_single]
   rfl

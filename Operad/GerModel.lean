@@ -31,9 +31,11 @@ universe u v w
 
 namespace Operad
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace GerDim
 
-open Sym GrEnd EndGr
+open Operad.Sym GrEnd EndGr
 
 /-! ## Filling the two inputs of a binary operation -/
 
@@ -154,7 +156,7 @@ noncomputable abbrev alg : GrAlgebra K (Ew K) (GerOp K) := ExtBV.gerAlg K (Gw K)
 
 variable {K}
 
-lemma isHom_gv {A : Type} [Fintype A] [DecidableEq A] (f : A → ℕ) :
+lemma isHom_gv {A : Type} (f : A → ℕ) :
     IsHom (R := K) (fun _ => true) fun a => gv K (f a) :=
   fun _ => (ExtBV.isP_iff true _).2 (ExtBV.ι_mem _)
 
@@ -186,7 +188,7 @@ lemma Tsp_le (s : Finset ℕ) : Tsp K s ≤ LinearMap.range (ev K s) := by
   refine Submodule.span_le.2 ?_
   rintro _ ⟨q, b, L, -, rfl⟩
   refine ⟨rsg K (dord ↥s) L (fun _ => true) • q, ?_⟩
-  rw [map_smul, fam_change _ (dord ↥s) L (isHom_gv _)]
+  rw [map_smul, fam_change (K := K) (V := Ew K) _ (dord ↥s) L (isHom_gv _)]
   rfl
 
 /-- **The input of a letter is a value**: of the unit. -/
@@ -418,8 +420,7 @@ theorem lc_sub_mem : ∀ (w : List ℕ), w.Nodup → w ≠ [] → (∀ a ∈ w, 
           · exact List.perm_append_comm.trans (hu.append_right _)
           · obtain ⟨b, rest, rfl⟩ := List.exists_cons_of_ne_nil hw
             exact List.mem_append_right _ (hu.symm.subset (List.mem_cons_self))
-        · beta_reduce
-          rw [zero_lie]
+        · rw [zero_lie]
           exact zero_mem _
         · intro x y _ _ hx hy
           rw [add_lie]
@@ -433,19 +434,20 @@ theorem lc_sub_mem : ∀ (w : List ℕ), w.Nodup → w ≠ [] → (∀ a ∈ w, 
 variable (K) in
 /-- **The linear map killing the bad words.** -/
 noncomputable def kill : Gw K →ₗ[K] Gw K :=
-  Finsupp.linearCombination K fun u : FreeMonoid ℕ =>
-    if Bad (FreeMonoid.toList u) then 0 else MonoidAlgebra.single u (1 : K)
+  (Finsupp.linearCombination K fun u : FreeMonoid ℕ =>
+    if Bad (FreeMonoid.toList u) then 0 else MonoidAlgebra.single u (1 : K)) ∘ₗ
+    (MonoidAlgebra.coeffLinearEquiv K).toLinearMap
 
 lemma kill_wd (u : List ℕ) : kill K (wd K u) = if Bad u then 0 else wd K u := by
-  rw [kill, wd, MonoidAlgebra.single]
-  erw [Finsupp.linearCombination_single]
-  rw [one_smul, FreeMonoid.toList_ofList]
+  rw [kill, wd, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
+    Finsupp.linearCombination_single, one_smul, FreeMonoid.toList_ofList]
 
 lemma kill_badG {w : List ℕ} {p : Gw K} (hp : p ∈ badG K w) : kill K p = 0 := by
   induction hp using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨u, _, hu, rfl⟩ := hx
-    rw [kill_wd, if_pos hu]
+    rw [kill_wd, ite_eq_left hu]
   | zero => exact map_zero _
   | add x y _ _ hx hy => rw [map_add, hx, hy, add_zero]
   | smul a x _ hx => rw [map_smul, hx, smul_zero]
@@ -454,7 +456,7 @@ lemma kill_badG {w : List ℕ} {p : Gw K} (hp : p ∈ badG K w) : kill K p = 0 :
 theorem kill_lc (w : List ℕ) (hnd : w.Nodup) (hne : w ≠ []) (hmin : ∀ a ∈ w, w.headI ≤ a) :
     kill K (lc K w) = wd K w := by
   have h := kill_badG (K := K) (lc_sub_mem w hnd hne hmin)
-  rw [map_sub, sub_eq_zero, kill_wd, if_neg] at h
+  rw [map_sub, sub_eq_zero, kill_wd, ite_eq_right] at h
   · exact h
   · rintro ⟨a, ha, hlt⟩
     exact absurd (hmin a ha) (not_le.2 hlt)
@@ -471,8 +473,7 @@ variable (K : Type u) [Field K]
 
 /-- The basis of the words. -/
 noncomputable def bW : Module.Basis (List ℕ) K (Gw K) :=
-  (Finsupp.basisSingleOne : Module.Basis (FreeMonoid ℕ) K (FreeMonoid ℕ →₀ K)).reindex
-    FreeMonoid.toList
+  (MonoidAlgebra.basis (FreeMonoid ℕ) K).reindex FreeMonoid.toListEquiv
 
 /-- **The basis of the exterior algebra**, indexed by the finite sets of words. -/
 noncomputable def bE : Module.Basis (Finset (List ℕ)) K (Ew K) := (bW K).ExteriorAlgebra
@@ -480,8 +481,7 @@ noncomputable def bE : Module.Basis (Finset (List ℕ)) K (Ew K) := (bW K).Exter
 variable {K}
 
 lemma bW_apply (u : List ℕ) : bW K u = wd K u := by
-  rw [bW]
-  erw [Module.Basis.reindex_apply, Finsupp.coe_basisSingleOne]
+  rw [bW, Module.Basis.reindex_apply, MonoidAlgebra.basis_apply]
   rfl
 
 lemma bE_empty : bE K ∅ = 1 := by
@@ -584,7 +584,7 @@ theorem finrank_ger {n : ℕ} (hn : 0 < n) :
 /-- **Relabelling the inputs**, a linear equivalence. -/
 noncomputable def mapEquiv {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     (e : A ≃ B) : GerOp K A ≃ₗ[K] GerOp K B :=
-  LinearEquiv.ofLinear (GrOperad.map (R := K) e) (GrOperad.map (R := K) e.symm)
+  LinearEquiv.ofLinearMap (GrOperad.map (R := K) e) (GrOperad.map (R := K) e.symm)
     (LinearMap.ext fun x => by
       rw [LinearMap.comp_apply, ← GrOperad.map_trans, Equiv.symm_trans_self, GrOperad.map_refl]
       rfl)

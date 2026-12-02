@@ -28,8 +28,10 @@ universe u
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
+
+attribute [local implicit_reducible] SgnLin
 
 namespace ComDual
 
@@ -64,7 +66,7 @@ lemma shStd_sd (n k : ℕ) : shStd K n k (sd n) = 1 := by
   have h := alt_apply (K := K) n 1
   rw [show SetOperad.map (1 : Equiv.Perm (Fin (n + 1))) (sd n) = sd n from
     SetOperad.map_refl _] at h
-  rw [shStd, restr_apply, if_pos (sd_mem_consSet n k), h]
+  rw [shStd, restr_apply, ite_eq_left (sd_mem_consSet n k), h]
   simp
 
 /-- **A shuffle other than the standard order has fewer inputs before the first input of the
@@ -154,7 +156,7 @@ theorem single_mem_sup (n : ℕ) (L : NOrd (Fin (n + 1))) :
           shStd, restr_apply] at hM
         have hmem : SetOperad.map e.symm M ∈ consSet (stdCons n r) := by
           by_contra h
-          rw [if_neg h] at hM
+          rw [ite_eq_right h] at hM
           exact hM rfl
         have hne' : SetOperad.map e.symm M ≠ sd n := fun h => hMne (by
           rw [← h, SetOperad.map_map_symm])
@@ -202,7 +204,6 @@ noncomputable def psi2 : Koszul.Dual K (ECom K) (rCom K) (Fin 2) →ₗ[K] K whe
 lemma psi2_rho : psi2 K ((rho K).app (Fin 2) (SgnLin.bas NOrd.sgnD K (sd 1))) = 1 := by
   have h := genCoef_rho K (SgnLin.bas NOrd.sgnD K (sd 1) : OrdCo K (Fin 2))
   refine (congrArg (fun f : ECom K (Fin 2) => f.1 (Equiv.refl _)) h).trans ?_
-  rw [jCom_val]
   show (show NOrd (Fin 2) →₀ K from SgnLin.bas NOrd.sgnD K (sd 1)) (OrdCo.ord2 (Equiv.refl _).symm)
     + (show NOrd (Fin 2) →₀ K from SgnLin.bas NOrd.sgnD K (sd 1))
       (OrdCo.ord2 ((Equiv.refl (Fin 2)).trans (Equiv.swap 0 1)).symm) = 1
@@ -227,7 +228,7 @@ theorem rho_injective_first : ∀ (n : ℕ) (A : Type) [Fintype A] [DecidableEq 
   | zero =>
     intro A _ _ hA a₀ w _ hw
     let e₁ : Unit ≃ A := (Equiv.ofUnique Unit (Fin 1)).trans (Fintype.equivFinOfCardEq hA).symm
-    haveI : Subsingleton A := e₁.symm.subsingleton
+    have : Subsingleton A := e₁.symm.subsingleton
     have hc := LinearMap.congr_fun (rho K).counit_app (SymSpecies.map (R := K) e₁.symm w)
     rw [LinearMap.comp_apply, (rho K).app_map, hw, map_zero, map_zero] at hc
     have h1 : Lin.mapL K e₁.symm w (SetOperad.one : NOrd Unit) = 0 := hc.symm
@@ -467,7 +468,7 @@ theorem rho_surjective_fin : ∀ n : ℕ, Function.Surjective ((rho K).app (Fin 
       have hz := rho_injective_first (n + 1) (Fin (n + 2)) (Fintype.card_fin _) 0
         (show OrdCo K (Fin (n + 2)) from Finsupp.mapDomain (firstOrd (n + 1)) c) (fun M hM => by
           by_contra hne
-          refine hM (Finsupp.mapDomain_notin_range _ _ fun hr => ?_)
+          refine hM (Finsupp.mapDomain_of_notMem_range _ _ fun hr => ?_)
           obtain ⟨π, rfl⟩ := hr
           exact hne (rank_firstOrd (n + 1) π)) hc'
       exact Finsupp.mapDomain_injective (firstOrd_injective (n + 1))
@@ -477,7 +478,7 @@ theorem rho_surjective_fin : ∀ n : ℕ, Function.Surjective ((rho K).app (Fin 
       rw [finrank_dual_com K (by omega), Module.finrank_finsupp_self, Fintype.card_perm,
         Fintype.card_fin]
       rfl
-    haveI : Module.Finite K (Koszul.Dual K (ECom K) (rCom K) (Fin (n + 2))) :=
+    have : Module.Finite K (Koszul.Dual K (ECom K) (rCom K) (Fin (n + 2))) :=
       Module.finite_of_finrank_pos (by
         rw [finrank_dual_com K (by omega)]
         exact Nat.factorial_pos _)

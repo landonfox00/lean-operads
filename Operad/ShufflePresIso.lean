@@ -63,13 +63,13 @@ noncomputable def invOfBijective (φ : ShuffleOperadHom R P Q)
   app A _ _ := (LinearEquiv.ofBijective (φ.app A) (h A)).symm.toLinearMap
   app_map e y := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_map]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_map]
   app_one := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_one]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_one]
   app_comp i e he x y := by
     apply (h _).1
-    simp only [LinearEquiv.coe_coe, LinearEquiv.apply_ofBijective_symm_apply, φ.app_comp]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_ofBijective_symm_apply, φ.app_comp]
 
 lemma app_invOfBijective (φ : ShuffleOperadHom R P Q)
     (h : ∀ (A : Type) [Fintype A] [LinearOrder A], Function.Bijective (φ.app A))
@@ -108,7 +108,7 @@ namespace ShuffleOperadIso
 /-- **The components of an isomorphism are linear equivalences.** -/
 def linearEquiv (e : ShuffleOperadIso R P Q) (A : Type) [Fintype A] [LinearOrder A] :
     P A ≃ₗ[R] Q A :=
-  LinearEquiv.ofLinear (e.hom.app A) (e.inv.app A)
+  LinearEquiv.ofLinearMap (e.hom.app A) (e.inv.app A)
     (LinearMap.ext fun y => e.hom_inv_apply A y) (LinearMap.ext fun x => e.inv_hom_apply A x)
 
 lemma bijective (e : ShuffleOperadIso R P Q) (A : Type) [Fintype A] [LinearOrder A] :
@@ -336,10 +336,10 @@ lemma STree.isEmpty_smono_empty : IsEmpty (SMono E ∅) :=
 lemma Rules.subsingleton_presented (A : Type) [Fintype A] [LinearOrder A] [IsEmpty A] :
     Subsingleton (G.Presented A) := by
   have hc : Finset.range (Fintype.card A) = ∅ := by rw [Fintype.card_eq_zero, Finset.range_zero]
-  haveI : IsEmpty (SMono E (Finset.range (Fintype.card A))) := by
+  have : IsEmpty (SMono E (Finset.range (Fintype.card A))) := by
     rw [hc]
     exact STree.isEmpty_smono_empty
-  haveI : Subsingleton (FreeSh R E A) := inferInstanceAs (Subsingleton (_ →₀ R))
+  have : Subsingleton (FreeSh R E A) := inferInstanceAs (Subsingleton (_ →₀ R))
   exact (G.shuffleIdeal.proj_surjective A).subsingleton
 
 end Lift
@@ -399,8 +399,8 @@ lemma bijective_of_surjective_of_finrank_eq {V : Type*} {W : Type*} [AddCommGrou
     [AddCommGroup W] [Module K W] (f : V →ₗ[K] W) (hf : Function.Surjective f)
     (h : Module.finrank K V = Module.finrank K W) (hpos : 0 < Module.finrank K V) :
     Function.Bijective f := by
-  haveI : Module.Finite K V := Module.finite_of_finrank_pos hpos
-  haveI : Module.Finite K W := Module.finite_of_finrank_pos (h ▸ hpos)
+  have : Module.Finite K V := Module.finite_of_finrank_pos hpos
+  have : Module.Finite K W := Module.finite_of_finrank_pos (h ▸ hpos)
   exact ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank h).2 hf, hf⟩
 
 /-- **The lift is bijective** when it is surjective and the two operads have the same positive
@@ -414,7 +414,7 @@ theorem Rules.presLift_bijective (hφ : G.Holds φ)
         0 < Module.finrank K (G.Presented A))
     (A : Type) [Fintype A] [LinearOrder A] : Function.Bijective ((G.presLift hφ).app A) := by
   rcases isEmpty_or_nonempty A with hA | hA
-  · haveI := Rules.subsingleton_presented (G := G) A
+  · have := Rules.subsingleton_presented (G := G) A
     exact ⟨fun _ _ _ => Subsingleton.elim _ _, hsurj A⟩
   · exact bijective_of_surjective_of_finrank_eq _ (hsurj A) (hdim A).1 (hdim A).2
 
@@ -486,7 +486,7 @@ lemma map_e0_comp (g h : G) :
     SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (bin2 g 1) (bin2 h 1)) =
       binL (R := K) g h 1 := by
   have h1 := comp_e0_bin2 (R := K) g h 1 1
-  simp only [if_true] at h1
+  simp only [ite_true] at h1
   exact h1
 
 /-- `g (h (x₀, x₂), x₁)` is the composite of the generators at the first input, the last two
@@ -502,7 +502,7 @@ lemma map_e1_comp (g h : G) :
     SymOperad.map (R := K) e1 (SymOperad.comp (R := K) 1 (bin2 g 1) (bin2 h 1)) =
       binR (R := K) g h 1 := by
   have h1 := comp_e1_bin2 (R := K) g h 1 1
-  simp only [if_true] at h1
+  simp only [ite_true] at h1
   exact h1
 
 variable {r₂ : Set (FreeBin K G (Fin 2))} {r₃ : Set (FreeBin K G (Fin 3))}
@@ -518,7 +518,8 @@ lemma outer_anti_mem {b : G} (hb : BinRel.antisymm K b ∈ r₂) (h : G) (π : E
     ((SymOperadIdeal.span K (rel23 r₂ r₃)).map_mem e0
       ((SymOperadIdeal.span K (rel23 r₂ r₃)).comp_mem_left 0 (bin2 h 1) h0))
   rw [BinRel.antisymm, map_add, LinearMap.add_apply, map_add, map_add, comp_e0_bin2,
-    comp_e0_bin2, if_pos rfl, if_neg swap_ne_one, if_pos rfl, if_pos rfl, map_binL, map_binR,
+    comp_e0_bin2, ite_eq_left rfl, ite_eq_right swap_ne_one, ite_eq_left rfl,
+    ite_eq_left rfl, map_binL, map_binR,
     mul_one] at h1
   exact h1
 
@@ -532,8 +533,8 @@ lemma inner_anti_mem {b : G} (hb : BinRel.antisymm K b ∈ r₂) (g : G) (π : E
   have h1 := (SymOperadIdeal.span K (rel23 r₂ r₃)).map_mem π
     ((SymOperadIdeal.span K (rel23 r₂ r₃)).map_mem e0
       ((SymOperadIdeal.span K (rel23 r₂ r₃)).comp_mem_right 0 (bin2 g 1) h0))
-  rw [BinRel.antisymm, map_add, map_add, map_add, comp_e0_bin2, comp_e0_bin2, if_pos rfl,
-    if_pos rfl, if_pos rfl, if_neg swap_ne_one, map_binL, map_binL, mul_one] at h1
+  rw [BinRel.antisymm, map_add, map_add, map_add, comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl,
+    ite_eq_left rfl, ite_eq_left rfl, ite_eq_right swap_ne_one, map_binL, map_binL, mul_one] at h1
   exact h1
 
 /-- **The Jacobi rule** `[[x₀, x₁], x₂] = [[x₀, x₂], x₁] + [x₀, [x₁, x₂]]` is a relation of an

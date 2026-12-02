@@ -14,7 +14,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 namespace FreeGr
@@ -87,8 +87,9 @@ lemma unitCoeffL_comp (i : A) (X : FreeGrL R V A) (Y : FreeGrL R V B) :
 
 lemma unitCoeffL_tw (e : Bool) (X : FreeGrL R V A) :
     unitCoeffL R V A (GrOperad.tw (R := R) e X) = unitCoeffL R V A X := by
-  rw [GrOperad.tw_apply, map_add, map_smul, unitCoeffL_par, unitCoeffL_par, if_neg (by decide),
-    if_pos rfl, smul_zero, add_zero]
+  rw [GrOperad.tw_apply, map_add, map_smul, unitCoeffL_par, unitCoeffL_par,
+      ite_eq_right (by decide),
+    ite_eq_left rfl, smul_zero, add_zero]
 
 /-- **A composite with a factor without unit component** has none. -/
 lemma secC_comp {i : A} {X : FreeGrL R V A} (hX : unitCoeffL R V A X = 0) (Y : FreeGrL R V B) :
@@ -129,7 +130,7 @@ lemma proj_bas_corolla {k : ℕ} (g : GrGen R V k) :
 /-- A tree with vertices has no unit component. -/
 lemma unitCoeffL_proj_bas {x : Reg (TreeOfArity (GrGen R V)) A} (hx : (treeOf x).isLeaf = false) :
     unitCoeffL R V A ((𝒥).proj A (𝔟 x)) = 0 := by
-  rw [unitCoeffL_proj, unitCoeff_bas, if_neg (by rw [hx]; decide)]
+  rw [unitCoeffL_proj, unitCoeff_bas, ite_eq_right (by rw [hx]; decide)]
 
 /-- The class of a trivial tree is a relabelled unit. -/
 lemma proj_bas_leaf {x : Reg (TreeOfArity (GrGen R V)) A} (hx : (treeOf x).isLeaf = true) :
@@ -175,7 +176,7 @@ theorem par_mc {a b : Bool} (i : A) {X : FreeGrL R W A} {Y : FreeGrL R W B}
   obtain ⟨x, rfl⟩ := (𝒥).proj_surjective A X
   obtain ⟨y, rfl⟩ := (𝒥).proj_surjective B Y
   rw [← hX, ← hY, ← proj_par', ← proj_par', mc_proj, ← proj_par', par_mcomp M.fn M.fn_odd,
-    if_pos rfl]
+    ite_eq_left rfl]
 
 /-- **The sign twist of a merge-composite**:
 `(-1)^{|x ⊛ y|} x ⊛ y = -((-1)^{|x|} x) ⊛ ((-1)^{|y|} y)`. -/

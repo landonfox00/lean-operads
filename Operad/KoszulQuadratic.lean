@@ -37,7 +37,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 section Weights
@@ -169,7 +169,7 @@ lemma decomp_mem_wtEqL (i : A) {n : ℕ} {y : FreeGrL R V (Without A i ⊕ B)}
   have hm := Submodule.mem_map_of_mem (f := TensorProduct.map ((𝒥).proj A) ((𝒥).proj B))
     (FreeGr.decomp_mem_wtEq i hz)
   simp only [FreeGr.wtPair, Submodule.map_iSup] at hm
-  refine SetLike.le_def.1 (iSup_mono fun a => iSup_mono fun b => iSup_mono fun _ => ?_) hm
+  refine le_iff_mem_imp_mem.1 (iSup_mono fun a => iSup_mono fun b => iSup_mono fun _ => ?_) hm
   exact map_range_map_subtype_le _ _ _ _
 
 end FreeGrL
@@ -249,15 +249,15 @@ lemma par_mem_vxGe (c : Bool) {p : ℕ} {y : FreeGrL R E A} (hy : y ∈ vxGe R E
     GrOperad.par (R := R) c y ∈ vxGe R E p A :=
   Submodule.iSup_induction _ (motive := fun y => GrOperad.par (R := R) c y ∈ vxGe R E p A) hy
     (fun k y hy => Submodule.mem_iSup_of_mem k (par_mem_vx c hy))
-    (by beta_reduce; rw [map_zero]; exact zero_mem _)
-    (fun y y' hy hy' => by beta_reduce at hy hy' ⊢; rw [map_add]; exact add_mem hy hy')
+    (by rw [map_zero]; exact zero_mem _)
+    (fun y y' hy hy' => by rw [map_add]; exact add_mem hy hy')
 
 lemma map_mem_vxGe (σ' : A ≃ B) {p : ℕ} {y : FreeGrL R E A} (hy : y ∈ vxGe R E p A) :
     GrOperad.map (R := R) σ' y ∈ vxGe R E p B :=
   Submodule.iSup_induction _ (motive := fun y => GrOperad.map (R := R) σ' y ∈ vxGe R E p B) hy
     (fun k y hy => Submodule.mem_iSup_of_mem k (map_mem_eig σ' hy))
-    (by beta_reduce; rw [map_zero]; exact zero_mem _)
-    (fun y y' hy hy' => by beta_reduce at hy hy' ⊢; rw [map_add]; exact add_mem hy hy')
+    (by rw [map_zero]; exact zero_mem _)
+    (fun y y' hy hy' => by rw [map_add]; exact add_mem hy hy')
 
 /-- **The numbers of vertices add under composition.** -/
 lemma comp_mem_vxGe (i : A) {a b : ℕ} {x : FreeGrL R E A} {y : FreeGrL R E B}
@@ -279,7 +279,7 @@ lemma mem_unitSpan_sup (y : FreeGrL R E A) :
 variable (R E r) in
 /-- The relations plus the trees with at least three vertices: for quadratic relators, an ideal
 containing the relators. -/
-noncomputable def quadIdeal [CharZero R] (hq : IsQuadratic R E r) :
+noncomputable def quadIdeal (hq : IsQuadratic R E r) :
     GrOperadIdeal R (FreeGrL R E) where
   sub A _ _ := relSp R E r A ⊔ vxGe R E 3 A
   par_mem := by
@@ -306,9 +306,9 @@ noncomputable def quadIdeal [CharZero R] (hq : IsQuadratic R E r) :
       (comp_mem_vxGe (a := 2) (b := 1) i (mem_vxGe le_rfl (relSp_le_vx hq hρ)) hw))
     refine Submodule.span_induction
       (p := fun u _ => GrOperad.comp (R := R) i ρ u ∈ relSp R E r _) ?_
-      (by beta_reduce; rw [map_zero]; exact zero_mem _)
-      (fun a b _ _ ha hb => by beta_reduce at ha hb ⊢; rw [map_add]; exact add_mem ha hb)
-      (fun c a _ ha => by beta_reduce at ha ⊢; rw [map_smul]; exact Submodule.smul_mem _ c ha)
+      (by rw [map_zero]; exact zero_mem _)
+      (fun a b _ _ ha hb => by rw [map_add]; exact add_mem ha hb)
+      (fun c a _ ha => by rw [map_smul]; exact Submodule.smul_mem _ c ha)
       hu
     rintro _ ⟨e, rfl⟩
     obtain ⟨E', hE⟩ := GrOperad.comp_map_one (R := R) (P := FreeGrL R E) i ρ e
@@ -327,11 +327,11 @@ noncomputable def quadIdeal [CharZero R] (hq : IsQuadratic R E r) :
       (comp_mem_vxGe (a := 1) (b := 2) i hw (mem_vxGe le_rfl (relSp_le_vx hq hρ))))
     refine Submodule.span_induction
       (p := fun u _ => GrOperad.comp (R := R) i u ρ ∈ relSp R E r _) ?_
-      (by beta_reduce; rw [LinearMap.map_zero₂]; exact zero_mem _)
+      (by rw [LinearMap.map_zero₂]; exact zero_mem _)
       (fun a b _ _ ha hb => by
-        beta_reduce at ha hb ⊢; rw [LinearMap.map_add₂]; exact add_mem ha hb)
+        rw [LinearMap.map_add₂]; exact add_mem ha hb)
       (fun c a _ ha => by
-        beta_reduce at ha ⊢; rw [LinearMap.map_smul₂]; exact Submodule.smul_mem _ c ha)
+        rw [LinearMap.map_smul₂]; exact Submodule.smul_mem _ c ha)
       hu
     rintro _ ⟨e, rfl⟩
     obtain ⟨E', hE⟩ := GrOperad.map_one_comp (R := R) (P := FreeGrL R E) e i ρ
@@ -421,8 +421,7 @@ lemma star_wtEqL [CharZero R] {n : ℕ} (hn : n ≠ 2) {x : Cut R E A}
       ≤ LinearMap.ker (ConvOp.kap ((kapT R E).1 (SOut S)) ((kapT R E).1 (SIn S))) := by
     refine iSup_le fun a => iSup_le fun b => iSup_le fun hab => ?_
     rintro _ ⟨t, rfl⟩
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul p q =>
       rw [LinearMap.mem_ker, TensorProduct.map_tmul,
         ConvOp.kap_tmul _ (ConvOp.parC_eq_self_iff.1 (isPar_kapT (SIn S))), kapT_apply,

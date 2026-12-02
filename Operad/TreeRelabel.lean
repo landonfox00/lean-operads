@@ -327,7 +327,7 @@ end Tree
 
 namespace FreeReg
 
-open TreeOfArity FreeGr Sym
+open TreeOfArity FreeGr Operad.Sym
 
 variable {T T' : ℕ → Type v} (f : ∀ k, T k → T' k)
 variable {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -457,7 +457,7 @@ include hmap hone hcomp in
 corollas and the unit and stable under relabelling and composition holds for all operations. -/
 theorem induction (hgen : ∀ k (e : T k), P (Fin k) (Reg.std (corolla e)))
     (x : Reg (TreeOfArity T) A) : P A x := by
-  letI : SetOperad (SubR P) :=
+  let : SetOperad (SubR P) :=
     { map := fun e x => ⟨SetOperad.map e x.1, hmap e x.1 x.2⟩
       map_refl := fun x => Subtype.ext (SetOperad.map_refl x.1)
       map_trans := fun e e' x => Subtype.ext (SetOperad.map_trans e e' x.1)
@@ -496,8 +496,7 @@ lemma cntR_hom (w : ∀ k, T k → ℕ) (w' : ∀ k, T' k → ℕ)
   refine induction (P := fun A _ _ x => cntR w' (ψ.app A x) = cntR w x) ?_ ?_ ?_ ?_ x
   · intro A B _ _ _ _ e x hx
     rw [ψ.app_map, cntR_map, cntR_map, hx]
-  · beta_reduce
-    rw [ψ.app_one, cntR_one, cntR_one]
+  · rw [ψ.app_one, cntR_one, cntR_one]
   · intro A B _ _ _ _ i x y hx hy
     rw [ψ.app_comp, cntR_comp, cntR_comp, hx, hy]
   · intro k e
@@ -519,8 +518,7 @@ lemma cntR_mono {w w' : ∀ k, T k → ℕ} (h : ∀ k e, w k e ≤ w' k e) (x :
   refine induction (P := fun A _ _ x => cntR w x ≤ cntR w' x) ?_ ?_ ?_ ?_ x
   · intro A B _ _ _ _ e x hx
     rwa [cntR_map, cntR_map]
-  · beta_reduce
-    rw [cntR_one, cntR_one]
+  · rw [cntR_one, cntR_one]
   · intro A B _ _ _ _ i x y hx hy
     rw [cntR_comp, cntR_comp]
     exact Nat.add_le_add hx hy

@@ -32,7 +32,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -53,7 +53,7 @@ include c in
 lemma hEred (B : Type) [Fintype B] [DecidableEq B] (hB : Fintype.card B ≤ 1) (v : E B) :
     v = 0 := by
   let e : B ≃ Fin (Fintype.card B) := Fintype.equivFin B
-  haveI : IsEmpty (T (Fintype.card B)) := by
+  have : IsEmpty (T (Fintype.card B)) := by
     rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hB with h | h <;> rw [h] <;> infer_instance
   have h0 : SymSpecies.map (R := K) (V := E) e v = 0 :=
     (c (Fintype.card B)).repr.injective (Subsingleton.elim _ _)
@@ -140,7 +140,7 @@ section Quadratic
 
 variable (hq : Koszul.IsQuadratic K E r)
 
-omit [IsEmpty (T 0)] [IsEmpty (T 1)] in
+omit [IsEmpty (T 0)] [IsEmpty (T 1)] [CharZero K] in
 include hq in
 /-- **The ideal of quadratic relators has no trees with fewer than two vertices**: it lies in the
 relations plus the trees with at least three vertices (`Koszul.quadIdeal`). -/

@@ -26,7 +26,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV Finset
+open Operad.Sym GerBV Finset
 
 /-! ## Regrouping sums over antidiagonals -/
 
@@ -169,11 +169,11 @@ instance instGrOperad : GrOperad R (PowOp R Q) where
   comp_one i x := ext fun k => by
     show GrOperad.map (R := R) (rightUnitEquiv i) (coef k (compP i x (oneP R Q))) = coef k x
     rw [coef_compP, Finset.sum_eq_single (k, 0)]
-    · rw [coef_oneP, if_pos rfl]
+    · rw [coef_oneP, ite_eq_left rfl]
       exact GrOperad.comp_one (R := R) i _
     · intro p hp hne
       have hp' := Finset.mem_antidiagonal.1 hp
-      rw [coef_oneP, if_neg, map_zero]
+      rw [coef_oneP, ite_eq_right, map_zero]
       intro h0
       exact hne (Prod.ext (by simp only; omega) h0)
     · intro hc
@@ -181,11 +181,11 @@ instance instGrOperad : GrOperad R (PowOp R Q) where
   one_comp y := ext fun k => by
     show GrOperad.map (R := R) (leftUnitEquiv _) (coef k (compP () (oneP R Q) y)) = coef k y
     rw [coef_compP, Finset.sum_eq_single (0, k)]
-    · rw [coef_oneP, if_pos rfl]
+    · rw [coef_oneP, ite_eq_left rfl]
       exact GrOperad.one_comp (R := R) _
     · intro p hp hne
       have hp' := Finset.mem_antidiagonal.1 hp
-      rw [coef_oneP, if_neg, map_zero, LinearMap.zero_apply]
+      rw [coef_oneP, ite_eq_right, map_zero, LinearMap.zero_apply]
       intro h0
       exact hne (Prod.ext h0 (by simp only; omega))
     · intro hc
@@ -318,12 +318,12 @@ def coef (n k : ℕ) (A : Type) [Fintype A] [DecidableEq A] : TruncOp R Q n A �
 lemma coef_ofCoef {k : ℕ} (hk : k ≤ n) (x : PowOp R Q A) :
     coef R Q n k A (ofCoef R Q n A x) = PowOp.coef k x := by
   show (if k ≤ n then PowOp.coef k else 0) x = _
-  rw [if_pos hk]
+  rw [ite_eq_left hk]
 
 lemma coef_of_lt {k : ℕ} (hk : n < k) (z : TruncOp R Q n A) : coef R Q n k A z = 0 := by
   obtain ⟨x, rfl⟩ := ofCoef_surjective z
   show (if k ≤ n then PowOp.coef k else 0) x = _
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   rfl
 
 /-- **A truncated polynomial is determined by its coefficients.** -/
@@ -404,7 +404,7 @@ def constHom (n : ℕ) : GrOperadHom R (TruncOp R Q n) Q where
   app_par b z := coef_par b z
   app_map e z := coef_map e z
   app_one := by
-    rw [coef_one (Nat.zero_le n), if_pos rfl]
+    rw [coef_one (Nat.zero_le n), ite_eq_left rfl]
   app_comp i z w := by
     rw [coef_comp (Nat.zero_le n), Finset.Nat.antidiagonal_zero, Finset.sum_singleton]
 
@@ -429,14 +429,14 @@ lemma coef_sec {k : ℕ} (hk : k ≤ n) (z : TruncOp R Q n A) :
   rw [coef_ofCoef hk]
   refine (coef_ofCoef (Nat.le_succ_of_le hk) _).trans ?_
   show (if k ≤ n then PowOp.coef k else 0) x = _
-  rw [if_pos hk]
+  rw [ite_eq_left hk]
 
 lemma coef_sec_succ (z : TruncOp R Q n A) :
     coef R Q (n + 1) (n + 1) A (sec R Q n A z) = 0 := by
   obtain ⟨x, rfl⟩ := ofCoef_surjective z
   refine (coef_ofCoef le_rfl _).trans ?_
   show (if n + 1 ≤ n then PowOp.coef (n + 1) else 0) x = _
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   rfl
 
 /-- The section is a section of the truncation. -/
@@ -467,7 +467,7 @@ def top (n : ℕ) (A : Type) [Fintype A] [DecidableEq A] : Q A →ₗ[R] TruncOp
 lemma coef_top_self (q : Q A) : coef R Q (n + 1) (n + 1) A (top R Q n A q) = q := by
   refine (coef_ofCoef le_rfl _).trans ?_
   show (if n + 1 = n + 1 then (LinearMap.id : Q A →ₗ[R] Q A) else 0) q = q
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   rfl
 
 lemma coef_top_of_ne {k : ℕ} (hk : k ≠ n + 1) (q : Q A) :
@@ -475,7 +475,7 @@ lemma coef_top_of_ne {k : ℕ} (hk : k ≠ n + 1) (q : Q A) :
   by_cases h : k ≤ n + 1
   · refine (coef_ofCoef h _).trans ?_
     show (if k = n + 1 then (LinearMap.id : Q A →ₗ[R] Q A) else 0) q = 0
-    rw [if_neg hk]
+    rw [ite_eq_right hk]
     rfl
   · exact coef_of_lt (by omega) _
 

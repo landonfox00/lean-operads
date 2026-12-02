@@ -16,7 +16,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-- **A dg cooperad**: a graded cooperad with an odd differential commuting with relabellings,

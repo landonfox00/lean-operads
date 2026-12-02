@@ -30,7 +30,7 @@ namespace Operad
 
 namespace PoisDim
 
-open MvPolynomial KK Sym SetOperad FreeBin
+open MvPolynomial KK Operad.Sym SetOperad FreeBin
 
 variable (K : Type u) [Field K]
 
@@ -173,7 +173,7 @@ lemma killBad_badSpan {w : List ℕ} {p : W K} (hp : p ∈ badSpan K w) : killBa
   induction hp using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨u, _, hu, rfl⟩ := hx
-    rw [killBad, aeval_X, if_pos hu]
+    rw [killBad, aeval_X, ite_eq_left hu]
   | zero => exact map_zero _
   | add x y _ _ hx hy => rw [map_add, hx, hy, add_zero]
   | smul a x _ hx => rw [map_smul, hx, smul_zero]
@@ -248,7 +248,7 @@ theorem comb_sub_mem : ∀ (w : List ℕ), w.Nodup → w ≠ [] → (∀ a ∈ w
 theorem killBad_comb (w : List ℕ) (hnd : w.Nodup) (hne : w ≠ []) (hmin : ∀ a ∈ w, w.headI ≤ a) :
     killBad K (comb K w) = X w := by
   have h := killBad_badSpan (K := K) (comb_sub_mem w hnd hne hmin)
-  rw [map_sub, sub_eq_zero, killBad, aeval_X, if_neg] at h
+  rw [map_sub, sub_eq_zero, killBad, aeval_X, ite_eq_right] at h
   · exact h
   · rintro ⟨a, ha, hlt⟩
     exact absurd (hmin a ha) (not_le.2 hlt)
@@ -349,7 +349,7 @@ lemma prod_X_eq_monomial : ∀ bs : List (List ℕ),
   | B :: bs => by
     rw [List.map_cons, List.prod_cons, prod_X_eq_monomial bs, ← Multiset.cons_coe,
       ← Multiset.singleton_add, Multiset.toFinsupp_add, Multiset.toFinsupp_singleton, X,
-      monomial_mul, one_mul]
+      monomial_mul_monomial, one_mul]
 
 lemma killBad_prodB : ∀ bs : List (List ℕ), (∀ B ∈ bs, B.Nodup ∧ B ≠ [] ∧ ∀ x ∈ B, B.headI ≤ x) →
     killBad K (prodB K bs) = (bs.map fun B => (X B : W K)).prod

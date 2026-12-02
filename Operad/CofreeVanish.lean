@@ -24,7 +24,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV FreeGrL
+open Operad.Sym GerBV FreeGrL
 
 namespace Cobar
 

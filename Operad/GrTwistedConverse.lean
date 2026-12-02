@@ -15,7 +15,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV ConvOp
+open Function Operad.Sym GerBV ConvOp
 
 namespace GrComposite
 
@@ -156,19 +156,16 @@ theorem eq_unitOf_of_mem
   · rw [Submodule.mem_bot, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply,
       sub_eq_zero]
     exact induction_card (fun S _ _ w => w = unitOf R C P S (counitE R C P S w))
-      (fun S _ _ => by beta_reduce; simp)
-      (fun S _ _ x y hx hy => by beta_reduce at hx hy ⊢; rw [map_add, map_add, ← hx, ← hy])
-      (fun S _ _ r x hx => by beta_reduce at hx ⊢; rw [map_smul, map_smul, ← hx])
+      (fun S _ _ => by simp)
+      (fun S _ _ x y hx hy => by rw [map_add, map_add, ← hx, ← hy])
+      (fun S _ _ r x hx => by rw [map_smul, map_smul, ← hx])
       (fun S S' _ _ _ _ σ x hx => by
-        beta_reduce at hx ⊢
         rw [counitE_map, unitOf_map, ← hx])
       (fun S Y _ _ _ _ i z x hx => by
-        beta_reduce at hx ⊢
         rw [counitE_act, unitOf_comp, ← hx])
       (fun A _ _ c hA => by
-        beta_reduce
         have e : Unit ≃ A := (Fintype.equivOfCardEq (by rw [Fintype.card_unit, hA]))
-        haveI := subsingleton_of_unit e
+        have := subsingleton_of_unit e
         have hc := eq_counit_smul (hred A hA.le) e c
         rw [counitE_corolla, counitHom_apply, Fintype.sum_subsingleton _ e, map_smul,
           unitOf_map, unitOf_one, map_corolla]
@@ -200,8 +197,8 @@ lemma outerProj_add (P Q : ℕ → Prop) [DecidablePred P] [DecidablePred Q]
   | hmk g =>
     rw [outerProj_mk, outerProj_mk]
     by_cases hP : P (Fintype.card g.A)
-    · rw [if_pos hP, if_neg ((h _).not.2 (not_not.2 hP)), add_zero]
-    · rw [if_neg hP, if_pos ((h _).2 hP), zero_add]
+    · rw [ite_eq_left hP, ite_eq_right ((h _).not.2 (not_not.2 hP)), add_zero]
+    · rw [ite_eq_right hP, ite_eq_left ((h _).2 hP), zero_add]
 
 lemma outerProj_mem_and (P Q : ℕ → Prop) [DecidablePred P] {x : GrComposite R M N S}
     (hx : x ∈ outerSpanP R M N S Q) :

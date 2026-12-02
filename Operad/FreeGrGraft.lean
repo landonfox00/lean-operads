@@ -24,7 +24,7 @@ universe u v
 
 namespace Operad
 
-open Function Sym GerBV GrComposite
+open Function Operad.Sym GerBV GrComposite
 
 variable {R : Type u} [CommRing R]
   {W : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
@@ -83,8 +83,7 @@ theorem root_graft_and (ω : GrComposite R W (FreeGrL R W) S) :
     rw [graft_act, root_comp, hx.1, lact_of_u (aug R W) i (by rw [aug_u, hx.2]),
       LinearMap.zero_apply, add_zero, unitCoeffL_comp, hx.2, zero_mul]
     exact ⟨rfl, rfl⟩
-  · beta_reduce
-    rw [graft_corolla, root_ι, unitCoeffL_ι]
+  · rw [graft_corolla, root_ι, unitCoeffL_ι]
     exact ⟨rfl, rfl⟩
 
 /-- **`ρ ∘ G = 1`.** -/
@@ -127,7 +126,7 @@ lemma graft_root_comp {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [Deci
     LinearMap.smul_apply, comp_unitL, secC_apply, unitCoeffL_comp]
   by_cases hA : Nonempty (Unit ≃ A)
   · obtain ⟨e⟩ := hA
-    haveI : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
+    have : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
       rw [← e.apply_symm_apply (e₁ u), ← e.apply_symm_apply (e₂ u)]⟩
     rw [lact_eq (aug R W) i x e, map_smul, graft_map, hy, secC_apply, Fintype.sum_subsingleton _ e,
       map_sub, map_smul, map_unitL, aug_u, smul_sub, smul_smul, mul_comm]
@@ -149,8 +148,8 @@ lemma par_comp_eq_sum {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [Deci
           (GrOperad.par (R := R) q y) else 0 := fun p q => by
     rw [← GrOperad.comp_par i p q x y, GrOperad.par_par]
     by_cases h : xor p q = b
-    · rw [if_pos h.symm, if_pos h, GrOperad.comp_par]
-    · rw [if_neg (Ne.symm h), if_neg h]
+    · rw [ite_eq_left h.symm, ite_eq_left h, GrOperad.comp_par]
+    · rw [ite_eq_right (Ne.symm h), ite_eq_right h]
   simp only [h]
   abel
 
@@ -180,7 +179,8 @@ noncomputable def graftSub : GrSuboperad R (FreeGrL R W) where
     cases b
     · rw [GrOperad.par_one, root_one, map_zero, ← GrOperad.map_refl (R := R)
         (GrOperad.one (R := R) (P := FreeGrL R W)), secC_unit]
-    · rw [← GrOperad.par_one (R := R) (P := FreeGrL R W), GrOperad.par_par, if_neg (by decide),
+    · rw [← GrOperad.par_one (R := R) (P := FreeGrL R W), GrOperad.par_par,
+        ite_eq_right (by decide),
         map_zero, map_zero, map_zero]
   comp_mem := by
     intro A B _ _ _ _ i x y hx hy

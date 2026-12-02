@@ -35,28 +35,32 @@ lemma compFin_2_2_zero : compFin (R := R) (P := Perm R) (0 : Fin 2) x y
   funext j
   rw [show (0 : Fin 2) = ⟨0, by omega⟩ from rfl, compFin_eq_comp 0 1 (P := Perm R) x y,
     reindex_apply, comp_eq]
-  fin_cases j <;> simp [permComp, Fin.sum_univ_two] <;> ring
+  fin_cases j <;> simp [permComp, Fin.sum_univ_two]
+  ring
 
 lemma compFin_2_2_one : compFin (R := R) (P := Perm R) (1 : Fin 2) x y
     = ![x 0 * (y 0 + y 1), x 1 * y 0, x 1 * y 1] := by
   funext j
   rw [show (1 : Fin 2) = ⟨1, by omega⟩ from rfl, compFin_eq_comp 1 0 (P := Perm R) x y,
     reindex_apply, comp_eq]
-  fin_cases j <;> simp [permComp, Fin.sum_univ_two] <;> ring
+  fin_cases j <;> simp [permComp, Fin.sum_univ_two]
+  ring
 
 lemma compFin_2_3_zero : compFin (R := R) (P := Perm R) (0 : Fin 2) x z
     = ![x 0 * z 0, x 0 * z 1, x 0 * z 2, x 1 * (z 0 + z 1 + z 2)] := by
   funext j
   rw [show (0 : Fin 2) = ⟨0, by omega⟩ from rfl, compFin_eq_comp 0 1 (P := Perm R) x z,
     reindex_apply, comp_eq]
-  fin_cases j <;> simp [permComp, Fin.sum_univ_three] <;> ring
+  fin_cases j <;> simp [permComp, Fin.sum_univ_three]
+  ring
 
 lemma compFin_2_3_one : compFin (R := R) (P := Perm R) (1 : Fin 2) x z
     = ![x 0 * (z 0 + z 1 + z 2), x 1 * z 0, x 1 * z 1, x 1 * z 2] := by
   funext j
   rw [show (1 : Fin 2) = ⟨1, by omega⟩ from rfl, compFin_eq_comp 1 0 (P := Perm R) x z,
     reindex_apply, comp_eq]
-  fin_cases j <;> simp [permComp, Fin.sum_univ_three] <;> ring
+  fin_cases j <;> simp [permComp, Fin.sum_univ_three]
+  ring
 
 lemma compFin_3_2_zero : compFin (R := R) (P := Perm R) (0 : Fin 3) z x
     = ![z 0 * x 0, z 0 * x 1, z 1 * (x 0 + x 1), z 2 * (x 0 + x 1)] := by
@@ -86,11 +90,11 @@ def sumZero : OperadIdeal R (Perm R) where
   carrier n :=
     { carrier := {x | ∑ j, x j = 0}
       add_mem' := fun {x y} hx hy => by
-        simp only [Set.mem_setOf_eq, Pi.add_apply, Finset.sum_add_distrib] at hx hy ⊢
+        simp only [Set.mem_ofPred_eq, Pi.add_apply, Finset.sum_add_distrib] at hx hy ⊢
         rw [hx, hy, add_zero]
       zero_mem' := by simp
       smul_mem' := fun c x hx => by
-        simp only [Set.mem_setOf_eq, Pi.smul_apply, smul_eq_mul] at hx ⊢
+        simp only [Set.mem_ofPred_eq, Pi.smul_apply, smul_eq_mul] at hx ⊢
         rw [← Finset.mul_sum, hx, mul_zero] }
   comp_mem_left a b n x hx y := by
     show ∑ j, permComp a b x y j = 0

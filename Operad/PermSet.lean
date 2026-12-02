@@ -19,7 +19,7 @@ universe u
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 namespace Sym.Perm
 

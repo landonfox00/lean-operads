@@ -18,7 +18,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 namespace GrComposite
 
@@ -59,28 +59,31 @@ lemma leafLin_comm_ne (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') {A : Type} [Dec
   by_cases hak : a = k
   · subst hak
     have haj : a ≠ j := fun h => hjk h.symm
-    rw [if_pos rfl, if_neg haj]
+    rw [ite_eq_left rfl, ite_eq_right haj]
     by_cases hl : ltB L a j = true
-    · rw [if_pos hl, if_pos (Or.inl ⟨rfl, hl⟩), GrSpecies.tw_hom q' hy, map_smul,
+    · rw [ite_eq_left hl, ite_eq_left (Or.inl ⟨rfl, hl⟩), GrSpecies.tw_hom q' hy, map_smul,
         GrSpecies.tw_hom q' hgm, smul_smul]
       congr 1
       cases q <;> cases q' <;> cases c <;> simp
-    · rw [if_neg hl, if_neg (show ¬((a = a ∧ ltB L a j = true) ∨ (a = j ∧ ltB L j a = true))
+    · rw [ite_eq_right hl,
+        ite_eq_right (show ¬((a = a ∧ ltB L a j = true) ∨ (a = j ∧ ltB L j a = true))
         from fun h => h.elim (fun h' => hl h'.2) (fun h' => haj h'.1)), one_smul]
       rfl
   · by_cases haj : a = j
     · subst haj
-      rw [if_neg hak, if_pos rfl]
+      rw [ite_eq_right hak, ite_eq_left rfl]
       by_cases hl : ltB L a k = true
-      · rw [if_pos hl, if_pos (Or.inr ⟨rfl, hl⟩), GrSpecies.tw_hom q hgn, GrSpecies.tw_hom q hy,
+      · rw [ite_eq_left hl, ite_eq_left (Or.inr ⟨rfl, hl⟩), GrSpecies.tw_hom q hgn,
+          GrSpecies.tw_hom q hy,
           map_smul, smul_smul]
         congr 1
         cases q <;> cases q' <;> cases c <;> simp
-      · rw [if_neg hl, if_neg (show ¬((a = k ∧ ltB L k a = true) ∨ (a = a ∧ ltB L a k = true))
+      · rw [ite_eq_right hl,
+          ite_eq_right (show ¬((a = k ∧ ltB L k a = true) ∨ (a = a ∧ ltB L a k = true))
           from fun h => h.elim (fun h' => hak h'.1) (fun h' => hl h'.2)), one_smul]
         rfl
-    · rw [if_neg hak, if_neg haj,
-        if_neg (show ¬((a = k ∧ ltB L k j = true) ∨ (a = j ∧ ltB L j k = true))
+    · rw [ite_eq_right hak, ite_eq_right haj,
+        ite_eq_right (show ¬((a = k ∧ ltB L k j = true) ∨ (a = j ∧ ltB L j k = true))
         from fun h => h.elim (fun h' => hak h'.1) (fun h' => haj h'.1)), one_smul]
       by_cases h1 : ltB L a k = true <;> by_cases h2 : ltB L a j = true <;>
         simp only [h1, h2, ↓reduceIte, Bool.false_eq_true, LinearMap.id_apply, GrSpecies.tw_tw,
@@ -100,7 +103,7 @@ lemma leafLin_comm_self (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') {A : Type} [D
     simp
   · rw [update_of_ne haj]
     unfold leafLin
-    simp only [if_neg haj]
+    simp only [ite_eq_right haj]
     cases ltB L a j <;> simp [GrSpecies.tw_tw]
 
 lemma leafLin_comm_self' (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') {A : Type} [DecidableEq A]
@@ -116,7 +119,7 @@ lemma leafLin_comm_self' (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') {A : Type} [
     simp
   · rw [update_of_ne haj]
     unfold leafLin
-    simp only [if_neg haj]
+    simp only [ite_eq_right haj]
     cases ltB L a j <;> simp [GrSpecies.tw_tw, Bool.xor_comm]
 
 variable {S : Type} [Fintype S] [DecidableEq S]
@@ -128,11 +131,11 @@ lemma prod_sign_ne {A : Type} [Fintype A] [DecidableEq A] (L : LinOrd A) {j k : 
   · have h1 : ltB L j k = true := (ltB_eq_true L j k).2 h
     have h2 := ltB_asymm L h1
     simp only [h1, h2, Bool.false_eq_true, and_false, false_or, and_true]
-    rw [Finset.prod_ite_eq' Finset.univ j, if_pos (Finset.mem_univ _)]
+    rw [Finset.prod_ite_eq' Finset.univ j, ite_eq_left (Finset.mem_univ _)]
   · have h1 : ltB L k j = true := (ltB_eq_true L k j).2 h
     have h2 := ltB_asymm L h1
     simp only [h1, h2, Bool.false_eq_true, and_false, or_false, and_true]
-    rw [Finset.prod_ite_eq' Finset.univ k, if_pos (Finset.mem_univ _)]
+    rw [Finset.prod_ite_eq' Finset.univ k, ite_eq_left (Finset.mem_univ _)]
 
 /-- **Two endomorphisms at different inner operations of a homogeneous generator.** -/
 lemma mk_leafGen_leafGen_ne (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') (g : GrCompGen M N S)
@@ -153,6 +156,7 @@ lemma mk_leafGen_leafGen_ne (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') (g : GrCo
     (fun a => if (a = k ∧ ltB g.L k j = true) ∨ (a = j ∧ ltB g.L j k = true)
       then σ R (q && q') else 1)
     (fun a => leafLin gn g.L j a (leafLin gm g.L k a (g.y a)))
+  simp only [RingHom.id_apply] at h
   rw [prod_sign_ne g.L hjk] at h
   show mk R ⟨g.A, g.B, g.L, GrSpecies.tw (R := R) q (GrSpecies.tw (R := R) q' g.m),
       fun a => leafLin gm g.L k a (leafLin gn g.L j a (g.y a)), g.e⟩
@@ -191,7 +195,8 @@ lemma mk_leafGen_leafGen_self (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') (g : Gr
       - σ R (q && q') • gn.app _ (gm.app _ (g.y j)))) := by
     rw [hy3]
     rfl
-  rw [h1, h2, h3, MultilinearMap.map_update_sub, MultilinearMap.map_update_smul]
+  rw [h1, h2, h3, MultilinearMap.map_update_sub, MultilinearMap.map_update_smul,
+    RingHom.id_apply]
   abel
 
 /-- **The graded commutator of two endomorphisms at the inner operations** is the commutator
@@ -210,18 +215,18 @@ theorem leafMap_comm (gm : GrSpEnd R N q) (gn : GrSpEnd R N q') (x : GrComposite
       set g' := parGen (R := R) g p c
       have hy : ∀ a, GrSpecies.par (R := R) (c a) (g'.y a) = g'.y a := fun a => by
         show GrSpecies.par (R := R) (c a) (GrSpecies.par (R := R) (c a) (g.y a)) = _
-        rw [GrSpecies.par_par, if_pos rfl]
+        rw [GrSpecies.par_par, ite_eq_left rfl]
       simp only [leafMap_mk, leafFun, map_sum, Finset.smul_sum]
       have hF : ∀ j k : g'.A, mk R (leafGen gm (leafGen gn g' j) k)
           = σ R (q && q') • mk R (leafGen gn (leafGen gm g' k) j)
             + if j = k then mk R (leafGen (gm.gcomm gn) g' j) else 0 := fun j k => by
         by_cases hjk : j = k
         · subst hjk
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           exact mk_leafGen_leafGen_self gm gn g' j
-        · rw [if_neg hjk, add_zero]
+        · rw [ite_eq_right hjk, add_zero]
           exact mk_leafGen_leafGen_ne gm gn g' hy hjk
-      simp only [hF, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+      simp only [hF, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
       rw [add_left_inj]
       show (∑ x : g.A, ∑ y : g.A, σ R (q && q') • mk R (leafGen gn (leafGen gm g' y) x))
         = ∑ x : g.A, ∑ y : g.A, σ R (q && q') • mk R (leafGen gn (leafGen gm g' x) y)
@@ -316,7 +321,7 @@ lemma leafMap_eq_zero {gm : GrSpEnd R N q}
     refine Finset.sum_eq_zero fun j _ => mk_of_y_eq_zero _ (a := j) ?_
     show leafLin gm g.L j j (g.y j) = 0
     unfold leafLin
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact h _ _
   rw [h', LinearMap.zero_apply]
 
@@ -342,11 +347,11 @@ lemma leafMap_compl_piecewise (g : GrCompGen M N S) (T : Finset g.A) :
       · subst haj
         rw [update_self]
         unfold leafLin
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         rfl
       · rw [update_of_ne haj]
         unfold leafLin
-        rw [if_neg haj]
+        rw [ite_eq_right haj]
         split_ifs
         · exact GrSpecies.tw_false _
         · rfl
@@ -354,11 +359,11 @@ lemma leafMap_compl_piecewise (g : GrCompGen M N S) (T : Finset g.A) :
       fun a => leafLin (FreeGrL.GrSpEnd.compl R N π) g.L j a (yT a), g.e⟩ = _
     rw [GrSpecies.tw_false, hy]
     by_cases hjT : j ∈ T
-    · rw [if_pos hjT]
+    · rw [ite_eq_left hjT]
       have : yT j - π.app _ (yT j) = yT j := by
         simp only [yT, Finset.piecewise_eq_of_mem _ _ _ hjT, map_sub, hπ, sub_self, sub_zero]
       rw [this, update_eq_self]
-    · rw [if_neg hjT]
+    · rw [ite_eq_right hjT]
       have : yT j - π.app _ (yT j) = 0 := by
         simp only [yT, Finset.piecewise_eq_of_notMem _ _ _ hjT, hπ, sub_self]
       refine mk_of_y_eq_zero _ (a := j) ?_
@@ -402,7 +407,7 @@ theorem sub_map₂_mem (x : GrComposite R M N S) :
       Finset.piecewise_empty, add_sub_cancel_left]
     refine Submodule.sum_mem _ fun T hT => ?_
     have hpos : 0 < T.card := Finset.card_pos.2
-      (Finset.nonempty_iff_ne_empty.2 (Finset.ne_of_mem_erase hT))
+      (Finset.ne_empty_iff_nonempty.1 (Finset.ne_of_mem_erase hT))
     refine Submodule.mem_iSup_of_mem (T.card - 1) (Module.End.mem_eigenspace_iff.2 ?_)
     rw [leafMap_compl_piecewise π hπ, Nat.sub_add_cancel hpos]
 

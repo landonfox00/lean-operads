@@ -50,14 +50,14 @@ def fiberKer (f : X → Option Y) : Submodule K (X → K) where
   carrier := {v | ∀ y, ∑ x ∈ Finset.univ.filter (fun x => f x = some y), v x = 0}
   add_mem' := by
     intro a b ha hb y
-    simp only [Set.mem_setOf_eq, Pi.add_apply, Finset.sum_add_distrib] at ha hb ⊢
+    simp only [Set.mem_ofPred_eq, Pi.add_apply, Finset.sum_add_distrib] at ha hb ⊢
     rw [ha y, hb y, add_zero]
   zero_mem' := by
     intro y
     simp
   smul_mem' := by
     intro c v hv y
-    simp only [Set.mem_setOf_eq, Pi.smul_apply, smul_eq_mul] at hv ⊢
+    simp only [Set.mem_ofPred_eq, Pi.smul_apply, smul_eq_mul] at hv ⊢
     rw [← Finset.mul_sum, hv y, mul_zero]
 
 lemma mem_fiberKer {f : X → Option Y} {v : X → K} :
@@ -106,7 +106,7 @@ theorem isLeading_fiberKer_iff [Nontrivial K] (f : X → Option Y) (x : X) :
       exact absurd (Finset.mem_filter.2 ⟨Finset.mem_univ x, hy⟩) hxs
   · rintro (h | ⟨x', hx', h⟩)
     · refine ⟨Pi.single x 1, fun y => ?_, by simp, fun z hz => ?_⟩
-      · rw [Finset.sum_pi_single', if_neg]
+      · rw [Finset.sum_pi_single', ite_eq_right]
         rw [Finset.mem_filter, h]
         simp
       · simp [hz.ne']
@@ -154,7 +154,7 @@ theorem exists_reduction (I : Submodule K (X → K)) (N : Set X)
   | _ b ih =>
   intro v hb
   by_cases hN : ∀ y ∉ N, v y = 0
-  · exact ⟨0, I.zero_mem, by simpa using hN, fun _ _ => rfl⟩
+  · exact ⟨0, I.zero_mem, by simpa [mem_supportedOn] using hN, fun _ _ => rfl⟩
   push Not at hN
   set D := Finset.univ.filter fun y => y ∉ N ∧ v y ≠ 0 with hD
   have hDne : D.Nonempty := by

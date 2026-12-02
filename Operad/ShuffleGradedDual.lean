@@ -146,15 +146,16 @@ theorem orthogonal_grF {c : α → K} (hc : ∀ a, c a ≠ 0) (U : Submodule K (
         if M + N' = B then c a * x a * x' a else 0 := by
       intro a
       have haB := le_sup_univ (W := W) a
-      simp only [projF_apply, revW]
+      simp only [projF_apply]
+      show c a * (if W a = M then x a else 0) * (if B - W a = N' then x' a else 0) = _
       by_cases h1 : W a = M
       · by_cases h2 : B - W a = N'
-        · rw [if_pos h1, if_pos h2, if_pos (by omega)]
-        · rw [if_neg h2, mul_zero]
+        · rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left (by omega)]
+        · rw [ite_eq_right h2, mul_zero]
           split_ifs with h3
           · exact absurd (by omega) h2
           · rfl
-      · rw [if_neg h1, mul_zero, zero_mul]
+      · rw [ite_eq_right h1, mul_zero, zero_mul]
         split_ifs with h3
         · rcases Nat.lt_or_gt_of_ne h1 with h4 | h4
           · rw [hN' a (by simp only [revW]; omega), mul_zero]
@@ -200,7 +201,7 @@ lemma isBelowF_toMono (w : E → ℕ) {n N : ℕ} {v : BarTree E →₀ K}
     (hv : IsBelow (K := K) (W := wdegB w) N v) : IsBelowF K (wMono w n) N (toMono K n v) := by
   intro m hm
   have h := congrArg (fun f => f (fullBar m.1)) (hv (wMono w n m) hm)
-  simp only [wproj_apply, wdegB_fullBar, wMono, if_true, Finsupp.coe_zero, Pi.zero_apply] at h
+  simp only [wproj_apply, wdegB_fullBar, wMono, ite_true, Finsupp.coe_zero, Pi.zero_apply] at h
   show (tauS m.1 : K) * v (fullBar m.1) = 0
   rw [h, mul_zero]
 
@@ -334,10 +335,10 @@ theorem idealOf_three (R' : Submodule K (Mono E 3 → K)) : idealOf K R' 3 = R' 
       funext σ'
       simp only [substVec, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, vecOf]
       rw [Finset.sum_eq_single σ']
-      · rw [substAt_of_mem_monomials_three t.2 he (mono_shape σ').2.1, if_pos rfl, mul_one]
+      · rw [substAt_of_mem_monomials_three t.2 he (mono_shape σ').2.1, ite_eq_left rfl, mul_one]
       · intro σ _ hσ
         rw [substAt_of_mem_monomials_three t.2 he (mono_shape σ).2.1,
-          if_neg fun h => hσ (Subtype.ext h).symm, mul_zero]
+          ite_eq_right fun h => hσ (Subtype.ext h).symm, mul_zero]
       · simp
     rw [SetLike.mem_coe, this]
     exact hr
@@ -352,10 +353,10 @@ theorem idealOf_three (R' : Submodule K (Mono E 3 → K)) : idealOf K R' 3 = R' 
         funext σ'
         simp only [substVec, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, vecOf]
         rw [Finset.sum_eq_single σ']
-        · rw [substAt_of_mem_monomials_three t.2 he (mono_shape σ').2.1, if_pos rfl, mul_one]
+        · rw [substAt_of_mem_monomials_three t.2 he (mono_shape σ').2.1, ite_eq_left rfl, mul_one]
         · intro σ _ hσ
           rw [substAt_of_mem_monomials_three t.2 he (mono_shape σ).2.1,
-            if_neg fun h => hσ (Subtype.ext h).symm, mul_zero]
+            ite_eq_right fun h => hσ (Subtype.ext h).symm, mul_zero]
         · simp
       rw [← this]
       exact substVec_mem_idealOf K R' t he hr

@@ -31,7 +31,7 @@ universe u v w x
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 /-! ## Generators and relations -/
 
@@ -101,18 +101,18 @@ lemma rsg_update (L L' : LinOrd A) (c : A → Bool) (j : A) (q : Bool) :
     intro a b
     by_cases hab : L.lt a b ∧ L'.lt b a
     · have hne : a ≠ b := fun h => L.irrefl a (h ▸ hab.1)
-      simp only [hab, true_and, if_true]
+      simp only [hab, true_and, ite_true]
       by_cases ha : a = j
       · subst ha
         have hb : b ≠ a := Ne.symm hne
-        simp only [update_self, update_of_ne hb, if_true, if_neg hb, mul_one]
+        simp only [update_self, update_of_ne hb, ite_true, ite_eq_right hb, mul_one]
         rw [GrEnd.σ_xor_and]
       · by_cases hb : b = j
         · subst hb
-          simp only [update_self, update_of_ne ha, if_neg ha, if_true, one_mul]
+          simp only [update_self, update_of_ne ha, ite_eq_right ha, ite_true, one_mul]
           rw [GrEnd.σ_and_xor, Bool.and_comm (c a) q]
-        · simp only [update_of_ne ha, update_of_ne hb, if_neg ha, if_neg hb, mul_one]
-    · simp only [hab, false_and, if_false, mul_one]
+        · simp only [update_of_ne ha, update_of_ne hb, ite_eq_right ha, ite_eq_right hb, mul_one]
+    · simp only [hab, false_and, ite_false, mul_one]
   simp only [hF, Finset.prod_mul_distrib]
   congr 1
   congr 1
@@ -120,14 +120,14 @@ lemma rsg_update (L L' : LinOrd A) (c : A → Bool) (j : A) (q : Bool) :
     · simp only [and_true]
     · intro a _ ha
       refine Finset.prod_eq_one fun b _ => ?_
-      simp only [ha, and_false, if_false]
+      simp only [ha, and_false, ite_false]
     · intro h
       exact absurd (Finset.mem_univ j) h
   · refine Finset.prod_congr rfl fun a _ => ?_
     rw [Finset.prod_eq_single j]
     · simp only [and_true]
     · intro b _ hb
-      simp only [hb, and_false, if_false]
+      simp only [hb, and_false, ite_false]
     · intro h
       exact absurd (Finset.mem_univ j) h
 
@@ -144,10 +144,10 @@ lemma rsg_update_mul (L L' : LinOrd A) (c : A → Bool) (j : A) (q : Bool) :
   have hs : σ R (q && c a) * σ R (q && c a) = 1 := σ_mul_self R _
   by_cases haj : a = j
   · subst haj
-    simp only [L.irrefl, L'.irrefl, and_false, if_false, mul_one]
+    simp only [L.irrefl, L'.irrefl, and_false, ite_false, mul_one]
   rcases L.total a j haj with h1 | h1 <;> rcases L'.total a j haj with h2 | h2 <;>
-    simp only [h1, h2, GrEnd.lt_asymm _ h1, GrEnd.lt_asymm _ h2, and_true, and_false, if_true,
-      if_false, mul_one, one_mul, hs]
+    simp only [h1, h2, GrEnd.lt_asymm _ h1, GrEnd.lt_asymm _ h2, and_true, and_false, ite_true,
+      ite_false, mul_one, one_mul, hs]
 
 omit [Fintype A] in
 lemma tot_update [Fintype A] (c : A → Bool) (j : A) (v : Bool) :
@@ -201,8 +201,8 @@ lemma leafLin_hom (gm : GrSpEnd R N q) {A : Type} [DecidableEq A] (L : LinOrd A)
   unfold leafLin
   by_cases haj : a = j
   · subst haj
-    simp only [if_true, ltB_self, Bool.false_eq_true, if_false, update_self, one_smul]
-  · simp only [if_neg haj, update_of_ne haj]
+    simp only [ite_true, ltB_self, Bool.false_eq_true, ite_false, update_self, one_smul]
+  · simp only [ite_eq_right haj, update_of_ne haj]
     split_ifs
     · exact GrSpecies.tw_hom (R := R) (V := N) q (hy a)
     · rw [one_smul, LinearMap.id_apply]
@@ -337,7 +337,7 @@ lemma mkM_apply (g : GrCompGen M N S) (m : M g.A) : mkM g m = mk R { g with m :=
 
 /-- **A generator is multilinear in its inner operations.** -/
 noncomputable def mkY (g : GrCompGen M N S) :
-    MultilinearMap R (fun a => N (g.B a)) (GrComposite R M N S) where
+    MultilinearMap (RingHom.id R) (fun a => N (g.B a)) (GrComposite R M N S) where
   toFun y := mk R { g with y := y }
   map_update_add' := by
     intro d y a z z'
@@ -446,7 +446,7 @@ noncomputable def map {S' : Type} [Fintype S'] [DecidableEq S'] (f : S ≃ S') :
       add_y := fun g a z z' => mk_add_y (g.relabel f) a z z'
       smul_y := fun g a c z => mk_smul_y (g.relabel f) a c z
       outer := @fun g _ _ _ σ m => mk_outer (g.relabel f) σ m
-      inner := @fun g _ _ _ τ => mk_inner (g.relabel f) τ
+      inner := @fun g _ _ _ τ => mk_inner { g with e := g.e.trans f } τ
       reorder := fun g L' c hy => mk_reorder (g.relabel f) L' c hy }
 
 @[simp] lemma map_mk {S' : Type} [Fintype S'] [DecidableEq S'] (f : S ≃ S')
@@ -534,14 +534,15 @@ lemma parFun_hom (b : Bool) (g : GrCompGen M N S) {p : Bool} {c : g.A → Bool}
     split_ifs
     · refine mk_of_y_eq_zero _ (a := a) ?_
       show GrSpecies.par (R := R) (c' a) (g.y a) = 0
-      rw [← hy a, GrSpecies.par_par, if_neg ha]
+      rw [← hy a, GrSpecies.par_par, ite_eq_right ha]
     · rfl
   · intro h
     exact absurd (Finset.mem_univ c) h
   · intro p' _ hp'
     refine Finset.sum_eq_zero fun c' _ => ?_
     split_ifs
-    · have h0 : GrSpecies.par (R := R) p' g.m = 0 := by rw [← hm, GrSpecies.par_par, if_neg hp']
+    · have h0 : GrSpecies.par (R := R) p' g.m = 0 := by rw [← hm, GrSpecies.par_par,
+        ite_eq_right hp']
       calc mk R (parGen (R := R) g p' c')
           = mkM (parGen (R := R) g p' c') (GrSpecies.par (R := R) p' g.m) := rfl
         _ = 0 := by rw [h0, map_zero]
@@ -576,7 +577,7 @@ lemma parFun_of_hy (b : Bool) (g : GrCompGen M N S) {c : g.A → Bool}
     split_ifs
     · refine mk_of_y_eq_zero _ (a := a) ?_
       show GrSpecies.par (R := R) (c' a) (g.y a) = 0
-      rw [← hy a, GrSpecies.par_par, if_neg ha]
+      rw [← hy a, GrSpecies.par_par, ite_eq_right ha]
     · rfl
   · intro h
     exact absurd (Finset.mem_univ c) h
@@ -622,7 +623,7 @@ lemma parFun_respects (b : Bool) :
         = x • mkY { g with m := GrSpecies.par (R := R) p g.m }
             (fun a' => GrSpecies.par (R := R) (c a') (update g.y a z a'))
       rw [par_update (R := R) b, par_update (R := R) b, map_smul,
-        MultilinearMap.map_update_smul]
+        MultilinearMap.map_update_smul, RingHom.id_apply]
     · rfl
   outer := @fun g A _ _ σ m => by
     unfold parFun
@@ -667,9 +668,9 @@ lemma par_parGen (b p : Bool) (g : GrCompGen M N S) (c : g.A → Bool) :
     par R M N b (mk R (parGen (R := R) g p c))
       = if xor p (GrEnd.tot c) = b then mk R (parGen (R := R) g p c) else 0 := by
   have h1 : GrSpecies.par (R := R) p (GrSpecies.par (R := R) p g.m)
-      = GrSpecies.par (R := R) p g.m := by rw [GrSpecies.par_par, if_pos rfl]
+      = GrSpecies.par (R := R) p g.m := by rw [GrSpecies.par_par, ite_eq_left rfl]
   have h2 : ∀ a, GrSpecies.par (R := R) (c a) (GrSpecies.par (R := R) (c a) (g.y a))
-      = GrSpecies.par (R := R) (c a) (g.y a) := fun a => by rw [GrSpecies.par_par, if_pos rfl]
+      = GrSpecies.par (R := R) (c a) (g.y a) := fun a => by rw [GrSpecies.par_par, ite_eq_left rfl]
   rw [par_mk]
   exact parFun_hom (g := parGen (R := R) g p c) b (p := p) (c := c) h1 h2
 
@@ -853,7 +854,7 @@ lemma leafFun_respects (gm : GrSpEnd R N q) :
     refine Finset.sum_congr rfl fun j _ => ?_
     show mkY (leafGen gm g j) (fun a' => leafLin gm g.L j a' (update g.y a (x • z) a'))
       = x • mkY (leafGen gm g j) (fun a' => leafLin gm g.L j a' (update g.y a z a'))
-    rw [leafLin_update, leafLin_update, map_smul, MultilinearMap.map_update_smul]
+    rw [leafLin_update, leafLin_update, map_smul, MultilinearMap.map_update_smul, RingHom.id_apply]
   outer := @fun g A _ _ σ' m => by
     unfold leafFun
     refine (Fintype.sum_equiv σ'.symm _ _ fun j => ?_)
@@ -903,7 +904,7 @@ lemma leafFun_respects (gm : GrSpEnd R N q) :
       := fun L₀ => by
       have := (mkY (R := R) ⟨g.A, g.B, L₀, GrSpecies.tw (R := R) q g.m, g.y, g.e⟩).map_smul_univ
         (fun a => if ltB L₀ a j then σ R (q && c a) else 1) (update g.y j (gm.app _ (g.y j)))
-      simp only [mkY_apply] at this
+      simp only [mkY_apply, RingHom.id_apply] at this
       rw [← this]
       congr 2
       funext a
@@ -952,9 +953,9 @@ lemma leafGen_hom (gm : GrSpEnd R N q) (g : GrCompGen M N S) (j : g.A) {p : Bool
     unfold leafLin
     by_cases haj : a = j
     · subst haj
-      simp only [if_true, update_self]
+      simp only [ite_true, update_self]
       rw [← gm.app_par, hy]
-    · simp only [if_neg haj, update_of_ne haj]
+    · simp only [ite_eq_right haj, update_of_ne haj]
       split_ifs
       · rw [GrSpecies.par_tw, hy]
       · exact hy a
@@ -970,11 +971,11 @@ lemma par_leafMap (gm : GrSpEnd R N q) (b : Bool) (x : GrComposite R M N S) :
     refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun c _ => ?_
     have hm : GrSpecies.par (R := R) p (parGen (R := R) g p c).m = (parGen (R := R) g p c).m := by
       show GrSpecies.par (R := R) p (GrSpecies.par (R := R) p g.m) = _
-      rw [GrSpecies.par_par, if_pos rfl]
+      rw [GrSpecies.par_par, ite_eq_left rfl]
     have hy : ∀ a, GrSpecies.par (R := R) (c a) ((parGen (R := R) g p c).y a)
         = (parGen (R := R) g p c).y a := fun a => by
       show GrSpecies.par (R := R) (c a) (GrSpecies.par (R := R) (c a) (g.y a)) = _
-      rw [GrSpecies.par_par, if_pos rfl]
+      rw [GrSpecies.par_par, ite_eq_left rfl]
     rw [par_mk, parFun_hom _ _ hm hy, leafMap_mk, leafFun, map_sum]
     have : ∀ j, par R M N b (mk R (leafGen gm (parGen (R := R) g p c) j))
         = if xor p (xor (GrEnd.tot c) q) = b

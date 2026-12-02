@@ -25,15 +25,15 @@ def feed (i : A) (v : Without A i ⊕ B → V) (w : V) : A → V :=
   fun a => if h : a = i then w else v (Sum.inl ⟨a, h⟩)
 
 @[simp] lemma feed_self (i : A) (v : Without A i ⊕ B → V) (w : V) : feed i v w i = w :=
-  dif_pos rfl
+  dite_eq_left rfl
 
 lemma feed_of_ne {i a : A} (h : a ≠ i) (v : Without A i ⊕ B → V) (w : V) :
     feed i v w a = v (Sum.inl ⟨a, h⟩) :=
-  dif_neg h
+  dite_eq_right h
 
 @[simp] lemma feed_val (i : A) (v : Without A i ⊕ B → V) (w : V) (a : Without A i) :
     feed i v w a.1 = v (Sum.inl a) :=
-  dif_neg a.2
+  dite_eq_right a.2
 
 lemma feed_eq_update [Zero V] (i : A) (v : Without A i ⊕ B → V) (w : V) :
     feed i v w = Function.update (feed i v 0) i w := by
@@ -75,7 +75,7 @@ variable (R : Type u) [CommRing R] (V : Type v) [AddCommGroup V] [Module R V]
 /-- **The endomorphism operad** of an `R`-module `V`: the multilinear maps `V^A → V`. -/
 @[nolint unusedArguments]
 abbrev EndOp (A : Type) [Fintype A] [DecidableEq A] : Type v :=
-  MultilinearMap R (fun _ : A => V) V
+  MultilinearMap (RingHom.id R) (fun _ : A => V) V
 
 variable {A A' B : Type} [Fintype A] [DecidableEq A] [Fintype A'] [DecidableEq A'] [Fintype B]
   [DecidableEq B]
@@ -105,7 +105,7 @@ def EndOp.compML (i : A) (f : EndOp R V A) (g : EndOp R V B) : EndOp R V (Withou
       · simp only [inr_update_inl, feed_update_inl]
         exact f.map_update_smul _ _ _ _
       · simp only [inr_update_inr, feed_update_inr, g.map_update_smul]
-        rw [feed_eq_update, f.map_update_smul, ← feed_eq_update])
+        rw [feed_eq_update, f.map_update_smul, ← feed_eq_update, RingHom.id_apply])
 
 @[simp] lemma EndOp.compML_apply (i : A) (f : EndOp R V A) (g : EndOp R V B)
     (v : Without A i ⊕ B → V) :
@@ -117,11 +117,11 @@ def EndOp.compL (i : A) : EndOp R V A →ₗ[R] EndOp R V B →ₗ[R] EndOp R V 
     (fun _ _ _ => MultilinearMap.ext fun _ => rfl)
     (fun _ _ _ => MultilinearMap.ext fun _ => rfl)
     (fun f g g' => MultilinearMap.ext fun v => by
-      simp only [EndOp.compML_apply, MultilinearMap.add_apply]
+      simp only [EndOp.compML_apply, add_apply]
       rw [feed_eq_update, f.map_update_add, ← feed_eq_update, ← feed_eq_update])
     (fun r f g => MultilinearMap.ext fun v => by
-      simp only [EndOp.compML_apply, MultilinearMap.smul_apply]
-      rw [feed_eq_update, f.map_update_smul, ← feed_eq_update])
+      simp only [EndOp.compML_apply, smul_apply]
+      rw [feed_eq_update, f.map_update_smul, ← feed_eq_update, RingHom.id_apply])
 
 /-- Relabelling: precompose with the bijection. -/
 def EndOp.mapL (e : A ≃ A') : EndOp R V A →ₗ[R] EndOp R V A' where
@@ -133,7 +133,7 @@ def EndOp.mapL (e : A ≃ A') : EndOp R V A →ₗ[R] EndOp R V A' where
     EndOp.mapL R V e f v = f fun a => v (e a) := rfl
 
 /-- The unit: the identity of `V`. -/
-def EndOp.one : EndOp R V Unit := MultilinearMap.ofSubsingleton R V V () LinearMap.id
+def EndOp.one : EndOp R V Unit := MultilinearMap.ofSubsingleton (RingHom.id R) V V () LinearMap.id
 
 @[simp] lemma EndOp.one_apply (v : Unit → V) : EndOp.one R V v = v () := rfl
 

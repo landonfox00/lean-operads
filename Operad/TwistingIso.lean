@@ -16,7 +16,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## The inverse of a bijective morphism of graded cooperads -/
@@ -73,7 +73,7 @@ noncomputable def symmOfBijective (ψ : GrCooperadHom R C' C)
           = LinearMap.id := LinearMap.ext fun z =>
         (LinearEquiv.ofBijective (ψ.app B) (hψ B)).symm_apply_apply z
       rw [e1, e2, TensorProduct.map_id]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h2 ⊢
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h2 ⊢
     rw [h1, h2]
     exact (LinearMap.congr_fun h3 _).symm
 

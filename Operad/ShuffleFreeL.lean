@@ -43,7 +43,7 @@ universe u v w
 
 namespace Operad
 
-open Sym STree
+open Operad.Sym STree
 
 /-! ## Kernels of morphisms of shuffle operads -/
 
@@ -294,7 +294,7 @@ lemma ι_app_fin {n : ℕ} (v : V (Fin n)) :
   rfl
 
 theorem fromBP_comp_toBP : (fromBP b).comp (toBP b) = SymOperadHom.id :=
-  presLin_hom_ext fun n v => by
+  presLin_hom_ext fun n (v : V (Fin n)) => by
     show (fromBP b).app _ ((toBPLin b).app _ (linGen R V v)) = _
     rw [toBPLin_gen]
     show (fromBPLin b).app _ (expSym b n v) = _
@@ -479,7 +479,7 @@ theorem ofFreeSh_comp_toFreeSh : (ofFreeSh b).comp (toFreeSh b) = ShuffleOperadH
 generators**, on every finite linear order. -/
 noncomputable def shuffleEquiv (A : Type) [Fintype A] [LinearOrder A] :
     FreeL R V A ≃ₗ[R] FreeSh R B A :=
-  LinearEquiv.ofLinear ((toFreeSh b).app A) ((ofFreeSh b).app A)
+  LinearEquiv.ofLinearMap ((toFreeSh b).app A) ((ofFreeSh b).app A)
     (LinearMap.ext fun x => congrArg (fun φ : ShuffleOperadHom R (FreeSh R B) (FreeSh R B) =>
       φ.app A x) (toFreeSh_comp_ofFreeSh b))
     (LinearMap.ext fun x => congrArg (fun φ : ShuffleOperadHom R (Shuf (FreeL R V))
@@ -500,8 +500,7 @@ theorem shuffleBasis_apply (A : Type) [Fintype A] [LinearOrder A]
 include b in
 /-- **The dimension of the free operad on a linear species** is the number of shuffle
 monomials on the basis, when there are finitely many. -/
-theorem finrank_eq_card [Nontrivial R] (A : Type) [Fintype A] [LinearOrder A]
-    [Finite (SMono B (Finset.range (Fintype.card A)))] :
+theorem finrank_eq_card [Nontrivial R] (A : Type) [Fintype A] [LinearOrder A] :
     Module.finrank R (FreeL R V A) = Nat.card (SMono B (Finset.range (Fintype.card A))) :=
   Module.finrank_eq_nat_card_basis (shuffleBasis b A)
 
@@ -535,7 +534,7 @@ omit [SymSpecies R V] in
 @[simp] lemma binBasisOf_op (b₂ : Module.Basis G R (V (Fin 2)))
     (h : ∀ k, k ≠ 2 → Subsingleton (V (Fin k))) (g : G) :
     binBasisOf b₂ h 2 (BinGen.op g) = b₂ g := by
-  rw [binBasisOf, dif_pos rfl]
+  rw [binBasisOf, dite_eq_left rfl]
   exact (b₂.reindex_apply binGenEquiv (BinGen.op g)).trans rfl
 
 variable (c : ∀ k, Module.Basis (BinGen G k) R (V (Fin k))) [Fintype G] [DecidableEq G]

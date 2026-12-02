@@ -16,7 +16,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 variable {R : Type u} [CommRing R]
   {V : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
@@ -76,7 +76,7 @@ lemma leafMap_ownGen_hom {q : Bool} (gm : GrSpEnd R C q) (L : LinOrd A) (m : V A
     by_cases h : a = j
     · subst h
       simp
-    · simp only [if_neg h, update_of_ne h]
+    · simp only [ite_eq_right h, update_of_ne h]
       split_ifs
       · exact GrSpecies.tw_hom (R := R) (V := C) q (hy a)
       · simp
@@ -86,7 +86,7 @@ lemma leafMap_ownGen_hom {q : Bool} (gm : GrSpEnd R C q) (L : LinOrd A) (m : V A
       by_cases h : a = j
       · subst h
         simp
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
   show mk R ⟨A, Fib f, L, GrSpecies.tw (R := R) q m, fun a => leafLin gm L j a (y a),
     Equiv.sigmaFiberEquiv f⟩ = _
   rw [GrSpecies.tw_hom (R := R) q hm, hy', mul_smul, ← hp, ← mk_ownGen_smul_y]
@@ -116,9 +116,9 @@ lemma prod_update_σ (L : LinOrd A) (j k : A) [DecidableEq A] (q r : Bool) (c : 
         * (if a = k then (if ltB L k j then σ R (q && r) else 1) else 1) := fun a => by
     by_cases ha : a = k
     · subst ha
-      rw [update_self, if_pos rfl, GrEnd.σ_and_xor]
+      rw [update_self, ite_eq_left rfl, GrEnd.σ_and_xor]
       split_ifs <;> simp
-    · rw [update_of_ne ha, if_neg ha, mul_one]
+    · rw [update_of_ne ha, ite_eq_right ha, mul_one]
   rw [Finset.prod_congr rfl fun a _ => h a, Finset.prod_mul_distrib, Finset.prod_ite_eq']
   simp
 
@@ -132,9 +132,9 @@ lemma prod_update_σ' (L : LinOrd A) (j k : A) [DecidableEq A] (q r : Bool) (c :
         * (if a = j then (if ltB L k j then σ R (r && q) else 1) else 1) := fun a => by
     by_cases ha : a = j
     · subst ha
-      rw [update_self, if_pos rfl, GrEnd.σ_and_xor]
+      rw [update_self, ite_eq_left rfl, GrEnd.σ_and_xor]
       split_ifs <;> simp
-    · rw [update_of_ne ha, if_neg ha, mul_one]
+    · rw [update_of_ne ha, ite_eq_right ha, mul_one]
   rw [Finset.prod_congr rfl fun a _ => h a, Finset.prod_mul_distrib, Finset.prod_ite_eq']
   simp
 
@@ -179,14 +179,14 @@ lemma sign_leaf_act_self (L : LinOrd A) (k : A) (q r p : Bool) (c : A → Bool) 
     by_cases hak : a = k
     · subst hak
       simp
-    · rw [if_neg hak, mul_one]
+    · rw [ite_eq_right hak, mul_one]
       by_cases h : ltB L a k
       · have h' : ltB L k a = false := by
           rw [ltB_swap L hak, h, Bool.not_true]
-        rw [if_pos h, h', if_neg Bool.false_ne_true, mul_one]
+        rw [ite_eq_left h, h', ite_eq_right Bool.false_ne_true, mul_one]
       · have h' : ltB L k a = true := by
           rw [ltB_swap L hak, Bool.eq_false_iff.2 h, Bool.not_false]
-        rw [if_neg h, h', if_pos rfl, σ_mul_self]
+        rw [ite_eq_right h, h', ite_eq_left rfl, σ_mul_self]
   rw [h1, h2, GrEnd.σ_and_xor, h3]
   rw [show (∏ a, if ltB L k a then σ R (r && c a) else 1)
       * ((σ R (q && p) * ∏ a, if ltB L a k then σ R (q && c a) else 1) * σ R (q && c k))
@@ -301,7 +301,7 @@ theorem leafMap_act (i : S) (z : C Y) (w : GrComposite R V C S) :
       rw [mk_eq_ownGen (R := R) (parGen (R := R) g p c)]
       refine leafMap_act_ownGen_hom D _ _ _ _ (p := p) ?_ c (fun a => ?_) i z hz
       · show GrSpecies.par (R := R) p (GrSpecies.par (R := R) p g.m) = _
-        rw [GrSpecies.par_par, if_pos rfl]
+        rw [GrSpecies.par_par, ite_eq_left rfl]
       · show GrOperad.par (R := R) (c a) (GrOperad.map (R := R) _ (GrSpecies.par (R := R) (c a)
           (g.y a))) = _
         rw [← GrOperad.map_par]

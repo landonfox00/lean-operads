@@ -28,7 +28,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 /-! ## The sign twist -/
 
@@ -40,7 +40,7 @@ variable {R : Type u} [CommRing R] {P : (A : Type) → [Fintype A] → [Decidabl
   {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
 
 lemma par_par_self (c : Bool) (x : P A) : par (R := R) c (par (R := R) c x) = par (R := R) c x :=
-  by rw [par_par, if_pos rfl]
+  by rw [par_par, ite_eq_left rfl]
 
 /-- **The sign twist of parity `e`**: `x ↦ σ(e |x|) x` on homogeneous operations. -/
 def tw (e : Bool) : P A →ₗ[R] P A := par false + σ R e • par true
@@ -69,7 +69,7 @@ lemma par_tw (e c : Bool) (x : P A) :
   cases e
   · rw [tw_false, tw_false]
   · simp only [tw_true, map_sub, par_par]
-    simp only [if_true, Bool.false_eq_true, if_false, Bool.true_eq_false, sub_zero, zero_sub,
+    simp only [ite_true, Bool.false_eq_true, ite_false, Bool.true_eq_false, sub_zero, zero_sub,
       sub_neg_eq_add]
     exact par_add x
 
@@ -239,14 +239,14 @@ lemma parE_parE (c c' : Bool) (X : DualExt R Q e A) :
     parE c (parE c' X) = if c = c' then parE c' X else 0 := by
   by_cases h : c = c'
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     ext
     · simp only [fst_parE, GrOperad.par_par_self]
     · simp only [snd_parE, GrOperad.par_par_self]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     ext
-    · simp only [fst_parE, GrOperad.par_par, if_neg h, map_zero]
-    · simp only [snd_parE, GrOperad.par_par, Bool.xor_left_inj, if_neg h, map_zero]
+    · simp only [fst_parE, GrOperad.par_par, ite_eq_right h, map_zero]
+    · simp only [snd_parE, GrOperad.par_par, Bool.xor_left_inj, ite_eq_right h, map_zero]
 
 lemma compE_par (i : A) (p q : Bool) (X : DualExt R Q e A) (Y : DualExt R Q e B) :
     parE (xor p q) (compE i (parE p X) (parE q Y)) = compE i (parE p X) (parE q Y) := by

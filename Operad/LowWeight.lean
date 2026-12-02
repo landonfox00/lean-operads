@@ -358,8 +358,7 @@ lemma sum_ofArity_two {M : Type*} [AddCommMonoid M] (F : OfArity E 2 → M) :
 
 section Named
 
--- The instances are needed by `sliceIn` and `sliceOut` in the statements, not by the proofs.
-set_option linter.unusedSectionVars false
+omit [CommRing R] [Fintype E] [DecidableEq E]
 
 variable (x : Chain R E 4) (e p q : E)
 
@@ -411,7 +410,7 @@ lemma sstar_apply_rc :
   · simp
   · obtain ⟨x, rfl⟩ := eq_cor t₁
     obtain ⟨t₂, ht₂⟩ := t₂
-    simp only [cor, corolla, Fin.val_zero, graft_node, arity_leaf, Nat.lt_one_iff, if_true,
+    simp only [cor, corolla, Fin.val_zero, graft_node, arity_leaf, Nat.lt_one_iff, ite_true,
       graft_leaf, rc, node.injEq] at h
     obtain ⟨_, rfl, _⟩ := h
     simp at ht₂

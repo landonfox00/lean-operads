@@ -83,12 +83,12 @@ def graft (T U : RootedTree A) (v : A) : RootedTree A :=
       par_root := by
         have h1 : T.root ∉ U.S := Finset.disjoint_left.1 h.1 T.root_mem
         have h2 : T.root ≠ U.root := fun e => h1 (e ▸ U.root_mem)
-        simp only [graftPar, if_neg h2, if_neg h1, T.par_root]
+        simp only [graftPar, ite_eq_right h2, ite_eq_right h1, T.par_root]
       par_not_mem := by
         intro a ha
         rw [Finset.mem_union, not_or] at ha
         have h2 : a ≠ U.root := fun e => ha.2 (e ▸ U.root_mem)
-        simp only [graftPar, if_neg h2, if_neg ha.2, T.par_not_mem a ha.1]
+        simp only [graftPar, ite_eq_right h2, ite_eq_right ha.2, T.par_not_mem a ha.1]
       par_mem := by
         intro a ha
         unfold graftPar
@@ -106,15 +106,15 @@ def graft (T U : RootedTree A) (v : A) : RootedTree A :=
         unfold graftPar
         by_cases h1 : a = U.root
         · subst h1
-          simp only [↓reduceIte, if_neg hv, if_pos U.root_mem]
+          simp only [↓reduceIte, ite_eq_right hv, ite_eq_left U.root_mem]
           omega
         · by_cases h2 : a ∈ U.S
-          · simp only [if_neg h1, if_pos h2, if_pos (U.par_mem a h2)]
+          · simp only [ite_eq_right h1, ite_eq_left h2, ite_eq_left (U.par_mem a h2)]
             have := hU a h2 h1
             omega
           · have haT : a ∈ T.S := (Finset.mem_union.1 ha).resolve_right h2
             have h3 : T.par a ∉ U.S := Finset.disjoint_left.1 h.1 (T.par_mem a haT)
-            simp only [if_neg h1, if_neg h2, if_neg h3]
+            simp only [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]
             exact hT a haT har }
   else T
 
@@ -124,7 +124,7 @@ lemma graft_of (h : Disjoint T.S U.S) (hv : v ∈ T.S) :
     (graft T U v).S = T.S ∪ U.S ∧ (graft T U v).par = graftPar T U v
       ∧ (graft T U v).root = T.root := by
   unfold graft
-  rw [dif_pos ⟨h, hv⟩]
+  rw [dite_eq_left ⟨h, hv⟩]
   exact ⟨rfl, rfl, rfl⟩
 
 lemma graft_S (h : Disjoint T.S U.S) (hv : v ∈ T.S) : (graft T U v).S = T.S ∪ U.S :=
@@ -319,14 +319,14 @@ noncomputable def subtree (T : RootedTree A) (c : A) : RootedTree A :=
       par_not_mem := fun a ha => by simp [ha]
       par_mem := fun a ha => by
         by_cases h : a ≠ c
-        · rw [if_pos ⟨ha, h⟩]
+        · rw [ite_eq_left ⟨ha, h⟩]
           exact par_mem_desc ha h
-        · rw [if_neg fun h' => h h'.2]
+        · rw [ite_eq_right fun h' => h h'.2]
           exact ha
       acyc := by
         obtain ⟨d, hd⟩ := T.acyc
         refine ⟨d, fun a ha hac => ?_⟩
-        rw [if_pos ⟨ha, hac⟩]
+        rw [ite_eq_left ⟨ha, hac⟩]
         refine hd a (desc_subset c ha) fun har => hac ?_
         obtain ⟨_, n, hn⟩ := mem_desc.1 ha
         rw [har, iterate_root] at hn
@@ -338,7 +338,7 @@ lemma subtree_of {c : A} (hc : c ∈ T.S) :
       (subtree T c).par = (fun a => if a ∈ desc T c ∧ a ≠ c then T.par a else a) ∧
       (subtree T c).root = c := by
   unfold subtree
-  rw [dif_pos hc]
+  rw [dite_eq_left hc]
   exact ⟨rfl, rfl, rfl⟩
 
 lemma subtree_S {c : A} (hc : c ∈ T.S) : (subtree T c).S = desc T c := (subtree_of hc).1
@@ -428,13 +428,13 @@ lemma joinF_par_of_mem : ∀ {k : ℕ} {r : A} {U : Fin k → RootedTree A}, Joi
     induction i using Fin.lastCases with
     | last =>
       by_cases h1 : a = (U (Fin.last k)).root
-      · rw [if_pos h1, if_pos h1]
-      · rw [if_neg h1, if_neg h1, if_pos ha]
+      · rw [ite_eq_left h1, ite_eq_left h1]
+      · rw [ite_eq_right h1, ite_eq_right h1, ite_eq_left ha]
     | cast i =>
       have hna : a ∉ (U (Fin.last k)).S :=
         Finset.disjoint_left.1 (h.disj _ _ (Fin.castSucc_lt_last i).ne) ha
       have hnr : a ≠ (U (Fin.last k)).root := fun e => hna (e ▸ (U (Fin.last k)).root_mem)
-      rw [if_neg hnr, if_neg hna]
+      rw [ite_eq_right hnr, ite_eq_right hna]
       exact joinF_par_of_mem h.init i ha
 
 /-- **The parent function of a joined tree, away from the trees.** -/
@@ -446,7 +446,7 @@ lemma joinF_par_of_not_mem : ∀ {k : ℕ} {r : A} {U : Fin k → RootedTree A},
     show (graft (joinF r k (Fin.init U)) (U (Fin.last k)) r).par a = _
     rw [graft_par hd (root_mem_joinF_S h.init), graftPar]
     have hnr : a ≠ (U (Fin.last k)).root := fun e => ha _ (e ▸ (U (Fin.last k)).root_mem)
-    rw [if_neg hnr, if_neg (ha _)]
+    rw [ite_eq_right hnr, ite_eq_right (ha _)]
     exact joinF_par_of_not_mem h.init fun i => ha _
 
 /-- **Every tree is the join of its subtrees at the children of the root.** -/
@@ -480,9 +480,9 @@ theorem eq_joinF (T : RootedTree A) {k : ℕ} (e : Fin k ≃ children T) :
       rw [joinF_par_of_mem hOK i (by rw [subtree_S (hcS i)]; exact hi), subtree_root (hcS i),
         subtree_par (hcS i)]
       by_cases hc : a = (e i).1
-      · rw [if_pos hc, hc]
+      · rw [ite_eq_left hc, hc]
         exact (mem_children.1 (e i).2).2.2
-      · rw [if_neg hc, if_pos ⟨hi, hc⟩]
+      · rw [ite_eq_right hc, ite_eq_left ⟨hi, hc⟩]
     · simp only [not_exists] at h
       rw [joinF_par_of_not_mem hOK fun i => by rw [subtree_S (hcS i)]; exact h i]
       by_cases ha : a ∈ T.S
@@ -536,8 +536,8 @@ theorem graft_joinF_of_mem {k : ℕ} {r v : A} {U : Fin k → RootedTree A} {W :
       = if i = j then (U j).S ∪ W.S else (U i).S := fun i => by
     by_cases hij : i = j
     · subst hij
-      rw [Function.update_self, if_pos rfl, graft_S hjW hv]
-    · rw [Function.update_of_ne hij, if_neg hij]
+      rw [Function.update_self, ite_eq_left rfl, graft_S hjW hv]
+    · rw [Function.update_of_ne hij, ite_eq_right hij]
   have hOK : JoinOK r (Function.update U j (graft (U j) W v)) := by
     refine ⟨fun i => ?_, fun i i' hii' => ?_⟩
     · rw [hupd]
@@ -564,7 +564,7 @@ theorem graft_joinF_of_mem {k : ℕ} {r v : A} {U : Fin k → RootedTree A} {W :
         split_ifs with hij
         · exact Finset.mem_union_left _ (hij ▸ hi)
         · exact hi
-      · exact Or.inr ⟨j, by rw [if_pos rfl]; exact Finset.mem_union_right _ h1⟩
+      · exact Or.inr ⟨j, by rw [ite_eq_left rfl]; exact Finset.mem_union_right _ h1⟩
     · rintro (h1 | ⟨i, hi⟩)
       · exact Or.inl (Or.inl h1)
       · split_ifs at hi with hij
@@ -583,20 +583,21 @@ theorem graft_joinF_of_mem {k : ℕ} {r v : A} {U : Fin k → RootedTree A} {W :
       by_cases hWr : a = W.root
       · have hne : a ≠ (U i).root := fun e =>
           Finset.disjoint_left.1 (hiW i) (e ▸ (U i).root_mem) (hWr ▸ W.root_mem)
-        rw [if_pos hWr, if_neg hne, if_pos hWr]
+        rw [ite_eq_left hWr, ite_eq_right hne, ite_eq_left hWr]
       · by_cases haW : a ∈ W.S
         · have hne : a ≠ (U i).root := fun e =>
             Finset.disjoint_left.1 (hiW i) (e ▸ (U i).root_mem) haW
-          rw [if_neg hWr, if_pos haW, if_neg hne, if_neg hWr, if_pos haW]
+          rw [ite_eq_right hWr, ite_eq_left haW, ite_eq_right hne, ite_eq_right hWr,
+              ite_eq_left haW]
         · have haU : a ∈ (U i).S := (Finset.mem_union.1 ha).resolve_right haW
-          rw [if_neg hWr, if_neg haW, joinF_par_of_mem h i haU]
+          rw [ite_eq_right hWr, ite_eq_right haW, joinF_par_of_mem h i haU]
           by_cases hr : a = (U i).root
-          · rw [if_pos hr, if_pos hr]
-          · rw [if_neg hr, if_neg hr, if_neg hWr, if_neg haW]
+          · rw [ite_eq_left hr, ite_eq_left hr]
+          · rw [ite_eq_right hr, ite_eq_right hr, ite_eq_right hWr, ite_eq_right haW]
     · rw [Function.update_of_ne hij] at ha ⊢
       have haW : a ∉ W.S := Finset.disjoint_left.1 (hiW i) ha
       have hWr : a ≠ W.root := fun e => haW (e ▸ W.root_mem)
-      rw [if_neg hWr, if_neg haW, joinF_par_of_mem h i ha]
+      rw [ite_eq_right hWr, ite_eq_right haW, joinF_par_of_mem h i ha]
 
 /-- In a joined tree, the root of each tree leads its vertices to it. -/
 lemma mem_desc_joinF {k : ℕ} {r : A} {U : Fin k → RootedTree A} (h : JoinOK r U) (i : Fin k)
@@ -609,7 +610,7 @@ lemma mem_desc_joinF {k : ℕ} {r : A} {U : Fin k → RootedTree A} (h : JoinOK 
     · exact ⟨0, hr⟩
     · obtain ⟨m, hm⟩ := ih (d ((U i).par a)) (hk ▸ hd a ha hr) ((U i).par_mem a ha) rfl
       refine ⟨m + 1, ?_⟩
-      rw [Function.iterate_succ_apply, joinF_par_of_mem h i ha, if_neg hr]
+      rw [Function.iterate_succ_apply, joinF_par_of_mem h i ha, ite_eq_right hr]
       exact hm
 
 /-- **The children of the root of a joined tree are the roots of the joined trees.** -/
@@ -623,11 +624,11 @@ theorem mem_children_joinF {k : ℕ} {r : A} {U : Fin k → RootedTree A} (h : J
     refine ⟨i, ?_⟩
     rw [joinF_par_of_mem h i hi] at hp
     by_contra hne
-    rw [if_neg hne] at hp
+    rw [ite_eq_right hne] at hp
     exact h.not_mem i (hp ▸ (U i).par_mem c hi)
   · rintro ⟨i, rfl⟩
     refine ⟨mem_joinF_S h (U i).root_mem, fun e => h.not_mem i (e ▸ (U i).root_mem), ?_⟩
-    rw [joinF_par_of_mem h i (U i).root_mem, if_pos rfl]
+    rw [joinF_par_of_mem h i (U i).root_mem, ite_eq_left rfl]
 
 /-- **The descendants of the root of a joined tree are its vertices.** -/
 theorem desc_joinF {k : ℕ} {r : A} {U : Fin k → RootedTree A} (h : JoinOK r U) (i : Fin k) :
@@ -659,8 +660,8 @@ theorem subtree_joinF {k : ℕ} {r : A} {U : Fin k → RootedTree A} (h : JoinOK
   · rw [subtree_S hm, desc_joinF h i]
   · rw [subtree_par hm, desc_joinF h i]
     by_cases ha : a ∈ (U i).S ∧ a ≠ (U i).root
-    · rw [if_pos ha, joinF_par_of_mem h i ha.1, if_neg ha.2]
-    · rw [if_neg ha]
+    · rw [ite_eq_left ha, joinF_par_of_mem h i ha.1, ite_eq_right ha.2]
+    · rw [ite_eq_right ha]
       by_cases haS : a ∈ (U i).S
       · have hr : a = (U i).root := by_contra fun h' => ha ⟨haS, h'⟩
         rw [hr, (U i).par_root]

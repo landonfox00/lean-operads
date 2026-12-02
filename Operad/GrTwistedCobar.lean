@@ -20,7 +20,7 @@ universe u v
 
 namespace Operad
 
-open Function Sym GerBV ConvOp
+open Function Operad.Sym GerBV ConvOp
 
 variable {R : Type u} [CommRing R]
   {C : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
@@ -45,11 +45,11 @@ noncomputable def Red.sec (A : Type) [Fintype A] [DecidableEq A] : Red R C A →
     (fun _ => 0)
 
 lemma Red.sec_proj (h : IsEmpty (Unit ≃ A)) (x : C A) : Red.sec A (Red.proj R C A x) = x := by
-  rw [Red.sec, dif_pos h]
+  rw [Red.sec, dite_eq_left h]
   rfl
 
 lemma Red.sec_of_nonempty (h : Nonempty (Unit ≃ A)) (v : Red R C A) : Red.sec A v = 0 := by
-  rw [Red.sec, dif_neg (not_isEmpty_iff.2 h)]
+  rw [Red.sec, dite_eq_right (not_isEmpty_iff.2 h)]
   rfl
 
 omit [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] in
@@ -80,7 +80,7 @@ lemma eq_counit_smul (hred : ∀ x : C A, x ∈ unitSpan R C A) (e : Unit ≃ A)
   have hx := hred x
   rw [unitSpan, unitSpanOf, Submodule.mem_span_range_iff_exists_fun] at hx
   obtain ⟨c, hc⟩ := hx
-  haveI : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
+  have : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
     have : ∀ a a' : A, a = a' := fun a a' => by
       rw [← e.apply_symm_apply a, ← e.apply_symm_apply a']
     exact this _ _⟩
@@ -168,8 +168,8 @@ lemma map₂_par_odd (φ : SymSpeciesHom R M M')
     simp only [map_sum, par_parGen, apply_ite ((map₂ φ ψ).app S), map_zero, map₂_mk, hg]
     refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun c _ => ?_
     by_cases h : xor p (GrEnd.tot c) = b
-    · rw [if_pos h, if_pos (by rw [← h]; cases p <;> simp)]
-    · rw [if_neg h, if_neg (fun h' => h (by cases p <;> cases b <;> simp_all))]
+    · rw [ite_eq_left h, ite_eq_left (by rw [← h]; cases p <;> simp)]
+    · rw [ite_eq_right h, ite_eq_right (fun h' => h (by cases p <;> cases b <;> simp_all))]
 
 end OddOuter
 
@@ -210,8 +210,7 @@ lemma total_snd_star (F : SymSpeciesHom R C P) {p : Bool} {β : GrOperad.Inv R (
     (SymSpecies.map (R := R) (splitEquiv S).symm c) = t
   have hβ' := isParC_of_isPar (isPar_liftFam ε hβ) (SIn S)
   rw [ConvOp.kap_hom _ hβ', ConvOp.kap_hom _ (isParC_of_isPar hβ (SIn S))]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, ConvOp.mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
       SqExt.snd_compE]
@@ -276,8 +275,7 @@ lemma snd_star_sndHom (Ψ : SymSpeciesHom R C (GrComposite R C P))
     (SymSpecies.map (R := R) (splitEquiv S).symm c) = t
   have hβ' := isParC_of_isPar (isPar_liftFam ε hβ) (SIn S)
   rw [ConvOp.kap_hom _ hβ', ConvOp.kap_hom _ (isParC_of_isPar hβ (SIn S))]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, ConvOp.mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
       SqExt.snd_compE]
@@ -554,7 +552,8 @@ lemma cobarEps_par {A : Type} [Fintype A] [DecidableEq A] (b : Bool) (x : C A) :
   simp only [LinearMap.comp_apply, LinearMap.zero_apply] at h
   cases b
   · rw [ConvOp.counit_par_false, GrOperad.par_one]
-  · rw [h, zero_smul, ← GrOperad.par_one (R := R) (P := Ω), GrOperad.par_par, if_neg (by decide),
+  · rw [h, zero_smul, ← GrOperad.par_one (R := R) (P := Ω), GrOperad.par_par,
+      ite_eq_right (by decide),
       map_zero, smul_zero]
 
 /-- **The counit of the outer cooperation is even.** -/
@@ -687,8 +686,7 @@ lemma u_star_left {P : (A : Type) → [Fintype A] → [DecidableEq A] → Type*}
   rw [toLin_term, ε.u_map]
   generalize GrCooperad.decomp (R := R) (C := C) none
     (SymSpecies.map (R := R) (splitEquiv S).symm c) = t
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [ConvOp.kap, LinearMap.coe_sum, Finset.sum_apply, TensorProduct.map_tmul, map_sum,
       ConvOp.mu_tmul, LinearMap.comp_apply, ε.u_comp, hG, zero_mul, Finset.sum_const_zero]
@@ -756,7 +754,7 @@ lemma cobarE_cobarD_corolla {A : Type} [Fintype A] [DecidableEq A] [Nonempty A] 
   rw [GrOperad.Inv.star_counit_left (epsFam R C) (Cobar.ι R C) (GrOperad.one (R := R))
     (fun A _ _ e x => ?_) (fun A _ _ h => ?_) (Cobar.isPar_ι R C) c]
   · exact GrOperad.one_comp _
-  · haveI := subsingleton_of_unit e
+  · have := subsingleton_of_unit e
     show (cobarEps R C).app A x = _
     rw [cobarEps_apply, Fintype.sum_subsingleton _ e]
   · ext x
@@ -779,9 +777,9 @@ lemma par_corolla_one (r : Bool) :
       = if r = false then corolla R Ω Unit (Coaug.one (R := R) (C := C)) else 0 := by
   rw [par_corolla]
   cases r
-  · rw [Coaug.par_one, if_pos rfl]
-  · rw [if_neg (by decide), ← Coaug.par_one (R := R) (C := C), GrSpecies.par_par,
-      if_neg (by decide), map_zero]
+  · rw [Coaug.par_one, ite_eq_left rfl]
+  · rw [ite_eq_right (by decide), ← Coaug.par_one (R := R) (C := C), GrSpecies.par_par,
+      ite_eq_right (by decide), map_zero]
 
 lemma unitCor_par {B : Type} [Fintype B] [DecidableEq B] (b : Bool) (z : Ω B) :
     unitCor R C B (GrOperad.par (R := R) b z) = par R C Ω b (unitCor R C B z) := by
@@ -805,17 +803,17 @@ lemma par_smul_unitTerm {B : Type} [Fintype B] [DecidableEq B] (b : Bool) (z : �
       = if r = false then FreeGrL.unitL R 𝒲 B else 0 := fun r => by
     rw [FreeGrL.unitL, map_sum]
     cases r
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
       refine Finset.sum_congr rfl fun e _ => ?_
       rw [← GrOperad.map_par, GrOperad.par_one]
-    · rw [if_neg (by decide)]
+    · rw [ite_eq_right (by decide)]
       refine Finset.sum_eq_zero fun e _ => ?_
       rw [← GrOperad.map_par, ← GrOperad.par_one (R := R) (P := Ω), GrOperad.par_par,
-        if_neg (by decide), map_zero]
+        ite_eq_right (by decide), map_zero]
   rw [map_smul, unitTerm, ← unitCor_par, hL]
   cases b
-  · rw [GrAug.u_par_false, if_pos rfl]
-  · rw [(εΩ).u_par, zero_smul, if_neg (by decide), map_zero, smul_zero]
+  · rw [GrAug.u_par_false, ite_eq_left rfl]
+  · rw [(εΩ).u_par, zero_smul, ite_eq_right (by decide), map_zero, smul_zero]
 
 /-- `x ∘ᵢ (1 ⊗ y) = ε(x) (1 ⊗ x ∘ᵢ y)` -/
 lemma lact_unitCor {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] (i : A)
@@ -825,7 +823,7 @@ lemma lact_unitCor {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [Decidab
   · rw [lact_of_isEmpty εΩ h, (εΩ).u_eq_zero h, zero_smul]
     rfl
   · obtain ⟨e⟩ := not_isEmpty_iff.1 h
-    haveI := subsingleton_of_unit e
+    have := subsingleton_of_unit e
     rw [lact_eq εΩ i x e, unitTerm, ← unitCor_comp, FreeGrL.comp_unitL,
       Fintype.sum_subsingleton _ e, unitCor_map]
 
@@ -867,7 +865,7 @@ theorem cobarD_corolla_eq
       Cobar.star_ι_ι_unit R C hc, Cobar.ιL_unitSpan R C hc]
     simp only [map_zero, add_zero]
   · have hE : IsEmpty (Unit ≃ A) := ⟨fun e => hA (by rw [card_eq_one_of_unit e])⟩
-    haveI : Nonempty A := Fintype.card_pos_iff.1 (by omega)
+    have : Nonempty A := Fintype.card_pos_iff.1 (by omega)
     rw [Red.sec_proj hE, unitCor_apply, cobarD_corolla]
     have h1 : ∀ (A B : Type) [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
         (σ : A ≃ B) (x : Ω A), cobarHs R C B (GrOperad.map (R := R) σ x)
@@ -1001,8 +999,7 @@ lemma u_cobarE_cobarD (w : GrComposite R C Ω S) :
   · beta_reduce at hx ⊢
     rw [cobarD_act, map_add, cobarE_act, cobarE_act, map_add, (εΩ).u_comp, (εΩ).u_comp, hx,
       u_d, zero_mul, mul_zero, add_zero]
-  · beta_reduce
-    by_cases hA : Nonempty A
+  · by_cases hA : Nonempty A
     · rw [cobarE_cobarD_corolla, u_ιL]
     · exact (εΩ).u_eq_zero ⟨fun e => hA ⟨e ()⟩⟩ _
 
@@ -1080,7 +1077,7 @@ lemma cobarT_corolla
         have := Fintype.card_pos_iff.2 hne
         rw [Fintype.card_unit]
         omega))
-      haveI := subsingleton_of_unit e
+      have := subsingleton_of_unit e
       have hc := eq_counit_smul (hred A hA) e c
       have hcor : corolla R Ω A c = GrCooperad.counit (R := R) (SymSpecies.map (R := R) e.symm c)
           • corolla R Ω A (SymSpecies.map (R := R) e (Coaug.one (R := R) (C := C))) := by
@@ -1098,7 +1095,7 @@ lemma cobarT_corolla
       subst hc
       simp
   · have hE : IsEmpty (Unit ≃ A) := ⟨fun e => hA (by rw [card_eq_one_of_unit e])⟩
-    haveI : Nonempty A := Fintype.card_pos_iff.1 (by omega)
+    have : Nonempty A := Fintype.card_pos_iff.1 (by omega)
     simp only [cobarE_cobarD_corolla, cobarHs_ιL, Red.sec_proj hE, sub_self, zero_add,
       cobarEps_apply, Finset.univ_eq_empty, Finset.sum_empty, map_zero, zero_smul]
 

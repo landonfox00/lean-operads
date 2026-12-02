@@ -28,7 +28,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 /-! ## A criterion for a comparison map into a bigraded quotient complex -/
 
@@ -208,7 +208,8 @@ lemma eq_sum_prS {ι : Type*} [DecidableEq ι] (κ : α → ι) (v : α →₀ K
   ext x
   rw [Finsupp.finsetSum_apply]
   by_cases hx : x ∈ v.support
-  · rw [Finset.sum_eq_single (κ x) (fun p _ hp => prS_apply_of_notMem _ v fun h => hp h.symm)
+  · rw [Finset.sum_eq_single (κ x)
+      (fun p _ hp => prS_apply_of_notMem _ v fun h => hp (by exact h.symm))
       (fun h => absurd (Finset.mem_image_of_mem κ hx) h)]
     exact (prS_apply_of_mem {y | κ y = κ x} v (rfl : κ x = κ x)).symm
   · have h0 : v x = 0 := Finsupp.notMem_support_iff.1 hx
@@ -337,7 +338,7 @@ lemma exists_ΦL_eq {n : ℕ} {w s : ℕ} {X : SMono (BE T) (Finset.range n) →
     (hX : X ∈ Bar.C K (Finset.range n) w s) : ∃ x, ΦL c hc n x = X := by
   have h : X ∈ LinearMap.range (ΦL c hc n) := by
     rw [ΦL_range]
-    exact Finsupp.supported_mono (fun Y hY => hY.1) hX
+    exact Finsupp.supported_mono (fun Y hY => by exact hY.1) hX
   exact LinearMap.mem_range.1 h
 
 include hq in

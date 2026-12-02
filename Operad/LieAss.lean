@@ -40,7 +40,9 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-! ## Morphisms out of `Lie` -/
 
@@ -124,7 +126,7 @@ lemma Ass.app_mul (α : SymAlgebra R (Lin R AssSet) V) :
 lemma Ass.app_commutator (α : SymAlgebra R (Lin R AssSet) V) (x y : V) :
     α.app (Fin 2) (Ass.commutator R) ![x, y] =
       (Ass.algebraEquiv α).mul ![x, y] - (Ass.algebraEquiv α).mul ![y, x] := by
-  rw [Ass.commutator, map_sub, MultilinearMap.sub_apply, α.app_map, Ass.app_mul]
+  rw [Ass.commutator, map_sub, sub_apply, α.app_map, Ass.app_mul]
   congr 1
   show (Ass.algebraEquiv α).mul (fun a => ![x, y] (Equiv.swap (0 : Fin 2) 1 a)) = _
   rw [EndOp.vec_swap]
@@ -300,8 +302,8 @@ noncomputable def Lie.isoCommutator : SymOperadIso K (Lie K) (Lie.toAss K).range
 theorem Lie.toSymAss_injective (A : Type) [Fintype A] [DecidableEq A] :
     Function.Injective ((Lie.toSymAss K).app A) := by
   rcases isEmpty_or_nonempty A with hA | hA
-  · haveI : IsEmpty (AssSet A) := ⟨fun y => hA.elim y.2.down.some⟩
-    haveI : Subsingleton (Lin K AssSet A) := inferInstanceAs (Subsingleton (AssSet A →₀ K))
+  · have : IsEmpty (AssSet A) := ⟨fun y => hA.elim y.2.down.some⟩
+    have : Subsingleton (Lin K AssSet A) := inferInstanceAs (Subsingleton (AssSet A →₀ K))
     exact fun x y _ => Lie.toAss_injective K A (Subsingleton.elim _ _)
   · exact fun x y h => Lie.toAss_injective K A ((AssShGen.toAss_bijective K A).1 h)
 

@@ -137,7 +137,7 @@ theorem finrank_eq_doubleFactorial [Nontrivial R] [Fintype G] [DecidableEq G] (A
     [Fintype A] [LinearOrder A] (n : ℕ) (hA : Fintype.card A = n + 1) :
     Module.finrank R (FreeBin R G A) =
       Nat.doubleFactorial (2 * n - 1) * (Fintype.card G * 2) ^ n := by
-  haveI : Fintype (STree.SMono (SGen (BinGen G)) (Finset.range (Fintype.card A))) :=
+  have : Fintype (STree.SMono (SGen (BinGen G)) (Finset.range (Fintype.card A))) :=
     Fintype.ofEquiv _ (LTree.monoEquiv (G := G) (Fintype.card A))
   rw [Module.finrank_eq_card_basis (shuffleBasis R G A),
     ← Fintype.card_congr (LTree.monoEquiv (G := G) (Fintype.card A)), Fintype.card_coe, hA,

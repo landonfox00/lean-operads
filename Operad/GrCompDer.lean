@@ -18,7 +18,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 variable {R : Type u} [CommRing R]
   {P : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
@@ -159,8 +159,8 @@ lemma derOwn_reorder (L L₂ : LinOrd A) (m : P A) (f : S → A) (yy : ∀ a, C 
   refine Finset.sum_congr rfl fun a₀ _ => ?_
   have hZ := Φ.par_app_hom (hy a₀)
   rw [twBefore_hom L a₀ yy c hy, twBefore_hom L₂ a₀ yy c hy,
-    plug_smul_family _ _ _ _ _ _ (by rw [ltB_self, if_neg Bool.false_ne_true]),
-    plug_smul_family _ _ _ _ _ _ (by rw [ltB_self, if_neg Bool.false_ne_true]),
+    plug_smul_family _ _ _ _ _ _ (by rw [ltB_self, ite_eq_right Bool.false_ne_true]),
+    plug_smul_family _ _ _ _ _ _ (by rw [ltB_self, ite_eq_right Bool.false_ne_true]),
     plug_reorder L L₂ _ f yy a₀ c (fun a _ => hy a) _ _ hZ, smul_smul, smul_smul]
   rw [rsg_update_mul (R := R) L L₂ c a₀ e]
 

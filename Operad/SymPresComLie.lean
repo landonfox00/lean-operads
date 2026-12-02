@@ -111,7 +111,7 @@ noncomputable def assoc : FreeGrL K (ECom K) (Fin 3) :=
   tb (cCom K) (hcCom K) lcomb lcomb_mem - tb (cCom K) (hcCom K) rcomb rcomb_mem
 
 /-- **The relators of `Com`**: the `𝔖₃`-orbit of the associator, in arity three. -/
-def rCom : ∀ n : ℕ, Set (FreeGrL K (ECom K) (Fin n)) := orbitRel {assoc K}
+noncomputable def rCom : ∀ n : ℕ, Set (FreeGrL K (ECom K) (Fin n)) := orbitRel {assoc K}
 
 lemma rCom_hr3 : ∀ n ≠ 3, rCom K n = ∅ := orbitRel_hr3 _
 
@@ -128,7 +128,7 @@ lemma aug_coord3L_map (σ : Equiv.Perm (Fin 3)) (x : FreeGrL K (ECom K) (Fin 3))
     (f₂ := aug K 3 ∘ₗ coord3L (cCom K) (hcCom K)) fun t => ?_) x
   simp only [LinearMap.comp_apply]
   rw [map_tBasis_perm (cCom K) (hcCom K) id _ (swCom K), sgnL_one, one_smul, coord3L_tBasis,
-    coord3L_tBasis, aug_vecOf (by simp), aug_vecOf (by simp)]
+    coord3L_tBasis, aug_vecOf (by simpa using (permIdx id σ t).2), aug_vecOf (by simpa using t.2)]
 
 /-- **The shuffle relators of `Com`** are the relators `ComBin.rel` of the commutative operad. -/
 theorem rsh_com : Rsh (cCom K) (hcCom K) (rCom K) = ComBin.rel K := by
@@ -167,7 +167,7 @@ noncomputable def jacobi : FreeGrL K (ELie K) (Fin 3) :=
     - tb (cLie K) (hcLie K) rcomb rcomb_mem
 
 /-- **The relators of `Lie`**: the `𝔖₃`-orbit of the Jacobiator, in arity three. -/
-def rLie : ∀ n : ℕ, Set (FreeGrL K (ELie K) (Fin n)) := orbitRel {jacobi K}
+noncomputable def rLie : ∀ n : ℕ, Set (FreeGrL K (ELie K) (Fin n)) := orbitRel {jacobi K}
 
 lemma rLie_hr3 : ∀ n ≠ 3, rLie K n = ∅ := orbitRel_hr3 _
 

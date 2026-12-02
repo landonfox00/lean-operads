@@ -43,7 +43,7 @@ theorem mem_cutKeys_iff : ∀ {t : STree (BE E)} {y : ℕ ×ₗ ℕ}, y ∈ cutK
       · exact ⟨[], k, d, c, rfl, hd, rfl⟩
       · obtain ⟨q, k', d', c', hq, hd', rfl⟩ := mem_cutKeys_iff.1 hi
         refine ⟨i :: q, k', d', c', ?_, hd', rfl⟩
-        rw [get?_node_cons, dif_pos i.2]
+        rw [get?_node_cons, dite_eq_left i.2]
         exact hq
     · rintro ⟨q, k', d', c', hq, hd', rfl⟩
       rcases q with _ | ⟨i, q⟩
@@ -313,7 +313,7 @@ theorem Rules.flM_mem_idealOn {C : Finset ℕ} {T : SMono (BE E) C} (b : Bool)
       rw [← Finsupp.mapDomain_comp]
       show _ = Finsupp.mapDomain g' (Finsupp.mapDomain (flM b') (G.tail r))
       rw [← Finsupp.mapDomain_comp]
-      exact Finsupp.mapDomain_congr fun m hm => H m (hom r m hm)
+      exact Finsupp.mapDomain_congr rfl fun m hm => H m (hom r m hm)
     rw [Finsupp.mapDomain_sub (f := flM b), Finsupp.mapDomain_single, h1, h2]
     refine (G.bar.rw C).sub_mem_idealOn ?_ ⟨(r, b'), g', hg', rfl, rfl⟩
     show O.lt (forgetM (g' (G.bar.lead (r, b')))) (forgetM T)
@@ -351,13 +351,13 @@ theorem Rules.bar_crit_res (hres : ∀ C, (G.rw C).Resolvable) {C : Finset ℕ} 
       Finsupp.mapDomain (flM (rootF B.top.1)) (Finsupp.mapDomain f₁ (G.tail r₁.1)) := by
     show Finsupp.mapDomain B.f₁ (Finsupp.mapDomain (flM r₁.2) (G.tail r₁.1)) = _
     rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
-    exact Finsupp.mapDomain_congr fun m hm =>
+    exact Finsupp.mapDomain_congr rfl fun m hm =>
       occ_flag B.ctx₁ r₁.2 he₁ (G.lead r₁.1) (hlead _) hcut m (hom _ m hm)
   have hT₂ : Finsupp.mapDomain B.f₂ (G.bar.tail r₂) =
       Finsupp.mapDomain (flM (rootF B.top.1)) (Finsupp.mapDomain f₂ (G.tail r₂.1)) := by
     show Finsupp.mapDomain B.f₂ (Finsupp.mapDomain (flM r₂.2) (G.tail r₂.1)) = _
     rw [← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp, ← hroot₂]
-    exact Finsupp.mapDomain_congr fun m hm =>
+    exact Finsupp.mapDomain_congr rfl fun m hm =>
       occ_flag B.ctx₂ r₂.2 he₂ (G.lead r₂.1) (hlead _) hcut₂ m (hom _ m hm)
   have := G.flM_mem_idealOn hlead hom (T := B.top) (rootF B.top.1) (v := Finsupp.mapDomain f₁
     (G.tail r₁.1) - Finsupp.mapDomain f₂ (G.tail r₂.1)) (hB₀top ▸ hB₀)

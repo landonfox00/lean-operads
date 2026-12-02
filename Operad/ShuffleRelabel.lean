@@ -99,7 +99,7 @@ theorem map_relabelVec_idealOf_le (π : E ≃ F) (R : Submodule K (Mono E 3 → 
       idealOf K (R.map (relabelVec K π 3).toLinearMap) n := by
   rw [Submodule.map_le_iff_le_comap, idealOf, Submodule.span_le]
   rintro _ ⟨t, p, s, r, hr, he, rfl⟩
-  rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_coe, relabelVec_substVec π n he]
+  rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_toLinearMap, relabelVec_substVec π n he]
   exact substVec_mem_idealOf K _ (monoMap π n t) ((isEdge_mapDec π t.1 p s).2 he)
     (Submodule.mem_map_of_mem hr)
 
@@ -208,8 +208,8 @@ lemma relabelBar_symm (π : E ≃ F) (v : BarTree E →₀ K) :
   rw [relabelBar, relabelBar, Finsupp.lmapDomain_apply, Finsupp.lmapDomain_apply,
     ← Finsupp.mapDomain_comp]
   convert Finsupp.mapDomain_id
-  funext x
-  rw [Function.comp_apply, mapDec_mapDec]
+  rename_i x _
+  rw [Function.comp_apply, mapDec_mapDec, id_eq]
   convert mapDec_id x
   funext d
   exact Prod.ext (π.symm_apply_apply d.1) rfl
@@ -228,11 +228,11 @@ theorem d_relabelBar (π : E ≃ F) (v : BarTree E →₀ K) :
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [map_smul, relabelBar_single, mergeK_mapDec, sgn, sgn, cutKeys_mapDec]
 
-lemma adm_mapDec [Fintype E] [DecidableEq E] [Fintype F] [DecidableEq F] (π : E ≃ F)
+lemma adm_mapDec (π : E ≃ F)
     {n s : ℕ} {x : BarTree E} (hx : Adm n s x) : Adm n s (x.mapDec (relDec π)) :=
   ⟨valid_mapDec π hx.1, by rw [labels_mapDec]; exact hx.2.1, by rw [cutKeys_mapDec]; exact hx.2.2⟩
 
-lemma relabelBar_mem_C [Fintype E] [DecidableEq E] [Fintype F] [DecidableEq F] (π : E ≃ F)
+lemma relabelBar_mem_C [DecidableEq F] (π : E ≃ F)
     {n s : ℕ} {v : BarTree E →₀ K} (hv : v ∈ C K n s) : relabelBar K π v ∈ C K n s := by
   rw [C, Finsupp.mem_supported] at hv ⊢
   intro y hy

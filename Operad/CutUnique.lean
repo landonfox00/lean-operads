@@ -40,7 +40,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
 
 /-! ## Composite orders -/
@@ -151,7 +151,7 @@ theorem card_cuts (t : Reg (TreeOfArity T) X) : (cuts t).card = (treeOf t).weigh
     obtain ⟨e, he⟩ := exists_rep t hv.2
     obtain ⟨S, hSdef⟩ : ∃ S : Finset X, S = Finset.univ.map ⟨fun b => e (Sum.inr b),
         fun b b' h => by simpa using e.injective h⟩ := ⟨_, rfl⟩
-    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]
+    have hS : ∀ x, x ∈ S ↔ ∃ b, e (Sum.inr b) = x := fun x => by simp [hSdef]; rfl
     have hcanon := map_comp_canon_reg e S hS (stdT ((treeOf t).cutV v).1)
       (stdT ((treeOf t).cutV v).2.1)
     rw [he] at hcanon
@@ -203,8 +203,8 @@ lemma secC_proj_bas (p : Reg (TreeOfArity (GrGen R V)) A) :
     secC R V A ((𝒥).proj A (𝔟 p))
       = if (treeOf p).isLeaf = false then (𝒥).proj A (𝔟 p) else 0 := by
   by_cases hp : (treeOf p).isLeaf = false
-  · rw [if_pos hp, secC_of_unitCoeff (unitCoeffL_proj_bas hp)]
-  · rw [if_neg hp]
+  · rw [ite_eq_left hp, secC_of_unitCoeff (unitCoeffL_proj_bas hp)]
+  · rw [ite_eq_right hp]
     obtain ⟨e, he⟩ := proj_bas_leaf (Bool.eq_true_of_not_eq_false hp)
     rw [he, secC_unit]
 
@@ -231,15 +231,15 @@ lemma eulerAt_proj_bas (S : Finset X) (t : Reg (TreeOfArity (GrGen R V)) X) :
   rw [secC_proj_bas, secC_proj_bas]
   by_cases hp : (treeOf pq.1).isLeaf = false
   · by_cases hq : (treeOf pq.2).isLeaf = false
-    · rw [if_pos hp, if_pos hq, if_pos ⟨hp, hq⟩]
+    · rw [ite_eq_left hp, ite_eq_left hq, ite_eq_left ⟨hp, hq⟩]
       have h2 : GrOperad.comp (R := R) none ((𝒥).proj _ (𝔟 pq.1)) ((𝒥).proj _ (𝔟 pq.2))
           = (𝒥).proj _ (GrOperad.comp (R := R) none (𝔟 pq.1) (𝔟 pq.2)) := rfl
       rw [h2, FreeGr.comp_bas_eq, hc, map_smul, proj_bas_map, map_smul,
         ← GrOperad.map_trans, Equiv.symm_trans_self, GrOperad.map_refl, smul_smul, σ_mul_self,
         one_smul]
-    · rw [if_pos hp, if_neg hq, if_neg (show ¬((treeOf pq.1).isLeaf = false
+    · rw [ite_eq_left hp, ite_eq_right hq, ite_eq_right (show ¬((treeOf pq.1).isLeaf = false
         ∧ (treeOf pq.2).isLeaf = false) from fun h => hq h.2), map_zero, map_zero, smul_zero]
-  · rw [if_neg hp, if_neg (show ¬((treeOf pq.1).isLeaf = false
+  · rw [ite_eq_right hp, ite_eq_right (show ¬((treeOf pq.1).isLeaf = false
       ∧ (treeOf pq.2).isLeaf = false) from fun h => hp h.1), LinearMap.map_zero₂, map_zero,
       smul_zero]
 
@@ -261,8 +261,9 @@ theorem euler_eq (y : 𝒞 X) : euler R V X y = (wtD R V).app X y - secC R V X y
   rw [euler_proj_bas, wtD_proj_bas, secC_proj_bas]
   by_cases ht : (treeOf t).isLeaf = false
   · have h1 := Tree.one_le_weight ht
-    rw [if_pos ht, ← Nat.cast_smul_eq_nsmul R, Nat.cast_sub h1, Nat.cast_one, sub_smul, one_smul]
-  · rw [if_neg ht, Tree.eq_leaf_of_isLeaf (Bool.eq_true_of_not_eq_false ht), Tree.weight_leaf,
+    rw [ite_eq_left ht, ← Nat.cast_smul_eq_nsmul R, Nat.cast_sub h1, Nat.cast_one, sub_smul,
+        one_smul]
+  · rw [ite_eq_right ht, Tree.eq_leaf_of_isLeaf (Bool.eq_true_of_not_eq_false ht), Tree.weight_leaf,
       Nat.zero_sub, zero_smul, Nat.cast_zero, zero_smul, sub_zero]
 
 /-! ## Vertices -/
@@ -271,8 +272,8 @@ lemma map_mem_vxGe (e : A ≃ B) {p : ℕ} {y : 𝒞 A} (hy : y ∈ vxGe R V p A
     GrOperad.map (R := R) e y ∈ vxGe R V p B :=
   Submodule.iSup_induction _ (motive := fun y => GrOperad.map (R := R) e y ∈ vxGe R V p B) hy
     (fun k y hy => Submodule.mem_iSup_of_mem k (map_mem_eig e hy))
-    (by beta_reduce; rw [map_zero]; exact zero_mem _)
-    (fun y y' hy hy' => by beta_reduce at hy hy' ⊢; rw [map_add]; exact add_mem hy hy')
+    (by rw [map_zero]; exact zero_mem _)
+    (fun y y' hy hy' => by rw [map_add]; exact add_mem hy hy')
 
 /-- **The numbers of vertices add under composition.** -/
 lemma comp_mem_vxGe (i : A) {a b : ℕ} {x : 𝒞 A} {y : 𝒞 B} (hx : x ∈ vxGe R V a A)
@@ -289,9 +290,8 @@ lemma wtD_sub_mem_vxGe {p : ℕ} {y : 𝒞 A} (hy : y ∈ vxGe R V p A) :
       show (wtD R V).app A y - y ∈ vxGe R V p A
       rw [Cobar.wtD_eq_derSp, mem_eig.1 hy]
       exact Submodule.mem_iSup_of_mem k (sub_mem (Submodule.smul_mem _ _ hy) hy))
-    (by beta_reduce; rw [map_zero, sub_zero]; exact zero_mem _)
+    (by rw [map_zero, sub_zero]; exact zero_mem _)
     (fun y y' hy hy' => by
-      beta_reduce at hy hy' ⊢
       rw [map_add, add_sub_add_comm]
       exact add_mem hy hy')
 
@@ -319,7 +319,6 @@ lemma unitCoeffL_of_mem_vxGe_one [Algebra ℚ R] {z : 𝒞 A} (hz : z ∈ vxGe R
         Nat.cast_zero, zero_smul]
   refine Submodule.iSup_induction _ (motive := fun z => unitCoeffL R V A z = 0) hz
     (fun k y hy => ?_) (map_zero _) (fun y y' hy hy' => by
-      beta_reduce at hy hy' ⊢
       rw [map_add, hy, hy', add_zero])
   have h := key y
   rw [Cobar.wtD_eq_derSp, mem_eig.1 hy, map_smul] at h
@@ -365,8 +364,7 @@ lemma map_sub_map {M N P Q : Type*} [AddCommGroup M] [Module R M] [AddCommGroup 
     (b b' : N →ₗ[R] Q) (t : M ⊗[R] N) :
     TensorProduct.map a b t - TensorProduct.map a' b' t
       = TensorProduct.map (a - a') b t + TensorProduct.map a' (b - b') t := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero, sub_zero, add_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, LinearMap.sub_apply, TensorProduct.sub_tmul,
       TensorProduct.tmul_sub]
@@ -381,10 +379,7 @@ omit [GrCooperad R C] in
 lemma mu_map_mem_vxGe (i : A) {m n : ℕ} (u : C A →ₗ[R] 𝒞 A) (v : C B →ₗ[R] 𝒞 B)
     (hu : ∀ a, u a ∈ vxGe R V m A) (hv : ∀ b, v b ∈ vxGe R V n B) (t : C A ⊗[R] C B) :
     ConvOp.mu (R := R) (P := FreeGrL R V) i (TensorProduct.map u v t) ∈ vxGe R V (m + n) _ := by
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    rw [map_zero, map_zero]
-    exact zero_mem _
+  induction t using TensorProduct.inductionOn with
   | tmul a b =>
     rw [TensorProduct.map_tmul, ConvOp.mu_tmul]
     exact comp_mem_vxGe i (hu a) (hv b)

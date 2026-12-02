@@ -102,29 +102,29 @@ lemma toList_comp (i : A) (ℓ : LinOrd A) (ℓ' : LinOrd B) :
       · subst ha
         subst ha'
         exact absurd h (ℓ.irrefl _)
-      · rw [dif_pos ha] at hx
-        rw [dif_neg ha', List.mem_singleton] at hy
+      · rw [dite_eq_left ha] at hx
+        rw [dite_eq_right ha', List.mem_singleton] at hy
         obtain ⟨b, -, rfl⟩ := List.mem_map.1 hx
         subst hy
         subst ha
         exact h
-      · rw [dif_neg ha, List.mem_singleton] at hx
-        rw [dif_pos ha'] at hy
+      · rw [dite_eq_right ha, List.mem_singleton] at hx
+        rw [dite_eq_left ha'] at hy
         obtain ⟨b, -, rfl⟩ := List.mem_map.1 hy
         subst hx
         subst ha'
         exact h
-      · rw [dif_neg ha, List.mem_singleton] at hx
-        rw [dif_neg ha', List.mem_singleton] at hy
+      · rw [dite_eq_right ha, List.mem_singleton] at hx
+        rw [dite_eq_right ha', List.mem_singleton] at hy
         subst hx
         subst hy
         exact h
   · rcases u with a | b
     · refine List.mem_flatMap.2 ⟨a.1, ℓ.mem_toList _, ?_⟩
-      rw [dif_neg a.2]
+      rw [dite_eq_right a.2]
       exact List.mem_singleton_self _
     · refine List.mem_flatMap.2 ⟨i, ℓ.mem_toList _, ?_⟩
-      rw [dif_pos rfl]
+      rw [dite_eq_left rfl]
       exact List.mem_map_of_mem (ℓ'.mem_toList b)
 
 /-! ## Ordered products -/
@@ -149,9 +149,9 @@ lemma oprod_comp (i : A) (ℓ : LinOrd A) (ℓ' : LinOrd B) (s : Without A i ⊕
   rw [Function.comp_apply]
   by_cases ha : a = i
   · subst ha
-    rw [dif_pos rfl, feed_self, List.map_map]
+    rw [dite_eq_left rfl, feed_self, List.map_map]
     rfl
-  · rw [dif_neg ha, feed_of_ne ha, List.map_singleton, List.prod_singleton]
+  · rw [dite_eq_right ha, feed_of_ne ha, List.map_singleton, List.prod_singleton]
 
 lemma oprod_one (s : Unit → M) : oprod LinOrd.one s = s () := by
   rw [oprod, toList_one, List.map_singleton, List.prod_singleton]
@@ -176,14 +176,14 @@ lemma eq_map_split (ℓ : LinOrd A) {a₀ : A} (h : ∀ b, b ≠ a₀ → ℓ.lt
       if hc : c = a₀ then Sum.inl ⟨0, by decide⟩ else Sum.inr ⟨c, hc⟩ := fun _ => rfl
   rw [map_lt, hsymm, hsymm, comp_lt]
   by_cases hb : b = a₀ <;> by_cases hb' : b' = a₀
-  · rw [dif_pos hb, dif_pos hb', hb, hb']
+  · rw [dite_eq_left hb, dite_eq_left hb', hb, hb']
     exact ⟨fun h' => absurd h' (ℓ.irrefl _), fun h' => absurd h' (lt_irrefl _)⟩
-  · rw [dif_pos hb, dif_neg hb', hb]
+  · rw [dite_eq_left hb, dite_eq_right hb', hb]
     exact ⟨fun _ => (by decide : (0 : Fin 2) < 1), fun _ => h b' hb'⟩
-  · rw [dif_neg hb, dif_pos hb', hb']
+  · rw [dite_eq_right hb, dite_eq_left hb', hb']
     exact ⟨fun h' => absurd (ℓ.trans _ _ _ h' (h b hb)) (ℓ.irrefl _),
       fun h' => absurd h' (by decide : ¬ ((1 : Fin 2) < 0))⟩
-  · rw [dif_neg hb, dif_neg hb']
+  · rw [dite_eq_right hb, dite_eq_right hb']
     rfl
 
 lemma toList_split (ℓ : LinOrd A) {a₀ : A} (h : ∀ b, b ≠ a₀ → ℓ.lt a₀ b) :
@@ -191,7 +191,7 @@ lemma toList_split (ℓ : LinOrd A) {a₀ : A} (h : ∀ b, b ≠ a₀ → ℓ.lt
   conv_lhs => rw [ℓ.eq_map_split h]
   rw [toList_map, toList_comp, toList_std,
     show List.finRange 2 = [0, 1] by decide, insList, List.flatMap_cons, List.flatMap_cons,
-    List.flatMap_nil, dif_neg (by decide), dif_pos rfl, List.append_nil, List.map_append,
+    List.flatMap_nil, dite_eq_right (by decide), dite_eq_left rfl, List.append_nil, List.map_append,
     List.map_map]
   rfl
 
@@ -213,7 +213,7 @@ end LinOrd
 
 namespace AssAlg
 
-open LinOrd
+open Operad.Sym.LinOrd
 
 variable {R : Type u} [CommRing R] {V : Type v} [AddCommGroup V] [Module R V]
   (α : SymAlgebra R (Ass R) V)
@@ -245,7 +245,7 @@ lemma oact_one (s : Unit → V) : oact α LinOrd.one s = s () :=
 lemma oact_unique {A : Type} [Fintype A] [DecidableEq A] (a₀ : A) (h : ∀ a, a = a₀)
     (ℓ : LinOrd A) (s : A → V) : oact α ℓ s = s a₀ := by
   let e : Unit ≃ A := ⟨fun _ => a₀, fun _ => (), fun _ => rfl, fun a => (h a).symm⟩
-  haveI : Subsingleton A := ⟨fun a b => (h a).trans (h b).symm⟩
+  have : Subsingleton A := ⟨fun a b => (h a).trans (h b).symm⟩
   rw [LinOrd.eq_of_subsingleton ℓ (LinOrd.map e LinOrd.one), oact_map, oact_one]
   rfl
 
@@ -258,7 +258,7 @@ noncomputable def one : V := oact α (LinOrd.std 0) Fin.elim0
 lemma oact_empty {A : Type} [Fintype A] [DecidableEq A] [IsEmpty A] (ℓ : LinOrd A)
     (s : A → V) : oact α ℓ s = one α := by
   let e : Fin 0 ≃ A := Equiv.equivOfIsEmpty _ _
-  haveI : Subsingleton A := ⟨fun a => isEmptyElim a⟩
+  have : Subsingleton A := ⟨fun a => isEmptyElim a⟩
   rw [LinOrd.eq_of_subsingleton ℓ (LinOrd.map e (LinOrd.std 0)), oact_map, one]
   congr 1
   funext k
@@ -269,7 +269,7 @@ theorem oact_eq_foldr : ∀ (n : ℕ) {A : Type} [Fintype A] [DecidableEq A],
     Fintype.card A = n → ∀ (ℓ : LinOrd A) (s : A → V),
       oact α ℓ s = (ℓ.toList.map s).foldr (mul α) (one α)
   | 0, A, _, _, hA, ℓ, s => by
-    haveI : IsEmpty A := Fintype.card_eq_zero_iff.1 hA
+    have : IsEmpty A := Fintype.card_eq_zero_iff.1 hA
     rw [toList_eq_nil, List.map_nil, List.foldr_nil, oact_empty]
   | n + 1, A, _, _, hA, ℓ, s => by
     have hpos : 0 < Fintype.card A := by omega
@@ -397,7 +397,7 @@ noncomputable abbrev toAlgebra : @Algebra R V _ (toRing α).toSemiring :=
 theorem act_eq {A : Type} [Fintype A] [DecidableEq A] (ℓ : LinOrd A) (s : A → V) :
     letI := toRing α
     α.act (Finsupp.single ℓ 1) s = ℓ.oprod s := by
-  letI := toRing α
+  let := toRing α
   rw [LinOrd.oprod, List.prod_eq_foldr]
   exact oact_eq_foldr α _ rfl ℓ s
 
@@ -474,7 +474,7 @@ lemma ofAlgebra_act_smul {B : Type} [Fintype B] [DecidableEq B] (ℓ : LinOrd B)
     (s : B → A') : (ofAlgebra R A').act (Finsupp.single ℓ c) s = c • ℓ.oprod s := by
   show (Finsupp.linearCombination R fun ℓ : LinOrd B => ordML (R := R) A' ℓ)
     (Finsupp.single ℓ c) s = _
-  rw [Finsupp.linearCombination_single, MultilinearMap.smul_apply, ordML_apply]
+  rw [Finsupp.linearCombination_single, smul_apply, ordML_apply]
 
 lemma mul_ofAlgebra (x y : A') : mul (ofAlgebra R A') x y = x * y := by
   rw [mul, oact, ofAlgebra_act, LinOrd.oprod, LinOrd.toList_std,
@@ -498,8 +498,8 @@ theorem toAlgebra_ofAlgebra :
     letI := toRing α
     letI := toAlgebra α
     ofAlgebra R V = α := by
-  letI := toRing α
-  letI := toAlgebra α
+  let := toRing α
+  let := toAlgebra α
   refine SymOperadHom.ext fun B _ _ p => ?_
   induction p using Finsupp.induction_linear with
   | zero => rw [map_zero, map_zero]
@@ -508,7 +508,7 @@ theorem toAlgebra_ofAlgebra :
     refine MultilinearMap.ext fun s => ?_
     rw [show Finsupp.single ℓ c = c • Finsupp.single ℓ (1 : R) by
       rw [Finsupp.smul_single, smul_eq_mul, mul_one], map_smul, map_smul,
-      MultilinearMap.smul_apply, MultilinearMap.smul_apply]
+      smul_apply, smul_apply]
     exact congrArg (c • ·) ((ofAlgebra_act V ℓ s).trans (act_eq α ℓ s).symm)
 
 /-! ## Morphisms -/
@@ -551,11 +551,11 @@ noncomputable def homEquiv :
       map_act := fun p s => by
         induction p using Finsupp.induction_linear with
         | zero =>
-          rw [SymAlgebra.act, SymAlgebra.act, map_zero, map_zero, MultilinearMap.zero_apply,
-            MultilinearMap.zero_apply, map_zero]
+          rw [SymAlgebra.act, SymAlgebra.act, map_zero, map_zero, zero_apply,
+            zero_apply, map_zero]
         | add p q hp hq =>
-          rw [SymAlgebra.act, SymAlgebra.act, map_add, map_add, MultilinearMap.add_apply,
-            MultilinearMap.add_apply, map_add]
+          rw [SymAlgebra.act, SymAlgebra.act, map_add, map_add, add_apply,
+            add_apply, map_add]
           exact congrArg₂ (· + ·) hp hq
         | single ℓ c =>
           rw [ofAlgebra_act_smul, ofAlgebra_act_smul, map_smul]
@@ -573,7 +573,7 @@ end Sym
 
 namespace Schur
 
-open Sym
+open Operad.Sym
 
 variable {R : Type u} [CommRing R] {V : Type v} [AddCommGroup V] [Module R V]
 
@@ -597,9 +597,9 @@ noncomputable def assHom {B : Type w} [Ring B] [Algebra R B]
   toLinearMap := f.toLinearMap
   map_act p s := by
     induction p using Finsupp.induction_linear with
-    | zero => simp only [SymAlgebra.act, map_zero, MultilinearMap.zero_apply]
+    | zero => simp only [SymAlgebra.act, map_zero, zero_apply]
     | add p q hp hq =>
-      simp only [SymAlgebra.act, map_add, MultilinearMap.add_apply] at hp hq ⊢
+      simp only [SymAlgebra.act, map_add, add_apply] at hp hq ⊢
       rw [hp, hq]
     | single ℓ c =>
       rw [algebra_act, act_ass, AssAlg.ofAlgebra_act_smul, AlgHom.toLinearMap_apply, map_smul,
@@ -662,7 +662,8 @@ noncomputable def tensorAlgebraEquiv : TensorAlgebra R V ≃ₐ[R] Schur R (Sym.
 
 lemma tensorAlgebraEquiv_ι (v : V) :
     tensorAlgebraEquiv (TensorAlgebra.ι R v) = ι R (Sym.Ass R) V v :=
-  TensorAlgebra.lift_ι_apply _ _
+  show TensorAlgebra.lift R (ι R (Sym.Ass R) V) (TensorAlgebra.ι R v) = _ from
+    TensorAlgebra.lift_ι_apply _ _
 
 end Schur
 

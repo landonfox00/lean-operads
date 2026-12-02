@@ -18,7 +18,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV Finset
+open Operad.Sym GerBV Finset
 open scoped TensorProduct
 
 /-- **A system of coefficients up to order `n`** from a graded operad `O` to a graded operad
@@ -79,8 +79,7 @@ theorem c_compC {m : ℕ} (hm : m ≤ n) (i : A) (f : ConvOp R C O A) (g : ConvO
       = ∑ p ∈ antidiagonal m,
           toLin (compC i (postL (C := C) (S.c p.1 A) f) (postL (C := C) (S.c p.2 B) g)) x := by
   simp only [toLin_compC, LinearMap.comp_apply]
-  induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.induction_on with
-  | zero => simp
+  induction GrCooperad.decomp (R := R) (C := C) i x using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [kap, LinearMap.coe_sum, Finset.sum_apply, map_sum, TensorProduct.map_tmul,
       LinearMap.comp_apply, mu_tmul, S.c_comp hm, ← S.postL_parC, toLin_postL]

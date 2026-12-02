@@ -23,7 +23,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity
+open Operad.Sym GerBV TreeOfArity
 open scoped TensorProduct
 
 /-- Splitting the vertices of a graft, numbered from zero: those of the outer tree, the outer
@@ -39,11 +39,11 @@ lemma sum_range_graft {M : Type*} [AddCommMonoid M] (f : ℕ → M) {n m v : ℕ
   have e1 : ∑ k ∈ Finset.range v, f (k + if v ≤ k then m else 0) = ∑ k ∈ Finset.range v, f k :=
     Finset.sum_congr rfl fun k hk => by
       rw [Finset.mem_range] at hk
-      rw [if_neg (by omega), Nat.add_zero]
+      rw [ite_eq_right (by omega), Nat.add_zero]
   have e2 : ∑ k ∈ Finset.range (n - v), f (v + k + if v ≤ v + k then m else 0)
       = ∑ k ∈ Finset.range (n - v), f (v + (m + k)) :=
     Finset.sum_congr rfl fun k _ => by
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       congr 1
       omega
   rw [e1, e2]
@@ -168,7 +168,7 @@ theorem par_vD (hg : ∀ k e, gp k (g k e) = !gp k e) (b : Bool) (x : FreeGr R g
     GrOperad.par (R := R) b (vD g gp R A x) = vD g gp R A (GrOperad.par (R := R) (!b) x) := by
   have h := Lin.induction₁ (S := Reg (TreeOfArity T)) (GrOperad.par (R := R) b ∘ₗ vD g gp R A)
     (vD g gp R A ∘ₗ GrOperad.par (R := R) (P := FreeGr R gp) (A := A) (!b)) (fun s => ?_) x
-  · simpa using h
+  · exact h
   show GrOperad.par (R := R) b (vD g gp R A (SgnLin.bas (treeSgn gp) R s))
     = vD g gp R A (GrOperad.par (R := R) (!b) (SgnLin.bas (treeSgn gp) R s))
   have hp : ∀ (c : Bool) (t : Reg (TreeOfArity T) A),
@@ -176,17 +176,18 @@ theorem par_vD (hg : ∀ k e, gp k (g k e) = !gp k e) (b : Bool) (x : FreeGr R g
         = if Tree.tpar gp (treeOf t) = c then SgnLin.bas (treeSgn gp) R t else 0 :=
     fun c t => SgnLin.parT_single c t 1
   rw [hp, vD_bas, map_sum]
-  simp only [map_smul, hp, treeOf_relabelAtR]
+  simp only [map_smul, hp]
   by_cases hs : Tree.tpar gp (treeOf s) = !b
-  · rw [if_pos hs, vD_bas]
+  · rw [ite_eq_left hs, vD_bas]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [Finset.mem_range] at hk
-    rw [if_pos (by rw [Tree.tpar_relabelAt gp hg, hs, decide_eq_true hk]; cases b <;> rfl)]
-  · rw [if_neg hs, map_zero]
+    rw [ite_eq_left (by
+      rw [treeOf_relabelAtR, Tree.tpar_relabelAt gp hg, hs, decide_eq_true hk]; cases b <;> rfl)]
+  · rw [ite_eq_right hs, map_zero]
     refine Finset.sum_eq_zero fun k hk => ?_
     rw [Finset.mem_range] at hk
-    rw [if_neg (fun h => hs (by
-      rw [Tree.tpar_relabelAt gp hg, decide_eq_true hk] at h
+    rw [ite_eq_right (fun h => hs (by
+      rw [treeOf_relabelAtR, Tree.tpar_relabelAt gp hg, decide_eq_true hk] at h
       rw [← h]
       cases Tree.tpar gp (treeOf s) <;> rfl)), smul_zero]
 
@@ -195,7 +196,7 @@ theorem map_vD {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A') (x : Fre
     GrOperad.map (R := R) e (vD g gp R A x) = vD g gp R A' (GrOperad.map (R := R) e x) := by
   have h := Lin.induction₁ (S := Reg (TreeOfArity T)) (GrOperad.map (R := R) e ∘ₗ vD g gp R A)
     (vD g gp R A' ∘ₗ GrOperad.map (R := R) (P := FreeGr R gp) e) (fun s => ?_) x
-  · simpa using h
+  · exact h
   show GrOperad.map (R := R) e (vD g gp R A (SgnLin.bas (treeSgn gp) R s))
     = vD g gp R A' (GrOperad.map (R := R) e (SgnLin.bas (treeSgn gp) R s))
   rw [SgnLin.map_bas, vD_bas, vD_bas, map_sum]
@@ -207,7 +208,7 @@ theorem counit_vD (x : FreeGr R gp Unit) :
     GrCooperad.counit (R := R) (C := FreeGr R gp) (vD g gp R Unit x) = 0 := by
   have h := Lin.induction₁ (S := Reg (TreeOfArity T))
     (GrCooperad.counit (R := R) (C := FreeGr R gp) ∘ₗ vD g gp R Unit) 0 (fun s => ?_) x
-  · simpa using h
+  · exact h
   show GrCooperad.counit (R := R) (C := FreeGr R gp)
       (vD g gp R Unit (SgnLin.bas (treeSgn gp) R s)) = 0
   rw [vD_bas, map_sum]
@@ -458,10 +459,10 @@ theorem decomp_vD_bas (hg : ∀ k e, gp k (g k e) = !gp k e) (i : A)
         have hkk : (k₀ + if s₀.vb (p.1.rank i) ≤ k₀ then u₀.weight else 0) = k := by
           rw [hk₀]
           by_cases h1 : s₀.vb (p.1.rank i) ≤ k
-          · simp only [h1, if_true, show s₀.vb (p.1.rank i) ≤ k - u₀.weight by omega]
+          · simp only [h1, ite_true, show s₀.vb (p.1.rank i) ≤ k - u₀.weight by omega]
             omega
-          · simp only [h1, if_false, Nat.sub_zero, Nat.add_zero]
-        rw [hwq, hkk]
+          · simp only [h1, ite_false, Nat.sub_zero, Nat.add_zero]
+        rw [hwq, ← hkk]
         congr 1
         exact Prod.ext (reg_ext rfl (by rw [treeOf_relabelAtR, treeOf_withTree, hps])) rfl
   · -- the terms agree
@@ -508,7 +509,7 @@ theorem decomp_vD (hg : ∀ k e, gp k (g k e) = !gp k e) (i : A)
       TensorProduct.map (GrSpecies.tw (R := R) (V := FreeGr R gp) true) (vD g gp R B) ∘ₗ
         GrCooperad.decomp (R := R) (C := FreeGr R gp) (B := B) i)
     (fun s => decomp_vD_bas hg i s) x
-  simpa using h
+  exact h
 
 /-! ## The vertex derivation and the bar differential -/
 
@@ -794,7 +795,7 @@ theorem gam_gen_mem
       rw [hE]
       exact hmap E _ (fun a j => h₂ a j) a j
     · have hu : unitCoeff gp R B₁ (SgnLin.bas (treeSgn gp) R y₁) = 0 := by
-        rw [unitCoeff_bas, if_neg hl]
+        rw [unitCoeff_bas, ite_eq_right hl]
       rw [gam_comp_right μ hμ hg j i' _ _ _ hu]
       exact I.map_mem _ (I.comp_mem_left _ _ (h₁ a j))
   · intro l b k a j
@@ -854,7 +855,7 @@ theorem gam_bas_mem
         rw [hE]
         exact hmap E _ h₁ _
       · have hu : unitCoeff gp R B₁ (SgnLin.bas (treeSgn gp) R x₂) = 0 := by
-          rw [unitCoeff_bas, if_neg hl]
+          rw [unitCoeff_bas, ite_eq_right hl]
         refine mem_of_map_mem I (seqEquiv j b D) ?_
         rw [gam_comp_inner μ hμ hg j b _ _ _ hu]
         exact I.comp_mem_right _ _ (h₂ b)
@@ -915,8 +916,7 @@ theorem anti_mem
     · intro A A' _ _ _ _ e s hs
       rw [← SgnLin.map_bas, ← map_vD, ← map_barD, ← map_barD, ← map_vD, ← map_add]
       exact I.map_mem e hs
-    · dsimp only
-      rw [vD_bas_of_weight (x := (SetOperad.one : Reg (TreeOfArity T) Unit)) rfl,
+    · rw [vD_bas_of_weight (x := (SetOperad.one : Reg (TreeOfArity T) Unit)) rfl,
         barD_bas_of_isLeaf (x := (SetOperad.one : Reg (TreeOfArity T) Unit)) rfl]
       simp
     · intro A₁ B₁ _ _ _ _ j x₁ x₂ h₁ h₂

@@ -504,7 +504,7 @@ set `A` of inputs, over a field. -/
 theorem Lie.finrank_eq (K : Type u) [Field K] (A : Type) [Fintype A] [DecidableEq A]
     [Nonempty A] : Module.finrank K (Lie K A) = (Fintype.card A - 1).factorial := by
   rw [(SymOperad.mapEquiv (R := K) (P := Lie K) (Fintype.equivFin A)).finrank_eq]
-  haveI : Nonempty (Fin (Fintype.card A)) := ⟨⟨0, Fintype.card_pos⟩⟩
+  have : Nonempty (Fin (Fintype.card A)) := ⟨⟨0, Fintype.card_pos⟩⟩
   have h := ((LieSh.presIso K).linearEquiv (Fin (Fintype.card A))).finrank_eq
   rw [LieSh.finrank_presented, Fintype.card_fin] at h
   exact h.symm

@@ -44,8 +44,10 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV FreeGrL FreeGr
+open Operad.Sym GerBV FreeGrL FreeGr
 open scoped TensorProduct
+
+attribute [local implicit_reducible] BarCoop
 
 namespace ConvOp
 
@@ -78,8 +80,7 @@ lemma toLin_star_d_self {κ : GrOperad.Inv R (ConvOp R C Q)} (hκ : GrOperad.Inv
           (GrOperad.Inv.appDer (preDer (C := C) (P := Q)) κ)).1 A) x := by
   have h := GrOperad.Inv.appDer_star (preDer (C := C) (P := Q)) hκ κ
   have e := congrArg (fun q : GrOperad.Inv R (ConvOp R C Q) => toLin (q.1 A) x) h
-  simp only [Submodule.coe_add, Submodule.coe_smul, Pi.add_apply, Pi.neg_apply, Bool.and_self,
-    σ_true, neg_one_smul, ← sub_eq_add_neg] at e
+  simp only [Bool.and_self, σ_true, neg_one_smul, ← sub_eq_add_neg] at e
   have hκκ : GrOperad.Inv.IsPar false (GrOperad.Inv.star R _ κ κ) := by
     have := GrOperad.Inv.isPar_star hκ hκ
     rwa [Bool.xor_self] at this

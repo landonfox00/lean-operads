@@ -25,7 +25,7 @@ universe u
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace ComDual
@@ -222,7 +222,7 @@ theorem mem_span_of_ψK {y : FreeGrL K (ECom K) (Fin 3)} (hy : (ψK K).app (Fin 
     simp only [map_smul, ShuffleBarSym.coord3L_tBasis, smul_eq_mul]
     rw [← h1]
     refine Fintype.sum_equiv monoEquiv _ _ fun t => ?_
-    rw [aug_vecOf (by simp), mul_one, Equiv.symm_apply_apply]
+    rw [aug_vecOf (by simpa using t.2), mul_one, Equiv.symm_apply_apply]
   have hmem : ShuffleBarSym.coord3L (cCom K) (hcCom K)
       (∑ t, a t • ShuffleBarSym.tBasis (cCom K) (hcCom K) (Fin 3) t)
         ∈ ShuffleBarSym.Rsh (cCom K) (hcCom K) (rCom K) := by

@@ -235,7 +235,7 @@ noncomputable def std (t : LTree E) : LTree E := t.relabel (Nat.count (· ∈ t.
 /-- **Labels `0, …, k - 1` replaced by the elements of `A`**, in increasing order. -/
 noncomputable def destd (A : Finset ℕ) (t : LTree E) : LTree E := t.relabel (Nat.nth (· ∈ A))
 
-lemma finite_mem (A : Finset ℕ) : (setOf (· ∈ A)).Finite := A.finite_toSet
+lemma finite_mem (A : Finset ℕ) : (Set.ofPred (· ∈ A)).Finite := A.finite_toSet
 
 lemma card_finite_mem (A : Finset ℕ) : (finite_mem A).toFinset.card = A.card := by
   congr 1
@@ -392,7 +392,7 @@ window is in `L`, the relator that window leads. -/
 theorem IsGroebner.isLeading (hG : IsGroebner K rk L R) {n : ℕ} (x : Mono E n)
     (hx : ¬ IsNormal L x.1) :
     letI := keyOrder rk n; IsLeading (idealOf K R n : Set (Mono E n → K)) x := by
-  letI := keyOrder rk n
+  let := keyOrder rk n
   obtain ⟨p, s, he, hw⟩ := not_isNormal_iff.1 hx
   obtain ⟨r, hr, hrw, hlt⟩ := hG.lead _ hw
   have hxm := (mem_monomials n x.1).1 x.2
@@ -406,12 +406,12 @@ theorem IsGroebner.isLeading (hG : IsGroebner K rk L R) {n : ℕ} (x : Mono E n)
   · simp only [substVec, Finset.sum_apply, Pi.smul_apply, vecOf, smul_eq_mul, mul_ite, mul_one,
       mul_zero]
     rw [Finset.sum_eq_single ⟨_, hG.mem _ hw⟩ (fun σ _ hσ => ?_) (by simp)]
-    · rw [if_pos hself.symm]
+    · rw [ite_eq_left hself.symm]
       exact hrw
     · by_cases hrσ : r σ = 0
       · simp [hrσ]
       · have hne : σ.1 ≠ x.1.windowAt p s := fun h => hσ (Subtype.ext h)
-        rw [if_neg]
+        rw [ite_eq_right]
         intro h
         have := hsmall σ hne hrσ
         rw [← h] at this
@@ -432,7 +432,7 @@ theorem IsGroebner.isLeading (hG : IsGroebner K rk L R) {n : ℕ} (x : Mono E n)
 ideal in every arity. -/
 theorem IsGroebner.isCompl (hG : IsGroebner K rk L R) (n : ℕ) :
     IsCompl (idealOf K R n) (supportedOn K (normalSet L n)) := by
-  letI := keyOrder rk n
+  let := keyOrder rk n
   exact isCompl_supportedOn _ _ (fun x hx => hG.isLeading x hx) (hG.indep n)
 
 /-! ### Normal forms
@@ -486,14 +486,14 @@ theorem nfOf_of_isNormal {c : LTree E} (hs : c.IsShuffle) (hnd : c.labels.Nodup)
     rw [mem_supportedOn]
     intro y hy
     simp only [vecOf]
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h
-    exact hy (by rw [normalSet, Set.mem_setOf_eq, h]; exact (isNormal_std L).2 hcn)
+    exact hy (by rw [normalSet, Set.mem_ofPred_eq, h]; exact (isNormal_std L).2 hcn)
   rw [nfOf, nfProj_eq_self hc hv, Finset.sum_eq_single ⟨std c, hmem⟩]
   · simp [vecOf, destd_std]
   · intro m _ hm
     simp only [vecOf]
-    rw [if_neg fun h => hm (Subtype.ext h), zero_smul]
+    rw [ite_eq_right fun h => hm (Subtype.ext h), zero_smul]
   · simp
 
 /-- **The normal forms of the substitutions of a relator at an edge cancel.** -/
@@ -529,7 +529,7 @@ theorem mem_support_nfOf {c : LTree E} (hnd : c.labels.Nodup)
   by_cases hmy : destd c.labelSet m.1 = y
   swap
   · simp [hmy] at hm
-  rw [if_pos hmy] at hm
+  rw [ite_eq_left hmy] at hm
   subst hmy
   have hmn : IsNormal L m.1 := by
     by_contra hn

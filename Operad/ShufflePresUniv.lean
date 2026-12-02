@@ -38,7 +38,8 @@ lemma disjoint_lset_of_nodup_bind {s : Multiset ℕ} {xs : ℕ → STree E}
     (h : (s.bind fun a => (xs a).labels).Nodup) {a b : ℕ} (ha : a ∈ s) (hb : b ∈ s)
     (hab : a ≠ b) : Disjoint (lset (xs a)) (lset (xs b)) := by
   obtain ⟨-, l, rfl, hl⟩ := Multiset.nodup_bind.1 h
-  have := hl.forall (fun _ _ h => h.symm) (Multiset.mem_coe.1 ha) (Multiset.mem_coe.1 hb) hab
+  have := @List.Pairwise.forall _ _ _ ⟨fun _ _ h => h.symm⟩ hl _ (Multiset.mem_coe.1 ha) _
+    (Multiset.mem_coe.1 hb) hab
   exact Finset.disjoint_left.2 fun _ hn hn' =>
     Multiset.disjoint_left.1 this (mem_lset.1 hn) (mem_lset.1 hn')
 
@@ -69,10 +70,10 @@ noncomputable def substOn (S : Finset ℕ) (ys : ℕ → STree E) (b : ℕ) : ST
   if b ∈ S then ys b else leaf b
 
 lemma substOn_of_mem {S : Finset ℕ} {ys : ℕ → STree E} {b : ℕ} (hb : b ∈ S) :
-    substOn S ys b = ys b := if_pos hb
+    substOn S ys b = ys b := ite_eq_left hb
 
 lemma substOn_of_notMem {S : Finset ℕ} {ys : ℕ → STree E} {b : ℕ} (hb : b ∉ S) :
-    substOn S ys b = leaf b := if_neg hb
+    substOn S ys b = leaf b := ite_eq_right hb
 
 open Classical in
 /-- **The inputs of a substitution moved to their least leaves**: the input at `a ∈ A` is placed
@@ -84,7 +85,7 @@ lemma atFirst_first {A : Finset ℕ} {xs : ℕ → STree E}
     (hm : Set.InjOn (fun a => (xs a).first) ↑A) {a : ℕ} (ha : a ∈ A) :
     atFirst A xs (xs a).first = xs a := by
   have hc : ∃ a' ∈ A, (xs a').first = (xs a).first := ⟨a, ha, rfl⟩
-  rw [atFirst, dif_pos hc, hm hc.choose_spec.1 ha hc.choose_spec.2]
+  rw [atFirst, dite_eq_left hc, hm hc.choose_spec.1 ha hc.choose_spec.2]
 
 end STree
 
@@ -503,7 +504,7 @@ theorem Rules.holds_of_hom (ψ : ShuffleOperadHom R G.Presented P) : G.Holds (G.
       FreeSh.liftApp R P (G.homValues ψ) (NS (G.src r)) x := fun x =>
     FreeSh.eq_lift (G.homValues ψ) (ψ := ψ.comp G.shuffleIdeal.projHom) (fun k hk g => by
       show ψ.app (Fin k) (G.shuffleIdeal.proj _ _) = _
-      rw [Rules.homValues, dif_pos hk]) (NS (G.src r)) x
+      rw [Rules.homValues, dite_eq_left hk]) (NS (G.src r)) x
   have hp : G.shuffleIdeal.proj (NS (G.src r)) (Finsupp.mapDomain
       (fun m : SMono E (G.src r) => normalize m.valid (lset_smono m))
       (Finsupp.single (G.lead r) 1 - G.tail r)) = 0 := (Submodule.Quotient.mk_eq_zero _).2 hν
@@ -516,7 +517,7 @@ operad is the lift of its values on the generators. -/
 theorem Rules.eq_presLift (ψ : ShuffleOperadHom R G.Presented P) :
     ψ = G.presLift (Rules.holds_of_hom ψ) :=
   Rules.presented_hom_ext fun k hk g => by
-    rw [Rules.presLift_gen, Rules.homValues, dif_pos hk]
+    rw [Rules.presLift_gen, Rules.homValues, dite_eq_left hk]
 
 end Univ
 
@@ -554,7 +555,7 @@ theorem Rules.shuffleIdeal_eq_span (hsrc : ∀ r, ∃ n, G.src r = Finset.range 
         show FreeSh.liftApp R S.Quot φ (Fin k) _ = S.proj _ _
         rw [show FreeSh.liftApp R S.Quot φ (Fin k) (Finsupp.single (FreeSh.genM hk g) 1) =
           φ k g from FreeSh.lift_gen φ hk g]
-        simp only [φ, dif_pos hk]) A x
+        simp only [φ, dite_eq_left hk]) A x
     have hφ : G.Holds φ := by
       intro r
       obtain ⟨n, hn⟩ := hsrc r

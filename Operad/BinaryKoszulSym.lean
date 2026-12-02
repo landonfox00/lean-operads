@@ -33,7 +33,7 @@ universe u v
 
 namespace Operad
 
-open Sym SetOperad
+open Operad.Sym SetOperad
 
 namespace FreeBin
 
@@ -127,14 +127,14 @@ lemma mem_ideal23Sub_two {r₂ : Set (FreeBin R G (Fin 2))} {W : Submodule R (Fr
     x ∈ ideal23Sub R r₂ W A ↔
       ∀ f : A ≃ Fin 2, SymOperad.map (R := R) f x ∈ Submodule.span R (orbit2 R r₂) := by
   unfold ideal23Sub
-  rw [if_pos hA]
+  rw [ite_eq_left hA]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
 
 lemma mem_ideal23Sub_ne {r₂ : Set (FreeBin R G (Fin 2))} {W : Submodule R (FreeBin R G (Fin 3))}
     {A : Type} [Fintype A] [DecidableEq A] (hA : Fintype.card A ≠ 2) {x : FreeBin R G A} :
     x ∈ ideal23Sub R r₂ W A ↔ x ∈ ideal3Sub R W A := by
   unfold ideal23Sub
-  rw [if_neg hA]
+  rw [ite_eq_right hA]
 
 variable {r₂ : Set (FreeBin R G (Fin 2))} {W : Submodule R (FreeBin R G (Fin 3))}
 
@@ -215,7 +215,7 @@ lemma ideal23_comp_right (hW : ideal3Of R r₂ ≤ W) {A B : Type} [Fintype A] [
     · obtain ⟨u⟩ : Nonempty (Unit ≃ A) :=
         ⟨Fintype.equivOfCardEq (by rw [Fintype.card_unit, ha1])⟩
       have hi : u () = i := by
-        haveI : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 ha1.le
+        have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.1 ha1.le
         exact Subsingleton.elim _ _
       rw [freeBin_eq_smul_single R ha1 (SetOperad.map u SetOperad.one) x, map_smul,
         LinearMap.smul_apply, comp_unit_single R u hi, mem_ideal23Sub_two (by omega)]
@@ -358,15 +358,15 @@ theorem mono2_independent : LinearIndependent R fun m : Mono2 G => bin2 (R := R)
   intro s c hc m hm
   have := congrArg (fun x => (binHom (fun g => bilinOp (graftL R g))).app (Fin 2) x
     (fun k => Finsupp.single (.leaf k) 1)) hc
-  simp only [map_sum, map_smul, MultilinearMap.coe_sum, MultilinearMap.smul_apply,
-    Finset.sum_apply, binHom_bin2_word, map_zero, MultilinearMap.zero_apply] at this
+  simp only [map_sum, map_smul, FunLike.coe_sum, smul_apply,
+    Finset.sum_apply, binHom_bin2_word, map_zero, zero_apply] at this
   have h2 := congrArg (fun f : Words G R => f (word2 m)) this
   simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
     smul_eq_mul, Finsupp.coe_zero, Pi.zero_apply] at h2
   rw [Finset.sum_eq_single m] at h2
   · simpa using h2
   · intro b _ hb
-    rw [Finsupp.single_apply, if_neg (fun h => hb (word2_injective h)), mul_zero]
+    rw [Finsupp.single_apply, ite_eq_right (fun h => hb (word2_injective h)), mul_zero]
   · intro hm'
     exact absurd hm hm'
 
@@ -409,8 +409,8 @@ theorem mono2Set_bijective : Function.Bijective (mono2Set (G := G)) := by
     (mono2_independent (G := G) ℤ).injective (by
       show Finsupp.single (mono2Set m) (1 : ℤ) = Finsupp.single (mono2Set m') 1
       rw [h])
-  haveI := finite_reg (BTree.OfArity G) (Fin 2)
-  haveI : Finite (FreeSet (BinGen G) (Fin 2)) := Finite.of_equiv _ (regIso.equiv (Fin 2)).symm
+  have := finite_reg (BTree.OfArity G) (Fin 2)
+  have : Finite (FreeSet (BinGen G) (Fin 2)) := Finite.of_equiv _ (regIso.equiv (Fin 2)).symm
   refine hinj.bijective_of_nat_card_le ?_
   rw [natCard_freeSet_two, Nat.card_eq_fintype_card]
   simp only [Fintype.card_prod, Fintype.card_perm, Fintype.card_fin]
@@ -461,8 +461,8 @@ section Composites
 noncomputable def evalW : FreeBin R G (Fin 3) →ₗ[R] Words G R where
   toFun x := (binHom (fun g => bilinOp (graftL R g))).app (Fin 3) x
     (fun k => Finsupp.single (.leaf k) 1)
-  map_add' x y := by simp only [map_add, MultilinearMap.add_apply]
-  map_smul' c x := by simp only [map_smul, MultilinearMap.smul_apply, RingHom.id_apply]
+  map_add' x y := by simp only [map_add, add_apply]
+  map_smul' c x := by simp only [map_smul, smul_apply, RingHom.id_apply]
 
 lemma evalW_mono3 (m : Mono3 G) : evalW R (mono3 R m) = Finsupp.single (word m) 1 :=
   binHom_mono3_word R m
@@ -500,7 +500,7 @@ theorem evalW_injective : Function.Injective (evalW R (G := G)) := by
   rw [Finset.sum_eq_single m] at h
   · simpa using h
   · intro b _ hb
-    rw [Finsupp.single_apply, if_neg (fun h => hb (word_injective h)), mul_zero]
+    rw [Finsupp.single_apply, ite_eq_right (fun h => hb (word_injective h)), mul_zero]
   · intro hm
     exact absurd (Finset.mem_univ m) hm
 
@@ -577,16 +577,12 @@ theorem ideal3Of_le {r : Set (FreeBin R G (Fin 2))} {S : Submodule R (FreeBin R 
     rcases hab with ha | hb
     · refine hspan (fun y => SymOperad.map (R := R) e0 (SymOperad.comp (R := R) 0 a y) ∈ S)
         (by simp) (fun x y hx hy => ?_) (fun c x hx => ?_) (fun g σ => (h a ha g σ).1) b
-      · dsimp only at hx hy ⊢
-        rw [map_add, map_add]; exact add_mem hx hy
-      · dsimp only at hx ⊢
-        rw [map_smul, map_smul]; exact Submodule.smul_mem _ c hx
+      · rw [map_add, map_add]; exact add_mem hx hy
+      · rw [map_smul, map_smul]; exact Submodule.smul_mem _ c hx
     · refine hspan (fun x => SymOperad.map (R := R) e0 (SymOperad.comp (R := R) 0 x b) ∈ S)
         (by simp) (fun x y hx hy => ?_) (fun c x hx => ?_) (fun g σ => (h b hb g σ).2.2.1) a
-      · dsimp only at hx hy ⊢
-        rw [map_add, LinearMap.add_apply, map_add]; exact add_mem hx hy
-      · dsimp only at hx ⊢
-        rw [map_smul, LinearMap.smul_apply, map_smul]; exact Submodule.smul_mem _ c hx
+      · rw [map_add, LinearMap.add_apply, map_add]; exact add_mem hx hy
+      · rw [map_smul, LinearMap.smul_apply, map_smul]; exact Submodule.smul_mem _ c hx
   · rw [show SymOperad.map (R := R) f (SymOperad.comp (R := R) 1 a b) =
         SymOperad.map (R := R) (e1.symm.trans f)
           (SymOperad.map (R := R) e1 (SymOperad.comp (R := R) 1 a b)) by
@@ -595,16 +591,12 @@ theorem ideal3Of_le {r : Set (FreeBin R G (Fin 2))} {S : Submodule R (FreeBin R 
     rcases hab with ha | hb
     · refine hspan (fun y => SymOperad.map (R := R) e1 (SymOperad.comp (R := R) 1 a y) ∈ S)
         (by simp) (fun x y hx hy => ?_) (fun c x hx => ?_) (fun g σ => (h a ha g σ).2.1) b
-      · dsimp only at hx hy ⊢
-        rw [map_add, map_add]; exact add_mem hx hy
-      · dsimp only at hx ⊢
-        rw [map_smul, map_smul]; exact Submodule.smul_mem _ c hx
+      · rw [map_add, map_add]; exact add_mem hx hy
+      · rw [map_smul, map_smul]; exact Submodule.smul_mem _ c hx
     · refine hspan (fun x => SymOperad.map (R := R) e1 (SymOperad.comp (R := R) 1 x b) ∈ S)
         (by simp) (fun x y hx hy => ?_) (fun c x hx => ?_) (fun g σ => (h b hb g σ).2.2.2) a
-      · dsimp only at hx hy ⊢
-        rw [map_add, LinearMap.add_apply, map_add]; exact add_mem hx hy
-      · dsimp only at hx ⊢
-        rw [map_smul, LinearMap.smul_apply, map_smul]; exact Submodule.smul_mem _ c hx
+      · rw [map_add, LinearMap.add_apply, map_add]; exact add_mem hx hy
+      · rw [map_smul, LinearMap.smul_apply, map_smul]; exact Submodule.smul_mem _ c hx
 
 end Composites
 
@@ -775,7 +767,7 @@ lemma mem_comRel3_Q (ρ : Equiv.Perm (Fin 3)) :
     ⟨0, e0, bin2 () 1, BinRel.comm K (), Or.inr rfl, rfl⟩ :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (bin2 () 1) (BinRel.comm K ()))
         ∈ ideal3Of K {BinRel.comm K ()})
-  rw [comp_comm_right0, if_pos rfl, map_sub, map_binL, map_binL] at h
+  rw [comp_comm_right0, ite_eq_left rfl, map_sub, map_binL, map_binL] at h
   simpa using Submodule.mem_sup_left h
 
 /-- **Every left comb is congruent to `(x₀x₁)x₂` modulo the relations of `Com`.** -/
@@ -820,11 +812,11 @@ lemma finrank_comRel3 : 11 ≤ Module.finrank K (comRel3 K) := by
       · exact mem_comRel3_L K ρ
       · exact mem_comRel3_R K ρ)
     (fun i => i.1) (fun i j => by
-      rw [map_sub, Finsupp.sub_apply, repr_mono3, repr_mono3, if_neg (Ne.symm i.2), sub_zero]
+      rw [map_sub, Finsupp.sub_apply, repr_mono3, repr_mono3, ite_eq_right (Ne.symm i.2), sub_zero]
       constructor
       · intro h
         by_contra hji
-        exact h (if_neg fun h' => hji (Subtype.ext h'))
+        exact h (ite_eq_right fun h' => hji (Subtype.ext h'))
       · rintro rfl
         simp)
   have hc : Fintype.card {m : Mono3 Unit // m ≠ (false, (), (), 1)} = 11 := by
@@ -879,8 +871,9 @@ lemma mem_lie_g1 (ρ : Equiv.Perm (Fin 3)) :
     ⟨0, e0, bin2 () 1, BinRel.antisymm K (), Or.inr rfl, rfl⟩ :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (bin2 () 1) (BinRel.antisymm K ()))
         ∈ ideal3Of K {BinRel.antisymm K ()})
-  rw [BinRel.antisymm, map_add, map_add, comp_e0_bin2, comp_e0_bin2, if_pos rfl, if_pos rfl,
-    if_pos rfl, if_neg (by decide), map_add, map_binL, map_binL, mul_one] at h
+  rw [BinRel.antisymm, map_add, map_add, comp_e0_bin2, comp_e0_bin2, ite_eq_left rfl,
+      ite_eq_left rfl,
+    ite_eq_left rfl, ite_eq_right (by decide), map_add, map_binL, map_binL, mul_one] at h
   exact h
 
 lemma mem_lie_g3 (ρ : Equiv.Perm (Fin 3)) :
@@ -890,7 +883,8 @@ lemma mem_lie_g3 (ρ : Equiv.Perm (Fin 3)) :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (BinRel.antisymm K ()) (bin2 () 1))
         ∈ ideal3Of K {BinRel.antisymm K ()})
   rw [BinRel.antisymm, map_add, LinearMap.add_apply, map_add, comp_e0_bin2, comp_e0_bin2,
-    if_pos rfl, if_pos rfl, if_neg (by decide), if_pos rfl, map_add, map_binL, map_binR,
+    ite_eq_left rfl, ite_eq_left rfl, ite_eq_right (by decide), ite_eq_left rfl,
+    map_add, map_binL, map_binR,
     mul_one] at h
   exact h
 
@@ -1030,14 +1024,14 @@ lemma mem_ideal_Q (ρ : Equiv.Perm (Fin 3)) :
     ⟨0, e0, bin2 () 1, BinRel.comm K (), Or.inr rfl, rfl⟩ :
       SymOperad.map (R := K) e0 (SymOperad.comp (R := K) 0 (bin2 () 1) (BinRel.comm K ()))
         ∈ ideal3Of K {BinRel.comm K ()})
-  rw [comp_comm_right0, if_pos rfl, map_sub, map_binL, map_binL] at h
+  rw [comp_comm_right0, ite_eq_left rfl, map_sub, map_binL, map_binL] at h
   simpa using h
 
 lemma mem_ideal_S : cR K 1 - cR K (perm3 0 2 1) ∈ ideal3Of K {BinRel.comm K ()} := by
   have h : SymOperad.map (R := K) e1 (SymOperad.comp (R := K) 1 (bin2 () 1) (BinRel.comm K ()))
       ∈ ideal3Of K {BinRel.comm K ()} :=
     Submodule.subset_span ⟨1, e1, bin2 () 1, BinRel.comm K (), Or.inr rfl, rfl⟩
-  rw [comp_comm_right1, if_pos rfl] at h
+  rw [comp_comm_right1, ite_eq_left rfl] at h
   exact h
 
 /-- **The class difference** `u₂ - u₀`: the monomials whose outer input is `x₂`, minus those

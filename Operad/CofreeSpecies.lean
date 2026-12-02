@@ -29,7 +29,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Even parity -/
@@ -60,7 +60,7 @@ variable (Q : (A : Type) → [Fintype A] → [DecidableEq A] → Type w)
   [∀ (A : Type) [Fintype A] [DecidableEq A], Module R (Q A)]
 
 /-- **A linear species in even parity.** -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def Ev (A : Type) [Fintype A] [DecidableEq A] : Type w := Q A
 
 instance (A : Type) [Fintype A] [DecidableEq A] : AddCommGroup (Ev Q A) :=
@@ -172,6 +172,7 @@ variable (R : Type u) [CommRing R]
 
 /-- **The cofree conilpotent cooperad on a linear species**: the trees with vertices decorated
 by `V`. -/
+@[implicit_reducible]
 def CofreeSp (A : Type) [Fintype A] [DecidableEq A] : Type (max u v) := FreeGrL R (Ev V) A
 
 noncomputable instance (A : Type) [Fintype A] [DecidableEq A] : AddCommGroup (CofreeSp R V A) :=

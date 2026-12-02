@@ -38,7 +38,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Graded operads with the zero differential -/
@@ -443,10 +443,8 @@ lemma killsUnit_kapT : KillsUnit R (Cut R E) (FreeGrL R E) (kapT R E) := by
     show kapL R E A (GrOperad.map (R := R) e (GrOperad.one (R := R))) = 0
     rw [kapL_map, kapL_one, map_zero]
   · intro x y _ _ hx hy
-    beta_reduce at hx hy ⊢
     rw [map_add, hx, hy, add_zero]
   · intro a x _ hx
-    beta_reduce at hx ⊢
     rw [map_smul, hx, smul_zero]
 
 variable (r : ∀ n : ℕ, Set (FreeGrL R E (Fin n)))
@@ -525,8 +523,7 @@ lemma incl_unitSpan {A : Type} [Fintype A] [DecidableEq A] {x : Dual R E r A}
       ∈ GrCooperad.unitSpan R (Cut R E) A) ?_ ?_ ?_ ?_ hx
   · rintro _ ⟨e, rfl⟩
     exact GrCooperad.map_one_mem (R := R) (C := Cut R E) e
-  · beta_reduce
-    rw [map_zero]
+  · rw [map_zero]
     exact zero_mem _
   · intro x y _ _ hx hy
     beta_reduce at hx hy ⊢
@@ -628,8 +625,7 @@ lemma star_wtOne {A : Type} [Fintype A] [DecidableEq A] {x : Cut R E A}
       (FreeGrL.wtOneL R (GrSpecies.Shift E R) (SIn S)).subtype) ≤ LinearMap.ker (ConvOp.kap
       ((kapT R E).1 (SOut S)) ((kapT R E).1 (SIn S))) := by
     rintro _ ⟨t, rfl⟩
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul a b =>
       rw [LinearMap.mem_ker, TensorProduct.map_tmul]
       exact kap_unit_left (fun y hy => killsUnit_kapT _ y hy) _
@@ -643,8 +639,7 @@ lemma star_wtOne {A : Type} [Fintype A] [DecidableEq A] {x : Cut R E A}
       (FreeGrL.wtZeroL R (GrSpecies.Shift E R) (SIn S)).subtype) ≤ LinearMap.ker (ConvOp.kap
       ((kapT R E).1 (SOut S)) ((kapT R E).1 (SIn S))) := by
     rintro _ ⟨t, rfl⟩
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul a b =>
       rw [LinearMap.mem_ker, TensorProduct.map_tmul]
       exact kap_unit _ (fun y hy => killsUnit_kapT _ y hy) _ (FreeGrL.wtZeroL_le_unitSpan b.2)

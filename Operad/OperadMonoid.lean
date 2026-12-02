@@ -174,9 +174,9 @@ theorem mulHom_assoc (z : Composite R (Composite R P P) P S) :
           (assocApp S (Composite.mk R h)))
     rw [assocApp_mk]
     induction h.m using induction_on with
-    | h0 => simp only [map_zero, MultilinearMap.zero_apply]
-    | hadd x y hx hy => simp only [map_add, MultilinearMap.add_apply, hx, hy]
-    | hsmul c x hx => simp only [map_smul, MultilinearMap.smul_apply, hx]
+    | h0 => simp only [map_zero, zero_apply]
+    | hadd x y hx hy => simp only [map_add, add_apply, hx, hy]
+    | hsmul c x hx => simp only [map_smul, smul_apply, hx]
     | hmk k =>
       simp only [assocLin_mk, map₂_mk, mkM_apply, mulApp_mk, mulHom_app_mk,
         SymSpeciesHom.id_app, SymOperad.map_refl]
@@ -457,7 +457,7 @@ omit [SymSpecies R P] in
 /-- **Total composition in the operad of a monoid** is that of the monoid. -/
 theorem total_toSymOperad (x : P A) (y : ∀ a, P (B a)) :
     @SymOperad.total R _ P _ _ μ.toSymOperad A _ _ B _ _ x y = μ.total x y := by
-  letI : SymOperad R P := μ.toSymOperad
+  let : SymOperad R P := μ.toSymOperad
   have hI : (instSetOperadUnd R P : SetOperad (Und R P))
       = (@MaySetOperad.toSetOperad P μ.toMaySetOperad : SetOperad (Und R P)) :=
     SetOperad.ext_of (fun _ _ => rfl) rfl (fun _ _ _ => rfl)
@@ -469,7 +469,7 @@ theorem total_toSymOperad (x : P A) (y : ∀ a, P (B a)) :
 /-- **From a monoid to an operad and back.** -/
 theorem toSymOperad_toSymMonoid :
     @SymOperad.toSymMonoid R _ P _ _ μ.toSymOperad = μ := by
-  letI : SymOperad R P := μ.toSymOperad
+  let : SymOperad R P := μ.toSymOperad
   ext S _ _ x
   · refine LinearMap.congr_fun (hom_ext (φ := (SymOperad.mulHom R P).app S) (ψ := μ.mul.app S)
       fun g => ?_) x

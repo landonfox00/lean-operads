@@ -161,7 +161,7 @@ lemma ruleVec_lead (r r' : Rule) :
     fun a b h => Subtype.ext (congrArg Subtype.val h)
   have hc : SMono.cast (src_rules K r) r.lead = SMono.cast (src_rules K r') r.lead :=
     Subtype.ext rfl
-  rw [ruleVec, hc, Finsupp.mapDomain_apply hinj, Finsupp.sub_apply]
+  rw [ruleVec, hc, Finsupp.mapDomain_apply_of_injective hinj, Finsupp.sub_apply]
   have ht : (PoisShGen.rules K).tail r' r.lead = 0 := by
     by_contra h0
     exact tail_ne_lead (Finsupp.mem_support_iff.2 h0) r rfl
@@ -169,9 +169,9 @@ lemma ruleVec_lead (r r' : Rule) :
   show Finsupp.single r'.lead (1 : K) r.lead = _
   classical
   by_cases hrr : r' = r
-  · rw [hrr, Finsupp.single_eq_same, if_pos rfl]
-  · rw [Finsupp.single_apply, if_neg (fun h => hrr (lead_inj (congrArg Subtype.val h))),
-      if_neg hrr]
+  · rw [hrr, Finsupp.single_eq_same, ite_eq_left rfl]
+  · rw [Finsupp.single_apply, ite_eq_right (fun h => hrr (lead_inj (congrArg Subtype.val h))),
+      ite_eq_right hrr]
 
 variable (K) in
 /-- **The values on `0, 1, 2` vanish exactly on the span of the rules.** -/
@@ -196,7 +196,7 @@ theorem ker_evL_three : LinearMap.ker (PoisShGen.evL K (Finset.range 3)) =
     refine Finsupp.mem_support_iff.1 hg ?_
     rw [hg']
     simp only [u, Finsupp.sub_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
-      ℓ, ruleVec_lead, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+      ℓ, ruleVec_lead, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
       sub_self]
   have h0 := PoisShGen.eq_zero_of_evL hN hu
   rw [sub_eq_zero.1 h0]

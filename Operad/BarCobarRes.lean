@@ -12,8 +12,10 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
+
+attribute [local implicit_reducible] GrGen
 
 section Generators
 
@@ -180,7 +182,7 @@ variable {X : Type} [Fintype X] [DecidableEq X]
 
 lemma unitCoeffL_bas {x : Reg (TreeOfArity (GrGen R V)) A} (hx : (treeOf x).isLeaf = false) :
     FreeGrL.unitCoeffL R V A ((𝒥).proj A (SgnLin.bas (treeSgn (grGenPar R V)) R x)) = 0 := by
-  rw [FreeGrL.unitCoeffL_proj, unitCoeff_bas, if_neg (by rw [hx]; decide)]
+  rw [FreeGrL.unitCoeffL_proj, unitCoeff_bas, ite_eq_right (by rw [hx]; decide)]
 
 lemma ιL_proj_smul (c : R) (y : FreeGr R (grGenPar R V) A) :
     Cobar.ιL R 𝒞 A ((𝒥).proj A (c • y)) = c • Cobar.ιL R 𝒞 A ((𝒥).proj A y) := by

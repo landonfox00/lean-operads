@@ -19,7 +19,7 @@ universe u w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace OrdCo
@@ -150,7 +150,7 @@ theorem isPar_iff (α : GrOperad.Inv K (ConvOp K (OrdCo K) Q)) :
   constructor
   · intro h n
     have hc := (ConvOp.parC_eq_self_iff.1 (h (Fin (n + 1)))) (n + 1 + 1).bodd (bs (sd n))
-    rw [par_bs, Fintype.card_fin, if_pos rfl] at hc
+    rw [par_bs, Fintype.card_fin, ite_eq_left rfl] at hc
     have hb : xor (n + 1 + 1).bodd true = (n + 1).bodd := by
       rw [Nat.bodd_succ (n + 1)]
       cases (n + 1).bodd <;> rfl
@@ -169,8 +169,8 @@ theorem isPar_iff (α : GrOperad.Inv K (ConvOp K (OrdCo K) Q)) :
       rw [LinearMap.comp_apply, LinearMap.comp_apply, par_bs, hA, ← hy, GrOperad.par_par]
       have hb : (n + 1 + 1).bodd = !(n + 1).bodd := Nat.bodd_succ (n + 1)
       by_cases hc : (n + 1 + 1).bodd = c
-      · rw [if_pos hc, if_pos (by rw [← hc, hb]; cases (n + 1).bodd <;> rfl), hy]
-      · rw [if_neg hc, if_neg (by
+      · rw [ite_eq_left hc, ite_eq_left (by rw [← hc, hb]; cases (n + 1).bodd <;> rfl), hy]
+      · rw [ite_eq_right hc, ite_eq_right (by
           intro h'
           apply hc
           rw [hb, ← h']
@@ -182,7 +182,7 @@ omit [Fintype B] [DecidableEq B] in
 operation of arity one vanishes. -/
 theorem killsUnit_iff (α : GrOperad.Inv K (ConvOp K (OrdCo K) Q)) :
     KillsUnit K (OrdCo K) Q α ↔ famOf α 0 = 0 := by
-  haveI : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
+  have : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
   have h1 : (bs (SetOperad.one : NOrd Unit) : OrdCo K Unit)
       = GrOperad.map (R := K) (Equiv.ofUnique (Fin 1) Unit) (bs (sd 0)) := by
     rw [SgnLin.map_bas]

@@ -19,7 +19,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace GrCooperad
@@ -65,18 +65,18 @@ lemma lid_counit_decomp (i : A) (hA : ∀ a : A, a = i) (x : K (Without A i ⊕ 
         (GrCooperad.decomp (R := R) (C := K) () (SymSpecies.map (R := R) σ.symm x)) := by
     have h := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := K) e (Equiv.refl B) ())
       (SymSpecies.map (R := R) σ.symm x)
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, SymSpecies.map_map_symm] at h
+    rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
+    erw [SymSpecies.map_map_symm] at h
     exact h
   have hcl := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := K) (B := B))
     (SymSpecies.map (R := R) (leftUnitEquiv B) (SymSpecies.map (R := R) σ.symm x))
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, SymSpecies.map_symm_map,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, SymSpecies.map_symm_map,
     LinearMap.id_apply] at hcl
   refine Eq.trans ?_ ((SymSpecies.map_trans (R := R) σ.symm (leftUnitEquiv B) x).trans
     hcl.symm).symm
   rw [hnat]
   generalize GrCooperad.decomp (R := R) (C := K) () (SymSpecies.map (R := R) σ.symm x) = s
-  induction s using TensorProduct.induction_on with
-  | zero => simp
+  induction s using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [TensorProduct.map_tmul, LinearMap.rTensor_tmul, LinearMap.comp_apply,
       TensorProduct.lid_tmul, SymSpecies.map_symm_map, SymSpecies.map_refl]
@@ -96,18 +96,18 @@ lemma rid_counit_decomp (i : A) (j : B) (hB : ∀ b : B, b = j) (x : K (Without 
         (GrCooperad.decomp (R := R) (C := K) i (SymSpecies.map (R := R) σ.symm x)) := by
     have h := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := K) (Equiv.refl A) e i)
       (SymSpecies.map (R := R) σ.symm x)
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, SymSpecies.map_map_symm] at h
+    rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
+    erw [SymSpecies.map_map_symm] at h
     exact h
   have hcl := LinearMap.congr_fun (GrCooperad.counit_right (R := R) (C := K) i)
     (SymSpecies.map (R := R) (rightUnitEquiv i) (SymSpecies.map (R := R) σ.symm x))
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, SymSpecies.map_symm_map,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, SymSpecies.map_symm_map,
     LinearMap.id_apply] at hcl
   refine Eq.trans ?_ ((SymSpecies.map_trans (R := R) σ.symm (rightUnitEquiv i) x).trans
     hcl.symm).symm
   rw [hnat]
   generalize GrCooperad.decomp (R := R) (C := K) i (SymSpecies.map (R := R) σ.symm x) = s
-  induction s using TensorProduct.induction_on with
-  | zero => simp
+  induction s using TensorProduct.inductionOn with
   | tmul a b =>
     simp only [TensorProduct.map_tmul, LinearMap.lTensor_tmul, LinearMap.comp_apply,
       TensorProduct.rid_tmul, SymSpecies.map_symm_map, SymSpecies.map_refl]

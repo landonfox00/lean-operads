@@ -26,7 +26,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 namespace ConvOp
@@ -85,8 +85,7 @@ lemma preL_d_compC (i : A) (f : ConvOp R C P A) {q : Bool} {g : ConvOp R C P B}
     LinearMap.add_apply, LinearMap.smul_apply]
   rw [DGCooperad.decomp_d_tw]
   generalize GrCooperad.decomp (R := R) (C := C) i x = z
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul a b =>
     rw [map_add, TensorProduct.map_tmul, TensorProduct.map_tmul, map_add, kap_tmul f hg,
       kap_tmul f hg, kap_tmul _ hg, kap_tmul f (isParC_preL_d hg)]
@@ -355,7 +354,7 @@ noncomputable instance instDGOperad : DGOperad R (CobarDGOp R C) :=
       exact h
     map_d := fun {A B} _ _ _ _ e y => ((d R C).app_map e y).symm
     d_one := (d R C).app_one
-    d_comp := fun {A B} _ _ _ _ i y z => by
+    d_comp := fun {A B} _ _ _ _ i (y : CobarGr R C A) (z : CobarGr R C B) => by
       have h := (d R C).app_comp i y z
       rw [GrOperadHom.id_app, GrOperadHom.id_app, GrOperad.tw_true] at h
       exact h }

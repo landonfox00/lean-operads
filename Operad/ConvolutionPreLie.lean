@@ -87,11 +87,11 @@ lemma cterm_of_eq {m a b n : ℕ} (h : a + n + b = m) (φ : C (a + 1 + b) →ₗ
     cterm m a b n φ ψ
       = (reindex R P h).toLinearMap ∘ₗ compT a b ∘ₗ TensorProduct.map φ ψ ∘ₗ
           NSCooperad.decomp a b n ∘ₗ (reindex R C h.symm).toLinearMap :=
-  dif_pos h
+  dite_eq_left h
 
 lemma cterm_of_ne {m a b n : ℕ} (h : a + n + b ≠ m) (φ : C (a + 1 + b) →ₗ[R] P (a + 1 + b))
     (ψ : C n →ₗ[R] P n) : cterm m a b n φ ψ = 0 :=
-  dif_neg h
+  dite_eq_right h
 
 lemma convTerm_eq_cterm (f g : Conv R C P) (m a n b : ℕ) :
     convTerm f g m a n b = cterm m a b n (f (a + 1 + b)) (g n) := rfl
@@ -215,10 +215,10 @@ lemma sum_split3 {M : Type*} [AddCommMonoid M] (x : ℕ × ℕ × ℕ) (s : Fins
   simp only [sum_filter, ← sum_add_distrib]
   refine sum_congr rfl fun y _ => ?_
   by_cases h1 : y.1 ≤ x.1 ∧ x.1 < y.1 + y.2.1
-  · rw [if_pos h1, if_neg (by omega), if_neg (by omega), add_zero, add_zero]
+  · rw [ite_eq_left h1, ite_eq_right (by omega), ite_eq_right (by omega), add_zero, add_zero]
   · by_cases h2 : x.1 < y.1
-    · rw [if_neg h1, if_pos h2, if_neg (by omega), zero_add, add_zero]
-    · rw [if_neg h1, if_neg h2, if_pos (by omega), zero_add, zero_add]
+    · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right (by omega), zero_add, add_zero]
+    · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left (by omega), zero_add, zero_add]
 
 /-! ## The nested terms: `h` inserted into `g`
 
@@ -254,7 +254,7 @@ theorem nested_term {a b c d p : ℕ} (m : ℕ) (hm : a + (c + p + d) + b = m)
   have hΦ : Φ₁ = Φ₂ := by
     refine TensorProduct.ext_threefold fun x y z => ?_
     simp only [Φ₁, Φ₂, LinearMap.comp_apply, TensorProduct.map_tmul, compT_tmul,
-      LinearEquiv.coe_coe, TensorProduct.assoc_tmul]
+      LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul]
     exact NSOperad.comp_assoc_seq a b c d (φ x) (χ y) (ψ z)
   calc _ = Φ₁ ∘ₗ D := by
         ext x
@@ -264,8 +264,8 @@ theorem nested_term {a b c d p : ℕ} (m : ℕ) (hm : a + (c + p + d) + b = m)
         ext x
         have hco := LinearMap.congr_fun
           (NSCooperad.decomp_assoc_seq (R := R) (C := C) a b c d p) x
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hco
-        simp only [Φ₂, D, LinearMap.comp_apply, LinearEquiv.coe_coe]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hco
+        simp only [Φ₂, D, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
         rw [← hco, LinearMap.map_lTensor, LinearMap.comp_assoc]
 
 /-- `nested_term` for index variables tied to its parameters by equations. -/
@@ -349,7 +349,7 @@ theorem parallel_term (f : Conv R C P) {a b c n p : ℕ} (m : ℕ) (hm : a + n +
   have hΨ : Ψ₁ = Ψ₂ := by
     refine TensorProduct.ext_threefold fun x y z => ?_
     simp only [Ψ₁, Ψ₂, swapLast, LinearMap.comp_apply, LinearMap.rTensor_tmul,
-      TensorProduct.map_tmul, compT_tmul, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+      TensorProduct.map_tmul, compT_tmul, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
       TensorProduct.congr_tmul, LinearEquiv.refl_apply, TensorProduct.assoc_tmul,
       TensorProduct.comm_tmul, TensorProduct.assoc_symm_tmul, apply_reindex]
     rw [← NSOperad.comp_assoc_par a b c (f (a + 1 + b + 1 + c) x) (X z) (Y y), reindex_reindex,
@@ -358,8 +358,8 @@ theorem parallel_term (f : Conv R C P) {a b c n p : ℕ} (m : ℕ) (hm : a + n +
         ext x
         have hco := LinearMap.congr_fun
           (NSCooperad.decomp_assoc_par (R := R) (C := C) a b c n p) x
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hco
-        simp only [Ψ₁, E, LinearMap.comp_apply, LinearEquiv.coe_coe]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hco
+        simp only [Ψ₁, E, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
         rw [← LinearMap.rTensor_comp_apply, ← hco, LinearMap.map_rTensor]
         simp only [LinearMap.comp_assoc]
     _ = Ψ₂ ∘ₗ E := by rw [hΨ]

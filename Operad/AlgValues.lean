@@ -17,7 +17,7 @@ namespace Operad
 
 namespace AlgVal
 
-open Sym GrEnd EndGr GerDim
+open Operad.Sym GrEnd EndGr GerDim
 
 variable {K : Type u} [Field K] {T : ℕ → Type} {gp : ∀ k, T k → Bool}
   {r : ∀ n : ℕ, Set (FreeGr K gp (Fin n))}
@@ -45,7 +45,7 @@ lemma val_mem_Tsp {s : Finset ℕ} {q : (GrOperadIdeal.span K r).Quot ↥s} {b :
 variable (hw : ∀ a, SuperMod.pr (R := K) true (w a) = w a)
 include hw
 
-lemma isHom_w {A : Type} [Fintype A] [DecidableEq A] (f : A → ℕ) :
+lemma isHom_w {A : Type} (f : A → ℕ) :
     IsHom (R := K) (fun _ => true) fun a => w (f a) :=
   fun a => hw (f a)
 
@@ -72,6 +72,7 @@ lemma unary_mem_Tsp {g : (GrOperadIdeal.span K r).Quot (Fin 1)} {b : Bool}
   rw [GrOperadHom.app_map, map_fam_apply] at h
   rw [← hβ]
   convert h using 2
+  · rfl
   funext i
   fin_cases i
   rfl
@@ -116,6 +117,7 @@ theorem binop_mem_Tsp {g : (GrOperadIdeal.span K r).Quot (Fin 2)} {b₀ : Bool}
   rw [hv] at hval
   have := Submodule.smul_mem _ c hval
   rw [smul_smul, hc, one_smul] at this
+  show β _ _ ∈ Tsp φ w (s ∪ t)
   convert this using 1
   exact (hβ _ _).symm
 

@@ -21,7 +21,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 variable {R : Type u} [CommRing R] {V : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
   [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (V A)]
@@ -193,12 +193,10 @@ theorem mapSp_trunc_of_card_le {m : ℕ} {A : Type} [Fintype A] [DecidableEq A]
       (fun n hn => by
         by_cases h : n ≤ m
         · exact ⟨n - 1, by
-            beta_reduce
-            rw [if_pos h, Nat.cast_sub (by omega)]
+            rw [ite_eq_left h, Nat.cast_sub (by omega)]
             ring⟩
         · exact ⟨n - 1 - m, by
-            beta_reduce
-            rw [if_neg h, Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
+            rw [ite_eq_right h, Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
             ring⟩) A
     have hmj : Fintype.card A ≤ m * (j + 1) := le_trans hA (Nat.le_mul_of_pos_right _ (by omega))
     refine eq_zero_of_eigen_neg R _ htop (m := m * (j + 1) + 1 - Fintype.card A)
@@ -241,12 +239,10 @@ theorem mapSp_trunc_of_two_le {m : ℕ} (hm : 1 ≤ m) {A : Type} [Fintype A] [D
       (fun n hn => by
         by_cases h : n ≤ m
         · exact ⟨n - 2, by
-            beta_reduce
-            rw [if_pos h, Nat.cast_sub hn]
+            rw [ite_eq_left h, Nat.cast_sub hn]
             ring⟩
         · exact ⟨n - 1 - m, by
-            beta_reduce
-            rw [if_neg h, Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
+            rw [ite_eq_right h, Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
             ring⟩) A
     have hmj : m + j ≤ m * j + 1 := by
       obtain ⟨m', rfl⟩ := Nat.exists_eq_add_of_le hm

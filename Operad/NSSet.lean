@@ -229,11 +229,12 @@ noncomputable instance instNSOperadLinNS (R : Type u) [CommRing R] (S : ℕ → 
 
 namespace SetOperad
 
-open Sym
+open Operad.Sym
 
 variable {S : (A : Type) → [Fintype A] → [DecidableEq A] → Type v} [SetOperad S]
 
 /-- **The underlying non-symmetric collection**: the components on the standard finite types. -/
+@[implicit_reducible]
 def toNSSet (S : (A : Type) → [Fintype A] → [DecidableEq A] → Type v) : ℕ → Type v :=
   fun n => S (Fin n)
 

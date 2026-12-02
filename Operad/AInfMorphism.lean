@@ -41,7 +41,7 @@ variable (R : Type u) [CommRing R]
 
 /-- **A multilinear series** from `V` to `W`: a multilinear map `V^n → W` in every arity. -/
 abbrev MSer (V W : Type*) [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W] :=
-  ∀ n : ℕ, MultilinearMap R (fun _ : Fin n => V) W
+  ∀ n : ℕ, MultilinearMap (RingHom.id R) (fun _ : Fin n => V) W
 
 namespace MSer
 
@@ -98,10 +98,11 @@ lemma applyComp_ones (p : MSer R V W) (n : ℕ) :
 
 /-- **The composite along a composition**: `q_ℓ` applied to the values of `p` on the blocks. -/
 def compAlong (q : MSer R W X) (p : MSer R V W) {n : ℕ} (c : Composition n) :
-    MultilinearMap R (fun _ : Fin n => V) X :=
+    MultilinearMap (RingHom.id R) (fun _ : Fin n => V) X :=
   MultilinearMap.mk' (fun v => q c.length (applyComp p c v))
     (fun v i x y => by simp only [applyComp_update, MultilinearMap.map_update_add])
-    (fun v i r x => by simp only [applyComp_update, MultilinearMap.map_update_smul])
+    (fun v i r x => by
+      simp only [applyComp_update, MultilinearMap.map_update_smul, RingHom.id_apply])
 
 @[simp] lemma compAlong_apply (q : MSer R W X) (p : MSer R V W) {n : ℕ} (c : Composition n)
     (v : Fin n → V) : compAlong q p c v = q c.length (applyComp p c v) :=
@@ -114,7 +115,7 @@ def comp (q : MSer R W X) (p : MSer R V W) : MSer R V X :=
 
 lemma comp_apply (q : MSer R W X) (p : MSer R V W) (n : ℕ) (v : Fin n → V) :
     comp q p n v = ∑ c : Composition n, q c.length (applyComp p c v) := by
-  simp [comp, MultilinearMap.sum_apply]
+  simp [comp, sum_apply]
 
 /-- **Composition of multilinear series is associative.** -/
 theorem comp_assoc (r : MSer R X Y) (q : MSer R W X) (p : MSer R V W) :
@@ -127,7 +128,7 @@ theorem comp_assoc (r : MSer R X Y) (q : MSer R W X) (p : MSer R V W) :
     r c.1.length fun i : Fin c.1.length =>
       q (c.2 i).length (applyComp p (c.2 i) (v ∘ c.1.embedding i))
   suffices ∑ c, f c = ∑ c, g c by
-    simpa +unfoldPartialApp only [comp, MultilinearMap.sum_apply, compAlong_apply,
+    simpa +unfoldPartialApp only [comp, _root_.sum_apply, compAlong_apply,
       Finset.sum_sigma', applyComp, MultilinearMap.map_sum]
   rw [← Equiv.sum_comp (Composition.sigmaEquivSigmaPi n) g]
   apply Finset.sum_congr rfl
@@ -147,7 +148,7 @@ theorem comp_assoc (r : MSer R X Y) (q : MSer R W X) (p : MSer R V W) :
 variable (R V) in
 /-- **The identity series**: the identity in arity one, zero elsewhere. -/
 def id : MSer R V V
-  | 1 => MultilinearMap.ofSubsingleton R V V 0 LinearMap.id
+  | 1 => MultilinearMap.ofSubsingleton (RingHom.id R) V V 0 LinearMap.id
   | _ => 0
 
 @[simp] lemma id_apply_one (v : Fin 1 → V) : id R V 1 v = v 0 :=
@@ -184,10 +185,10 @@ lemma id_of_ne_one {n : ℕ} (h : n ≠ 1) : id R V n = 0 := by
       have : b.blocksFun j = k := hi
       omega
     ext v
-    rw [compAlong_apply, MultilinearMap.zero_apply]
+    rw [compAlong_apply, zero_apply]
     apply MultilinearMap.map_coord_zero _ j
     dsimp [applyComp]
-    rw [id_of_ne_one A, MultilinearMap.zero_apply]
+    rw [id_of_ne_one A, zero_apply]
   · simp
 
 /-- **The identity is a left unit**, on series vanishing in arity zero. -/
@@ -195,21 +196,21 @@ theorem id_comp (p : MSer R V W) (h : p 0 = 0) : comp (id R W) p = p := by
   funext n
   obtain rfl | n_pos := n.eq_zero_or_pos
   · ext v
-    rw [comp_apply, h, MultilinearMap.zero_apply]
+    rw [comp_apply, h, zero_apply]
     refine Finset.sum_eq_zero fun c _ => ?_
     have : c.length = 0 := Nat.le_zero.mp c.length_le
-    rw [id_of_ne_one (by omega), MultilinearMap.zero_apply]
+    rw [id_of_ne_one (by omega), zero_apply]
   · rw [comp, Finset.sum_eq_single (Composition.single n n_pos)]
     · ext v
       rw [compAlong_apply, id_apply_one' (Composition.single_length n_pos)]
       dsimp [applyComp]
       refine p.congr rfl fun i him hin => congr_arg v (Fin.ext ?_)
-      simp
+      exact Nat.zero_add i
     · intro b _ hb
       have A : b.length ≠ 1 := by simpa [Composition.eq_single_iff_length] using hb
       ext v
-      rw [compAlong_apply, id_of_ne_one A, MultilinearMap.zero_apply,
-        MultilinearMap.zero_apply]
+      rw [compAlong_apply, id_of_ne_one A, zero_apply,
+        zero_apply]
     · simp
 
 /-! ## The extension by an odd parameter -/
@@ -239,17 +240,17 @@ def hat (f : MSer R V W) : MSer R (V × V) (W × W) := fun n =>
     (∑ s : Fin n, (f n).compLinearMap (hatFn εV s))
 
 lemma hatFn_of_lt {n : ℕ} {s t : Fin n} (h : t < s) :
-    hatFn εV s t = εV ∘ₗ LinearMap.fst R V V := if_pos h
+    hatFn εV s t = εV ∘ₗ LinearMap.fst R V V := ite_eq_left h
 
 lemma hatFn_self {n : ℕ} (s : Fin n) : hatFn εV s s = LinearMap.snd R V V := by
-  rw [hatFn, if_neg (lt_irrefl s), if_pos rfl]
+  rw [hatFn, ite_eq_right (lt_irrefl s), ite_eq_left rfl]
 
 lemma hatFn_of_gt {n : ℕ} {s t : Fin n} (h : s < t) : hatFn εV s t = LinearMap.fst R V V := by
-  rw [hatFn, if_neg (not_lt.mpr h.le), if_neg (ne_of_gt h)]
+  rw [hatFn, ite_eq_right (not_lt.mpr h.le), ite_eq_right (ne_of_gt h)]
 
 lemma hat_apply (f : MSer R V W) (n : ℕ) (v : Fin n → V × V) :
     hat εV f n v = (f n fun t => (v t).1, ∑ s : Fin n, f n fun t => hatFn εV s t (v t)) := by
-  simp [hat, MultilinearMap.sum_apply]
+  simp [hat, sum_apply]
 
 variable (εW : W →ₗ[R] W)
 
@@ -282,11 +283,11 @@ theorem hat_comp {f : MSer R V W} (hf : IsEven εV εW f) (g : MSer R W X) :
       funext i
       simp only [applyComp, hat_apply]
       rcases lt_trichotomy i r with h | rfl | h
-      · rw [Function.update_of_ne (ne_of_lt h), if_pos h, hatFn_of_lt εW h]
+      · rw [Function.update_of_ne (ne_of_lt h), ite_eq_left h, hatFn_of_lt εW h]
         rfl
       · rw [Function.update_self, hatFn_self εW]
         rfl
-      · rw [Function.update_of_ne (ne_of_gt h), if_neg (not_lt.mpr h.le), hatFn_of_gt εW h]
+      · rw [Function.update_of_ne (ne_of_gt h), ite_eq_right (not_lt.mpr h.le), hatFn_of_gt εW h]
         rfl
     rw [key, MultilinearMap.map_update_sum]
     refine Finset.sum_congr rfl fun s' _ => ?_
@@ -295,7 +296,7 @@ theorem hat_comp {f : MSer R V W} (hf : IsEven εV εW f) (g : MSer R W X) :
     funext i
     simp only [applyComp]
     rcases lt_trichotomy i r with h | rfl | h
-    · rw [Function.update_of_ne (ne_of_lt h), if_pos h, ← hf]
+    · rw [Function.update_of_ne (ne_of_lt h), ite_eq_left h, ← hf]
       congr 1
       funext j
       rw [Function.comp_apply, hatFn_of_lt εV (embedding_lt_embedding c h j s')]
@@ -308,7 +309,7 @@ theorem hat_comp {f : MSer R V W} (hf : IsEven εV εW f) (g : MSer R W X) :
       · rw [hatFn_of_lt εV h, hatFn_of_lt εV ((c.embedding i).strictMono h)]
       · rw [hatFn_self εV, hatFn_self εV]
       · rw [hatFn_of_gt εV h, hatFn_of_gt εV ((c.embedding i).strictMono h)]
-    · rw [Function.update_of_ne (ne_of_gt h), if_neg (not_lt.mpr h.le)]
+    · rw [Function.update_of_ne (ne_of_gt h), ite_eq_right (not_lt.mpr h.le)]
       congr 1
       funext j
       rw [Function.comp_apply, hatFn_of_gt εV (embedding_lt_embedding c h s' j)]
@@ -437,7 +438,7 @@ lemma hat_apply_two_snd (εV : V →ₗ[R] V) (f : MSer R V W) (w : Fin 2 → V 
 
 /-- **A linear map as a series**, concentrated in arity one. -/
 def lin (φ : V →ₗ[R] W) : MSer R V W
-  | 1 => MultilinearMap.ofSubsingleton R V W 0 φ
+  | 1 => MultilinearMap.ofSubsingleton (RingHom.id R) V W 0 φ
   | _ => 0
 
 @[simp] lemma lin_apply_one (φ : V →ₗ[R] W) (v : Fin 1 → V) : lin φ 1 v = φ (v 0) :=
@@ -475,10 +476,10 @@ theorem comp_lin_right (p : MSer R W X) (φ : V →ₗ[R] W) :
       have : b.blocksFun j = k := hi
       omega
     ext v
-    rw [compAlong_apply, MultilinearMap.zero_apply]
+    rw [compAlong_apply, zero_apply]
     apply MultilinearMap.map_coord_zero _ j
     dsimp [applyComp]
-    rw [lin_of_ne_one φ A, MultilinearMap.zero_apply]
+    rw [lin_of_ne_one φ A, zero_apply]
   · simp
 
 /-- **Composing with a linear map on the left** applies it to the value, on series vanishing in
@@ -488,22 +489,22 @@ theorem comp_lin_left (ψ : W →ₗ[R] X) (p : MSer R V W) (h : p 0 = 0) :
   funext n
   obtain rfl | n_pos := n.eq_zero_or_pos
   · ext v
-    rw [comp_apply, LinearMap.compMultilinearMap_apply, h, MultilinearMap.zero_apply, map_zero]
+    rw [comp_apply, LinearMap.compMultilinearMap_apply, h, zero_apply, map_zero]
     refine Finset.sum_eq_zero fun c _ => ?_
     have : c.length = 0 := Nat.le_zero.mp c.length_le
-    rw [lin_of_ne_one ψ (by omega), MultilinearMap.zero_apply]
+    rw [lin_of_ne_one ψ (by omega), zero_apply]
   · rw [comp, Finset.sum_eq_single (Composition.single n n_pos)]
     · ext v
       rw [compAlong_apply, lin_apply_one' ψ (Composition.single_length n_pos),
         LinearMap.compMultilinearMap_apply]
       dsimp [applyComp]
       refine congr_arg ψ (p.congr rfl fun i him hin => congr_arg v (Fin.ext ?_))
-      simp
+      exact Nat.zero_add i
     · intro b _ hb
       have A : b.length ≠ 1 := by simpa [Composition.eq_single_iff_length] using hb
       ext v
-      rw [compAlong_apply, lin_of_ne_one ψ A, MultilinearMap.zero_apply,
-        MultilinearMap.zero_apply]
+      rw [compAlong_apply, lin_of_ne_one ψ A, zero_apply,
+        zero_apply]
     · simp
 
 /-- **The extension of a linear map** is the linear map on both components. -/
@@ -608,7 +609,8 @@ theorem isInfMorph_lin_iff {εV : V →ₗ[R] V} {εW : W →ₗ[R] W} {b : Fam 
     · subst hn
       exact h (v 0)
     · simp [lin_of_ne_one φ hn]
-  · have := congrArg (fun F : MultilinearMap R (fun _ : Fin (n + 1) => V) (W × W) => (F v).2)
+  · have := congrArg
+      (fun F : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) => V) (W × W) => (F v).2)
       (congrFun h (n + 1))
     simpa [bser_succ_apply] using this
   · funext n

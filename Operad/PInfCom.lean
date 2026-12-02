@@ -37,7 +37,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV GrEnd
+open Operad.Sym GerBV GrEnd
 open scoped TensorProduct
 
 namespace PInfCom
@@ -128,7 +128,7 @@ theorem shStd_eq (n k : ℕ) (hk : k ≤ n + 1) :
   rw [shStd, restr_apply, halt, Finsupp.finsetSum_apply]
   simp only [Finsupp.smul_apply, smul_eq_mul]
   by_cases hM : SetOperad.map π (sd n) ∈ consSet (stdCons n k)
-  · rw [if_pos hM]
+  · rw [ite_eq_left hM]
     obtain ⟨S₀, hc, hu⟩ := exists_unsh hk π⁻¹ (by rwa [inv_inv])
     rw [Finset.sum_eq_single ⟨S₀, hc⟩]
     · rw [hu, inv_inv, Finsupp.single_eq_same, mul_one, Equiv.Perm.sign_inv]
@@ -138,7 +138,7 @@ theorem shStd_eq (n k : ℕ) (hk : k ≤ n + 1) :
       have h1 : π = (unsh S.1)⁻¹ := LinOrd.eq_of_map_eq (congrArg Subtype.val heq)
       exact hS (Subtype.ext (unsh_inj (S.2.trans hc.symm) (by rw [hu, h1, inv_inv])))
     · exact fun h => absurd (Finset.mem_univ _) h
-  · rw [if_neg hM]
+  · rw [ite_eq_right hM]
     symm
     refine Finset.sum_eq_zero fun S _ => ?_
     rw [Finsupp.single_eq_of_ne, mul_zero]
@@ -196,7 +196,7 @@ theorem dec_sv_shStd (γ : GrOperad.Inv K (ConvOp K (OrdCo K) (EndGr K V))) (n k
     refine (LinearMap.map_smul (ConvOp.toLin (γ.1 (Fin (n + 1)))) _ _).trans ?_
     rw [Equiv.Perm.sign_inv]
     exact congrArg _ (toLin_bs_map γ (unsh S.1)⁻¹)
-  rw [h1, sv_sum, map_sum, MultilinearMap.sum_apply]
+  rw [h1, sv_sum, map_sum, sum_apply]
   refine Finset.sum_congr rfl fun S _ => ?_
   rw [dec_sv_map (unsh S.1)⁻¹ (famOf γ n) hz, ks_inv, ks_unsh]
   rfl
@@ -232,7 +232,7 @@ lemma merge_eq {a c : ℕ} (S : Finset (Fin (a + 1 + (c + 1)))) (hS : S.card = a
       rw [unsh_apply, unshFun_of_ge S u hu', oe_cast hc]
       exact congrArg _ (Fin.ext (by show (u : ℕ) - S.card = u - (a + 1); rw [hS]))
     have h2 : CInf.merge S hS x y (unsh S u)
-        = y ((Sᶜ.orderIsoOfFin hc).symm ⟨unsh S u, Finset.mem_compl.2 hnm⟩) := dif_neg hnm
+        = y ((Sᶜ.orderIsoOfFin hc).symm ⟨unsh S u, Finset.mem_compl.2 hnm⟩) := dite_eq_right hnm
     rw [h2, h1]
     exact ((congrArg (Fin.append x y) (Fin.ext (by
       show (u : ℕ) = a + 1 + (u - (a + 1))

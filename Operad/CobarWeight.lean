@@ -32,7 +32,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr DirectSum
+open Operad.Sym GerBV TreeOfArity FreeGr DirectSum
 
 /-! ## Eigenspace decompositions and an acyclicity criterion -/
 
@@ -135,12 +135,12 @@ private lemma pr_shift (φ : M →ₗ[R] M) (hφ : ∀ i, ∀ y ∈ W (i + 1), �
     beta_reduce
     cases i with
     | zero =>
-      rw [hφ0 _ m.2, pr_zero, pr_of_mem W m.2, if_neg (Nat.succ_ne_zero j).symm, map_zero]
+      rw [hφ0 _ m.2, pr_zero, pr_of_mem W m.2, ite_eq_right (Nat.succ_ne_zero j).symm, map_zero]
     | succ i =>
       rw [pr_of_mem W (hφ i _ m.2), pr_of_mem W m.2]
       by_cases h : i = j
-      · rw [if_pos h, if_pos (congrArg (· + 1) h)]
-      · rw [if_neg h, if_neg (fun h' => h (Nat.succ.inj h')), map_zero]
+      · rw [ite_eq_left h, ite_eq_left (congrArg (· + 1) h)]
+      · rw [ite_eq_right h, ite_eq_right (fun h' => h (Nat.succ.inj h')), map_zero]
   · intro m m' hm hm'
     beta_reduce at hm hm' ⊢
     rw [map_add, pr_add, pr_add, hm, hm', map_add]
@@ -215,10 +215,10 @@ theorem exists_eq_D_of_weights [Algebra ℚ R] (E d h δ S : M →ₗ[R] M) (c :
           = (decompose W y (N + 2) : M) := by
         have := pr_add W (N + 2) (decompose W y (N + 2) : M)
           (S (decompose W y (N + 2)) - decompose W y (N + 2))
-        rw [add_sub_cancel, pr_of_mem W hYn, if_pos rfl,
-          pr_of_mem W (hS _), if_neg (by omega), add_zero] at this
+        rw [add_sub_cancel, pr_of_mem W hYn, ite_eq_left rfl,
+          pr_of_mem W (hS _), ite_eq_right (by omega), add_zero] at this
         exact this
-      rw [e, pr_sub, hE _ _ hYn, pr_smul, pr_of_mem W hYn, if_pos rfl, e2,
+      rw [e, pr_sub, hE _ _ hYn, pr_smul, pr_of_mem W hYn, ite_eq_left rfl, e2,
         show ((N + 2 : ℕ) : R) = ((N + 1 : ℕ) : R) + 1 by push_cast; ring, add_smul, one_smul,
         add_sub_cancel_right]
     obtain ⟨u, hu⟩ := isUnit_natCast_of_ne_zero (R := R) (Nat.succ_ne_zero N)
@@ -231,11 +231,11 @@ theorem exists_eq_D_of_weights [Algebra ℚ R] (E d h δ S : M →ₗ[R] M) (c :
     have htop : ∀ j, N + 1 < j → (decompose W (y - (d Z - δ Z)) j : M) = 0 := by
       intro j hj
       rw [pr_sub, pr_sub, pr_comm W d hd, pr_shift W δ hδ hδ0, pr_of_mem W hZ, pr_of_mem W hZ,
-        if_neg (show N + 2 ≠ j + 1 by omega), map_zero, sub_zero]
+        ite_eq_right (show N + 2 ≠ j + 1 by omega), map_zero, sub_zero]
       by_cases hj2 : N + 2 = j
       · subst hj2
-        rw [if_pos rfl, hdZ, sub_self]
-      · rw [if_neg hj2, map_zero, sub_zero, hN j (by omega)]
+        rw [ite_eq_left rfl, hdZ, sub_self]
+      · rw [ite_eq_right hj2, map_zero, sub_zero, hN j (by omega)]
     obtain ⟨z', hz'⟩ := ih (y - (d Z - δ Z)) htop
       (by rw [map_sub d, map_sub δ, sub_sub_sub_comm, hy, hDD, sub_zero])
       (by rw [map_sub, hcy, hc, sub_zero])
@@ -422,8 +422,8 @@ lemma map_mem_wtTwo {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A')
     {Y : CobarGr R 𝒞 A} (hY : Y ∈ wtTwo R V A) : GrOperad.map (R := R) e Y ∈ wtTwo R V A' :=
   Submodule.iSup_induction _ (motive := fun Y => GrOperad.map (R := R) e Y ∈ wtTwo R V A') hY
     (fun j Y hY => Submodule.mem_iSup_of_mem j (map_mem_wt e hY))
-    (by beta_reduce; rw [map_zero (GrOperad.map (R := R) (P := CobarGr R 𝒞) e)]; exact zero_mem _)
-    (fun Y Y' hY hY' => by beta_reduce at hY hY' ⊢; rw [map_add]; exact add_mem hY hY')
+    (by rw [map_zero (GrOperad.map (R := R) (P := CobarGr R 𝒞) e)]; exact zero_mem _)
+    (fun Y Y' hY hY' => by rw [map_add]; exact add_mem hY hY')
 
 lemma map_mem_low {A' : Type} [Fintype A'] [DecidableEq A'] (e : A ≃ A')
     {Y : CobarGr R 𝒞 A} (hY : Y ∈ corGen R V A ⊔ wtTwo R V A) :
@@ -443,18 +443,15 @@ lemma comp_mem_wtTwo (r : A) {P : CobarGr R 𝒞 A} {Q : CobarGr R 𝒞 B}
     · have h := comp_mem_wt r hP hQ
       rw [show i + 1 + (j + 1) = i + j + 2 by omega] at h
       exact Submodule.mem_iSup_of_mem (i + j) h
-    · beta_reduce
-      rw [map_zero (GrOperad.comp (R := R) (P := CobarGr R 𝒞) r P)]
+    · rw [map_zero (GrOperad.comp (R := R) (P := CobarGr R 𝒞) r P)]
       exact zero_mem _
     · intro Q Q' hQ hQ'
       beta_reduce at hQ hQ' ⊢
       rw [map_add]
       exact add_mem hQ hQ'
-  · beta_reduce
-    rw [LinearMap.map_zero₂ (GrOperad.comp (R := R) (P := CobarGr R 𝒞) r) Q]
+  · rw [LinearMap.map_zero₂ (GrOperad.comp (R := R) (P := CobarGr R 𝒞) r) Q]
     exact zero_mem _
   · intro P P' hP hP'
-    beta_reduce at hP hP' ⊢
     rw [map_add, LinearMap.add_apply]
     exact add_mem hP hP'
 
@@ -796,7 +793,7 @@ theorem exists_sub_eq [Algebra ℚ R] (hV0 : ∀ v : V (Fin 0), v = 0)
         u + Cobar.ιL R 𝒞 A ((FreeGrL.ι R V).app A v) = 0)
     (y : CobarGr R 𝒞 A) (hy : (Cobar.d R 𝒞).app A y - δ.app A y = 0) (hcy : c y = 0) :
     ∃ z, (Cobar.d R 𝒞).app A z - δ.app A z = y := by
-  letI := (isInternal_wt (R := R) (V := V) (A := A)).chooseDecomposition
+  let := (isInternal_wt (R := R) (V := V) (A := A)).chooseDecomposition
   exact exists_eq_D_of_weights (fun j => wt R V j A) ((wtΩ R V).app A) ((Cobar.d R 𝒞).app A)
     (hM R V A) (δ.app A) (FreeGrL.secC R (CobarGen R 𝒞) A) c
     (fun _ _ hy => mem_wt.1 hy) (fun _ _ hy => d_mem_wt hV0 hy)
@@ -853,7 +850,7 @@ lemma eq_zero_of_unitsΩ {N : Type*} [AddCommGroup N] [Module R N]
     {Y : CobarGr R 𝒞 A} (hY : Y ∈ unitsΩ R V A) (hφ : φ Y = 0) : Y = 0 := by
   by_cases hA : Nonempty (Unit ≃ A)
   · obtain ⟨e₀⟩ := hA
-    haveI : Unique (Unit ≃ A) := @uniqueOfSubsingleton _ ⟨fun e₁ e₂ => Equiv.ext fun u => by
+    have : Unique (Unit ≃ A) := @uniqueOfSubsingleton _ ⟨fun e₁ e₂ => Equiv.ext fun u => by
       have hA : ∀ a a' : A, a = a' := fun a a' => by
         rw [← e₀.apply_symm_apply a, ← e₀.apply_symm_apply a']
       exact hA _ _⟩ e₀

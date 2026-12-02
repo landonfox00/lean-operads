@@ -27,7 +27,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-- **Operad expressions** in generators `T` (those of arity `n` in `T n`), indexed by their input
 type. -/

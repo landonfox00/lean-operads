@@ -21,7 +21,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace ShuffleAnySym
 
@@ -87,9 +87,9 @@ theorem comp_tBasis {k l : ℕ} (m₁ : SMono T (Finset.range (Fintype.card (Fin
     refine STree.subst_congr _ fun a ha => ?_
     rw [STree.subst_leaf']
     by_cases haq : a = q
-    · rw [if_pos haq, haq, ← hf₁ q, Function.update_self]
+    · rw [ite_eq_left haq, haq, ← hf₁ q, Function.update_self]
       rfl
-    · rw [if_neg haq]
+    · rw [ite_eq_right haq]
       have hne : f₁ a ≠ (θ₁ q).1 := fun h' => by
         have h'' : θ₁ ⟨a, hlt a ha⟩ = θ₁ q := Subtype.ext (by rw [hf₁]; exact h')
         exact haq (congrArg Fin.val (θ₁.injective h''))
@@ -304,7 +304,7 @@ lemma kids_of_leaf {a : ℕ} (ha : a < k) {x : ℕ} (hx : ch ⟨a, ha⟩ = .leaf
 
 lemma firstFn_of_leaf {a : ℕ} (ha : a < k) {x : ℕ} (hx : ch ⟨a, ha⟩ = .leaf x) :
     firstFn ch a = x := by
-  rw [firstFn, dif_pos ha, hx]
+  rw [firstFn, dite_eq_left ha, hx]
   rfl
 
 /-- **The key of the cut edge of a tree with two vertices**: the key of the child. -/
@@ -336,10 +336,10 @@ theorem setF_toBar_two (hj₀ : ch j₀ = .node m₂ c₂) (hl₁ : ∀ j, j ≠
   have hak := m₁.lt ha
   by_cases ha0 : a = j₀
   · subst ha0
-    rw [if_pos rfl, kids_child_two hj₀ hl₂, setF_false_fl_subst,
-      if_pos (by rw [twoKey, kids_child_two hj₀ hl₂]), fl_false, allF_subst]
+    rw [ite_eq_left rfl, kids_child_two hj₀ hl₂, setF_false_fl_subst,
+      ite_eq_left (by rw [twoKey, kids_child_two hj₀ hl₂]), fl_false, allF_subst]
     rfl
-  · rw [if_neg ha0]
+  · rw [ite_eq_right ha0]
     have hne : (⟨a, hak⟩ : Fin k) ≠ j₀ := fun h' => ha0 (by rw [← h'])
     obtain ⟨x, hx⟩ := hl₁ _ hne
     rw [kids_of_leaf ch hak hx, firstFn_of_leaf ch hak hx]
@@ -368,7 +368,7 @@ lemma strictMonoOn_firstFn {k' : ℕ} (m : VMono T k') {c : Fin k' → STree (VM
     (hmono : StrictMono fun j => (c j).first) :
     StrictMonoOn (firstFn c) {a | a ∈ m.1.1.labels} := by
   intro a ha b hb hab
-  rw [firstFn, dif_pos (m.lt ha), firstFn, dif_pos (m.lt hb)]
+  rw [firstFn, dite_eq_left (m.lt ha), firstFn, dite_eq_left (m.lt hb)]
   exact hmono (show (⟨a, m.lt ha⟩ : Fin k') < ⟨b, m.lt hb⟩ from hab)
 
 /-- **The merged monomial of a tree with two vertices is a monomial** on the leaves of the tree. -/
@@ -385,11 +385,11 @@ theorem twoMono_mem (hj₀ : ch j₀ = .node m₂ c₂) (hl₁ : ∀ j, j ≠ j�
         = firstFn ch a := fun a _ => by
     by_cases ha0 : a = j₀
     · subst ha0
-      rw [if_pos rfl, first_subst m₂.isShuffle, m₂.first, firstFn_fin, hj₀,
+      rw [ite_eq_left rfl, first_subst m₂.isShuffle, m₂.first, firstFn_fin, hj₀,
         first_node _ _ ht₂.1]
       show firstFn c₂ 0 = _
-      exact dif_pos ht₂.1
-    · rw [if_neg ha0]
+      exact dite_eq_left ht₂.1
+    · rw [ite_eq_right ha0]
       rfl
   have hshuf : (twoMono m₁ ch j₀ m₂ c₂).IsShuffle := by
     unfold twoMono mergeMono
@@ -404,12 +404,12 @@ theorem twoMono_mem (hj₀ : ch j₀ = .node m₂ c₂) (hl₁ : ∀ j, j ≠ j�
     rw [twoMono, mergeMono, labels_subst, bind_kids m₁, labels_node]
     refine Finset.sum_congr rfl fun j _ => ?_
     by_cases hj : j = j₀
-    · rw [hj, if_pos rfl, labels_subst, bind_kids m₂, hj₀, labels_node]
+    · rw [hj, ite_eq_left rfl, labels_subst, bind_kids m₂, hj₀, labels_node]
       refine Finset.sum_congr rfl fun i _ => ?_
       obtain ⟨x, hx⟩ := hl₂ i
       rw [firstFn_fin, hx]
       rfl
-    · rw [if_neg (fun h' => hj (Fin.ext h'))]
+    · rw [ite_eq_right (fun h' => hj (Fin.ext h'))]
       obtain ⟨x, hx⟩ := hl₁ j hj
       rw [firstFn_fin, hx]
       rfl
@@ -509,7 +509,7 @@ theorem ΦL_d_barBasisN_of_weight_two {n : ℕ} (t : SMono (VMono T) (Finset.ran
   rw [d_barBasisN_two c hc m₁ ch j₀ m₂ c₂ hj₀ hl₁ hl₂ ht hlab, Φ_barBasisN, Φ_barBasisN, hs2]
   dsimp only
   rw [hs1, one_smul, one_smul, STree.Bar.d, CutComplex.d_single, one_smul, CutComplex.dX,
-    hcut, Finset.sum_singleton, CutComplex.sgn, Finset.filter_singleton, if_neg (lt_irrefl _),
+    hcut, Finset.sum_singleton, CutComplex.sgn, Finset.filter_singleton, ite_eq_right (lt_irrefl _),
     Finset.card_empty, pow_zero, one_smul]
   refine congrArg (fun x => Finsupp.single x (1 : K)) (Subtype.ext ?_)
   show toBar (corollaS _).1 = setF (twoKey ch j₀) false (toBar (STree.node m₁ ch))

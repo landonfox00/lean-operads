@@ -29,7 +29,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV GrOperad
+open Operad.Sym GerBV GrOperad
 
 /-! ## The inner derivation of a unary operation, positionally -/
 
@@ -67,7 +67,7 @@ lemma rcomp_eq_nsc (d : P (Fin 1)) (a b : ℕ) (i : Fin (a + 1 + b)) (hi : i.val
   rcases z with ⟨⟨k, hk⟩, hne⟩ | j
   · have hka : k ≠ a := fun e => hne (Fin.ext e)
     refine Fin.ext ?_
-    rw [Equiv.trans_apply, insertEquiv_inl_val]
+    rw [insertEquiv_inl_val]
     show k = _
     dsimp only
     split_ifs <;> omega

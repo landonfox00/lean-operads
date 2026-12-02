@@ -17,7 +17,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV
+open Function Operad.Sym GerBV
 
 /-! ## Reordering signs, after an input -/
 
@@ -40,10 +40,10 @@ lemma rsg_update_mul_after (L L' : LinOrd A) (c : A → Bool) (j : A) (q : Bool)
   have hs : σ R (q && c a) * σ R (q && c a) = 1 := σ_mul_self R _
   by_cases haj : a = j
   · subst haj
-    simp only [L.irrefl, L'.irrefl, and_false, if_false, mul_one]
+    simp only [L.irrefl, L'.irrefl, and_false, ite_false, mul_one]
   rcases L.total a j haj with h1 | h1 <;> rcases L'.total a j haj with h2 | h2 <;>
-    simp only [h1, h2, GrEnd.lt_asymm _ h1, GrEnd.lt_asymm _ h2, and_true, and_false, if_true,
-      if_false, mul_one, one_mul, hs]
+    simp only [h1, h2, GrEnd.lt_asymm _ h1, GrEnd.lt_asymm _ h2, and_true, and_false, ite_true,
+      ite_false, mul_one, one_mul, hs]
 
 end RsgAfter
 
@@ -124,7 +124,7 @@ lemma actLin_eq (L : LinOrd A) (f : S → A) (i : S) (z : C Y) (q : Bool) (a : A
     (x : C (Fib f a)) :
     actLin (R := R) L f i z q a x
       = GrOperad.map (R := R) (actEq f i a h) (GrOperad.comp (R := R) (⟨i, h⟩ : Fib f a) x z) := by
-  rw [actLin, dif_pos h]
+  rw [actLin, dite_eq_left h]
   rfl
 
 omit [Fintype A] in
@@ -132,7 +132,7 @@ lemma actLin_ne (L : LinOrd A) (f : S → A) (i : S) (z : C Y) (q : Bool) (a : A
     (x : C (Fib f a)) :
     actLin (R := R) L f i z q a x = GrOperad.tw (R := R) (P := C) (q && ltB L (f i) a)
       (GrOperad.map (R := R) (actNe f i a h) x) := by
-  rw [actLin, dif_neg h]
+  rw [actLin, dite_eq_right h]
   rfl
 
 omit [Fintype A] in
@@ -216,7 +216,7 @@ lemma actOwn_update_smul (L : LinOrd A) (m : V A) (f : S → A) (y : ∀ a, C (F
       (actY (R := R) L f (update y b (c • w)) i (GrOperad.par (R := R) q z) q)
     = c • mkY (actGen (R := R) L m f y i (GrOperad.par (R := R) q z) q)
         (actY (R := R) L f (update y b w) i (GrOperad.par (R := R) q z) q)
-  rw [actY_update, actY_update, map_smul, MultilinearMap.map_update_smul]
+  rw [actY_update, actY_update, map_smul, MultilinearMap.map_update_smul, RingHom.id_apply]
 
 end Lin
 
@@ -315,7 +315,8 @@ lemma actY_hom (L : LinOrd A) (f : S → A) (y : ∀ a, C (Fib f a)) (i : S) (z 
   unfold actY
   by_cases h : f i = a
   · subst h
-    rw [actLin_eq _ _ _ _ _ _ rfl, actLin_eq _ _ _ _ _ _ rfl, ltB_self, if_neg Bool.false_ne_true,
+    rw [actLin_eq _ _ _ _ _ _ rfl, actLin_eq _ _ _ _ _ _ rfl, ltB_self,
+        ite_eq_right Bool.false_ne_true,
       one_smul]
   · rw [actLin_ne _ _ _ _ _ _ h, actLin_ne _ _ _ _ _ _ h, Bool.false_and, GrOperad.tw_false,
       GrOperad.tw_hom _ (c := c a) (by rw [← GrOperad.map_par, hy])]
@@ -438,7 +439,7 @@ lemma actFun_respects (i : S) (z : C Y) :
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun q _ => ?_
     exact mk_actGen_reorder g.L L' g.m (owner g) (ownY (R := R) g) i (GrOperad.par (R := R) q z) q
-      (by rw [GrOperad.par_par, if_pos rfl]) c fun a => by
+      (by rw [GrOperad.par_par, ite_eq_left rfl]) c fun a => by
         show GrOperad.par (R := R) (c a) (GrOperad.map (R := R) _ (g.y a)) = _
         rw [← GrOperad.map_par]
         exact congrArg _ (hy a)
@@ -521,7 +522,7 @@ lemma map_act (σ : S ≃ S') (τ : Y ≃ Y') (i : S) (z : C Y) (x : GrComposite
     rw [map_actOwn]
     congr 1
     funext a
-    show _ = GrOperad.map (R := R) (fibEquiv (g.relabel σ) a) (g.y a)
+    show _ = GrOperad.map (R := R) (fibEquiv { g with e := g.e.trans σ } a) (g.y a)
     simp only [ownY]
     apply gmap_comp_congr
     intro b
@@ -550,7 +551,7 @@ lemma actOwn_hom (L : LinOrd A) (m : V A) (f : S → A) (y : ∀ a, C (Fib f a))
   rw [Finset.sum_eq_single q]
   · rw [hz]
   · intro q' _ hq'
-    rw [← hz, GrOperad.par_par, if_neg hq']
+    rw [← hz, GrOperad.par_par, ite_eq_right hq']
     exact mk_actGen_zero L m f y i q'
   · intro h
     exact absurd (Finset.mem_univ q) h
@@ -664,11 +665,11 @@ lemma par_act (b : Bool) (i : S) (z : C Y) {q : Bool} (hz : GrOperad.par (R := R
     refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun c _ => ?_
     have hm : GrSpecies.par (R := R) p (parGen (R := R) g p c).m = (parGen (R := R) g p c).m := by
       show GrSpecies.par (R := R) p (GrSpecies.par (R := R) p g.m) = _
-      rw [GrSpecies.par_par, if_pos rfl]
+      rw [GrSpecies.par_par, ite_eq_left rfl]
     have hy : ∀ a, GrSpecies.par (R := R) (c a) ((parGen (R := R) g p c).y a)
         = (parGen (R := R) g p c).y a := fun a => by
       show GrSpecies.par (R := R) (c a) (GrSpecies.par (R := R) (c a) (g.y a)) = _
-      rw [GrSpecies.par_par, if_pos rfl]
+      rw [GrSpecies.par_par, ite_eq_left rfl]
     have hy' : ∀ a, GrOperad.par (R := R) (c a) (ownY (R := R) (parGen (R := R) g p c) a)
         = ownY (R := R) (parGen (R := R) g p c) a := fun a => by
       show GrOperad.par (R := R) (c a) (GrOperad.map (R := R) _ _) = _
@@ -728,7 +729,7 @@ lemma actOwn_smul_z (L : LinOrd A) (m : V A) (f : S → A) (y : ∀ a, C (Fib f 
     = c • mkY (actGen (R := R) L m f y i 0 q) (actY (R := R) L f y i _ q)
   rw [actY_eq_update L f y i _ 0, actY_eq_update L f y i (GrOperad.par (R := R) q z) 0, map_smul,
     actLin_eq _ _ _ _ _ _ rfl, actLin_eq _ _ _ _ _ _ rfl, map_smul, map_smul,
-    MultilinearMap.map_update_smul]
+    MultilinearMap.map_update_smul, RingHom.id_apply]
 
 end Bilin
 
@@ -794,6 +795,7 @@ lemma map_actOwn_seq (L : LinOrd A) (m : V A) (f : S → A) (yy : ∀ a, C (Fib 
     have hs := GrOperad.comp_assoc_seq (R := R) (⟨i, h⟩ : Fib f a) j (yy a) y z
     rw [hc', ← hs]
     simp only [← GrOperad.map_trans]
+    erw [← GrOperad.map_trans]
     refine gmap_comp_congr _ _ _ ?_ _
     rintro (⟨(⟨⟨t, ht⟩, hne⟩ | t), hne'⟩ | d) <;> rfl
   · have h1 : actOwner (Y := Y) f i (Sum.inr j) ≠ a := h
@@ -889,7 +891,8 @@ lemma map_actOwn_par (L : LinOrd A) (m : V A) (f : S → A) (yy : ∀ a, C (Fib 
   set a₀ := if ltB L (f k) (f i) then f i else f k with ha₀
   have hS := (mkY (R := R) (ownGen L m (actOwner (Y := Y) (actOwner (Y := D) f k)
     (Sum.inl ⟨i, hik⟩)) U)).map_smul_univ (fun a => if a = a₀ then σ R (q && r) else 1) U
-  rw [Finset.prod_ite_eq' Finset.univ a₀, if_pos (Finset.mem_univ _)] at hS
+  simp only [RingHom.id_apply] at hS
+  rw [Finset.prod_ite_eq' Finset.univ a₀, ite_eq_left (Finset.mem_univ _)] at hS
   refine Eq.trans ?_ hS
   show mk R (ownGen L m _ _) = mk R (ownGen L m _ fun a =>
     (if a = a₀ then σ R (q && r) else 1) • U a)
@@ -902,7 +905,7 @@ lemma map_actOwn_par (L : LinOrd A) (m : V A) (f : S → A) (yy : ∀ a, C (Fib 
   by_cases hia : f i = a <;> by_cases hka : f k = a
   · subst hka
     have hik' : (⟨i, hia⟩ : Fib f (f k)) ≠ ⟨k, rfl⟩ := fun e => hik (congrArg Subtype.val e)
-    rw [if_pos (show f k = a₀ by rw [ha₀, hia]; simp),
+    rw [ite_eq_left (show f k = a₀ by rw [ha₀, hia]; simp),
       actLin_eq L f i y q (f k) hia,
       actLin_eq L (actOwner f i) (Sum.inl ⟨k, Ne.symm hik⟩) z r (f k) rfl,
       actLin_eq L f k z r (f k) rfl,
@@ -920,8 +923,10 @@ lemma map_actOwn_par (L : LinOrd A) (m : V A) (f : S → A) (yy : ∀ a, C (Fib 
   · have hs : (if a = a₀ then σ R (q && r) else 1) * σ R ((r && ltB L (f k) a) && q) = 1 := by
       subst hia
       by_cases hl : ltB L (f k) (f i)
-      · rw [if_pos (by rw [ha₀, if_pos hl]), hl, Bool.and_true, Bool.and_comm r q, σ_mul_self]
-      · rw [if_neg (by rw [ha₀, if_neg hl]; exact fun e => hka e.symm), Bool.eq_false_iff.2 hl]
+      · rw [ite_eq_left (by rw [ha₀, ite_eq_left hl]), hl, Bool.and_true, Bool.and_comm r q,
+          σ_mul_self]
+      · rw [ite_eq_right (by rw [ha₀, ite_eq_right hl]; exact fun e => hka e.symm),
+          Bool.eq_false_iff.2 hl]
         simp
     rw [actLin_eq L f i y q a hia,
       actLin_ne L (actOwner f i) (Sum.inl ⟨k, Ne.symm hik⟩) z r a hka,
@@ -939,10 +944,11 @@ lemma map_actOwn_par (L : LinOrd A) (m : V A) (f : S → A) (yy : ∀ a, C (Fib 
   · have hs : σ R ((q && ltB L (f i) a) && r) = if a = a₀ then σ R (q && r) else 1 := by
       subst hka
       by_cases hl : ltB L (f k) (f i)
-      · rw [if_neg (by rw [ha₀, if_pos hl]; exact fun e => hia e.symm), ltB_swap L
+      · rw [ite_eq_right (by rw [ha₀, ite_eq_left hl]; exact fun e => hia e.symm), ltB_swap L
           (Ne.symm hia), hl]
         simp
-      · rw [if_pos (by rw [ha₀, if_neg hl]), ltB_swap L (Ne.symm hia), Bool.eq_false_iff.2 hl]
+      · rw [ite_eq_left (by rw [ha₀, ite_eq_right hl]), ltB_swap L (Ne.symm hia),
+          Bool.eq_false_iff.2 hl]
         simp
     rw [actLin_ne L f i y q a hia,
       actLin_eq L (actOwner f i) (Sum.inl ⟨k, Ne.symm hik⟩) z r a hka,
@@ -966,7 +972,7 @@ lemma map_actOwn_par (L : LinOrd A) (m : V A) (f : S → A) (yy : ∀ a, C (Fib 
     rw [actLin_ne L f i y q a hia,
       actLin_ne L (actOwner f i) (Sum.inl ⟨k, Ne.symm hik⟩) z r a hka,
       actLin_ne L f k z r a hka,
-      actLin_ne L (actOwner f k) (Sum.inl ⟨i, hik⟩) y q a hia, if_neg ha, one_smul]
+      actLin_ne L (actOwner f k) (Sum.inl ⟨i, hik⟩) y q a hia, ite_eq_right ha, one_smul]
     simp only [GrOperad.map_tw, GrOperad.tw_tw', ← GrOperad.map_trans]
     rw [show actOwner (Y := Y) f i (Sum.inl ⟨k, Ne.symm hik⟩) = f k from rfl,
       show actOwner (Y := D) f k (Sum.inl ⟨i, hik⟩) = f i from rfl, Bool.xor_comm]

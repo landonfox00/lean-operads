@@ -32,8 +32,10 @@ universe u w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
+
+attribute [local implicit_reducible] SgnLin
 
 namespace OrdCo
 
@@ -86,7 +88,7 @@ theorem toCut_injective : ∀ (n : ℕ) (A : Type) [Fintype A] [DecidableEq A],
     · interval_cases n
       · -- one input: the counit
         let e₁ : Unit ≃ A := (Equiv.ofUnique Unit (Fin 1)).trans e₀
-        haveI : Subsingleton A := e₁.symm.subsingleton
+        have : Subsingleton A := e₁.symm.subsingleton
         have hc := LinearMap.congr_fun (toCut K).counit_app (SymSpecies.map (R := K) e₁.symm y)
         rw [LinearMap.comp_apply, (toCut K).app_map, hy, map_zero, map_zero] at hc
         have h1 : Lin.mapL K e₁.symm y (SetOperad.one : NOrd Unit) = 0 := hc.symm
@@ -118,8 +120,8 @@ omit [CharZero K] in
 /-- **There are `n!` signed linear orders on `n ≥ 1` inputs.** -/
 lemma finrank_ordCo {n : ℕ} (hn : 1 ≤ n) : Module.finrank K (OrdCo K (Fin n)) = n.factorial := by
   classical
-  haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  letI : Fintype (NOrd (Fin n)) := Fintype.ofFinite _
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  let : Fintype (NOrd (Fin n)) := Fintype.ofFinite _
   have h1 : Module.finrank K (NOrd (Fin n) →₀ K) = Fintype.card (NOrd (Fin n)) :=
     Module.finrank_finsupp_self K
   have h2 : Fintype.card (NOrd (Fin n)) = n.factorial :=
@@ -167,10 +169,10 @@ theorem toDual_bijective_fin (n : ℕ) : Function.Bijective ((toDual K).app (Fin
         finrank_le_one (⟨u, Submodule.mem_span_singleton_self u⟩ : K ∙ u) fun w => by
           obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 w.2
           exact ⟨a, Subtype.ext ha⟩
-      haveI : IsNoetherian K (K ∙ u) := isNoetherian_of_isNoetherianRing_of_finite K (K ∙ u)
-      haveI : Module.Finite K (Koszul.Dual K 𝔼 (SymPresAss.rel K) (Fin 1)) :=
+      have : IsNoetherian K (K ∙ u) := isNoetherian_of_isNoetherianRing_of_finite K (K ∙ u)
+      have : Module.Finite K (Koszul.Dual K 𝔼 (SymPresAss.rel K) (Fin 1)) :=
         Module.Finite.of_injective f hfinj
-      haveI : Module.Finite K (OrdCo K (Fin 1)) := Module.finite_of_finrank_pos (by
+      have : Module.Finite K (OrdCo K (Fin 1)) := Module.finite_of_finrank_pos (by
         rw [finrank_ordCo K le_rfl]
         decide)
       have heq : Module.finrank K (OrdCo K (Fin 1))
@@ -185,7 +187,7 @@ theorem toDual_bijective_fin (n : ℕ) : Function.Bijective ((toDual K).app (Fin
       rw [SymPresAss.Rsh_eq]
       exact (ShuffleBar.finrank_quotient_dualRel (AssBin.rel K) h2).symm.trans
         (AssBin.finrank_quotient_dualRel K (by omega))
-    haveI : FiniteDimensional K (ShuffleBar.KD K (ShuffleBarSym.Rsh (SymPresAss.c K)
+    have : FiniteDimensional K (ShuffleBar.KD K (ShuffleBarSym.Rsh (SymPresAss.c K)
         (SymPresAss.hc K) (SymPresAss.rel K)) n) :=
       haveI : Module.Free K (ShuffleBar.KD K (ShuffleBarSym.Rsh (SymPresAss.c K)
           (SymPresAss.hc K) (SymPresAss.rel K)) n) :=
@@ -197,8 +199,8 @@ theorem toDual_bijective_fin (n : ℕ) : Function.Bijective ((toDual K).app (Fin
     obtain ⟨hfin, hle⟩ := ShuffleBarSym.finrank_dual_le (SymPresAss.c K) (SymPresAss.hc K)
       (SymPresAss.rel K) (fun m hm => SymPresB.kerRel_ne (SymPresAss.φ K) hm)
       (fun σ x hx => SymPresB.kerRel_perm (SymPresAss.φ K) σ x hx) h2
-    haveI := hfin
-    haveI : Module.Finite K (OrdCo K (Fin n)) := Module.finite_of_finrank_pos (by
+    have := hfin
+    have : Module.Finite K (OrdCo K (Fin n)) := Module.finite_of_finrank_pos (by
       rw [finrank_ordCo K (by omega)]
       exact Nat.factorial_pos n)
     have heq : Module.finrank K (OrdCo K (Fin n))

@@ -30,6 +30,8 @@ import Mathlib.SetTheory.Ordinal.Basic
 
 namespace Operad
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 namespace PBW
 
 open Finsupp Words STree UniversalEnvelopingAlgebra
@@ -142,7 +144,7 @@ theorem toU_surjective : Function.Surjective (toU R b) := by
     | mul a c ha hc => rw [map_mul]; exact T.mul_mem ha hc
     | add a c ha hc => rw [map_add]; exact T.add_mem ha hc
   intro u
-  obtain ⟨t, rfl⟩ := RingQuot.mkAlgHom_surjective R (Rel R g) u
+  obtain ⟨t, rfl⟩ : ∃ t, mkAlgHom R g t = u := RingCon.mkₐ_surjective _ u
   have := hT t 1 h1
   rw [mul_one] at this
   exact this
@@ -412,7 +414,7 @@ lemma ρ₀_lie (x y : g) : ρ₀ R b ⁅x, y⁆ = ρ₀ R b x * ρ₀ R b y - �
     have key : ρ₀ R b ⁅b c, b a⁆ (Submodule.Quotient.mk (single w 1)) =
         (lmul R b c * lmul R b a - lmul R b a * lmul R b c)
           (Submodule.Quotient.mk (single w 1)) := by
-      rw [ρ₀_mk, LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply, lmul_mk,
+      rw [ρ₀_mk, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, lmul_mk,
         lmul_mk, lmul_mk, lmul_mk]
       simp only [ctxL_single]
       rw [← Submodule.Quotient.mk_sub, Submodule.Quotient.eq]
@@ -454,7 +456,7 @@ lemma ψ_prodι : ∀ w : List I, ψ R b (prodι R b w) = Submodule.Quotient.mk 
     have := ψ_prodι w
     simp only [ψ, LinearMap.coe_comp, Function.comp_apply, LinearMap.applyₗ_apply_apply,
       AlgHom.toLinearMap_apply] at this ⊢
-    rw [prodι_cons, map_mul, Module.End.mul_apply, this, lift_ι_apply, ρ_basis, lmul_mk,
+    rw [prodι_cons, map_mul, mul_apply_eq_comp, this, lift_ι_apply, ρ_basis, lmul_mk,
       ctxL_single, List.append_nil]
     rfl
 
@@ -490,8 +492,9 @@ noncomputable def basis :
     (Equiv.subtypeEquivRight fun w => ((rules R b).mem_irr_iff).trans (normal_iff_isChain R b w))
 
 theorem basis_apply (w : {w : List I // w.IsChain (· ≤ ·)}) : basis R b w = prodι R b w.1 := by
-  rw [basis, Module.Basis.reindex_apply, Module.Basis.map_apply, Rewriting.Resolvable.basis_apply,
-    quotEquiv, LinearEquiv.ofBijective_apply, toQU_mk, toU_single, one_smul]
+  rw [basis, Module.Basis.reindex_apply, Module.Basis.map_apply, Rewriting.Resolvable.basis_apply]
+  change toQU R b _ = _
+  rw [toQU_mk, toU_single, one_smul]
   rfl
 
 include b in
@@ -528,8 +531,8 @@ theorem UniversalEnvelopingAlgebra.ι_injective_of_free (R : Type*) [CommRing R]
     Function.Injective (UniversalEnvelopingAlgebra.ι R : g → UniversalEnvelopingAlgebra R g) := by
   classical
   let b := Module.Free.chooseBasis R g
-  letI : LinearOrder (Module.Free.ChooseBasisIndex R g) := linearOrderOfSTO WellOrderingRel
-  haveI : WellFoundedLT (Module.Free.ChooseBasisIndex R g) := ⟨WellOrderingRel.isWellOrder.wf⟩
+  let : LinearOrder (Module.Free.ChooseBasisIndex R g) := linearOrderOfSTO WellOrderingRel
+  have : WellFoundedLT (Module.Free.ChooseBasisIndex R g) := WellOrderingRel.isWellOrder.wf
   exact PBW.ι_injective_of_basis R b
 
 end Operad

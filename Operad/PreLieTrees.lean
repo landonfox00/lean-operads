@@ -40,7 +40,7 @@ universe u
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Binary operations as bilinear maps -/
 
@@ -51,28 +51,24 @@ noncomputable def EndOp.toBilin {R : Type*} [CommRing R] {V : Type*} [AddCommGro
     (fun x x' y => by
       have e : ∀ z, (![z, y] : Fin 2 → V) = Function.update ![x, y] 0 z := fun z => by
         funext i; fin_cases i <;> rfl
-      beta_reduce
       have h := μ.map_update_add ![x, y] 0 x x'
       rw [← e, ← e, ← e] at h
       exact h)
     (fun c x y => by
       have e : ∀ z, (![z, y] : Fin 2 → V) = Function.update ![x, y] 0 z := fun z => by
         funext i; fin_cases i <;> rfl
-      beta_reduce
       have h := μ.map_update_smul ![x, y] 0 c x
       rw [← e, ← e] at h
       exact h)
     (fun x y y' => by
       have e : ∀ z, (![x, z] : Fin 2 → V) = Function.update ![x, y] 1 z := fun z => by
         funext i; fin_cases i <;> rfl
-      beta_reduce
       have h := μ.map_update_add ![x, y] 1 y y'
       rw [← e, ← e, ← e] at h
       exact h)
     (fun c x y => by
       have e : ∀ z, (![x, z] : Fin 2 → V) = Function.update ![x, y] 1 z := fun z => by
         funext i; fin_cases i <;> rfl
-      beta_reduce
       have h := μ.map_update_smul ![x, y] 1 c y
       rw [← e, ← e] at h
       exact h)
@@ -249,7 +245,7 @@ lemma graftMul_mem_supp {S S' : Finset Λ} (hd : Disjoint S S') {x y : RootedTre
       have hTU : Disjoint T.S U.S := hT ▸ hU ▸ hd
       rw [graftMul_single]
       unfold graftProd
-      rw [if_pos hTU]
+      rw [ite_eq_left hTU]
       refine Submodule.sum_mem _ fun v hv => single_mem_supp ?_
       rw [graft_S hTU hv, hT, hU]
 
@@ -291,7 +287,7 @@ lemma tv_graftMul {S S' : Finset Λ} (hd : Disjoint S S') {x y : RootedTree Λ �
       have hTU : Disjoint T.S U.S := hT ▸ hU ▸ hd
       rw [graftMul_single, tv_single, tv_single]
       unfold graftProd
-      rw [if_pos hTU, map_sum]
+      rw [ite_eq_left hTU, map_sum]
       simp only [tv_single]
       exact PreLieBrace.treeVal_graft mL hpl xL T U hTU
 
@@ -337,7 +333,7 @@ lemma biUnion_comp_equiv {A B : Type} [Fintype A] [Fintype B] (e : A ≃ B) (S :
   simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
   exact ⟨fun ⟨a, ha⟩ => ⟨e a, ha⟩, fun ⟨b, hb⟩ => ⟨e.symm b, by rw [e.apply_symm_apply]; exact hb⟩⟩
 
-lemma biUnion_feed {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] (i : A)
+lemma biUnion_feed {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] (i : A)
     (S : Without A i ⊕ B → Finset Λ) :
     (Finset.univ.biUnion (feed i S (Finset.univ.biUnion fun b => S (Sum.inr b))))
       = Finset.univ.biUnion S := by
@@ -514,7 +510,7 @@ theorem brace_single_joinF (r : Λ) :
         Finset.disjoint_of_subset_left (fun a ha => mem_joinF_S h.init ha) hd
       rw [graftMul_single]
       unfold graftProd
-      rw [if_pos hiW, PreLieBrace.brace_update_sum]
+      rw [ite_eq_left hiW, PreLieBrace.brace_update_sum]
       refine Finset.sum_congr rfl fun v hv => ?_
       obtain ⟨hOK', heq⟩ := graft_joinF_of_mem h.init i hv hd
       rw [heq, ← brace_single_joinF r k _ hOK']
@@ -529,7 +525,7 @@ theorem brace_single_joinF (r : Λ) :
         = fun j => Finsupp.single (Fin.init U j) 1 := rfl
     rw [hinit, hJ, Finset.sum_congr rfl fun i _ => hterm i, graftMul_single]
     unfold graftProd
-    rw [if_pos hd, hS, Finset.sum_insert hrn, Finset.sum_biUnion hpd]
+    rw [ite_eq_left hd, hS, Finset.sum_insert hrn, Finset.sum_biUnion hpd]
     show Finsupp.single (graft J (U (Fin.last k)) r) 1 + _ - _ = Finsupp.single (graft J _ r) 1
     abel
 
@@ -680,7 +676,7 @@ theorem brace_mem_Im :
       (∀ i, Disjoint S₀ (S i)) → (∀ i j, i ≠ j → Disjoint (S i) (S j)) →
       PreLieBrace.brace (graftMul R) k x Y ∈ Im R (S₀ ∪ Finset.univ.biUnion S)
   | 0, S₀, S, x, Y, hx, _, _, _ => by
-    simpa using hx
+    simpa [PreLieBrace.brace_zero] using hx
   | k + 1, S₀, S, x, Y, hx, hY, h0, hS => by
     rw [PreLieBrace.brace_succ]
     have hU : S₀ ∪ Finset.univ.biUnion S
@@ -703,17 +699,17 @@ theorem brace_mem_Im :
           show Function.update (Fin.init S) i (S i.castSucc ∪ S (Fin.last k)) j = _
           by_cases hj : j = i
           · subst hj
-            rw [Function.update_self, if_pos rfl]
-          · rw [Function.update_of_ne hj, if_neg hj]
+            rw [Function.update_self, ite_eq_left rfl]
+          · rw [Function.update_of_ne hj, ite_eq_right hj]
             rfl
       have hm := brace_mem_Im k S₀ S' x
         (Function.update (Fin.init Y) i (graftMul R (Fin.init Y i) (Y (Fin.last k)))) hx
         (fun j => by
           by_cases hj : j = i
           · subst hj
-            rw [Function.update_self, hS'i, if_pos rfl]
+            rw [Function.update_self, hS'i, ite_eq_left rfl]
             exact graftMul_mem_Im hdi (hY _) (hY _)
-          · rw [Function.update_of_ne hj, hS'i, if_neg hj]
+          · rw [Function.update_of_ne hj, hS'i, ite_eq_right hj]
             exact hY _)
         (fun j => by
           rw [hS'i]
@@ -749,9 +745,9 @@ theorem brace_mem_Im :
         · exact Or.inl h1
         · by_cases hji : j = i
           · subst hji
-            exact Or.inr ⟨j, by rw [if_pos rfl]; exact Finset.mem_union_left _ hj⟩
-          · exact Or.inr ⟨j, by rw [if_neg hji]; exact hj⟩
-        · exact Or.inr ⟨i, by rw [if_pos rfl]; exact Finset.mem_union_right _ h1⟩
+            exact Or.inr ⟨j, by rw [ite_eq_left rfl]; exact Finset.mem_union_left _ hj⟩
+          · exact Or.inr ⟨j, by rw [ite_eq_right hji]; exact hj⟩
+        · exact Or.inr ⟨i, by rw [ite_eq_left rfl]; exact Finset.mem_union_right _ h1⟩
 
 /-- **Every tree is the action of an operation on the trees with one vertex.** -/
 theorem single_mem_Im :
@@ -791,10 +787,10 @@ lemma RootedTree.injective_data {A : Type} : Function.Injective
   · rw [h.2.1]
   · rw [h.2.2]
 
-instance (A : Type) [Fintype A] [DecidableEq A] : Finite (RootedTree A) :=
+instance (A : Type) [Fintype A] : Finite (RootedTree A) :=
   Finite.of_injective _ RootedTree.injective_data
 
-noncomputable instance (A : Type) [Fintype A] [DecidableEq A] : Fintype (RTree A) :=
+noncomputable instance (A : Type) [Fintype A] : Fintype (RTree A) :=
   Fintype.ofFinite _
 
 namespace PreLie
@@ -856,7 +852,7 @@ lemma treeAct_mu : treeAct R (Fin 2) (mu R)
     = Finsupp.single (graft (vtx (0 : Fin 2)) (vtx 1) 0) 1 := by
   rw [treeAct_apply, graftAlg_act_mu, graftMul_single]
   unfold graftProd
-  rw [vtx_S, vtx_S, if_pos (Finset.disjoint_singleton.2 (by decide)), Finset.sum_singleton]
+  rw [vtx_S, vtx_S, ite_eq_left (Finset.disjoint_singleton.2 (by decide)), Finset.sum_singleton]
 
 end PreLie
 

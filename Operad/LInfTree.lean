@@ -57,7 +57,7 @@ lemma card_sdiff_lt_of_mem_splits {S T : Finset α} (h : T ∈ splits S) :
 lemma sdiff_mem_splits {S T : Finset α} (h : T ∈ splits S) : S \ T ∈ splits S := by
   obtain ⟨h1, h2, h3⟩ := mem_splits.1 h
   refine mem_splits.2 ⟨Finset.sdiff_subset, ?_, fun e => ?_⟩
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro e
     exact h3 (Finset.Subset.antisymm h1 (Finset.sdiff_eq_empty_iff_subset.1 e))
   · obtain ⟨a, ha⟩ := h2
@@ -298,19 +298,18 @@ lemma sum_trip_eq_zero {N : Type*} [AddCommGroup N] (S : Finset α)
     · have h2 : m ∉ q.2 := Finset.disjoint_left.1 h5 h1
       have h3 : m ∉ S \ (q.1 ∪ q.2) := fun h' =>
         (Finset.mem_sdiff.1 h').2 (Finset.mem_union_left _ h1)
-      rw [if_pos h1, if_neg h2, if_neg h3, add_zero, add_zero]
+      rw [ite_eq_left h1, ite_eq_right h2, ite_eq_right h3, add_zero, add_zero]
     · by_cases h2 : m ∈ q.2
       · have h3 : m ∉ S \ (q.1 ∪ q.2) := fun h' =>
           (Finset.mem_sdiff.1 h').2 (Finset.mem_union_right _ h2)
-        rw [if_neg h1, if_pos h2, if_neg h3, zero_add, add_zero]
+        rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3, zero_add, add_zero]
       · have h3 : m ∈ S \ (q.1 ∪ q.2) :=
           Finset.mem_sdiff.2 ⟨hm, fun h' => (Finset.mem_union.1 h').elim h1 h2⟩
-        rw [if_neg h1, if_neg h2, if_pos h3, zero_add, zero_add]
+        rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, zero_add, zero_add]
   rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib, Finset.sum_add_distrib]
   have e2 := sum_trip_swap S fun A B C => if m ∈ B then F A B C else 0
   have e2' := sum_trip_xz S fun A B C => if m ∈ A then F A B C else 0
   have e3 := sum_trip_cyc S fun A B C => if m ∈ C then F A B C else 0
-  simp only at e2 e2' e3
   rw [e2, e3]
   have e4 : ∑ q ∈ trip S, (if m ∈ q.1 then F q.2 q.1 (S \ (q.1 ∪ q.2)) else 0)
       = ∑ q ∈ trip S, (if m ∈ q.1 then F q.1 q.2 (S \ (q.1 ∪ q.2)) else 0) :=
@@ -318,9 +317,9 @@ lemma sum_trip_eq_zero {N : Type*} [AddCommGroup N] (S : Finset α)
   rw [e4.trans e2', ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_eq_zero fun q hq => ?_
   by_cases h1 : m ∈ q.1
-  · rw [if_pos h1, if_pos h1, if_pos h1]
+  · rw [ite_eq_left h1, ite_eq_left h1, ite_eq_left h1]
     exact hjac q hq
-  · simp only [if_neg h1, add_zero]
+  · simp only [ite_eq_right h1, add_zero]
 
 /-! ## The trees -/
 
@@ -354,10 +353,10 @@ lemma tree_eq (S : Finset α) :
 
 lemma tree_of_card_le_one {S : Finset α} (hS : S.card ≤ 1) :
     tree μ e h p v S = ∑ a ∈ S, e (v a) := by
-  rw [tree_eq, if_pos hS]
+  rw [tree_eq, ite_eq_left hS]
 
 lemma tree_of_one_lt {S : Finset α} (hS : 1 < S.card) : tree μ e h p v S = h (lam μ e h p v S) := by
-  rw [tree_eq, if_neg (by omega)]
+  rw [tree_eq, ite_eq_right (by omega)]
 
 @[simp] lemma tree_singleton (a : α) : tree μ e h p v {a} = e (v a) := by
   rw [tree_of_card_le_one μ e h p v (by simp), Finset.sum_singleton]
@@ -389,7 +388,9 @@ theorem tree_map {β : Type*} [LinearOrder β] (ι : α ↪o β) (q : β → Boo
       congr 1
       rw [splits_map, Finset.sum_map]
       refine Finset.sum_congr rfl fun T hT => ?_
-      simp only [Function.Embedding.coeFn_mk]
+      show _ = ks R q (T.map ι.toEmbedding) (S.map ι.toEmbedding \ T.map ι.toEmbedding) •
+        μ ![tree μ e h q w (T.map ι.toEmbedding),
+          tree μ e h q w (S.map ι.toEmbedding \ T.map ι.toEmbedding)]
       rw [← Finset.map_sdiff, ← ks_map, ih _ (hn ▸ card_lt_of_mem_splits hT) T rfl,
         ih _ (hn ▸ card_sdiff_lt_of_mem_splits hT) (S \ T) rfl]
 
@@ -400,7 +401,9 @@ lemma lam_map {β : Type*} [LinearOrder β] (ι : α ↪o β) (q : β → Bool) 
   congr 1
   rw [splits_map, Finset.sum_map]
   refine Finset.sum_congr rfl fun T _ => ?_
-  simp only [Function.Embedding.coeFn_mk]
+  show _ = ks R q (T.map ι.toEmbedding) (S.map ι.toEmbedding \ T.map ι.toEmbedding) •
+    μ ![tree μ e h q w (T.map ι.toEmbedding),
+      tree μ e h q w (S.map ι.toEmbedding \ T.map ι.toEmbedding)]
   rw [← Finset.map_sdiff, ← ks_map, tree_map μ e h ι q w _ T rfl,
     tree_map μ e h ι q w _ (S \ T) rfl]
 
@@ -606,7 +609,7 @@ lemma prod_ite_pair {N : Type*} [CommMonoid N] (T U : Finset α) (x₀ y₀ : α
       = if x = x₀ then (if y₀ ∈ U then c else 1) else 1 := by
     intro x
     by_cases hx : x = x₀
-    · simp only [hx, true_and, if_true]
+    · simp only [hx, true_and, ite_true]
       exact Finset.prod_ite_eq' U y₀ fun _ => c
     · simp [hx]
   rw [Finset.prod_congr rfl fun x _ => h1 x, Finset.prod_ite_eq' T x₀ fun _ => _]
@@ -632,20 +635,21 @@ lemma ks_swap (haa : a < a') (hadj : ∀ z, ¬ (a < z ∧ z < a')) (p : α → B
   simp only [Function.comp_apply, Equiv.coe_toEmbedding]
   by_cases h1 : x = a' ∧ y = a
   · obtain ⟨hx1, hy1⟩ := h1
-    rw [hx1, hy1, Equiv.swap_apply_left, Equiv.swap_apply_right, if_pos haa,
-      if_neg (lt_asymm haa), if_pos ⟨rfl, rfl⟩, if_neg (fun h => haa.ne' h.1)]
+    rw [hx1, hy1, Equiv.swap_apply_left, Equiv.swap_apply_right, ite_eq_left haa,
+      ite_eq_right (lt_asymm haa), ite_eq_left ⟨rfl, rfl⟩, ite_eq_right (fun h => haa.ne' h.1)]
     simp only [one_mul, mul_one]
   · by_cases h2 : x = a ∧ y = a'
     · obtain ⟨hx1, hy1⟩ := h2
-      rw [hx1, hy1, Equiv.swap_apply_left, Equiv.swap_apply_right, if_neg (lt_asymm haa),
-        if_pos haa, if_neg (fun h => haa.ne h.1), if_pos ⟨rfl, rfl⟩, Bool.and_comm (p a')]
+      rw [hx1, hy1, Equiv.swap_apply_left, Equiv.swap_apply_right, ite_eq_right (lt_asymm haa),
+        ite_eq_left haa, ite_eq_right (fun h => haa.ne h.1), ite_eq_left ⟨rfl, rfl⟩,
+        Bool.and_comm (p a')]
       simp only [one_mul]
       rw [LInf.σ_mul_self]
     · have hiff := swap_lt_swap_iff haa hadj h1 h2
-      rw [if_neg h1, if_neg h2, mul_one, mul_one]
+      rw [ite_eq_right h1, ite_eq_right h2, mul_one, mul_one]
       by_cases hlt : y < x
-      · rw [if_pos hlt, if_pos (hiff.2 hlt)]
-      · rw [if_neg hlt, if_neg (mt hiff.1 hlt)]
+      · rw [ite_eq_left hlt, ite_eq_left (hiff.2 hlt)]
+      · rw [ite_eq_right hlt, ite_eq_right (mt hiff.1 hlt)]
 
 /-- The sign picked up by a tree on `S` when the inputs `a` and `a'` are exchanged. -/
 def cs (p : α → Bool) (a a' : α) (S : Finset α) : R :=
@@ -666,7 +670,7 @@ omit [Invertible (2 : R)] in
 lemma cs_of_card_le_one (p : α → Bool) (hne : a ≠ a') {S : Finset α} (hS : S.card ≤ 1) :
     cs (R := R) p a a' S = 1 := by
   unfold cs
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro ⟨h1, h2⟩
   exact hne (Finset.card_le_one.1 hS a h1 a' h2)
 
@@ -711,7 +715,11 @@ theorem tree_swap (haa : a < a') (hadj : ∀ z, ¬ (a < z ∧ z < a')) :
       rw [Finset.smul_sum]
       refine Finset.sum_congr rfl fun T hT => ?_
       have hTS := (mem_splits.1 hT).1
-      simp only [Function.Embedding.coeFn_mk]
+      show _ = cs (R := R) p a a' S • ks R p (T.map (Equiv.swap a a').toEmbedding)
+          (S.map (Equiv.swap a a').toEmbedding \ T.map (Equiv.swap a a').toEmbedding) •
+        μ ![tree μ e h p v (T.map (Equiv.swap a a').toEmbedding),
+          tree μ e h p v (S.map (Equiv.swap a a').toEmbedding \
+            T.map (Equiv.swap a a').toEmbedding)]
       rw [ks_swap haa hadj, ih _ (hn ▸ card_lt_of_mem_splits hT) T rfl,
         ih _ (hn ▸ card_sdiff_lt_of_mem_splits hT) (S \ T) rfl, HTT.mu_smul_left,
         HTT.mu_smul_right, smul_smul, smul_smul, smul_smul, ← Finset.map_sdiff,
@@ -730,7 +738,11 @@ theorem lam_swap (haa : a < a') (hadj : ∀ z, ¬ (a < z ∧ z < a')) (S : Finse
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun T hT => ?_
   have hTS := (mem_splits.1 hT).1
-  simp only [Function.Embedding.coeFn_mk]
+  show _ = cs (R := R) p a a' S • ks R p (T.map (Equiv.swap a a').toEmbedding)
+      (S.map (Equiv.swap a a').toEmbedding \ T.map (Equiv.swap a a').toEmbedding) •
+    μ ![tree μ e h p v (T.map (Equiv.swap a a').toEmbedding),
+      tree μ e h p v (S.map (Equiv.swap a a').toEmbedding \
+        T.map (Equiv.swap a a').toEmbedding)]
   rw [ks_swap haa hadj, tree_swap μ e h p v haa hadj _ T rfl,
     tree_swap μ e h p v haa hadj _ (S \ T) rfl, HTT.mu_smul_left,
     HTT.mu_smul_right, smul_smul, smul_smul, smul_smul, ← Finset.map_sdiff,

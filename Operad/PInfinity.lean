@@ -23,7 +23,7 @@ universe u v v' w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 /-! ## Post-composition with morphisms of dg operads -/
 

@@ -24,7 +24,7 @@ universe u v w
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 
 variable (R : Type u) [CommRing R] (C : (A : Type) → [Fintype A] → [DecidableEq A] → Type v)
   [∀ (A : Type) [Fintype A] [DecidableEq A], AddCommGroup (C A)]
@@ -153,7 +153,6 @@ lemma mc_iff (φ : GrOperadHom R (CobarGr R C) P) :
   constructor
   · intro h A _ _ x
     have h1 := congrArg (fun q : GrOperad.Inv R (ConvOp R C P) => ConvOp.toLin (q.1 A) x) h
-    simp only at h1
     rw [d_ιL, map_neg]
     rw [eq_neg_iff_add_eq_zero]
     exact h1

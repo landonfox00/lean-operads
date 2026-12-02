@@ -37,7 +37,7 @@ section Finsupp
 variable {X : Type*}
 
 /-- **Multilinear maps on free modules agree when they agree on tuples of basis vectors.** -/
-theorem finsupp_ext {f g : MultilinearMap R (fun _ : ι => X →₀ R) W}
+theorem finsupp_ext {f g : MultilinearMap (RingHom.id R) (fun _ : ι => X →₀ R) W}
     (h : ∀ t : ι → X, f (fun i => Finsupp.single (t i) 1) = g (fun i => Finsupp.single (t i) 1)) :
     f = g := by
   classical
@@ -51,7 +51,8 @@ theorem finsupp_ext {f g : MultilinearMap R (fun _ : ι => X →₀ R) W}
   rw [MultilinearMap.map_smul_univ, MultilinearMap.map_smul_univ, h]
 
 /-- **The multilinear map on free modules with given values on tuples of basis vectors.** -/
-noncomputable def finsuppLift (g : (ι → X) → W) : MultilinearMap R (fun _ : ι => X →₀ R) W :=
+noncomputable def finsuppLift (g : (ι → X) → W) :
+    MultilinearMap (RingHom.id R) (fun _ : ι => X →₀ R) W :=
   haveI := Classical.decEq R
   haveI := Classical.decEq X
   ((Finsupp.lift W R (ι → X) g).comp
@@ -60,10 +61,10 @@ noncomputable def finsuppLift (g : (ι → X) → W) : MultilinearMap R (fun _ :
 
 @[simp] lemma finsuppLift_single (g : (ι → X) → W) (t : ι → X) :
     finsuppLift (R := R) g (fun i => Finsupp.single (t i) 1) = g t := by
-  haveI := Classical.decEq R
-  haveI := Classical.decEq X
+  have := Classical.decEq R
+  have := Classical.decEq X
   unfold finsuppLift
-  simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     PiTensorProduct.ofFinsuppEquiv'_tprod_single, Finset.prod_const_one, Finsupp.lift_apply,
     Finsupp.sum_single_index, one_smul, zero_smul]
 
@@ -116,7 +117,7 @@ theorem finsuppLift_eq_zero [Nonempty X] (g : (ι → X) → W) (N : Submodule R
       simp [ℓ]
     · simp [hj]
   rw [hx']
-  exact congrArg (fun G : MultilinearMap R (fun _ : ι => X →₀ R) W =>
+  exact congrArg (fun G : MultilinearMap (RingHom.id R) (fun _ : ι => X →₀ R) W =>
     G (update x i (Finsupp.single y₀ 1))) hF
 
 end Finsupp
@@ -130,7 +131,7 @@ variable {X : ι → Type*}
 
 /-- **Multilinear maps on a family of free modules agree when they agree on tuples of basis
 vectors.** -/
-theorem finsupp_ext' {f g : MultilinearMap R (fun i => X i →₀ R) W}
+theorem finsupp_ext' {f g : MultilinearMap (RingHom.id R) (fun i => X i →₀ R) W}
     (h : ∀ t : ∀ i, X i,
       f (fun i => Finsupp.single (t i) 1) = g (fun i => Finsupp.single (t i) 1)) :
     f = g := by
@@ -146,7 +147,8 @@ theorem finsupp_ext' {f g : MultilinearMap R (fun i => X i →₀ R) W}
 
 /-- **The multilinear map on a family of free modules with given values on tuples of basis
 vectors.** -/
-noncomputable def finsuppLift' (g : (∀ i, X i) → W) : MultilinearMap R (fun i => X i →₀ R) W :=
+noncomputable def finsuppLift' (g : (∀ i, X i) → W) :
+    MultilinearMap (RingHom.id R) (fun i => X i →₀ R) W :=
   haveI := Classical.decEq R
   haveI := fun i => Classical.decEq (X i)
   ((Finsupp.lift W R (∀ i, X i) g).comp
@@ -155,10 +157,10 @@ noncomputable def finsuppLift' (g : (∀ i, X i) → W) : MultilinearMap R (fun 
 
 @[simp] lemma finsuppLift'_single (g : (∀ i, X i) → W) (t : ∀ i, X i) :
     finsuppLift' (R := R) g (fun i => Finsupp.single (t i) 1) = g t := by
-  haveI := Classical.decEq R
-  haveI := fun i => Classical.decEq (X i)
+  have := Classical.decEq R
+  have := fun i => Classical.decEq (X i)
   unfold finsuppLift'
-  simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     PiTensorProduct.ofFinsuppEquiv'_tprod_single, Finset.prod_const_one, Finsupp.lift_apply,
     Finsupp.sum_single_index, one_smul, zero_smul]
 
@@ -195,7 +197,7 @@ variable {κ : Type*} [DecidableEq κ] {X : κ → Type*}
 /-- **The multilinear map on a direct sum of free modules** with given values on tuples of basis
 vectors of given summands. -/
 @[irreducible] noncomputable def dsLift (g : ∀ n : ι → κ, (∀ i, X (n i)) → W) :
-    MultilinearMap R (fun _ : ι => ⨁ k, (X k →₀ R)) W :=
+    MultilinearMap (RingHom.id R) (fun _ : ι => ⨁ k, (X k →₀ R)) W :=
   MultilinearMap.fromDirectSumEquiv (R := R) (κ := fun _ : ι => κ)
     (M := fun _ k => X k →₀ R) fun n => finsuppLift' (X := fun i => X (n i)) (g n)
 
@@ -214,7 +216,7 @@ lemma dsLift_lof_single (g : ∀ n : ι → κ, (∀ i, X (n i)) → W) (n : ι 
 
 /-- **Multilinear maps on a direct sum of free modules agree when they agree on tuples of basis
 vectors of given summands.** -/
-theorem ds_ext {f g : MultilinearMap R (fun _ : ι => ⨁ k, (X k →₀ R)) W}
+theorem ds_ext {f g : MultilinearMap (RingHom.id R) (fun _ : ι => ⨁ k, (X k →₀ R)) W}
     (h : ∀ (n : ι → κ) (t : ∀ i, X (n i)),
       f (fun i => lof R κ (fun k => X k →₀ R) (n i) (Finsupp.single (t i) 1))
         = g (fun i => lof R κ (fun k => X k →₀ R) (n i) (Finsupp.single (t i) 1))) :
@@ -261,7 +263,7 @@ theorem dsLift_eq_zero (g : ∀ n : ι → κ, (∀ i, X (n i)) → W) (S : ∀ 
       (Finsupp.lapply y₀).comp (component R κ (fun k => X k →₀ R) k)
     let ℓ : (⨁ k, (X k →₀ R)) →ₗ[R] (⨁ k, (X k →₀ R)) :=
       LinearMap.smulRight φ (lof R κ (fun k => X k →₀ R) k ρ)
-    let F : MultilinearMap R (fun _ : ι => ⨁ k, (X k →₀ R)) W :=
+    let F : MultilinearMap (RingHom.id R) (fun _ : ι => ⨁ k, (X k →₀ R)) W :=
       (dsLift (R := R) g).compLinearMap fun j => if j = i then ℓ else LinearMap.id
     have hFapp : ∀ z, F z = dsLift (R := R) g (update z i (ℓ (z i))) := by
       intro z
@@ -290,7 +292,7 @@ theorem dsLift_eq_zero (g : ∀ n : ι → κ, (∀ i, X (n i)) → W) (S : ∀ 
         = lof R κ (fun k => X k →₀ R) k ρ := by
       simp [ℓ, φ]
     have h := hFapp (update x i (lof R κ (fun k => X k →₀ R) k (Finsupp.single y₀ 1)))
-    rw [hF, MultilinearMap.zero_apply, update_idem, update_self, hℓ] at h
+    rw [hF, _root_.zero_apply, update_idem, update_self, hℓ] at h
     exact h.symm
   have h := Submodule.span_induction
     (p := fun z _ => ∀ x : ι → ⨁ k, (X k →₀ R), dsLift (R := R) g (update x i z) = 0)
@@ -313,7 +315,7 @@ variable {M : Type*} [AddCommGroup M] [Module R M] (N : Submodule R M)
 
 /-- **A multilinear map vanishing on `N` in each argument only depends on its arguments modulo
 `N`.** -/
-theorem eq_of_sub_mem (f : MultilinearMap R (fun _ : ι => M) W)
+theorem eq_of_sub_mem (f : MultilinearMap (RingHom.id R) (fun _ : ι => M) W)
     (hf : ∀ (x : ι → M) (i : ι), x i ∈ N → f x = 0) (x y : ι → M)
     (h : ∀ i, x i - y i ∈ N) : f x = f y := by
   suffices key : ∀ s : Finset ι, ∀ x y : ι → M, (∀ i, x i - y i ∈ N) →
@@ -351,7 +353,7 @@ lemma mkQ_rep (q : M ⧸ N) : N.mkQ (rep N q) = q :=
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- **Multilinear maps on a quotient module agree when they agree on representatives.** -/
-theorem quot_ext {f g : MultilinearMap R (fun _ : ι => M ⧸ N) W}
+theorem quot_ext {f g : MultilinearMap (RingHom.id R) (fun _ : ι => M ⧸ N) W}
     (h : ∀ x : ι → M, f (fun i => N.mkQ (x i)) = g (fun i => N.mkQ (x i))) : f = g := by
   ext y
   have hy : y = fun i => N.mkQ (rep N (y i)) := funext fun i => (mkQ_rep N (y i)).symm
@@ -371,9 +373,9 @@ lemma rep_mkQ_sub_mem (x : M) : rep N (N.mkQ x) - x ∈ N := by
   simp only [← Submodule.mkQ_apply, mkQ_rep, sub_self]
 
 /-- **A multilinear map vanishing on `N` in each argument descends to the quotient.** -/
-noncomputable def liftQ (f : MultilinearMap R (fun _ : ι => M) W)
+noncomputable def liftQ (f : MultilinearMap (RingHom.id R) (fun _ : ι => M) W)
     (hf : ∀ (x : ι → M) (i : ι), x i ∈ N → f x = 0) :
-    MultilinearMap R (fun _ : ι => M ⧸ N) W where
+    MultilinearMap (RingHom.id R) (fun _ : ι => M ⧸ N) W where
   toFun q := f fun i => rep N (q i)
   map_update_add' q i a b := by
     have e : ∀ c : M ⧸ N, (fun j => rep N (update q i c j)) = update (fun j => rep N (q j)) i
@@ -404,12 +406,12 @@ noncomputable def liftQ (f : MultilinearMap R (fun _ : ι => M) W)
       simpa using rep_smul_sub_mem N c a
     · simp [hj]
 
-lemma liftQ_mkQ (f : MultilinearMap R (fun _ : ι => M) W)
+lemma liftQ_mkQ (f : MultilinearMap (RingHom.id R) (fun _ : ι => M) W)
     (hf : ∀ (x : ι → M) (i : ι), x i ∈ N → f x = 0) (x : ι → M) :
     liftQ N f hf (fun i => N.mkQ (x i)) = f x :=
   eq_of_sub_mem N f hf _ _ fun i => rep_mkQ_sub_mem N (x i)
 
-@[simp] lemma liftQ_mk (f : MultilinearMap R (fun _ : ι => M) W)
+@[simp] lemma liftQ_mk (f : MultilinearMap (RingHom.id R) (fun _ : ι => M) W)
     (hf : ∀ (x : ι → M) (i : ι), x i ∈ N → f x = 0) (x : ι → M) :
     liftQ N f hf (fun i => Submodule.Quotient.mk (x i)) = f x :=
   liftQ_mkQ N f hf x
@@ -425,7 +427,7 @@ variable {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
 
 /-- **A multilinear map vanishing on `N i` in each argument `i` only depends on its arguments
 modulo the `N i`.** -/
-theorem eq_of_sub_mem' (f : MultilinearMap R M W)
+theorem eq_of_sub_mem' (f : MultilinearMap (RingHom.id R) M W)
     (hf : ∀ (x : ∀ i, M i) (i : ι), x i ∈ N i → f x = 0) (x y : ∀ i, M i)
     (h : ∀ i, x i - y i ∈ N i) : f x = f y := by
   suffices key : ∀ s : Finset ι, ∀ x y : ∀ i, M i, (∀ i, x i - y i ∈ N i) →
@@ -456,9 +458,9 @@ theorem eq_of_sub_mem' (f : MultilinearMap R M W)
     rw [← h1, ← sub_eq_zero, h2]
 
 /-- **A multilinear map vanishing on `N i` in each argument `i` descends to the quotients.** -/
-noncomputable def liftQ' (f : MultilinearMap R M W)
+noncomputable def liftQ' (f : MultilinearMap (RingHom.id R) M W)
     (hf : ∀ (x : ∀ i, M i) (i : ι), x i ∈ N i → f x = 0) :
-    MultilinearMap R (fun i => M i ⧸ N i) W where
+    MultilinearMap (RingHom.id R) (fun i => M i ⧸ N i) W where
   toFun q := f fun i => rep (N i) (q i)
   map_update_add' q i a b := by
     have e : ∀ c : M i ⧸ N i, (fun j => rep (N j) (update q i c j))
@@ -489,12 +491,12 @@ noncomputable def liftQ' (f : MultilinearMap R M W)
       simpa using rep_smul_sub_mem (N j) c a
     · simp [hj]
 
-lemma liftQ'_mkQ (f : MultilinearMap R M W)
+lemma liftQ'_mkQ (f : MultilinearMap (RingHom.id R) M W)
     (hf : ∀ (x : ∀ i, M i) (i : ι), x i ∈ N i → f x = 0) (x : ∀ i, M i) :
     liftQ' N f hf (fun i => (N i).mkQ (x i)) = f x :=
   eq_of_sub_mem' N f hf _ _ fun i => rep_mkQ_sub_mem (N i) (x i)
 
-@[simp] lemma liftQ'_mk (f : MultilinearMap R M W)
+@[simp] lemma liftQ'_mk (f : MultilinearMap (RingHom.id R) M W)
     (hf : ∀ (x : ∀ i, M i) (i : ι), x i ∈ N i → f x = 0) (x : ∀ i, M i) :
     liftQ' N f hf (fun i => Submodule.Quotient.mk (x i)) = f x :=
   liftQ'_mkQ N f hf x
@@ -502,7 +504,7 @@ lemma liftQ'_mkQ (f : MultilinearMap R M W)
 omit [Fintype ι] [DecidableEq ι] in
 /-- **Multilinear maps on a family of quotient modules agree when they agree on
 representatives.** -/
-theorem quot_ext' {f g : MultilinearMap R (fun i => M i ⧸ N i) W}
+theorem quot_ext' {f g : MultilinearMap (RingHom.id R) (fun i => M i ⧸ N i) W}
     (h : ∀ x : ∀ i, M i, f (fun i => (N i).mkQ (x i)) = g (fun i => (N i).mkQ (x i))) :
     f = g := by
   ext y
@@ -534,7 +536,7 @@ theorem finsuppLift'_eq_zero (g : (∀ i, X i) → W) (S : ∀ i, Set (X i →�
     rcases isEmpty_or_nonempty (X i) with hX | ⟨⟨y₀⟩⟩
     · rw [show ρ = 0 from Subsingleton.elim _ _, MultilinearMap.map_update_zero]
     let ℓ : (X i →₀ R) →ₗ[R] (X i →₀ R) := LinearMap.smulRight (Finsupp.lapply y₀) ρ
-    let F : MultilinearMap R (fun i => X i →₀ R) W :=
+    let F : MultilinearMap (RingHom.id R) (fun i => X i →₀ R) W :=
       (finsuppLift' (R := R) g).compLinearMap (update (fun _ => LinearMap.id) i ℓ)
     have hFapp : ∀ z, F z = finsuppLift' (R := R) g (update z i (ℓ (z i))) := by
       intro z
@@ -547,13 +549,13 @@ theorem finsuppLift'_eq_zero (g : (∀ i, X i) → W) (S : ∀ i, Set (X i →�
       · simp [hj]
     have hF : F = 0 := by
       refine finsupp_ext' fun t => ?_
-      rw [MultilinearMap.zero_apply, hFapp]
+      rw [zero_apply, hFapp]
       rw [show ℓ (Finsupp.single (t i) 1) = (Finsupp.single (t i) (1 : R)) y₀ • ρ by simp [ℓ],
         MultilinearMap.map_update_smul, finsuppLift'_update, LinearMap.mem_ker.1 (hg t i hρ),
         smul_zero]
     have hℓ : ℓ (Finsupp.single y₀ 1) = ρ := by simp [ℓ]
     have h := hFapp (update x i (Finsupp.single y₀ 1))
-    rw [hF, MultilinearMap.zero_apply, update_idem, update_self, hℓ] at h
+    rw [hF, zero_apply, update_idem, update_self, hℓ] at h
     exact h.symm
   have h := Submodule.span_induction
     (p := fun z _ => ∀ x : ∀ i, X i →₀ R, finsuppLift' (R := R) g (update x i z) = 0)

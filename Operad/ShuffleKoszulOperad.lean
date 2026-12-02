@@ -219,10 +219,10 @@ lemma sum_vecOf_mul {n : ℕ} (t : LTree E) (x : Mono E n → K) :
   · rw [Finset.sum_eq_single ⟨t, ht⟩]
     · simp
     · intro m _ hm
-      rw [if_neg fun h => hm (Subtype.ext h), zero_mul]
+      rw [ite_eq_right fun h => hm (Subtype.ext h), zero_mul]
     · simp
   · exact Finset.sum_eq_zero fun m _ => by
-      rw [if_neg fun h => ht (by rw [← h]; exact m.2), zero_mul]
+      rw [ite_eq_right fun h => ht (by rw [← h]; exact m.2), zero_mul]
 
 variable (K)
 
@@ -262,7 +262,7 @@ lemma ofMono_apply_fullBar {n : ℕ} (x : Mono E n → K) (m : Mono E n) :
   rw [ofMono_apply, Finset.sum_eq_single m]
   · simp
   · intro m' _ hm'
-    rw [if_neg fun h => hm' (Subtype.ext (fullBar_injective h)), mul_zero]
+    rw [ite_eq_right fun h => hm' (Subtype.ext (fullBar_injective h)), mul_zero]
   · simp
 
 theorem toMono_ofMono {n : ℕ} (x : Mono E n → K) : toMono K n (ofMono K n x) = x := by
@@ -282,12 +282,12 @@ theorem ofMono_toMono {n : ℕ} {v : BarTree E →₀ K} (hv : v ∈ C K n (n - 
   · obtain ⟨m, rfl⟩ := hb
     rw [Finset.sum_eq_single m]
     · show (tauS m.1 : K) * ((tauS m.1 : K) * v (fullBar m.1)) * _ = _
-      rw [if_pos rfl, mul_one, ← mul_assoc, tauS_cast_mul_self, one_mul]
+      rw [ite_eq_left rfl, mul_one, ← mul_assoc, tauS_cast_mul_self, one_mul]
     · intro m' _ hm'
-      rw [if_neg fun h => hm' (Subtype.ext (fullBar_injective h)), mul_zero]
+      rw [ite_eq_right fun h => hm' (Subtype.ext (fullBar_injective h)), mul_zero]
     · simp
   · push Not at hb
-    rw [Finset.sum_eq_zero fun m _ => by rw [if_neg (hb m), mul_zero]]
+    rw [Finset.sum_eq_zero fun m _ => by rw [ite_eq_right (hb m), mul_zero]]
     by_contra h0
     have hA : Adm n (n - 1) b := hv (Finsupp.mem_support_iff.2 (Ne.symm h0))
     exact hb ⟨_, full_mem_monomials hA⟩ (eq_fullBar_of_adm hA).symm
@@ -403,16 +403,16 @@ theorem d_ofMono_substBar {n : ℕ} {y : BarTree E} (hy : Adm n (n - 2) y) {p : 
       Finset.sum_eq_single
         (key (((y.mapDec Prod.fst).substAt p s σ.1).subtreeAt (p ++ [side3 σ.1]))),
       monoVal_of_mem x hMm]
-    · rw [if_pos ((flagBy_erase_eq_substBar_iff hy h σ hk₀E).2 ⟨rfl, rfl⟩)]
+    · rw [ite_eq_left ((flagBy_erase_eq_substBar_iff hy h σ hk₀E).2 ⟨rfl, rfl⟩)]
       dsimp only
       ring
     · intro k hk hkk
-      rw [if_neg fun h' => hkk ((flagBy_erase_eq_substBar_iff hy h σ hk).1 h').2, mul_zero]
+      rw [ite_eq_right fun h' => hkk ((flagBy_erase_eq_substBar_iff hy h σ hk).1 h').2, mul_zero]
     · exact fun h' => absurd hk₀E h'
   · intro m _ hm
     rw [Finsupp.smul_apply, smul_eq_mul, dTree_fullBar_apply (nodup_of_mem_monomials m.2)]
     refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun k hk => ?_)
-    rw [if_neg fun h' => hm (Subtype.ext ((flagBy_erase_eq_substBar_iff hy h σ hk).1 h').1),
+    rw [ite_eq_right fun h' => hm (Subtype.ext ((flagBy_erase_eq_substBar_iff hy h σ hk).1 h').1),
       mul_zero]
   · simp
 
@@ -600,7 +600,7 @@ theorem KDmono_eq_orthogonal (R : Submodule K (Mono E 3 → K)) (n : ℕ) :
         rw [← Int.cast_mul, chi3_sq, Int.cast_one]
       simp only [winVal]
       linear_combination (-(ρ σ * monoVal K x (t.1.substAt p s σ.1))) * h2
-    | zero => exact LinearMap.BilinForm.isOrtho_zero_left x
+    | zero => exact LinearMap.map_zero₂ _ x
     | add v w _ _ hv hw =>
       show diagForm _ (v + w) x = 0
       rw [map_add, LinearMap.add_apply, hv, hw, add_zero]

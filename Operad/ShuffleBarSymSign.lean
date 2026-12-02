@@ -152,9 +152,9 @@ lemma prod_prod_orient {ι : Type*} [Fintype ι] [LinearOrder ι] {M : Type*} [C
   have h1 : ∀ a b, F a b = (if a < b then F a b else 1) * (if b < a then F a b else 1) := by
     intro a b
     rcases lt_trichotomy a b with h | rfl | h
-    · rw [if_pos h, if_neg (lt_asymm h), mul_one]
-    · rw [if_neg (lt_irrefl a), hF, one_mul]
-    · rw [if_neg (lt_asymm h), if_pos h, one_mul]
+    · rw [ite_eq_left h, ite_eq_right (lt_asymm h), mul_one]
+    · rw [ite_eq_right (lt_irrefl a), hF, one_mul]
+    · rw [ite_eq_right (lt_asymm h), ite_eq_left h, one_mul]
   calc ∏ a, ∏ b, F a b
       = ∏ a, ∏ b, (if a < b then F a b else 1) * (if b < a then F a b else 1) :=
         Finset.prod_congr rfl fun a _ => Finset.prod_congr rfl fun b _ => h1 a b
@@ -176,13 +176,13 @@ theorem neg_one_pow_inv_flatten : ∀ {N : ℕ} (C : Fin N → List α),
   | N + 1, C => by
     rw [List.ofFn_succ, List.flatten_cons, inv_append, cross_flatten_ofFn_right, pow_add, pow_add,
       neg_one_pow_inv_flatten (fun i => C i.succ), Fin.prod_univ_succ, Fin.prod_univ_succ,
-      Fin.prod_univ_succ, if_neg (lt_irrefl _), one_mul, ← Finset.prod_pow_eq_pow_sum]
+      Fin.prod_univ_succ, ite_eq_right (lt_irrefl _), one_mul, ← Finset.prod_pow_eq_pow_sum]
     have h1 : ∀ i : Fin N, (∏ b : Fin (N + 1), if i.succ < b then (-1 : K) ^ cross (C i.succ) (C b)
         else 1) = ∏ b : Fin N, if i < b then (-1 : K) ^ cross (C i.succ) (C b.succ) else 1 := by
       intro i
-      rw [Fin.prod_univ_succ, if_neg (Fin.not_lt_zero _), one_mul]
+      rw [Fin.prod_univ_succ, ite_eq_right (Fin.not_lt_zero _), one_mul]
       simp only [Fin.succ_lt_succ_iff]
-    simp only [Fin.succ_pos, if_true, h1]
+    simp only [Fin.succ_pos, ite_true, h1]
     ring
 
 omit [LinearOrder α] in
@@ -231,10 +231,11 @@ theorem neg_one_pow_inv_flatten_perm {N : ℕ} (B : Fin N → List α) (π : Equ
   change (∏ a, ∏ b, if a < b then f (π a) (π b) else 1)
     = kz K B π * ∏ a, ∏ b, if a < b then f a b else 1
   rw [hre, prod_prod_orient (fun a b => if π.symm a < π.symm b then f a b else 1)
-      (fun a => if_neg (lt_irrefl _)),
-    prod_prod_orient (fun a b => if a < b then f a b else 1) (fun a => if_neg (lt_irrefl _)),
+      (fun a => ite_eq_right (lt_irrefl _)),
+    prod_prod_orient (fun a b => if a < b then f a b else 1) (fun a => ite_eq_right (lt_irrefl _)),
     kz, prod_prod_orient (fun a b => if a < b ∧ π.symm b < π.symm a then
-      (-1 : K) ^ ((B a).length * (B b).length) else 1) (fun a => if_neg fun h => lt_irrefl _ h.1),
+      (-1 : K) ^ ((B a).length * (B b).length) else 1)
+      (fun a => ite_eq_right fun h => lt_irrefl _ h.1),
     ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun a _ => ?_
   rw [← Finset.prod_mul_distrib]
@@ -244,11 +245,11 @@ theorem neg_one_pow_inv_flatten_perm {N : ℕ} (B : Fin N → List α) (π : Equ
     have hba : ¬b < a := lt_asymm hab
     rcases lt_or_gt_of_ne hne with h | h
     · have h' : ¬π.symm b < π.symm a := lt_asymm h
-      simp only [hab, hba, h, h', and_false, false_and, if_true, if_false, mul_one, one_mul]
+      simp only [hab, hba, h, h', and_false, false_and, ite_true, ite_false, mul_one, one_mul]
     · have h' : ¬π.symm a < π.symm b := lt_asymm h
-      simp only [hab, hba, h, h', and_self, if_true, if_false, mul_one, one_mul]
+      simp only [hab, hba, h, h', and_self, ite_true, ite_false, mul_one, one_mul]
       rw [← hff a b hab.ne, mul_comm (f a b) (f b a), mul_assoc, hsq, mul_one]
-  · simp only [if_neg hab, mul_one]
+  · simp only [ite_eq_right hab, mul_one]
 
 /-- **Removing an entry from a list**: `(-1)^{inv (A ++ w :: B)} (-1)^{|A|}` is the sign of the
 inversions without `w` times `(-1)` to the number of entries smaller than `w`. -/
@@ -331,7 +332,7 @@ lemma cutKeys_cutRoot_toBar_node {k : ℕ} (m : VMono G k) (ch : Fin k → STree
         (ShuffleBar.cutKeys (toBar (STree.node m ch))) := by
   obtain ⟨e, l, r, hT⟩ := toBar_node_eq m ch
   rw [hT]
-  simp only [cutRoot, ShuffleBar.cutKeys, Bool.false_eq_true, if_false, if_true,
+  simp only [cutRoot, ShuffleBar.cutKeys, Bool.false_eq_true, ite_false, ite_true,
     Finset.empty_union, Finset.singleton_union]
   rfl
 
@@ -466,11 +467,11 @@ noncomputable def rk₂ {k l N : ℕ} (j : Fin k) (hN : N + 1 = k + l) (π : Equ
 
 lemma rk₁_of {k l N : ℕ} (j : Fin k) (hN : N + 1 = k + l) (π : Equiv.Perm (Fin N))
     (a : Without (Fin k) j) : rk₁ j hN π a.1 = π.symm (posEquivF j l N hN (Sum.inl a)) := by
-  rw [rk₁, dif_pos a.1.2, dif_neg a.2]
+  rw [rk₁, dite_eq_left a.1.2, dite_eq_right a.2]
 
 lemma rk₂_of {k l N : ℕ} (j : Fin k) (hN : N + 1 = k + l) (π : Equiv.Perm (Fin N)) (i : Fin l) :
     rk₂ j hN π i = π.symm (posEquivF j l N hN (Sum.inr i)) := by
-  rw [rk₂, dif_pos i.2]
+  rw [rk₂, dite_eq_left i.2]
 
 variable {G : Type}
 
@@ -506,7 +507,7 @@ theorem mergedMono_mem {k l N : ℕ} (m₁ : VMono G k) (ch : Fin k → STree (V
     have ha' := m₂.lt ha
     have hb' := m₂.lt hb
     show rk₂ j hN π a < rk₂ j hN π b
-    rw [rk₂, dif_pos ha', rk₂, dif_pos hb']
+    rw [rk₂, dite_eq_left ha', rk₂, dite_eq_left hb']
     refine sortP_symm_lt Q ?_
     rw [hF₂, hF₂]
     exact ht₂.mono (show (⟨a, ha'⟩ : Fin l) < ⟨b, hb'⟩ from hab)
@@ -519,21 +520,21 @@ theorem mergedMono_mem {k l N : ℕ} (m₁ : VMono G k) (ch : Fin k → STree (V
     intro a
     by_cases h : a = j
     · subst h
-      rw [dif_pos rfl]
-      simp only [ins, if_true]
+      rw [dite_eq_left rfl]
+      simp only [ins, ite_true]
       rw [minLabel_plug_of_strictOn _ hs₂, m₂.minLabel]
       show rk₂ a hN π 0 = _
-      rw [rk₂, dif_pos hl0]
-    · simp only [ins, if_neg (fun h' => h (Fin.ext h')), dif_neg h]
+      rw [rk₂, dite_eq_left hl0]
+    · simp only [ins, ite_eq_right (fun h' => h (Fin.ext h')), dite_eq_right h]
       show rk₁ j hN π a = _
-      rw [rk₁, dif_pos a.2, dif_neg (by simpa using h)]
+      rw [rk₁, dite_eq_left a.2, dite_eq_right (by simpa using h)]
   have hfirst : ∀ a : Fin k, (Q (if h : a = j then posEquivF j l N hN (Sum.inr ⟨0, hl0⟩)
       else posEquivF j l N hN (Sum.inl ⟨a, h⟩))).first = (ch a).first := by
     intro a
     by_cases h : a = j
     · subst h
-      rw [dif_pos rfl, hF₂, hc0]
-    · rw [dif_neg h, hF₁]
+      rw [dite_eq_left rfl, hF₂, hc0]
+    · rw [dite_eq_right h, hF₁]
   have hstrict : StrictOn (fun a => (ins a).minLabel) m₁.1 := by
     intro a ha b hb hab
     have ha' := m₁.lt ha
@@ -556,14 +557,14 @@ theorem mergedMono_mem {k l N : ℕ} (m₁ : VMono G k) (ch : Fin k → STree (V
         = ∑ a : Fin k, ((ins a).labels : Multiset ℕ) := by
       rw [mergedMono, mergeMono, labels_plug, ← Multiset.coe_bind, bind_kids m₁]
     have e2 : ((ins j).labels : Multiset ℕ) = ∑ i : Fin l, {rk₂ j hN π i} := by
-      simp only [ins, if_true]
+      simp only [ins, ite_true]
       rw [labels_plug_leaf, ← Multiset.map_coe,
         show Multiset.map (rk₂ j hN π) (m₂.1.labels : Multiset ℕ)
           = Multiset.bind (m₂.1.labels : Multiset ℕ) fun a => {rk₂ j hN π a} by
             rw [Multiset.bind_singleton], bind_kids m₂]
     have e3 : ∀ a : Without (Fin k) j, ((ins a.1).labels : Multiset ℕ) = {rk₁ j hN π a.1} := by
       intro a
-      simp only [ins, if_neg (fun h' => a.2 (Fin.ext h'))]
+      simp only [ins, ite_eq_right (fun h' => a.2 (Fin.ext h'))]
       rfl
     have e4 : Multiset.range N = ∑ r : Fin N, {(r : ℕ)} := by
       rw [Fin.sum_univ_eq_sum_range (fun i => ({i} : Multiset ℕ)) N, Finset.sum_eq_multiset_sum,
@@ -641,7 +642,7 @@ lemma rootMerge_eq (hj : ch j = STree.node m₂ c₂) (ht : (STree.node m₁ ch)
     rootMerge m₁ ch j m₂ c₂ = STree.node
       (⟨_, mergedMono_mem m₁ ch j m₂ c₂ hj ht (mergeN_eq m₁ l)⟩ : VMono G (k + l - 1))
       (planar ch j c₂ (mergeN_eq m₁ l) ∘ sortP (planar ch j c₂ (mergeN_eq m₁ l))) :=
-  dif_pos _
+  dite_eq_left _
 
 lemma isShuffle_planar {N : ℕ} (hN : N + 1 = k + l) (hj : ch j = STree.node m₂ c₂)
     (ht : (STree.node m₁ ch).IsShuffle) (r : Fin N) : (planar ch j c₂ hN r).IsShuffle := by
@@ -725,7 +726,7 @@ theorem toBar_rootMerge (hj : ch j = STree.node m₂ c₂) (ht : (STree.node m�
   have hak := m₁.lt ha
   by_cases haj : a = (j : ℕ)
   · have hja : (⟨a, hak⟩ : Fin k) = j := Fin.ext haj
-    simp only [if_pos haj]
+    simp only [ite_eq_left haj]
     rw [liftW_false_plug, plug_plug]
     obtain ⟨e₂, l₂, r₂, hm₂⟩ := m₂.exists_node
     have hkid : kids ch a = (liftW true (LTree.node e₂ l₂ r₂)).plug (kids c₂) := by
@@ -741,7 +742,7 @@ theorem toBar_rootMerge (hj : ch j = STree.node m₂ c₂) (ht : (STree.node m�
     rw [show rk₂ j hN π i = rk₂ j hN π ((⟨i, hil⟩ : Fin l) : ℕ) from rfl, rk₂_of, hπ,
       kids_planar_sortP, hQ, planar_inr, kids_of_lt c₂ hil]
   · have hja : (⟨a, hak⟩ : Fin k) ≠ j := fun h => haj (congrArg Fin.val h)
-    simp only [if_neg haj]
+    simp only [ite_eq_right haj]
     show kids (Q ∘ π) (rk₁ j hN π a) = _
     rw [show rk₁ j hN π a = rk₁ j hN π ((⟨⟨a, hak⟩, hja⟩ : Without (Fin k) j).1 : ℕ) from rfl,
       rk₁_of, hπ, kids_planar_sortP, hQ, planar_inl, ← kids_of_lt ch hak]
@@ -806,7 +807,7 @@ lemma mergeT_of_not_mem : ∀ {t : STree (VMono G)} {κ : ℕ ×ₗ ℕ}, κ ∉
     have hno : ¬∃ j, vkey (ch j) = κ ∧ (ch j).weight ≠ 0 := by
       rintro ⟨j, rfl, hw⟩
       exact hmem j (by rw [preKeys_eq_cons hw]; exact List.mem_cons_self ..)
-    rw [mergeT, dif_neg hno]
+    rw [mergeT, dite_eq_right hno]
     congr 1
     funext j
     exact mergeT_of_not_mem (hmem j)
@@ -818,7 +819,7 @@ lemma mergeT_root (ht : (STree.node m ch).IsShuffle) {j : Fin k} {l : ℕ} {m₂
     mergeT (STree.node m ch) (vkey (ch j)) = rootMerge m ch j m₂ c₂ := by
   have hex : ∃ j', vkey (ch j') = vkey (ch j) ∧ (ch j').weight ≠ 0 :=
     ⟨j, rfl, by rw [hj]; simp [STree.weight]⟩
-  rw [mergeT, dif_pos hex]
+  rw [mergeT, dite_eq_left hex]
   have hc : hex.choose = j := by
     have := congrArg (fun κ : ℕ ×ₗ ℕ => (ofLex κ).1) hex.choose_spec.1
     simp only [vkey, ofLex_toLex] at this
@@ -850,7 +851,7 @@ lemma mergeT_child (ht : (STree.node m ch).IsShuffle) (hnd : (STree.node m ch).l
       exact (List.nodup_cons.1 hnd').1 hκ
     · exact not_mem_preKeys_of_ne ht hnd (Ne.symm hjj) hκ'
         (by rw [preKeys_eq_cons hw]; exact List.mem_cons_self ..)
-  rw [mergeT, dif_neg hno]
+  rw [mergeT, dite_eq_right hno]
   congr 1
   funext j
   by_cases hjj : j = j₀
@@ -867,10 +868,10 @@ lemma cutRoot_mergeK {y : BarTree G} (hy : rootFlag y = false) {κ : ℕ ×ₗ �
   | node d l r =>
     simp only [rootFlag] at hy
     have h1 : mergeK (LTree.node d l r) κ = LTree.node d (mergeK l κ) (mergeK r κ) := by
-      rw [mergeK, if_neg (by simp [hy])]
+      rw [mergeK, ite_eq_right (by simp [hy])]
     have h2 : mergeK (cutRoot (LTree.node d l r)) κ
         = LTree.node (d.1, true) (mergeK l κ) (mergeK r κ) := by
-      rw [cutRoot, mergeK, if_neg]
+      rw [cutRoot, mergeK, ite_eq_right]
       rintro ⟨-, h⟩
       exact hκ h
     rw [h1, h2]
@@ -1096,7 +1097,7 @@ lemma kzAt_of_not_mem : ∀ {t : STree (VMono G)} {κ : ℕ ×ₗ ℕ}, κ ∉ p
     have hno : ¬∃ j, vkey (ch j) = κ ∧ (ch j).weight ≠ 0 := by
       rintro ⟨j, rfl, hw⟩
       exact hmem j (by rw [preKeys_eq_cons hw]; exact List.mem_cons_self ..)
-    rw [kzAt, dif_neg hno]
+    rw [kzAt, dite_eq_right hno]
     exact Finset.prod_eq_one fun j _ => kzAt_of_not_mem (hmem j)
 
 lemma weight_mergeT_node {k : ℕ} (m : VMono G k) (ch : Fin k → STree (VMono G)) (κ : ℕ ×ₗ ℕ) :
@@ -1155,7 +1156,7 @@ theorem preKeys_mergeT : ∀ (t : STree (VMono G)) (κ : ℕ ×ₗ ℕ), t.IsShu
         have h2 := (mem_preKeys (isShuffle_planar hN hc ht b) hx').1
         exact disjoint_planar hN hc hnd hab h1 h2
       · have hex : ∃ j', vkey (ch j') = vkey (ch j₀) ∧ (ch j').weight ≠ 0 := ⟨j₀, rfl, hw⟩
-        rw [kzAt, dif_pos hex]
+        rw [kzAt, dite_eq_left hex]
         have hch : hex.choose = j₀ := by
           have := congrArg (fun κ : ℕ ×ₗ ℕ => (ofLex κ).1) hex.choose_spec.1
           simp only [vkey, ofLex_toLex] at this
@@ -1193,7 +1194,7 @@ theorem preKeys_mergeT : ∀ (t : STree (VMono G)) (κ : ℕ ×ₗ ℕ), t.IsShu
             exact (List.nodup_cons.1 hnd').1 hj₀
           · exact not_mem_preKeys_of_ne ht hnd (Ne.symm hjj) (List.mem_of_mem_tail hj₀)
               (by rw [preKeys_eq_cons hw']; exact List.mem_cons_self ..)
-        rw [kzAt, dif_neg hno, Fintype.prod_eq_single j₀ fun j hj =>
+        rw [kzAt, dite_eq_right hno, Fintype.prod_eq_single j₀ fun j hj =>
           kzAt_of_not_mem K (not_mem_preKeys_of_ne ht hnd (Ne.symm hj) (List.mem_of_mem_tail hj₀))]
         exact h5
 
@@ -1248,7 +1249,7 @@ noncomputable def mergeS {n : ℕ} (t : SMono (VMono G) (Finset.range n)) (κ : 
 
 lemma mergeS_val {n : ℕ} (t : SMono (VMono G) (Finset.range n)) {κ : ℕ ×ₗ ℕ}
     (h : κ ∈ (preKeys t.1).tail) : (mergeS t κ).1 = mergeT t.1 κ := by
-  rw [mergeS, dif_pos h]
+  rw [mergeS, dite_eq_left h]
 
 /-- **The expansion of the bar differential over the edges**, on the basis vector of `t`: the
 merged trees, with the sign `(-1)` to the position of the edge among the vertices other than the
@@ -1316,7 +1317,7 @@ lemma kzAt_root (K : Type u) [CommRing K] {k l : ℕ} {m : VMono G k}
           (sortP (planar ch j c₂ (mergeN_eq m l))) := by
   have hex : ∃ j', vkey (ch j') = vkey (ch j) ∧ (ch j').weight ≠ 0 :=
     ⟨j, rfl, by rw [hj]; simp [STree.weight]⟩
-  rw [kzAt, dif_pos hex]
+  rw [kzAt, dite_eq_left hex]
   have hch : hex.choose = j := by
     have := congrArg (fun κ : ℕ ×ₗ ℕ => (ofLex κ).1) hex.choose_spec.1
     simp only [vkey, ofLex_toLex] at this
@@ -1340,7 +1341,7 @@ theorem dExpansion_of_weight {n : ℕ} (t : SMono (VMono G) (Finset.range n))
   · have htail : (preKeys t.1).tail = [] :=
       List.eq_nil_of_length_eq_zero (by rw [List.length_tail, length_preKeys, hw])
     rw [htail, d_barBasisN_of_weight_one c hc t hw]
-    simp
+    exact Finset.sum_empty.symm
   · obtain ⟨t, ht, hlab⟩ := t
     obtain ⟨k, m₁, ch, j₀, l, m₂, c₂, rfl, hj₀, hl₁, hl₂⟩ := exists_two hw
     have hnd : (STree.node m₁ ch).labels.Nodup := by

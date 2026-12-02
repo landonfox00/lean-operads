@@ -26,7 +26,7 @@ universe u v w
 
 namespace Operad
 
-open Function Sym GerBV ConvOp
+open Function Operad.Sym GerBV ConvOp
 
 variable {R : Type u} [CommRing R]
   {C : (A : Type) → [Fintype A] → [DecidableEq A] → Type v}
@@ -120,7 +120,7 @@ lemma leafD_corolla {A : Type} [Fintype A] [DecidableEq A] (c : C A) :
   refine Finset.sum_eq_zero fun j _ => mk_of_y_eq_zero _ (a := j) ?_
   show leafLin _ _ j j _ = 0
   unfold leafLin
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   exact D.app_one
 
 lemma leafD_act {S Y : Type} [Fintype S] [DecidableEq S] [Fintype Y] [DecidableEq Y] (i : S)
@@ -199,8 +199,7 @@ theorem leafD_snd_star {X : Type} [Fintype X] [DecidableEq X] {α : GrOperad.Inv
   have hdα := isParC_of_isPar (isPar_liftFam ε (GrOperad.Inv.isPar_appDer
     (ConvOp.postDer (C := C) D) hα)) (SIn S)
   rw [kap_hom _ hα', kap_hom _ hdα]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul x y =>
     simp only [TensorProduct.map_tmul, mu_tmul, LinearMap.comp_apply, SqExt.comp_def,
       SqExt.snd_compE, fst_corFam]

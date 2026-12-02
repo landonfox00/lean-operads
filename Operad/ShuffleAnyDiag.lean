@@ -25,7 +25,7 @@ universe u
 
 namespace Operad
 
-open Function Sym GerBV GrComposite STree FreeGr Bar
+open Function Operad.Sym GerBV GrComposite STree FreeGr Bar
 
 namespace STree
 
@@ -355,13 +355,13 @@ omit [CharZero K] [IsEmpty (T 1)] in
 lemma diagPart_of_allV {n : ℕ} {t : SMono (VMono T) (Finset.range n)}
     (hall : t.1.AllV (fun _ m => m.1.1.weight = 1)) :
     diagPart c hc n (barBasisN c hc n t) = barBasisN c hc n t := by
-  rw [diagPart, Module.Basis.constr_basis, if_pos hall]
+  rw [diagPart, Module.Basis.constr_basis, ite_eq_left hall]
 
 omit [CharZero K] [IsEmpty (T 1)] in
 lemma diagPart_of_not_allV {n : ℕ} {t : SMono (VMono T) (Finset.range n)}
     (hall : ¬t.1.AllV (fun _ m => m.1.1.weight = 1)) :
     diagPart c hc n (barBasisN c hc n t) = 0 := by
-  rw [diagPart, Module.Basis.constr_basis, if_neg hall]
+  rw [diagPart, Module.Basis.constr_basis, ite_eq_right hall]
 
 /-- **The projection of the diagonal part is the retraction of the projection.** -/
 theorem barProj_diagPart (n : ℕ) (v : BarCoop (Ibar K E c hc) (Fin n)) :

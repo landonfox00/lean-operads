@@ -68,7 +68,7 @@ lemma prod_unique {A : Type} [Fintype A] [DecidableEq A] [Unique A] (s : A → V
 
 lemma prod_eq_of_forall_eq {A : Type} [Fintype A] [DecidableEq A] (a₀ : A) (h : ∀ a, a = a₀)
     (s : A → V) : prod α s = s a₀ := by
-  letI : Unique A := ⟨⟨a₀⟩, h⟩
+  let : Unique A := ⟨⟨a₀⟩, h⟩
   exact prod_unique α s
 
 lemma prod_congr_empty {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -203,7 +203,7 @@ abbrev toAlgebra : @Algebra R V _ (toCommRing α).toSemiring :=
 theorem act_eq_prod {A : Type} [Fintype A] [DecidableEq A] (p : Com R A) (s : A → V) :
     letI := toCommRing α
     α.act p s = p • ∏ a, s a := by
-  letI := toCommRing α
+  let := toCommRing α
   rw [act_eq_smul_prod]
   congr 1
   suffices h : ∀ (n : ℕ) (t : Fin n → V), prod α t = ∏ k, t k by
@@ -271,8 +271,8 @@ theorem toCommRing_ofCommAlgebra :
     letI := toCommRing α
     letI := toAlgebra α
     ofCommAlgebra R V = α := by
-  letI := toCommRing α
-  letI := toAlgebra α
+  let := toCommRing α
+  let := toAlgebra α
   exact SymOperadHom.ext fun B _ _ p => MultilinearMap.ext fun s => (act_eq_prod α p s).symm
 
 /-! ## Morphisms -/
@@ -323,7 +323,7 @@ end Sym
 
 namespace Schur
 
-open Sym
+open Operad.Sym
 
 variable {R : Type u} [CommRing R] {V : Type v} [AddCommGroup V] [Module R V]
 

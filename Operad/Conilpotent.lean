@@ -32,7 +32,7 @@ namespace Operad
 
 open scoped TensorProduct
 
-open Sym
+open Operad.Sym
 
 namespace SymCooperad
 

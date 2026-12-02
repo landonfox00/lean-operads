@@ -24,7 +24,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## The free set operad on a set species -/
 
@@ -168,7 +168,7 @@ lemma kills_iff (ψ : SetOperadHom (FreeSp (UndSp R V)) (Und R Q)) :
     rw [FreeSp.homEquiv_app_fin]
     show Finsupp.lift (Q _) R _ _ (Finsupp.single _ 1) = _
     simp
-  simp only [linRel, Set.mem_union, Set.mem_setOf_eq]
+  simp only [linRel, Set.mem_union, Set.mem_ofPred_eq]
   constructor
   · intro h n
     refine ⟨fun v w => ?_, fun c v => ?_⟩

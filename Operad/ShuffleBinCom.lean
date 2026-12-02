@@ -113,13 +113,13 @@ lemma aug_vecOf {n : ℕ} {t : LTree (ComGen 2)} (ht : t ∈ monomials n) :
     aug K n (vecOf K n t) = 1 := by
   rw [aug_apply, Finset.sum_eq_single ⟨t, ht⟩ (fun σ _ hσ => ?_) (by simp)]
   · simp [vecOf]
-  · exact if_neg fun h => hσ (Subtype.ext h)
+  · exact ite_eq_right fun h => hσ (Subtype.ext h)
 
 lemma vecOf_apply_ne {n : ℕ} {t : LTree (ComGen 2)} {σ : Mono (ComGen 2) n} (h : σ.1 ≠ t) :
-    vecOf K n t σ = 0 := if_neg h
+    vecOf K n t σ = 0 := ite_eq_right h
 
 lemma vecOf_apply_of_eq {n : ℕ} {t : LTree (ComGen 2)} {σ : Mono (ComGen 2) n} (h : σ.1 = t) :
-    vecOf K n t σ = 1 := if_pos h
+    vecOf K n t σ = 1 := ite_eq_left h
 
 /-- **The relators are spanned by the rules**: each left comb minus the right comb. -/
 theorem rel_eq_span : rel K = Submodule.span K

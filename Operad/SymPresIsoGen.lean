@@ -53,7 +53,7 @@ universe u v w w'
 
 namespace Operad
 
-open Sym SymPresB
+open Operad.Sym SymPresB
 
 /-! ## Isomorphisms of graded operads -/
 
@@ -101,7 +101,7 @@ def symm (e : GrOperadIso R P Q) : GrOperadIso R Q P :=
 /-- **The components of an isomorphism of graded operads**, as linear equivalences. -/
 def linearEquiv (e : GrOperadIso R P Q) (A : Type) [Fintype A] [DecidableEq A] :
     P A ≃ₗ[R] Q A :=
-  LinearEquiv.ofLinear (e.hom.app A) (e.inv.app A) (LinearMap.ext fun y => e.hom_inv_apply A y)
+  LinearEquiv.ofLinearMap (e.hom.app A) (e.inv.app A) (LinearMap.ext fun y => e.hom_inv_apply A y)
     (LinearMap.ext fun x => e.inv_hom_apply A x)
 
 @[simp] lemma linearEquiv_apply (e : GrOperadIso R P Q) (A : Type) [Fintype A] [DecidableEq A]
@@ -316,8 +316,8 @@ noncomputable def regApp (q₀ : Q (Fin 2)) (A : Type) [Fintype A] [DecidableEq 
     simp only [Reg2.val_add, add_smul]
     exact Finset.sum_add_distrib
   map_smul' a f := by
-    simp only [Reg2.val_smul, mul_smul, RingHom.id_apply, Finset.smul_sum]
-    rfl
+    simp only [Reg2.val_smul, mul_smul, RingHom.id_apply]
+    exact Finset.smul_sum.symm
 
 lemma regApp_apply (q₀ : Q (Fin 2)) {A : Type} [Fintype A] [DecidableEq A] (f : Reg2 K A) :
     regApp q₀ A f = ∑ τ : Fin 2 ≃ A, f.val τ • SymOperad.map (R := K) τ q₀ := rfl

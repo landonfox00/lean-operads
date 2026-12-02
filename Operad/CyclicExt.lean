@@ -24,7 +24,7 @@ attribute [-instance] Option.decidableEqNone Option.decidableNoneEq
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## Rooting bijections -/
 
@@ -249,7 +249,7 @@ lemma reroot_twice {r r' : X} (h : r' ≠ r) (x : C X) :
             ((rootEquiv (some (⟨r', h⟩ : Without X r))).trans (rootEquiv r)) rfl)
           (SymSpecies.map (R := R) (V := C) (rootEquiv (some (⟨r', h⟩ : Without X r))).symm
             (SymSpecies.map (R := R) (V := C) (rootEquiv r).symm x)) := by
-  rw [← reroot_map]
+  erw [← reroot_map]
   merge_maps
   exact map_congr (Equiv.ext fun t => by simp) x
 
@@ -259,7 +259,7 @@ lemma reroot_relabel (σ : X ≃ X') (r : X) (x : C X) :
     SymSpecies.map (R := R) (V := C) (rootEquiv (σ r)).symm (SymSpecies.map (R := R) (V := C) σ x)
       = SymOperad.map (R := R) (P := Und C) (restrictRoot (p := σ r) ((rootEquiv r).trans σ) rfl)
           (SymSpecies.map (R := R) (V := C) (rootEquiv r).symm x) := by
-  rw [← reroot_map]
+  erw [← reroot_map]
   merge_maps
   exact map_congr (Equiv.ext fun t => by simp) x
 
@@ -400,7 +400,7 @@ omit [Fintype X'] [DecidableEq X'] [Fintype Y'] [DecidableEq Y'] [Fintype Z] [De
 lemma ecomp_eq_compX (a : X) (b : Y) {r : X} (hr : r ≠ a) (x : C X) (y : C Y) :
     ecomp R a b x y = compX R a b r hr x y := by
   have h : ∃ r, r ≠ a := ⟨r, hr⟩
-  rw [ecomp, dif_pos h]
+  rw [ecomp, dite_eq_left h]
   exact compX_root a b _ hr x y
 
 omit [Fintype X'] [DecidableEq X'] [Fintype Y'] [DecidableEq Y'] [Fintype Z] [DecidableEq Z] in
@@ -410,7 +410,7 @@ lemma ecomp_eq_compY (a : X) (b : Y) {s : Y} (hs : s ≠ b) (x : C X) (y : C Y) 
   · obtain ⟨r, hr⟩ := h
     rw [ecomp_eq_compX a b hr, compX_eq_compY a b hr hs]
   · have h' : ∃ s, s ≠ b := ⟨s, hs⟩
-    rw [ecomp, dif_neg h, dif_pos h']
+    rw [ecomp, dite_eq_right h, dite_eq_left h']
     show SymSpecies.map (R := R) (V := C) (Equiv.sumComm _ _) (compX R b a _ _ y x) = _
     rw [compX_root b a h'.choose_spec hs y x]
 
@@ -430,7 +430,7 @@ theorem ecomp_map (hC : ∀ (X : Type) [Fintype X] [DecidableEq X], IsEmpty X �
       compX_map]
     merge_maps
     exact map_congr (Equiv.ext fun t => by rcases t with _ | (t | t) <;> rfl) _
-  · haveI := hC (Without X' (σ a) ⊕ Without Y' (τ b)) ⟨by
+  · have := hC (Without X' (σ a) ⊕ Without Y' (τ b)) ⟨by
         rintro (⟨x', hx'⟩ | ⟨y', hy'⟩)
         · exact ha ⟨σ.symm x', fun e => hx' (by rw [← e, Equiv.apply_symm_apply])⟩
         · exact hb ⟨τ.symm y', fun e => hy' (by rw [← e, Equiv.apply_symm_apply])⟩⟩
@@ -449,7 +449,7 @@ theorem ecomp_comm (hC : ∀ (X : Type) [Fintype X] [DecidableEq X], IsEmpty X �
     rw [ecomp_eq_compY a b hs, ecomp_eq_compX b a hs, compY, map_map]
     conv_rhs => rw [← SymSpecies.map_refl (R := R) (compX R b a s hs y x)]
     exact map_congr (Equiv.ext fun t => by rcases t with t | t <;> rfl) _
-  · haveI := hC (Without Y b ⊕ Without X a) ⟨by
+  · have := hC (Without Y b ⊕ Without X a) ⟨by
         rintro (⟨y', hy'⟩ | ⟨x', hx'⟩)
         · exact hb ⟨y', hy'⟩
         · exact ha ⟨x', hx'⟩⟩
@@ -572,7 +572,7 @@ theorem ecomp_assoc
     · rfl
     · rfl
   · -- no entries are left
-    haveI := hC (Without X a ⊕ Without (Without Y c.1 ⊕ Without Z d) (Sum.inl ⟨b, Ne.symm c.2⟩))
+    have := hC (Without X a ⊕ Without (Without Y c.1 ⊕ Without Z d) (Sum.inl ⟨b, Ne.symm c.2⟩))
       ⟨by
         rintro (⟨x', hx'⟩ | ⟨(⟨y', hy'⟩ | ⟨z', hz'⟩), h⟩)
         · exact hA ⟨x', hx'⟩
@@ -645,7 +645,7 @@ theorem ecomp_eq_comp [CycOperad R C]
   by_cases hb : ∃ s, s ≠ b
   · obtain ⟨s, hs⟩ := hb
     rw [ecomp_eq_compY a b hs, compY, compX_eq_comp, comp_comm]
-  · haveI := hC (Without X a ⊕ Without Y b) ⟨by
+  · have := hC (Without X a ⊕ Without Y b) ⟨by
       rintro (⟨x', hx'⟩ | ⟨y', hy'⟩)
       · exact ha ⟨x', hx'⟩
       · exact hb ⟨y', hy'⟩⟩

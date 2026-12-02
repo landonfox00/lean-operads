@@ -52,7 +52,7 @@ universe u v w
 
 namespace Operad
 
-open Sym
+open Operad.Sym
 
 /-! ## The Hadamard product -/
 
@@ -188,9 +188,9 @@ variable {A B : Type} [DecidableEq A]
 filled, in which case the point of the inner one. -/
 def comp (i a : A) (b : B) : Without A i ⊕ B := if h : a = i then Sum.inr b else Sum.inl ⟨a, h⟩
 
-@[simp] lemma comp_self (i : A) (b : B) : comp i i b = Sum.inr b := dif_pos rfl
+@[simp] lemma comp_self (i : A) (b : B) : comp i i b = Sum.inr b := dite_eq_left rfl
 
-lemma comp_of_ne {i a : A} (h : a ≠ i) (b : B) : comp i a b = Sum.inl ⟨a, h⟩ := dif_neg h
+lemma comp_of_ne {i a : A} (h : a ≠ i) (b : B) : comp i a b = Sum.inl ⟨a, h⟩ := dite_eq_right h
 
 /-- **The set operad of pointed inputs.** -/
 instance instSetOperad : SetOperad PointedSet where
@@ -404,6 +404,8 @@ lemma rank_ofRank {n : ℕ} (e : A ≃ Fin n) (a : A) : (ofRank e).rank a = e a 
         unfold rank
         congr 1
         ext b
+        classical
+        rw [Finset.mem_filter]
         simp [ofRank]
     _ = e a := by rw [Finset.card_map, Fin.card_Iio]
 
@@ -415,7 +417,7 @@ noncomputable def equivRank : LinOrd A ≃ (A ≃ Fin (Fintype.card A)) where
   left_inv x := LinOrd.ext fun a b => (x.lt_iff_rank_lt a b).symm
   right_inv e := Equiv.ext fun a => Fin.ext (rank_ofRank e a)
 
-instance [DecidableEq A] : Finite (LinOrd A) := Finite.of_equiv _ equivRank.symm
+instance : Finite (LinOrd A) := Finite.of_equiv _ equivRank.symm
 
 /-- **There are `n!` linear orders on `n` inputs.** -/
 theorem card [DecidableEq A] : Nat.card (LinOrd A) = (Fintype.card A).factorial := by
@@ -483,7 +485,9 @@ lemma linToPerm_apply {A : Type} [Fintype A] [DecidableEq A] (x : A →₀ R) :
   | single a r =>
     show Finsupp.lift _ R _ _ (Finsupp.single a r) = _
     funext b
-    simp [Finsupp.lift_apply, toPerm, Und.of, Pi.single_apply, Finsupp.single_apply, eq_comm]
+    simp [Finsupp.lift_apply, toPerm, Und.of, Finsupp.single_apply, eq_comm]
+    show _ = r * (Pi.single a 1 : A → R) b
+    simp [Pi.single_apply, eq_comm]
 
 /-- **The linearization of the pointed sets is the permutative operad**: the basis vector of an
 input goes to the indicator function of that input. -/

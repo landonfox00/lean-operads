@@ -61,8 +61,7 @@ theorem J_inf_supported (R : Submodule K (Mono E 3 → K)) (S : Set (BarTree E))
             by_contra hy
             exact hxS (hS y x (hsupp y hy).1 hx (hsupp y hy).2 hyS)]
           exact zero_mem _
-      · beta_reduce
-        rw [Finsupp.filter_zero]
+      · rw [Finsupp.filter_zero]
         exact zero_mem _
       · intro a b _ _ ha hb
         beta_reduce at ha hb ⊢

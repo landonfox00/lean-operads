@@ -16,7 +16,7 @@ universe u v w x
 
 namespace Operad
 
-open Sym GerBV
+open Operad.Sym GerBV
 open scoped TensorProduct
 
 /-! ## Naturality of the parity projections of tensor products and of the super swap -/
@@ -204,8 +204,7 @@ lemma lTensor_decompQ_map {M : Type v} [AddCommGroup M] [Module R M] (f : M →�
     LinearMap.lTensor (J.Quot A) (J.decompQ j) (TensorProduct.map f (J.proj _) t)
       = TensorProduct.map f (TensorProduct.map (J.proj B) (J.proj D))
           (LinearMap.lTensor M (GrCooperad.decomp (R := R) j) t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul a w => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -214,8 +213,7 @@ lemma rTensor_decompQ_map {M : Type v} [AddCommGroup M] [Module R M] (f : M →�
     LinearMap.rTensor (J.Quot D) (J.decompQ i) (TensorProduct.map (J.proj _) f t)
       = TensorProduct.map (TensorProduct.map (J.proj A) (J.proj B)) f
           (LinearMap.rTensor M (GrCooperad.decomp (R := R) i) t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul w a => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -244,8 +242,7 @@ lemma decompQ_map (σ' : A ≃ A') (τ : B ≃ B') (i : A) :
   have h := LinearMap.congr_fun (GrCooperad.decomp_map (R := R) (C := C) σ' τ i) x
   simp only [LinearMap.comp_apply] at h ⊢
   rw [map_proj, decompQ_proj, decompQ_proj, h]
-  induction GrCooperad.decomp (R := R) (C := C) (B := B) i x using TensorProduct.induction_on with
-  | zero => simp
+  induction GrCooperad.decomp (R := R) (C := C) (B := B) i x using TensorProduct.inductionOn with
   | tmul a b => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -256,12 +253,11 @@ lemma decompQ_counit_right (i : A) :
       = LinearMap.id := by
   refine J.hom_ext (LinearMap.ext fun x => ?_)
   have h := LinearMap.congr_fun (GrCooperad.counit_right (R := R) (C := C) i) x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h ⊢
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h ⊢
   rw [map_proj, decompQ_proj]
   conv_rhs => rw [← h]
   induction GrCooperad.decomp (R := R) (C := C) (B := Unit) i
-    (SymSpecies.map (R := R) (rightUnitEquiv i).symm x) using TensorProduct.induction_on with
-  | zero => simp
+    (SymSpecies.map (R := R) (rightUnitEquiv i).symm x) using TensorProduct.inductionOn with
   | tmul a u => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -272,12 +268,11 @@ lemma decompQ_counit_left :
       = LinearMap.id := by
   refine J.hom_ext (LinearMap.ext fun x => ?_)
   have h := LinearMap.congr_fun (GrCooperad.counit_left (R := R) (C := C) (B := B)) x
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h ⊢
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h ⊢
   rw [map_proj, decompQ_proj]
   conv_rhs => rw [← h]
   induction GrCooperad.decomp (R := R) (C := C) (B := B) ()
-    (SymSpecies.map (R := R) (leftUnitEquiv B).symm x) using TensorProduct.induction_on with
-  | zero => simp
+    (SymSpecies.map (R := R) (leftUnitEquiv B).symm x) using TensorProduct.inductionOn with
   | tmul u b => simp
   | add t t' ht ht' => simp only [map_add, ht, ht']
 
@@ -291,7 +286,7 @@ lemma decompQ_assoc_seq (i : A) (j : B) :
   have h := LinearMap.congr_fun (GrCooperad.decomp_assoc_seq (R := R) (C := C) (D := D) i j) x
   have ha := LinearMap.congr_fun (TensorProduct.map_map_comp_assoc_eq (R := R) (J.proj A)
     (J.proj B) (J.proj D))
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h ha ⊢
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h ha ⊢
   rw [decompQ_proj, lTensor_decompQ_map, h, map_proj, decompQ_proj, rTensor_decompQ_map, ha]
 
 /-- **Parallel coassociativity**, on the quotient. -/

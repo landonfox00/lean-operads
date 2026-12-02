@@ -16,8 +16,10 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV TreeOfArity FreeGr
+open Operad.Sym GerBV TreeOfArity FreeGr
 open scoped TensorProduct
+
+attribute [local implicit_reducible] GrGen
 
 /-! ## The unit component of operations of a free graded operad on a linear species -/
 
@@ -51,7 +53,7 @@ noncomputable def unitL (A : Type) [Fintype A] [DecidableEq A] : FreeGrL R V A :
 
 lemma unitL_eq (e : Unit ≃ A) :
     unitL R V A = GrOperad.map (R := R) e (GrOperad.one (R := R) (P := FreeGrL R V)) := by
-  haveI : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
+  have : Subsingleton (Unit ≃ A) := ⟨fun e₁ e₂ => Equiv.ext fun u => by
     have hA : ∀ a a' : A, a = a' := fun a a' => by
       rw [← e.apply_symm_apply a, ← e.apply_symm_apply a']
     exact hA _ _⟩
@@ -71,14 +73,14 @@ lemma par_unitL (b : Bool) :
   cases b
   · refine Finset.sum_congr rfl fun e _ => ?_
     rw [← GrOperad.map_par, GrOperad.par_one]
-  · rw [if_pos rfl]
+  · rw [ite_eq_left rfl]
     refine Finset.sum_eq_zero fun e _ => ?_
     rw [← GrOperad.map_par, ← GrOperad.par_one (R := R) (P := FreeGrL R V), GrOperad.par_par,
-      if_neg (by decide), map_zero]
+      ite_eq_right (by decide), map_zero]
 
 lemma unitCoeffL_one : unitCoeffL R V Unit (GrOperad.one (R := R) (P := FreeGrL R V)) = 1 := by
   show unitCoeff (grGenPar R V) R Unit (SgnLin.bas (treeSgn (grGenPar R V)) R SetOperad.one) = 1
-  rw [unitCoeff_bas, if_pos (by rfl)]
+  rw [unitCoeff_bas, ite_eq_left (by rfl)]
 
 lemma unitCoeffL_map (σ' : A ≃ B) (x : FreeGrL R V A) :
     unitCoeffL R V B (GrOperad.map (R := R) σ' x) = unitCoeffL R V A x := by
@@ -194,7 +196,7 @@ lemma fn_odd : MergeFn.Odd (grGenPar R W) M.fn := by
 lemma fn_val {k l j m : ℕ} (x : GrGen R W k) (y : GrGen R W l) (h : j < k ∧ m + 1 = k + l) :
     (M.fn k l x j y m).1.1 = M.val x.1.2 x.1.1 ⟨j, h.1⟩ y.1.1 m h.2 := by
   unfold fn
-  rw [dif_pos h]
+  rw [dite_eq_left h]
 
 lemma fn_par {k l j m : ℕ} (x : GrGen R W k) (y : GrGen R W l) :
     (M.fn k l x j y m).1.2 = !(xor x.1.2 y.1.2) := by

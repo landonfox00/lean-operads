@@ -25,7 +25,7 @@ universe u v
 
 namespace Operad
 
-open Sym GerBV Finset
+open Operad.Sym GerBV Finset
 
 namespace GrOperad.Inv
 
@@ -89,7 +89,7 @@ theorem sum_sq_star (x : ℕ → Inv R Q) (hx : ∀ k, IsPar true (x k)) (N : �
   refine Finset.sum_eq_zero fun p _ => ?_
   rw [← Finset.sum_sub_distrib]
   refine Finset.sum_involution (fun q _ => q.swap) (fun q _ => ?_) (fun q _ hq hs => hq ?_)
-    (fun q hq => Finset.swap_mem_antidiagonal.2 hq) (fun _ _ => rfl)
+    (fun q hq => Finset.HasAntidiagonal.swap_mem_antidiagonal.2 hq) (fun _ _ => rfl)
   · have h := preLie (x p.1) (x q.1) (x q.2) (hx q.1) (hx q.2)
     rw [Bool.and_self, σ_true, neg_one_smul_inv] at h
     rw [h]
@@ -153,21 +153,22 @@ theorem sq_update (x : ℕ → Inv R Q) (hx0 : IsPar true (x 0)) (n : ℕ) (hx :
     · obtain rfl : j = 0 := by omega
       subst hi
       rw [Function.update_self, Function.update_of_ne (by omega), hx, map_zero,
-        LinearMap.zero_apply, if_neg (by simp), if_pos rfl, zero_add, zero_add]
+        LinearMap.zero_apply, ite_eq_right (by simp), ite_eq_left rfl, zero_add, zero_add]
     · by_cases hj : j = n + 1
       · obtain rfl : i = 0 := by omega
         subst hj
         rw [Function.update_of_ne (by omega), Function.update_self, hx, map_zero,
-          if_pos rfl, if_neg (by simp), add_zero, zero_add]
-      · rw [Function.update_of_ne hi, Function.update_of_ne hj, if_neg, if_neg, add_zero,
+          ite_eq_left rfl, ite_eq_right (by simp), add_zero, zero_add]
+      · rw [Function.update_of_ne hi, Function.update_of_ne hj, ite_eq_right, ite_eq_right,
+          add_zero,
           add_zero]
         · intro hc
           exact hi (congrArg Prod.fst hc)
         · intro hc
           exact hj (congrArg Prod.snd hc)
   rw [sq, Finset.sum_congr rfl hd, Finset.sum_add_distrib, Finset.sum_add_distrib,
-    Finset.sum_ite_eq' , Finset.sum_ite_eq', if_pos (Finset.mem_antidiagonal.2 (by simp)),
-    if_pos (Finset.mem_antidiagonal.2 (by simp)), bracket_hom hx0 hy, Bool.and_self, σ_true,
+    Finset.sum_ite_eq' , Finset.sum_ite_eq', ite_eq_left (Finset.mem_antidiagonal.2 (by simp)),
+    ite_eq_left (Finset.mem_antidiagonal.2 (by simp)), bracket_hom hx0 hy, Bool.and_self, σ_true,
     neg_one_smul_inv, sub_neg_eq_add]
   rfl
 

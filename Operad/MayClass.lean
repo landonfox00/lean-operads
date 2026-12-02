@@ -25,7 +25,7 @@ set_option synthInstance.maxSize 1024
 
 namespace Operad
 
-open Sym May
+open Operad.Sym May
 
 /-- **An operad in May's sense**: relabelling, a unit, and total composition, subject to
 equivariance, the two unit laws and associativity. -/
@@ -229,10 +229,10 @@ def pad (i : A) (y : S B) (a : A) : S (Pad i B a) :=
   if h : a = i then map (padIn h) y else map (padOut h) one
 
 omit [Fintype A] in
-lemma pad_of_eq {i a : A} (h : a = i) (y : S B) : pad i y a = map (padIn h) y := dif_pos h
+lemma pad_of_eq {i a : A} (h : a = i) (y : S B) : pad i y a = map (padIn h) y := dite_eq_left h
 
 omit [Fintype A] in
-lemma pad_of_ne {i a : A} (h : a ≠ i) (y : S B) : pad i y a = map (padOut h) one := dif_neg h
+lemma pad_of_ne {i a : A} (h : a ≠ i) (y : S B) : pad i y a = map (padOut h) one := dite_eq_right h
 
 /-- **Partial composition from total composition**: insert `y` at `i` and the unit at every other
 input. -/
@@ -281,8 +281,8 @@ def padUnit (i a : A) : Unit ≃ Pad i Unit a :=
 omit [Fintype A] in
 lemma pad_one (i a : A) : pad i (one : S Unit) a = map (padUnit i a) one := by
   by_cases h : a = i
-  · rw [pad_of_eq h, padUnit, dif_pos h]
-  · rw [pad_of_ne h, padUnit, dif_neg h]
+  · rw [pad_of_eq h, padUnit, dite_eq_left h]
+  · rw [pad_of_ne h, padUnit, dite_eq_right h]
 
 /-- **The right unit law of partial composition.** -/
 theorem comp_one (i : A) (x : S A) : map (rightUnitEquiv i) (comp i x one) = x := by
@@ -711,11 +711,11 @@ def padL (l : List A) (y : (a : A) → S (B a)) (a : A) : S (PadL B l a) :=
 
 omit [Fintype A] in
 lemma padL_of_mem {l : List A} {a : A} (h : a ∈ l) (y : (a : A) → S (B a)) :
-    padL l y a = map (padLIn h) (y a) := dif_pos h
+    padL l y a = map (padLIn h) (y a) := dite_eq_left h
 
 omit [Fintype A] in
 lemma padL_of_not_mem {l : List A} {a : A} (h : a ∉ l) (y : (a : A) → S (B a)) :
-    padL l y a = map (padLOut h) one := dif_neg h
+    padL l y a = map (padLOut h) one := dite_eq_right h
 
 omit [Fintype A] in
 /-- **One more step of padding at one input.** -/
@@ -761,7 +761,7 @@ lemma total_padL_step (a : A) (l : List A) (ha : a ∉ l) (y : (a : A) → S (B 
 /-- **Filling, for partial composition from total composition, is a padded total composite.** -/
 theorem fill_toSetOperad (x : S A) (y : (a : A) → S (B a)) (l : List A) (hl : l.Nodup) :
     @May.fill S toSetOperad A _ _ B _ _ x y l hl = map (padLEquiv B l) (total x (padL l y)) := by
-  letI : SetOperad S := toSetOperad
+  let : SetOperad S := toSetOperad
   induction l with
   | nil =>
     rw [fill_nil, show padL [] y = fun a => map (padLOut List.not_mem_nil) one from
@@ -797,7 +797,7 @@ theorem fill_toSetOperad (x : S A) (y : (a : A) → S (B a)) (l : List A) (hl : 
 composition.** -/
 theorem total_toSetOperad (x : S A) (y : (a : A) → S (B a)) :
     @SetOperad.total S toSetOperad A _ _ B _ _ x y = total x y := by
-  letI : SetOperad S := toSetOperad
+  let : SetOperad S := toSetOperad
   have hc : ∀ a, a ∈ (Finset.univ : Finset A).toList :=
     fun a => Finset.mem_toList.2 (Finset.mem_univ a)
   rw [SetOperad.total_eq_fill x y _ (Finset.nodup_toList _) hc, fill_toSetOperad,
@@ -815,7 +815,7 @@ composition.** -/
 theorem comp_toMaySetOperad [SetOperad S] {A B : Type} [Fintype A] [DecidableEq A] [Fintype B]
     [DecidableEq B] (i : A) (x : S A) (y : S B) :
     @comp S (SetOperad.toMaySetOperad S) A B _ _ _ _ i x y = SetOperad.comp i x y := by
-  letI := SetOperad.toMaySetOperad S
+  let := SetOperad.toMaySetOperad S
   have hy : ∀ a ∈ others i, ∃ τ : Unit ≃ Pad i B a,
       pad i y a = SetOperad.map τ SetOperad.one := fun a ha =>
     ⟨padOut fun h => (List.nodup_cons.1 (others_nodup i)).1

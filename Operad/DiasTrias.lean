@@ -30,7 +30,7 @@ universe u v w
 
 namespace Operad
 
-open Sym NSSetOperad NSSetOperad.Arr
+open Operad.Sym NSSetOperad NSSetOperad.Arr
 
 /-! ## Dialgebras -/
 
@@ -181,9 +181,9 @@ lemma pt_mk_comp (a b : ℕ) {n : ℕ} (x : PDias (a + 1 + b)) (y : PDias n) :
   show ((insertEquiv a b n (PointedSet.comp (⟨a, by omega⟩ : Fin (a + 1 + b)) (toFin x)
     (toFin y)) : Fin _) : ℕ) = _
   by_cases h : toFin x = ⟨a, by omega⟩
-  · rw [h, PointedSet.comp_self, insertEquiv_inr_val, if_neg (by simp), if_pos rfl]
+  · rw [h, PointedSet.comp_self, insertEquiv_inr_val, ite_eq_right (by simp), ite_eq_left rfl]
   · have hx : (toFin x : ℕ) ≠ a := fun e => h (Fin.ext e)
-    rw [PointedSet.comp_of_ne h, insertEquiv_inl_val, if_neg hx]
+    rw [PointedSet.comp_of_ne h, insertEquiv_inl_val, ite_eq_right hx]
 
 /-- **The point of a composite.** -/
 lemma pt_comp (X : Arr PDias) {a : ℕ} (ha : a < X.1) (Y : Arr PDias) :
@@ -236,7 +236,7 @@ lemma pt_rcomb (l : List DiOp) : pt (rcomb (l.map DiOp.toPD)) = ptOf l := by
     cases o
     · rfl
     · show (if (PDias.toFin (1 : Fin 2) : ℕ) = 0 then _ else _) = _
-      rw [if_neg (by simp [PDias.toFin]), one_fst, ih, ptOf]
+      rw [ite_eq_right (by simp [PDias.toFin]), one_fst, ih, ptOf]
       omega
 
 /-- **A canonical right comb is determined by its point.** -/
@@ -594,12 +594,12 @@ def val (X : Arr PTrias) (k : ℕ) : Bool :=
 
 lemma val_of_le {X : Arr PTrias} {k : ℕ} (h : X.1 ≤ k) : val X k = false := by
   unfold val
-  rw [dif_neg (by omega)]
+  rw [dite_eq_right (by omega)]
 
 lemma val_mk {n : ℕ} (x : PTrias n) (k : Fin n) :
     val ⟨n, x⟩ k = (x : NonemptySubset (Fin n)).1 k := by
   unfold val
-  rw [dif_pos k.2]
+  rw [dite_eq_left k.2]
 
 /-- Operations are determined by their arity and indicator. -/
 lemma arr_ext {X Y : Arr PTrias} (h1 : X.1 = Y.1) (h2 : ∀ k, val X k = val Y k) : X = Y := by
@@ -614,7 +614,7 @@ lemma arr_ext {X Y : Arr PTrias} (h1 : X.1 = Y.1) (h2 : ∀ k, val X k = val Y k
   by_cases h : k = 0
   · subst h
     rfl
-  · rw [dif_neg (by show ¬ k < 1; omega)]
+  · rw [dite_eq_right (by show ¬ k < 1; omega)]
     simp [h]
 
 /-- The indicator of a composite, in positional form. -/
@@ -631,24 +631,25 @@ lemma val_mk_comp (a b : ℕ) {n : ℕ} (x : PTrias (a + 1 + b)) (y : PTrias n) 
     · have : (insertEquiv a b n).symm ⟨k, hk⟩ = Sum.inl ⟨⟨k, by omega⟩, fun e => by
           have := congrArg Fin.val e; simp only at this; omega⟩ := by
         simp [insertEquiv, h1]
-      rw [this, if_pos h1, val_mk _ ⟨k, by omega⟩]
+      rw [this, ite_eq_left h1, val_mk _ ⟨k, by omega⟩]
       rfl
     · by_cases h2 : k < a + n
       · have : (insertEquiv a b n).symm ⟨k, hk⟩ = Sum.inr ⟨k - a, by omega⟩ := by
           simp [insertEquiv, h1, h2]
-        rw [this, if_neg h1, if_pos h2, val_mk _ ⟨a, by omega⟩, val_mk _ ⟨k - a, by omega⟩]
+        rw [this, ite_eq_right h1, ite_eq_left h2, val_mk _ ⟨a, by omega⟩, val_mk _ ⟨k - a,
+            by omega⟩]
         rfl
       · have : (insertEquiv a b n).symm ⟨k, hk⟩ = Sum.inl ⟨⟨k - n + 1, by omega⟩, fun e => by
             have := congrArg Fin.val e; simp only at this; omega⟩ := by
           simp [insertEquiv, h1, h2]
-        rw [this, if_neg h1, if_neg h2, val_mk _ ⟨k - n + 1, by omega⟩]
+        rw [this, ite_eq_right h1, ite_eq_right h2, val_mk _ ⟨k - n + 1, by omega⟩]
         rfl
   · rw [val_of_le (by show a + n + b ≤ k; omega)]
     have h1 : ¬ k < a := by omega
-    rw [if_neg h1]
+    rw [ite_eq_right h1]
     by_cases h2 : k < a + n
-    · rw [if_pos h2, val_of_le (X := ⟨n, y⟩) (by show n ≤ k - a; omega), Bool.and_false]
-    · rw [if_neg h2, val_of_le (by show a + 1 + b ≤ k - n + 1; omega)]
+    · rw [ite_eq_left h2, val_of_le (X := ⟨n, y⟩) (by show n ≤ k - a; omega), Bool.and_false]
+    · rw [ite_eq_right h2, val_of_le (by show a + 1 + b ≤ k - n + 1; omega)]
 
 /-- **The indicator of a composite.** -/
 lemma val_comp (X : Arr PTrias) {a : ℕ} (ha : a < X.1) (Y : Arr PTrias) (k : ℕ) :
@@ -670,13 +671,14 @@ lemma val_bin (g : PTrias 2) (X Y : Arr PTrias) (k : ℕ) :
     omega
   unfold bin
   rw [val_comp _ (by omega)]
-  simp only [Nat.not_lt_zero, if_false, Nat.zero_add, Nat.sub_zero]
+  simp only [Nat.not_lt_zero, ite_false, Nat.zero_add, Nat.sub_zero]
   by_cases hk : k < X.1
-  · rw [if_pos hk, if_pos hk, val_comp _ (by show 1 < 2; omega), if_pos (by omega)]
-  · rw [if_neg hk, if_neg hk, val_comp _ (by show 1 < 2; omega), if_neg (by omega)]
+  · rw [ite_eq_left hk, ite_eq_left hk, val_comp _ (by show 1 < 2; omega), ite_eq_left (by omega)]
+  · rw [ite_eq_right hk, ite_eq_right hk, val_comp _ (by show 1 < 2; omega),
+      ite_eq_right (by omega)]
     by_cases h2 : k - X.1 + 1 < 1 + Y.1
-    · rw [if_pos h2, show k - X.1 + 1 - 1 = k - X.1 by omega]
-    · rw [if_neg h2, val_of_le (by show 2 ≤ k - X.1 + 1 - Y.1 + 1; omega),
+    · rw [ite_eq_left h2, show k - X.1 + 1 - 1 = k - X.1 by omega]
+    · rw [ite_eq_right h2, val_of_le (by show 2 ≤ k - X.1 + 1 - Y.1 + 1; omega),
         val_of_le (X := Y) (by omega), Bool.and_false]
 
 
@@ -761,9 +763,9 @@ theorem marks_ofMarks (m : ℕ) (s : ℕ → Bool) (hs : ∃ k ≤ m, s k = true
   | succ m ih =>
     unfold ofMarks
     by_cases h0 : s 0 = true
-    · rw [if_pos h0]
+    · rw [ite_eq_left h0]
       by_cases hany : ((List.range (m + 1)).any (fun k => s (k + 1))) = true
-      · rw [if_pos hany]
+      · rw [ite_eq_left hany]
         rcases k with _ | k
         · rw [h0]; rfl
         · have hs' : ∃ j ≤ m, s (j + 1) = true := by
@@ -771,14 +773,14 @@ theorem marks_ofMarks (m : ℕ) (s : ℕ → Bool) (hs : ∃ k ≤ m, s k = true
             exact ⟨j, by simp at hj; omega, hsj⟩
           simp only [marks, TriOp.snd, Bool.true_and]
           exact ih (fun j => s (j + 1)) hs' (by omega)
-      · rw [if_neg hany]
+      · rw [ite_eq_right hany]
         rcases k with _ | k
         · rw [h0]; rfl
         · simp only [marks, TriOp.snd, Bool.false_and]
           have : ¬ s (k + 1) = true := fun hsk =>
             hany (List.any_eq_true.2 ⟨k, List.mem_range.2 (by omega), hsk⟩)
           simpa using this
-    · rw [if_neg h0]
+    · rw [ite_eq_right h0]
       rcases k with _ | k
       · simp only [marks, TriOp.fst]; simpa using h0
       · have hs' : ∃ j ≤ m, s (j + 1) = true := by
@@ -869,7 +871,7 @@ lemma val_rcomb (l : List TriOp) (k : ℕ) : val (rcomb (l.map TriOp.toPT)) k = 
     rw [List.map_cons, rcomb_cons, val_bin]
     rcases k with _ | k
     · simp [marks]
-    · simp only [one_fst, show ¬ k + 1 < 1 by omega, if_false, TriOp.val_toPT_one,
+    · simp only [one_fst, show ¬ k + 1 < 1 by omega, ite_false, TriOp.val_toPT_one,
         Nat.add_sub_cancel, ih]
       rfl
 

@@ -81,7 +81,7 @@ namespace Operad
 
 section Orbits
 
-open Function Sym GerBV GrComposite STree
+open Function Operad.Sym GerBV GrComposite STree
 
 /-! ### A representation of `𝔖₂` as a species concentrated in arity two -/
 
@@ -185,7 +185,7 @@ lemma map_swap_ofV (hρ : ∀ v, ρ (ρ v) = v) (v : V) :
 
 /-- `BinSp K V ρ` vanishes outside arity two. -/
 lemma subsingleton_of_ne {k : ℕ} (hk : k ≠ 2) : Subsingleton (BinSp K V ρ (Fin k)) := by
-  haveI : IsEmpty (Fin k ≃ Fin 2) := ⟨fun e => hk (by simpa using Fintype.card_congr e)⟩
+  have : IsEmpty (Fin k ≃ Fin 2) := ⟨fun e => hk (by simpa using Fintype.card_congr e)⟩
   exact ⟨fun f f' => Subtype.ext (funext isEmptyElim)⟩
 
 lemma isEmpty_binGen {G : Type} {k : ℕ} (hk : k ≠ 2) : IsEmpty (BinGen G k) :=
@@ -461,13 +461,13 @@ theorem shEv_sortL : ∀ (t : LTree G) (Y : Finset ℕ) (h : (LTree.toBinSTree t
     refine step1.trans ?_
     rw [LTree.sgnL_node]
     by_cases hlt : l.minLabel < r.minLabel
-    · rw [if_pos hlt, mul_one]
+    · rw [ite_eq_left hlt, mul_one]
       congr 1
-      exact shEv_congr c (by rw [LTree.sortL_node, if_pos hlt]; rfl) Y h1 h'
-    · rw [if_neg hlt]
+      exact shEv_congr c (by rw [LTree.sortL_node, ite_eq_left hlt]; rfl) Y h1 h'
+    · rw [ite_eq_right hlt]
       have ht : LTree.toBinSTree (LTree.sortL τ (.node g l r))
           = STree.node (BinGen.op (τ g)) fun j => d' ((Equiv.swap (0 : Fin 2) 1).symm j) := by
-        rw [LTree.sortL_node, if_neg hlt]
+        rw [LTree.sortL_node, ite_eq_right hlt]
         show STree.node _ _ = STree.node _ _
         congr 1
         funext j
@@ -502,7 +502,7 @@ def permFun {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : ℕ) : ℕ :=
   if h : x < n then σ ⟨x, h⟩ else x
 
 lemma permFun_lt {n : ℕ} (σ : Equiv.Perm (Fin n)) {x : ℕ} (h : x < n) : permFun σ x = σ ⟨x, h⟩ :=
-  dif_pos h
+  dite_eq_left h
 
 lemma perm_range_map_permFun {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     ((List.range n).map (permFun σ)).Perm (List.range n) := by
@@ -622,9 +622,9 @@ lemma coord3L_tBasis (t : {t // t ∈ LTree.monomials (E := G) (Fintype.card (Fi
     coord3L c hc (tBasis c hc (Fin 3) t) = vecOf K 3 t.1 := funext fun σ => by
   rw [coord3L_apply, coord3, Module.Basis.repr_self, vecOf, Finsupp.single_apply]
   by_cases h : σ.1 = t.1
-  · rw [if_pos h, if_pos]
+  · rw [ite_eq_left h, ite_eq_left]
     exact Subtype.ext h.symm
-  · rw [if_neg h, if_neg]
+  · rw [ite_eq_right h, ite_eq_right]
     intro h'
     exact h (congrArg Subtype.val h').symm
 
@@ -698,7 +698,7 @@ end Orbits
 
 section Models
 
-open Function Sym GerBV STree
+open Function Operad.Sym GerBV STree
 
 namespace SymPresB
 
@@ -1007,7 +1007,7 @@ theorem app_tBasis {n : ℕ} (t : {t // t ∈ LTree.monomials (E := G) (Fintype.
       conv_lhs => rw [← (FreeGrL.posEquiv (Fin n)).apply_symm_apply s]
       rw [FreeGrL.posEquiv_apply, opos_fin]
     have hlt : s.1 < n := hs ▸ Fin.is_lt _
-    simp only [comp_apply, dif_pos hlt]
+    simp only [comp_apply, dite_eq_left hlt]
     congr 1
     exact Fin.ext hs.symm
   rw [hw]
@@ -1163,7 +1163,7 @@ lemma Reg2.par_false {A : Type} [Fintype A] [DecidableEq A] (f : Reg2 K A) :
 omit [CommRing K] in
 /-- `Reg2 K (Fin k)` vanishes for `k ≠ 2`. -/
 lemma Reg2.subsingleton {k : ℕ} (hk : k ≠ 2) : Subsingleton (Reg2 K (Fin k)) := by
-  haveI : IsEmpty (Fin 2 ≃ Fin k) :=
+  have : IsEmpty (Fin 2 ≃ Fin k) :=
     ⟨fun e => hk (by simpa using (Fintype.card_congr e).symm)⟩
   exact inferInstanceAs (Subsingleton ((Fin 2 ≃ Fin k) → K))
 
@@ -1183,13 +1183,13 @@ noncomputable def modelApp (A : Type) [Fintype A] [DecidableEq A] :
     simp only [Reg2.val_add, add_smul]
     exact Finset.sum_add_distrib
   map_smul' a f := by
-    simp only [Reg2.val_smul, mul_smul, RingHom.id_apply, Finset.smul_sum]
-    rfl
+    simp only [Reg2.val_smul, mul_smul, RingHom.id_apply]
+    exact Finset.smul_sum.symm
 
 lemma sgEv_modelApp {A : Type} [Fintype A] [DecidableEq A] (f : Reg2 K A) (w : A → V) :
     sgEv (modelApp m A f) w = ∑ τ, f.val τ • m (w (τ 0)) (w (τ 1)) := by
   show sgEv (∑ τ, f.val τ • EndOp.mapL K V τ (FreeBin.bilinOp m)) w = _
-  rw [sgEv_sum]
+  refine (sgEv_sum _ _ w).trans ?_
   rfl
 
 /-- **The model morphism of graded linear species** `Reg2 K → SymGr (EndOp K V)`. -/

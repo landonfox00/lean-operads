@@ -40,12 +40,12 @@ noncomputable def merge {a c : ℕ} (S : Finset (Fin (a + c))) (hS : S.card = a)
 lemma merge_of_mem {a c : ℕ} {S : Finset (Fin (a + c))} (hS : S.card = a) {X : Type*}
     (x : Fin a → X) (y : Fin c → X) {t : Fin (a + c)} (h : t ∈ S) :
     merge S hS x y t = x ((S.orderIsoOfFin hS).symm ⟨t, h⟩) :=
-  dif_pos h
+  dite_eq_left h
 
 lemma merge_of_not_mem {a c : ℕ} {S : Finset (Fin (a + c))} (hS : S.card = a) {X : Type*}
     (x : Fin a → X) (y : Fin c → X) {t : Fin (a + c)} (h : t ∉ S) :
     ∃ j, merge S hS x y t = y j :=
-  ⟨_, dif_neg h⟩
+  ⟨_, dite_eq_right h⟩
 
 variable (ε : V →ₗ[R] V)
 
@@ -131,7 +131,7 @@ theorem isCInf_dga_iff {d : End R V 1} {μ : End R V 2} :
       exact hμ _ _ _ _ (hx 0) (hy 0)
     · obtain ⟨k, hk⟩ : ∃ k, a + c + 1 = k + 2 := ⟨a + c - 1, by omega⟩
       refine Finset.sum_eq_zero fun S _ => ?_
-      rw [show dga R V d μ (a + c + 1) = 0 by rw [hk]; rfl, MultilinearMap.zero_apply,
+      rw [show dga R V d μ (a + c + 1) = 0 by rw [hk]; rfl, zero_apply,
         smul_zero]
 
 end CInf
