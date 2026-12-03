@@ -2,11 +2,36 @@ name: Mathlib master
 
 # Builds the library against the current Mathlib master, weekly and on demand,
 # so that upstream changes are noticed before the next toolchain bump.
+#
+# A scheduled run whose build fails opens one issue labeled `mathlib-master` and
+# ends green. While that issue is open, later scheduled failures add nothing. A
+# scheduled run whose build passes closes the issue. A run started by hand fails
+# in the ordinary way, unless `report` is set.
 
 on:
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
+    inputs:
+      report:
+        description: Handle the result as a scheduled run does (issue, green run)
+        type: boolean
+        default: false
+      simulate_failure:
+        description: Skip the build and treat it as failed, to test the report
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  REPORT: ${{ github.event_name == 'schedule' || inputs.report }}
+  SIMULATE_FAILURE: ${{ inputs.simulate_failure }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
   build:
@@ -21,6 +46,7 @@ jobs:
           set -euo pipefail
           sha=$(git ls-remote https://github.com/leanprover-community/mathlib4 refs/heads/master | cut -f1)
           echo "Mathlib master: $sha"
+          echo "MATHLIB_SHA=$sha" >> "$GITHUB_ENV"
           curl -fsSL "https://raw.githubusercontent.com/leanprover-community/mathlib4/$sha/lean-toolchain" -o lean-toolchain
           echo "Toolchain: $(cat lean-toolchain)"
           sed -i "s/^rev = .*/rev = \"$sha\"/" lakefile.toml
@@ -30,12 +56,55 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      # With `REPORT`, a failure here does not fail the run; the next step reports it.
       - name: Update and build
+        id: build
+        continue-on-error: ${{ env.REPORT == 'true' }}
         run: |
           set -euo pipefail
-          lake update mathlib
-          lake exe cache get
-          lake build
+          if [ "$SIMULATE_FAILURE" = "true" ]; then
+            echo "error: simulated failure (input simulate_failure)" | tee build.log
+            exit 1
+          fi
+          { lake update mathlib; lake exe cache get; lake build; } 2>&1 | tee build.log
+
+      - name: Open an issue when the build fails
+        if: env.REPORT == 'true' && steps.build.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          gh label create mathlib-master --force --color D93F0B \
+            --description "The weekly build against Mathlib master fails"
+          open=$(gh issue list --label mathlib-master --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            echo "Issue #$open is already open; nothing added."
+            exit 0
+          fi
+          {
+            echo "The build of \`${GITHUB_REF_NAME}\` against Mathlib master fails."
+            echo
+            echo "- Mathlib: \`$MATHLIB_SHA\`"
+            echo "- Toolchain: \`$(cat lean-toolchain)\`"
+            echo "- Run: $RUN_URL"
+            echo
+            echo "First errors:"
+            echo
+            echo '```'
+            { grep -m 40 -E '^error' build.log || tail -n 40 build.log; } | cut -c1-300
+            echo '```'
+            echo
+            echo "Later scheduled runs add nothing here while this issue is open."
+            echo "A scheduled run whose build passes closes it."
+          } > issue.md
+          gh issue create --title "Build against Mathlib master fails" --label mathlib-master \
+            --assignee "$GITHUB_REPOSITORY_OWNER" --body-file issue.md
+
+      - name: Close the issue when the build passes
+        if: env.REPORT == 'true' && steps.build.outcome == 'success'
+        run: |
+          set -euo pipefail
+          for n in $(gh issue list --label mathlib-master --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "The build against Mathlib \`$MATHLIB_SHA\` passes: $RUN_URL"
+          done
 
       - name: Summary
         if: always()
@@ -44,4 +113,6 @@ jobs:
             echo "### lean-operads against Mathlib master"
             echo
             echo "Toolchain \`$(cat lean-toolchain)\`, Mathlib \`$(grep -o 'rev = \"[0-9a-f]*\"' lakefile.toml)\`."
+            echo
+            echo "Build: ${{ steps.build.outcome }}."
           } >> "$GITHUB_STEP_SUMMARY"
